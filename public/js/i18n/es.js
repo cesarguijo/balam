@@ -120,6 +120,10 @@ export const messages = {
   'family.installing':
     'Chrome está instalando Balam. Puede tardar un poco; después búscala entre tus apps.',
   'family.installClose': 'Cerrar mensaje',
+  'family.title': 'Balam',
+  'family.navbar.notices': 'Avisos',
+  'family.navbar.grades': 'Notas',
+  'family.navbar.attendance': 'Asistencia',
 
   'notices.loading': 'Cargando avisos',
   'notices.empty': 'Por ahora no hay avisos.',

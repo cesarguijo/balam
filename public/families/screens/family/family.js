@@ -38,11 +38,6 @@ function showInstallMessage(app) {
   text.textContent = t('family.installing');
 }
 
-// TODO: with a single child, show only the name instead of a tab.
-// TODO: move "Balam", "Avisos", "Notas" and "Asistencia" to es.js
-// (family.* keys) and use t().
-// TODO: pick icons that describe grades and attendance (today alert-circle
-// and calculator).
 /**
  * Draws the family layout (header, child tabs and nav) and asks the section
  * to draw itself in the middle. The layout does not know which section it
@@ -60,21 +55,33 @@ export async function showFamily(app, section) {
   }
 
   const tabs = getNoticeTabs(family.children);
+  // With a single child there is nothing to choose: show just the name, not
+  // a tab that does nothing when touched.
+  const hasTabs = tabs.length > 1;
   let htmlTabs = ``;
-  tabs.forEach((tab, index) => {
-    const classSelected = index === 0 ? 'family__tab_selected' : '';
-    htmlTabs += /* HTML */ `
-      <button
-        class="family__tab ${classSelected}"
-        role="tab"
-        aria-selected="${index === 0}"
-        data-child-index="${index}"
-      >
-        ${avatar({ text: getInitial(tab.label), order: index + 1 })}
-        ${tab.label}
-      </button>
+  if (tabs.length === 1) {
+    htmlTabs = /* HTML */ `
+      <p class="family__tab family__tab_selected">
+        ${avatar({ text: getInitial(tabs[0].label), order: 1 })}
+        ${tabs[0].label}
+      </p>
     `;
-  });
+  } else {
+    tabs.forEach((tab, index) => {
+      const classSelected = index === 0 ? 'family__tab_selected' : '';
+      htmlTabs += /* HTML */ `
+        <button
+          class="family__tab ${classSelected}"
+          role="tab"
+          aria-selected="${index === 0}"
+          data-child-index="${index}"
+        >
+          ${avatar({ text: getInitial(tab.label), order: index + 1 })}
+          ${tab.label}
+        </button>
+      `;
+    });
+  }
 
   // Opened as the app, or installed from this browser: nothing to install.
   const installed =
@@ -124,7 +131,7 @@ export async function showFamily(app, section) {
     <div class="family__logo">
       <img class="family__logo" src="/img/icon-512.png" alt="" />
     </div>
-    <h1>Balam</h1>
+    <h1>${t('family.title')}</h1>
   `;
 
   const end = /* HTML */ `
@@ -138,17 +145,17 @@ export async function showFamily(app, section) {
     {
       href: '#/notices',
       icon: 'megaphone',
-      label: 'Avisos',
+      label: t('family.navbar.notices'),
     },
     {
       href: '#/grades',
-      icon: 'alert-circle',
-      label: 'Notas',
+      icon: 'clipboard-check',
+      label: t('family.navbar.grades'),
     },
     {
       href: '#/attendance',
-      icon: 'calculator',
-      label: 'Asistencia',
+      icon: 'calendar-check',
+      label: t('family.navbar.attendance'),
     },
   ];
 
@@ -168,9 +175,11 @@ export async function showFamily(app, section) {
         </button>
       </div>
 
-      <div class="family__tabs" role="tablist">${htmlTabs}</div>
+      <div class="family__tabs" ${hasTabs ? 'role="tablist"' : ''}>
+        ${htmlTabs}
+      </div>
 
-      <div class="family__tabpanel" role="tabpanel">
+      <div class="family__tabpanel" ${hasTabs ? 'role="tabpanel"' : ''}>
         <main class="family__content"></main>
       </div>
 
