@@ -6,7 +6,6 @@
 import { decideRoute } from './route.js';
 import { detectPlatform } from '../../js/platform.js';
 import { showWelcome } from '../screens/welcome/welcome.js';
-import { showPlayground } from '../screens/playground/playground.js';
 import { showLogin } from '../screens/login/login.js';
 import { showNotices } from '../screens/notices/notices.js';
 import { showFamily } from '../screens/family/family.js';
@@ -35,7 +34,6 @@ export const routes = {
     if (route === '#/welcome') showWelcome(app);
     else location.replace(route);
   },
-  '#/playground': showPlayground,
   '#/login': showLogin,
   '#/notices': (app) => showFamily(app, showNotices),
   '#/grades': (app) => showFamily(app, showGrades),

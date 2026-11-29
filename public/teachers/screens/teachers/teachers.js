@@ -11,7 +11,10 @@ import { drawNavbar } from '../../../components/nav-bar/nav-bar.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { install, isInstalled } from '../../../js/install.js';
+import { requireElement } from '../../../js/utils.js';
 import { teacherSession } from '../../js/teacher-session.js';
+
+let drawnPrimary = null;
 
 /**
  * Shows that Chrome is installing Balam, until the family closes it with
@@ -33,19 +36,44 @@ function showInstallMessage(app) {
 }
 
 /**
+ * @typedef {object} TeacherScreens
+ *  * @property {(container: HTMLElement) => void | Promise<void>} primary - Main screen: left
+ * on desktop, e.g. `showGroups`.
+ * @property {(container: HTMLElement) => void} [secondary] - Screen opened
+ * from the main one: right on desktop, full screen on a phone.
+ * @property {string} [section] - Nav bar item to mark when the address is
+ * not the item's own, e.g. `#/groups` while a group's messages are open.
+ */
+
+/**
  * Draws the teacher layout and asks the section to draw itself in the
  * middle. The layout does not know which section it is: the router passes
  * it, so all the sections share the same frame.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {(container: HTMLElement) => void} section - Function that draws the section inside the layout's `<main>`, e.g. `showGrades`.
+ * @param {TeacherScreens} screens - What to draw in each side.
  */
-export async function showTeacher(app, section) {
+export async function showTeacher(app, { primary, secondary, section }) {
   let teacher = await teacherSession.getSession();
 
   if (!teacher) {
     location.replace('#/login');
     return;
   }
+
+  const frame = app.querySelector('.teacher');
+  if (frame && primary === drawnPrimary) {
+    const box = requireElement(app, '.teacher__secondary', HTMLElement);
+    if (secondary) {
+      await secondary(box);
+    } else {
+      box.innerHTML = '';
+    }
+    frame.classList.toggle('teacher_with-secondary', Boolean(secondary));
+
+    markOpenItem(app);
+    return;
+  }
+  drawnPrimary = primary;
 
   // Opened as the app, or installed from this browser: nothing to install.
   const installed =
@@ -103,43 +131,46 @@ export async function showTeacher(app, section) {
   const navItems = [
     {
       href: '#/grades',
-      icon: 'megaphone',
-      label: 'Notas',
+      icon: 'clipboard-check',
+      label: t('teachers.navbar.grades'),
     },
     {
       href: '#/attendance',
-      icon: 'alert-circle',
-      label: 'Asistencia',
+      icon: 'calendar-check',
+      label: t('teachers.navbar.attendance'),
     },
     {
       href: '#/groups',
-      icon: 'calculator',
-      label: 'Avisos',
+      icon: 'megaphone',
+      label: t('teachers.navbar.notices'),
     },
     {
       href: '#/finals',
-      icon: 'calculator',
-      label: 'Finales',
+      icon: 'school',
+      label: t('teachers.navbar.finals'),
     },
   ];
 
   app.innerHTML = /* HTML */ `
-    <div class="teacher">
-      ${drawAppBar(start, end)};
-      <div class="family__install-status" hidden>
-        <p class="family__install-text text-body" role="status"></p>
-        <button
-          class="family__install-close icon-button ripple"
-          type="button"
-          aria-label="${t('family.installClose')}"
-          data-install-close
-        >
-          ${icon('x')}
-        </button>
+    <div class="teacher ${secondary ? 'teacher_with-secondary' : ''}">
+      ${drawNavbar(navItems, section)}
+      <div class="teacher__primary">
+        ${drawAppBar(start, end)}
+        <div class="family__install-status" hidden>
+          <p class="family__install-text text-body" role="status"></p>
+          <button
+            class="family__install-close icon-button ripple"
+            type="button"
+            aria-label="${t('family.installClose')}"
+            data-install-close
+          >
+            ${icon('x')}
+          </button>
+        </div>
+        <main class="teacher__content"></main>
       </div>
+      <div class="teacher__secondary"></div>
     </div>
-    <main class="teacher__content"></main>
-    ${drawNavbar(navItems)}
   `;
 
   const menu = app.querySelector('[data-balam-menu]');
@@ -152,10 +183,29 @@ export async function showTeacher(app, section) {
   if (!(content instanceof HTMLElement)) {
     throw new Error('.teacher__content not found in teacher');
   }
-  section(content);
+  await primary(content);
+  if (secondary) {
+    secondary(requireElement(app, '.teacher__secondary', HTMLElement));
+  }
+  markOpenItem(app);
 
   app.querySelector('[data-install-close]')?.addEventListener('click', () => {
     const message = app.querySelector('.family__install-status');
     if (message instanceof HTMLElement) message.hidden = true;
+  });
+}
+
+/**
+ * Marks the row of the primary list that matches the address, so the
+ * open item keeps the selection background on desktop.
+ * @param {HTMLElement} app - Container of the teacher layout.
+ */
+function markOpenItem(app) {
+  app.querySelectorAll('.teacher__primary a').forEach((link) => {
+    if (link.getAttribute('href') === location.hash) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
   });
 }

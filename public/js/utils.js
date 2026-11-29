@@ -1,7 +1,6 @@
 /**
  * @file General-purpose helpers shared by several screens.
  */
-
 /**
  * Pauses the code for the given time.
  * @param {number} ms - Waiting time in milliseconds.
@@ -81,6 +80,23 @@ export function assertItems(value, message) {
 }
 
 /**
+ * Throws if a value is not a list with at least one item, or if any item is
+ * not text. After the call, the editor knows the value is `string[]`, which
+ * checking each item on its own does not achieve.
+ * @param {unknown} value - The value to check, e.g. `data.groupIds`.
+ * @param {string} message - What the error says, e.g. `'The notice has no list of text groupIds'`.
+ *   The position of the wrong item is added at the end, e.g. `(item 2)`.
+ * @returns {asserts value is string[]}
+ * @throws {TypeError} If the value is not a non-empty array of non-empty strings.
+ */
+export function assertTextItems(value, message) {
+  assertItems(value, message);
+  value.forEach((item, index) => {
+    assertText(item, `${message} (item ${index})`);
+  });
+}
+
+/**
  * Throws if a value is missing: `null` or `undefined`. Other "empty" values
  * such as `0` or `''` pass. After the call, the editor removes `null` and
  * `undefined` from the value's type (e.g. `string | null` becomes `string`).
@@ -92,4 +108,53 @@ export function assertItems(value, message) {
  */
 export function assertValue(value, message) {
   if (value === null || value === undefined) throw new TypeError(message);
+}
+
+/**
+ * Checks that a value is of the expected type, and throws if it is not.
+ * Works with any class, so one function replaces an `assert…` per type.
+ * After calling it, VS Code knows the exact type of the value.
+ * @template T
+ * @param {unknown} value - What to check, e.g. `event` or `event.target`.
+ * @param {new (...args: any[]) => T} type - The expected class, e.g. `CustomEvent` or `BalamMessageComposer`.
+ * @returns {asserts value is T}
+ * @throws {TypeError} If the value is not of that type, or is `null`.
+ */
+export function assertType(value, type) {
+  if (!(value instanceof type)) {
+    throw new TypeError(`Expected ${type.name}`);
+  }
+}
+
+/**
+ * Finds an element and checks that it exists and is of the expected type.
+ * Joins `querySelector` and the `assert…` check, so screens and components
+ * do not repeat them for every element they use.
+ * @template {Element} T
+ * @param {ParentNode} root - Where to search, e.g. `app` in a screen or `this` in a component.
+ * @param {string} selector - What to search for, e.g. `textarea` or `[data-send]`.
+ * @param {new () => T} type - The expected kind of element, e.g. `HTMLTextAreaElement`.
+ * @returns {T} The element found, already with its exact type.
+ * @throws {TypeError} If nothing matches the selector, or it is another kind of element.
+ */
+export function requireElement(root, selector, type) {
+  const element = root.querySelector(selector);
+  if (!(element instanceof type)) {
+    throw new TypeError(selector + ' not found');
+  }
+  return element;
+}
+
+/**
+ * Makes text safe to put inside HTML, so `<` shows as a symbol
+ * instead of starting a tag.
+ * @param {string} text - Text typed by a person.
+ * @returns {string} The same text with special characters escaped.
+ */
+export function escapeHtml(text) {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }

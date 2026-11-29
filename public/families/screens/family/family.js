@@ -9,7 +9,7 @@ import { getNoticeTabs } from './tabs.js';
 import { t } from '../../../js/i18n/es.js';
 import { BalamMenu } from '../../../components/menu/menu.js';
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
-import { avatar } from '../../../components/avatar/avatar.js';
+import { avatar, getInitial } from '../../../components/avatar/avatar.js';
 import { install, isInstalled } from '../../../js/install.js';
 import { drawNavbar } from '../../../components/nav-bar/nav-bar.js';
 import { familySession } from '../../js/family-session.js';
@@ -67,7 +67,8 @@ export async function showFamily(app, section) {
         role="tab"
         aria-selected="${index === 0}"
       >
-        ${avatar(tab.label, index + 1)} ${tab.label}
+        ${avatar({ text: getInitial(tab.label), order: index + 1 })}
+        ${tab.label}
       </button>
     `;
   });

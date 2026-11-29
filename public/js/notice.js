@@ -5,6 +5,7 @@
  * can be tested in Node, and the rules are not repeated in each adapter
  * (Firebase today, PHP tomorrow).
  */
+import { assertTextItems } from './utils.js';
 
 /** @typedef {import('./notices.js').Notice} Notice */
 
@@ -14,6 +15,35 @@
  * goes in the students' notebooks.
  */
 export const RECENT_DAYS = 7;
+
+/**
+ * Longest notice the teacher can send, counting every character. A notice
+ * is urgent news, not a letter: a short text is read on a small screen and
+ * fits better in the push notification.
+ */
+export const MAX_NOTICE_LENGTH = 500;
+
+/**
+ * Why a notice cannot be sent yet. The send button stays disabled and the
+ * screen can tell the teacher what to fix.
+ * - `empty`: there is no text, or only spaces and line breaks.
+ * - `too-long`: it has more than `MAX_NOTICE_LENGTH` characters.
+ * @typedef {'empty' | 'too-long'} NoticeTextError
+ */
+
+/**
+ * Checks whether a notice can be sent, like `validateCredentials` does for
+ * the login. Spaces at the start and the end do not count: they are
+ * removed when the notice is split into title and body anyway.
+ * @param {string} text - The notice as the teacher typed it.
+ * @returns {NoticeTextError | null} The problem, or `null` if it can be sent.
+ */
+export function noticeTextError(text) {
+  const cleanText = text.trim();
+  if (cleanText === '') return 'empty';
+  if (cleanText.length > MAX_NOTICE_LENGTH) return 'too-long';
+  return null;
+}
 
 /**
  * Title and body of a notice, as the notice card shows them.
@@ -98,14 +128,17 @@ function validateNotice(data) {
     throw new TypeError('The notice has no valid creation date');
   }
 
-  if (!isValidDate(data.updatedAt) && data.updatedAt !== null) {
+  if (!isValidDate(data.updatedAt)) {
     throw new TypeError('The notice has no valid edit date');
   }
+
+  assertTextItems(data.groupIds, 'The notice has no list of text groupIds');
 
   return {
     text: data.text,
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
+    groupIds: data.groupIds,
   };
 }
 
@@ -170,12 +203,41 @@ function fromJsonToNotice(json) {
   const data = {
     ...json,
     createdAt: new Date(String(json.createdAt)),
-    updatedAt:
-      json.updatedAt === null ? null : new Date(String(json.updatedAt)),
+    updatedAt: new Date(String(json.updatedAt)),
   };
   const validNotice = validateNotice(data);
   return {
     ...validNotice,
     id: json.id,
   };
+}
+
+/**
+ * Picks the groups a notice goes to. "all" means every group of the teacher.
+ * @param {string} groupId - The chosen group, or 'all'.
+ * @param {string[]} teacherGroupIds - Every group of the teacher.
+ * @returns {string[]} The groups to publish to.
+ */
+export function targetGroups(groupId, teacherGroupIds) {
+  return isForAll(groupId) ? teacherGroupIds : [groupId];
+}
+
+/**
+ * Tells whether the teacher chose to write to every group at once.
+ * @param {string} groupId - The chosen group, or 'all'.
+ * @returns {boolean} `true` if the notice goes to every group.
+ */
+export function isForAll(groupId) {
+  return groupId === 'all';
+}
+
+/**
+ * Tells whether the teacher changed the notice after publishing it. Both
+ * dates get the same server time when the notice is created, so they only
+ * differ after an edit.
+ * @param {Notice} notice - The notice to check.
+ * @returns {boolean} `true` if `updatedAt` is later than `createdAt`.
+ */
+export function isEdited(notice) {
+  return notice.updatedAt.getTime() > notice.createdAt.getTime();
 }

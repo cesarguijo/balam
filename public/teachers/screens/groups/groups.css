@@ -1,37 +1,77 @@
+/*
+ * Groups (Avisos) screen: a chat-style list, like WhatsApp's. Rows go
+ * edge to edge so the ripple fills the whole row, the avatar sits on the
+ * left, and the divider starts after the avatar.
+ */
+
+.groups {
+  background-color: transparent;
+}
+.list-item[aria-current='page'] {
+  background-color: var(--selection-indicator);
+}
+
+.groups .list {
+  padding: 0;
+  margin: 0;
+}
+
+.groups .list-item {
+  height: auto;
+  padding: 0 16px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.groups .list-item__leading {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+}
+
+/* WhatsApp's chat avatars are a bit bigger than the default one */
+.groups .avatar {
+  width: 52px;
+  height: 52px;
+}
+
+/* The divider lives in the text, so it starts after the avatar */
+.groups .list-item__content {
+  display: flex;
+  align-items: center;
+  min-width: 0; /* Lets long names end in "…" */
+  padding: 12px 0;
+}
+
+.groups li:last-child .list-item__content {
+  border-bottom: none;
+}
+
 .group__content {
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.group__name,
+.group__last-message {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.group__name {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .group__last-message {
+  font-size: 14px;
+  line-height: 20px;
   color: var(--text-secondary);
-}
-
-.teacher__content .list-item {
-  height: 64px;
-}
-
-.teacher__content .list-item__leading {
-  height: 62px;
-  width: 62px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.teacher__content {
-  padding: var(--space-12);
-}
-
-.teacher__content .list > :first-child {
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.teacher__content .list > :first-child(n + 2) > .list-item__content {
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.teacher__content .ist-item {
-  height: 100%;
-  padding: 0;
 }

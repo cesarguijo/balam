@@ -4,6 +4,7 @@
  */
 
 import { t } from '../../js/i18n/es.js';
+import { loader } from '../loader/loader.js';
 
 /**
  * Balam button with a carved-stone style.
@@ -11,9 +12,10 @@ import { t } from '../../js/i18n/es.js';
  * Attributes:
  * - `text`: text shown on the button, already translated by the caller.
  *   Default: `t('button.default')`.
- * - `variant`: `default-primary`, `secondary`, `danger-primary` or
- *   `danger-secondary`; it becomes the `button--{variant}` class. The danger
- *   ones are only for destructive actions. Default: `default-primary`.
+ * - `variant`: `default-primary`, `secondary`, `tertiary`, `danger-primary`
+ *   or `danger-secondary`; it becomes the `button--{variant}` class. The
+ *   danger ones are only for destructive actions; `tertiary` is text only,
+ *   for minor actions like Cancel. Default: `default-primary`.
  * - `loading-text`: text shown while loading, so it can say what is
  *   happening ("Instalando…"). Default: `t('button.loading')`.
  *
@@ -26,9 +28,7 @@ export class BalamButton extends HTMLElement {
     this.innerHTML = /* html */ `
             <button class="button button--${this.#variant}">
                 <span class="button__body">
-                    <span class="button__loader" aria-hidden="true">
-                        <span></span><span></span><span></span>
-                    </span>
+                    ${loader()}
                     <span class="button__label">${this.#text}</span>
                 </span>
             </button>

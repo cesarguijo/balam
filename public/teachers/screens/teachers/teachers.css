@@ -1,0 +1,45 @@
+/* Phone: one screen at a time; the secondary one covers everything */
+@media (max-width: 1024px) {
+  .teacher_with-secondary .teacher__primary,
+  .teacher_with-secondary .nav-bar {
+    display: none;
+  }
+}
+
+/* Desktop: main screen on the left, secondary on the right */
+@media (min-width: 1025px) {
+  .teacher {
+    display: grid;
+    grid-template-columns: auto var(--size-primary-pane-width) 1fr;
+    height: 100dvh;
+  }
+
+  .teacher__primary {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .teacher__content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .teacher__secondary {
+    background-color: var(--surface-secondary);
+  }
+
+  /* Desktop: the nav bar becomes a rail on the left, like WhatsApp Web */
+  .teacher .nav-bar {
+    position: static;
+    height: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--space-16);
+    padding: var(--space-16) var(--space-8);
+    border-top: none;
+    border-right: 1px solid var(--border-subtle);
+    border-radius: 0;
+  }
+}

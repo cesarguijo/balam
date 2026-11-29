@@ -1,0 +1,99 @@
+balam-message-composer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--surface-secondary);
+  width: 100%;
+}
+
+.message-composer__status {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-text-icon);
+}
+
+.message-composer__status[hidden] {
+  display: none;
+}
+
+.message-composer__send .loader {
+  display: none;
+}
+
+balam-message-composer[status='sending'] .message-composer__send .loader {
+  display: flex;
+}
+
+balam-message-composer[status='sending'] {
+  color: var(--text-secondary);
+}
+
+balam-message-composer[status='offline'] .message-composer__status {
+  color: var(--feedback-to-correct);
+  background-color: var(--alert-error-background);
+}
+
+balam-message-composer[status='offline'] .message-composer__status .icon {
+  color: inherit;
+}
+
+balam-message-composer[status='sending'] .message-composer__send .icon {
+  display: none;
+}
+
+.message-composer__input-box {
+  flex: 1;
+  min-width: 0;
+  background-color: var(--surface-raised);
+  border-radius: var(--field-radius);
+  padding: var(--space-8) var(--space-16);
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control);
+  border: 2px solid transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.message-composer__input-box:focus-within {
+  border-color: var(--focus-ring);
+}
+
+.message-composer__input {
+  field-sizing: content;
+  max-height: 40dvh;
+  resize: none;
+  width: 100%;
+  border: none;
+  outline: none;
+}
+
+.message-composer__send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: var(--size-control);
+  width: var(--size-control);
+  align-self: flex-end;
+  border-radius: var(--radius-full);
+  background-color: var(--action-send-background);
+  color: var(--action-send-icon);
+  border: none;
+}
+
+.message-composer__send:disabled {
+  color: var(--action-disabled-text);
+  background: var(--action-disabled-background);
+}
+
+.message-composer__send .icon {
+  color: inherit;
+}
+
+.message-composer__send:disabled .icon {
+  color: inherit;
+}

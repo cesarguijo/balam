@@ -3,12 +3,13 @@
  * the teachers' app passes to the shared router (`startRouter`).
  */
 
-import { showAtendance } from '../screens/attendance/atendance.js';
+import { showAttendance } from '../screens/attendance/attendance.js';
 import { showFinals } from '../screens/finals/finals.js';
 import { showGrades } from '../screens/grades/grades.js';
 import { showLogin } from '../screens/login/login.js';
 import { showGroups } from '../screens/groups/groups.js';
-import { showTeacher } from '../screens/teachers/teacher.js';
+import { showTeacher } from '../screens/teachers/teachers.js';
+import { showGroupMessage } from '../screens/group-messages/group-messages.js';
 
 /** @typedef {import('../../js/router.js').Screen} Screen */
 
@@ -19,10 +20,16 @@ import { showTeacher } from '../screens/teachers/teacher.js';
  */
 export const routes = {
   '#/login': showLogin,
-  '#/grades': (app) => showTeacher(app, showGrades),
-  '#/groups': (app) => showTeacher(app, showGroups),
-  '#/finals': (app) => showTeacher(app, showFinals),
-  '#/attendance': (app) => showTeacher(app, showAtendance),
+  '#/grades': (app) => showTeacher(app, { primary: showGrades }),
+  '#/groups': (app) => showTeacher(app, { primary: showGroups }),
+  '#/finals': (app) => showTeacher(app, { primary: showFinals }),
+  '#/attendance': (app) => showTeacher(app, { primary: showAttendance }),
+  '#/group-messages': (app, params) =>
+    showTeacher(app, {
+      primary: showGroups,
+      secondary: (box) => showGroupMessage(box, params),
+      section: '#/groups',
+    }),
 };
 
 /**

@@ -4,7 +4,7 @@
  */
 
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
-import { avatar } from '../../../components/avatar/avatar.js';
+import { avatar, getInitial } from '../../../components/avatar/avatar.js';
 import { BalamButton } from '../../../components/button/button.js';
 import { card } from '../../../components/card/card.js';
 import { list } from '../../../components/list/list.js';
@@ -32,7 +32,7 @@ export async function showAccount(app) {
   const children = /** @type {import('../family/tabs.js').Child[]} */ (
     session?.children ?? []
   );
-  const userAvatar = avatar(session?.username);
+  const userAvatar = avatar({ text: getInitial(session?.username) });
 
   /** @type {import('../../../components/list/list.js').ListItemOptions} */
   const userItemOption = {
@@ -46,7 +46,7 @@ export async function showAccount(app) {
   /** @type {import('../../../components/list/list.js').ListItemOptions[]} */
   const familyItemOption = children.map((child, index) => {
     return {
-      leading: avatar(child.name, index + 1),
+      leading: avatar({ text: getInitial(child.name), order: index + 1 }),
       content: `${child.name}`,
       trailing: `${child.groupId}`,
     };

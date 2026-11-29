@@ -5,5 +5,7 @@ coverage/
 docs/todos.md
 docs/diseno
 CLAUDE.md
+docs/investigacion.md
 # Firebase Admin private key: full access to the project
 scripts/service-account.json
+tools/responsively/

@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import {
   fromArrayJsonToNotice,
   getCutoffDate,
+  isEdited,
+  isForAll,
+  MAX_NOTICE_LENGTH,
+  noticeTextError,
   splitNotice,
+  targetGroups,
   toNotice,
 } from '../public/js/notice.js';
 
@@ -106,8 +111,8 @@ describe('toNotice', () => {
   const validData = {
     text: 'Classes suspended.\nThere are no classes tomorrow.',
     createdAt: new Date(2026, 10, 10, 10, 0, 0, 0),
-    updatedAt: null,
-    groupId: 'id-group',
+    updatedAt: new Date(2026, 10, 10, 10, 0, 0, 0),
+    groupIds: ['id-group'],
     authorUid: 'id-author',
   };
   test('A valid notice', () => {
@@ -116,7 +121,8 @@ describe('toNotice', () => {
       id: 'an-id',
       text: 'Classes suspended.\nThere are no classes tomorrow.',
       createdAt: new Date(2026, 10, 10, 10, 0, 0, 0),
-      updatedAt: null,
+      updatedAt: new Date(2026, 10, 10, 10, 0, 0, 0),
+      groupIds: ['id-group'],
     };
     assert.deepEqual(result, expected);
   });
@@ -192,12 +198,14 @@ describe('fromArrayJsonToNotice', () => {
         text: 'This is a message',
         createdAt: new Date(2026, 10, 10, 10, 0, 0, 0),
         updatedAt: new Date(2026, 10, 11, 10, 0, 0, 0),
+        groupIds: ['id-group'],
       },
       {
         id: 'second-id-notice',
         text: 'This is another message',
         createdAt: new Date(2026, 10, 12, 10, 0, 0, 0),
-        updatedAt: null,
+        updatedAt: new Date(2026, 10, 12, 10, 0, 0, 0),
+        groupIds: ['id-group'],
       },
     ];
 
@@ -226,6 +234,90 @@ describe('fromArrayJsonToNotice', () => {
     assert.throws(() => fromArrayJsonToNotice('[{"text": 42}]'), {
       name: 'TypeError',
       message: 'The notice has no id',
+    });
+  });
+});
+
+describe('noticeTextError', () => {
+  test('Empty text', () => {
+    assert.equal(noticeTextError(''), 'empty');
+  });
+
+  test('Only spaces and line breaks', () => {
+    assert.equal(noticeTextError('  \n \n  '), 'empty');
+  });
+
+  test('Normal notice', () => {
+    assert.equal(noticeTextError('No classes\nSee you on Monday'), null);
+  });
+
+  test('Exactly the maximum length', () => {
+    assert.equal(noticeTextError('a'.repeat(MAX_NOTICE_LENGTH)), null);
+  });
+
+  test('One character over the maximum', () => {
+    assert.equal(
+      noticeTextError('a'.repeat(MAX_NOTICE_LENGTH + 1)),
+      'too-long',
+    );
+  });
+
+  test('Outer spaces do not count toward the length', () => {
+    const text = `  ${'a'.repeat(MAX_NOTICE_LENGTH)}  `;
+    assert.equal(noticeTextError(text), null);
+  });
+});
+
+describe('targetGroups', () => {
+  test('"all" gives every group of the teacher', () => {
+    assert.deepEqual(targetGroups('all', ['7-1', '8-2']), ['7-1', '8-2']);
+  });
+
+  test('one group gives a list with only that group', () => {
+    assert.deepEqual(targetGroups('7-1', ['7-1', '8-2']), ['7-1']);
+  });
+});
+
+describe('isForAll', () => {
+  test('"all" is for every group', () => {
+    assert.equal(isForAll('all'), true);
+  });
+
+  test('one group is not for every group', () => {
+    assert.equal(isForAll('7-1'), false);
+  });
+});
+
+describe('isEdited', () => {
+  const firstDate = new Date(2026, 11, 5, 10, 5, 2);
+  const secondDate = new Date(2026, 11, 5, 10, 5, 3);
+  const cases = [
+    {
+      testName: 'Return false if the dates are equal',
+      input: /** @type {import('../public/js/notice.js').Notice} */ ({
+        id: '',
+        text: 'string',
+        createdAt: firstDate,
+        updatedAt: firstDate,
+        groupIds: [],
+      }),
+      expectedOutput: false,
+    },
+    {
+      testName: 'Return true if updatedAt is later than createdAt',
+      input: /** @type {import('../public/js/notice.js').Notice} */ ({
+        id: '',
+        text: 'string',
+        createdAt: firstDate,
+        updatedAt: secondDate,
+        groupIds: [],
+      }),
+      expectedOutput: true,
+    },
+  ];
+  cases.forEach((value) => {
+    test(value.testName, () => {
+      assert.equal(isEdited(value.input), value.expectedOutput);
     });
   });
 });

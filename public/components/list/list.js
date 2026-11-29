@@ -18,6 +18,7 @@
  * screen's JS, such as `data-account-refresh`.
  * @property {string} [link] Address the row opens, only with `tag: 'a'`.
  * It opens in a new window so the installed app stays open.
+ * @property {() => void} [actionClick]
  */
 
 /**
@@ -33,9 +34,14 @@ function listItem({
   selector = '',
   link = '',
 }) {
+  const isExternal = link.startsWith('http');
+  const linkAttrs =
+    tag === 'a'
+      ? `href="${link}" ${isExternal ? 'target="_blank" rel="noopener"' : ''}`
+      : '';
   const item = /* HTML */ `
     <li>
-        <${tag} ${tag === 'a' ? `href="${link}" target="_blank" rel="noopener"` : ''} ${selector} class="list-item ${tag === 'button' || tag === 'label' || tag === 'a' ? 'ripple' : ''} ">
+        <${tag} ${linkAttrs} ${selector} class="list-item ${tag === 'button' || tag === 'label' || tag === 'a' ? 'ripple' : ''} ">
           <span class="list-item__leading">${leading}</span>
           <span class="list-item__content">${content}</span>
           ${trailing ? '<span class="list-item__trailing">' + trailing + '</span>' : ``}

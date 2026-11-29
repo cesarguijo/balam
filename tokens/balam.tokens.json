@@ -99,6 +99,14 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "100": {
+      "$type": "color",
+      "$value": "#efe8d4",
+      "$description": "Dark cream · background of the secondary pane",
+      "$extensions": {
+        "mode": {}
+      }
     }
   },
   "maya": {
@@ -315,6 +323,24 @@
       }
     }
   },
+  "green": {
+    "50": {
+      "$type": "color",
+      "$value": "#e3f0e9",
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "600": {
+      "$type": "color",
+      "$value": "#2a7556",
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
   "text": {
     "primary": {
       "$type": "color",
@@ -358,10 +384,18 @@
     }
   },
   "surface": {
-    "background": {
+    "primary": {
       "$type": "color",
       "$value": "{cream.50}",
-      "$description": "Main screen background",
+      "$description": "Primary pane background: lists and single-pane screens",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "{cream.100}",
+      "$description": "Secondary pane background, such as the notices of a group. Makes white cards stand out",
       "$extensions": {
         "mode": {}
       }
@@ -535,6 +569,24 @@
           }
         }
       }
+    },
+    "send": {
+      "background": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Send button background",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "icon": {
+        "$type": "color",
+        "$value": "{cream.50}",
+        "$description": "Send button icon. Contrast 10.1:1",
+        "$extensions": {
+          "mode": {}
+        }
+      }
     }
   },
   "focus": {
@@ -558,8 +610,8 @@
     },
     "on-selection": {
       "$type": "color",
-      "$value": "{cream.50}",
-      "$description": "Icon on a selected item, such as the active nav item. Contrast 10.2:1 on blue",
+      "$value": "{blue.800}",
+      "$description": "Icon on a selected item, such as the active nav item. Contrast 6.9:1 on selection",
       "$extensions": {
         "mode": {}
       }
@@ -576,6 +628,14 @@
       "$type": "color",
       "$value": "{blue.800}",
       "$description": "Icons next to text in rows and menus. Contrast 10.2:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "{pink.600}",
+      "$description": "Icon of a destructive action, such as Delete. Contrast 5.8:1 on white",
       "$extensions": {
         "mode": {}
       }
@@ -679,6 +739,19 @@
         "mode": {}
       }
     },
+    "reading": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 600,
+          "unit": "px"
+        },
+        "$description": "Maximum width of text to read, such as notice cards. About 65 characters",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
     "avatar": {
       "small": {
         "$type": "dimension",
@@ -697,7 +770,20 @@
           "value": 46,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Diameter of the group avatar in lists",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "primary-pane": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 320,
+          "unit": "px"
+        },
+        "$description": "Width of the primary pane on desktop: the list beside the secondary pane",
         "$extensions": {
           "mode": {}
         }
@@ -708,7 +794,15 @@
     "to-correct": {
       "$type": "color",
       "$value": "{pink.600}",
-      "$description": "Error border, icon and message. Never red. Contrast 5.2:1",
+      "$description": "Error border, icon and message. Never red. Contrast 5.8:1 on white",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "correct": {
+      "$type": "color",
+      "$value": "{green.600}",
+      "$description": "Correct answer border, icon and message. Contrast 5.6:1 on white",
       "$extensions": {
         "mode": {}
       }
@@ -720,6 +814,16 @@
         "$type": "color",
         "$value": "{pink.50}",
         "$description": "Server error message background",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "success": {
+      "background": {
+        "$type": "color",
+        "$value": "{green.50}",
+        "$description": "Success message background",
         "$extensions": {
           "mode": {}
         }
@@ -895,8 +999,8 @@
   "selection": {
     "indicator": {
       "$type": "color",
-      "$value": "{blue.800}",
-      "$description": "Selected chip and active nav item. Contrast 10.2:1 on cream",
+      "$value": "{blue.200}",
+      "$description": "Selected chip, selected row and active nav item",
       "$extensions": {
         "mode": {}
       }
@@ -924,8 +1028,8 @@
     "all": {
       "background": {
         "$type": "color",
-        "$value": "{blue.800}",
-        "$description": "",
+        "$value": "{maya.500}",
+        "$description": "Avatar of \"All my groups\"",
         "$extensions": {
           "mode": {}
         }
@@ -933,191 +1037,9 @@
       "text": {
         "$type": "color",
         "$value": "{white}",
-        "$description": "",
+        "$description": "Icon of \"All my groups\". Contrast 11.3:1",
         "$extensions": {
           "mode": {}
-        }
-      }
-    },
-    "variant": {
-      "1": {
-        "background": {
-          "$type": "color",
-          "$value": "{blue.100}",
-          "$description": "Avatar of the 1st child, by family order",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{blue.800}",
-          "$description": "Letter of the 1st child avatar. Contrast 8.6:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "2": {
-        "background": {
-          "$type": "color",
-          "$value": "{maya.100}",
-          "$description": "Avatar of the 2nd child, by family order",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{maya.700}",
-          "$description": "Letter of the 2nd child avatar. Contrast 7.0:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "3": {
-        "background": {
-          "$type": "color",
-          "$value": "{sand.200}",
-          "$description": "Avatar of the 3rd child, by family order",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{brown.700}",
-          "$description": "Letter of the 3rd child avatar. Contrast 4.7:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "4": {
-        "background": {
-          "$type": "color",
-          "$value": "{amber.100}",
-          "$description": "Avatar of the 4th child; a 5th starts over at 1",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{amber.800}",
-          "$description": "Letter of the 4th child avatar. Contrast 4.6:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "5": {
-        "background": {
-          "$type": "color",
-          "$value": "{pink.50}",
-          "$description": "Avatar of the 4th child; a 5th starts over at 1",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{pink.800}",
-          "$description": "Letter of the 4th child avatar. Contrast 4.6:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "6": {
-        "background": {
-          "$type": "color",
-          "$value": "{blue.200}",
-          "$description": "Avatar of the 4th child; a 5th starts over at 1",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{blue.800}",
-          "$description": "Letter of the 4th child avatar. Contrast 4.6:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "7": {
-        "background": {
-          "$type": "color",
-          "$value": "{maya.200}",
-          "$description": "Avatar of the 4th child; a 5th starts over at 1",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{maya.700}",
-          "$description": "Letter of the 4th child avatar. Contrast 4.6:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "8": {
-        "background": {
-          "$type": "color",
-          "$value": "{brown.100}",
-          "$description": "Avatar of the 4th child; a 5th starts over at 1",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{brown.700}",
-          "$description": "Letter of the 4th child avatar. Contrast 4.6:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "9": {
-        "background": {
-          "$type": "color",
-          "$value": "{sand.100}",
-          "$description": "Avatar of the 4th child; a 5th starts over at 1",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{brown.800}",
-          "$description": "Letter of the 4th child avatar. Contrast 4.6:1",
-          "$extensions": {
-            "mode": {}
-          }
-        }
-      },
-      "10": {
-        "background": {
-          "$type": "color",
-          "$value": "{pink.200}",
-          "$description": "Avatar of the 4th child; a 5th starts over at 1",
-          "$extensions": {
-            "mode": {}
-          }
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{pink.900}",
-          "$description": "Letter of the 4th child avatar. Contrast 4.6:1",
-          "$extensions": {
-            "mode": {}
-          }
         }
       }
     },
@@ -1136,6 +1058,188 @@
         "$description": "Letter of the parent avatar. Contrast 4.6:1 on amber",
         "$extensions": {
           "mode": {}
+        }
+      }
+    },
+    "variant": {
+      "1": {
+        "background": {
+          "$type": "color",
+          "$value": "{blue.100}",
+          "$description": "Avatar color 1 of 10; the 11th starts over at 1",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{blue.800}",
+          "$description": "Letter of avatar 1. Contrast 8.6:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "2": {
+        "background": {
+          "$type": "color",
+          "$value": "{maya.100}",
+          "$description": "Avatar color 2 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{maya.700}",
+          "$description": "Letter of avatar 2. Contrast 7.0:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "3": {
+        "background": {
+          "$type": "color",
+          "$value": "{sand.200}",
+          "$description": "Avatar color 3 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{brown.700}",
+          "$description": "Letter of avatar 3. Contrast 4.7:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "4": {
+        "background": {
+          "$type": "color",
+          "$value": "{amber.100}",
+          "$description": "Avatar color 4 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{amber.800}",
+          "$description": "Letter of avatar 4. Contrast 4.7:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "5": {
+        "background": {
+          "$type": "color",
+          "$value": "{pink.50}",
+          "$description": "Avatar color 5 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{pink.800}",
+          "$description": "Letter of avatar 5. Contrast 7.4:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "6": {
+        "background": {
+          "$type": "color",
+          "$value": "{blue.200}",
+          "$description": "Avatar color 6 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{blue.800}",
+          "$description": "Letter of avatar 6. Contrast 6.9:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "7": {
+        "background": {
+          "$type": "color",
+          "$value": "{maya.200}",
+          "$description": "Avatar color 7 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{maya.700}",
+          "$description": "Letter of avatar 7. Contrast 5.6:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "8": {
+        "background": {
+          "$type": "color",
+          "$value": "{brown.100}",
+          "$description": "Avatar color 8 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{brown.700}",
+          "$description": "Letter of avatar 8. Contrast 5.8:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "9": {
+        "background": {
+          "$type": "color",
+          "$value": "{sand.100}",
+          "$description": "Avatar color 9 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{brown.800}",
+          "$description": "Letter of avatar 9. Contrast 8.4:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "10": {
+        "background": {
+          "$type": "color",
+          "$value": "{pink.200}",
+          "$description": "Avatar color 10 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{pink.900}",
+          "$description": "Letter of avatar 10. Contrast 5.2:1",
+          "$extensions": {
+            "mode": {}
+          }
         }
       }
     }
@@ -1180,6 +1284,16 @@
         "alpha": 0.35
       },
       "$description": "Plants in illustrations, at 35% opacity",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "scrollbar": {
+    "thumb": {
+      "$type": "color",
+      "$value": "{gray.300}",
+      "$description": "Scrollbar handle",
       "$extensions": {
         "mode": {}
       }
@@ -1438,7 +1552,7 @@
             "mode": {}
           }
         },
-        "disable": {
+        "disabled": {
           "$type": "color",
           "$value": "{action.disabled.background}",
           "$description": "",
@@ -1589,7 +1703,7 @@
         "Components",
         "Measures"
       ],
-      "createdAt": "2026-11-23T15:24:38.667Z"
+      "createdAt": "2026-11-29T04:06:25.892Z"
     }
   }
 }

@@ -8,6 +8,8 @@
  * An app screen: receives the container and draws its content inside.
  * @callback Screen
  * @param {HTMLElement} app - Container where the screen is drawn.
+ * @param {URLSearchParams} [params] - Values after `?` in the route, such
+ * as `group` in `#/group-messages?group=7-1`.
  * @returns {void}
  */
 
@@ -19,8 +21,9 @@
  */
 
 /**
- * Shows the screen that matches the current route; if the route does not
- * exist, asks `pickDefault` for the default one.
+ * Shows the screen that matches the current route and passes it the values
+ * after `?`; if the route does not exist, asks `pickDefault` for the default
+ * one.
  * @param {Record<string, Screen>} routes - The app's route table.
  * @param {PickDefault} pickDefault - The app's rule for the default route.
  * @throws {Error} If the #app container does not exist in index.html.
@@ -31,16 +34,16 @@ async function navigate(routes, pickDefault) {
     throw new Error('#app container not found in index.html');
   }
 
-  const screen = routes[location.hash];
+  const [path, query = ''] = location.hash.split('?');
+  const screen = routes[path];
 
   // TODO: when the route changes inside the same layout (family or
   // teacher), redraw only its <main> instead of the whole screen. Do it
   // once there is a real symptom (flicker, lost scroll, a cut animation);
   // the nav bar would then need to update its active item on hashchange.
-  const needsDefault = !screen;
 
-  if (!needsDefault) {
-    screen(app);
+  if (screen) {
+    screen(app, new URLSearchParams(query));
     return;
   }
 

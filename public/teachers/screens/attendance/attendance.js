@@ -8,6 +8,6 @@
  * Draws the grades section inside the teacher layout.
  * @param {HTMLElement} container - The layout's `<main>`, where the section is drawn.
  */
-export function showAtendance(container) {
+export function showAttendance(container) {
   container.innerHTML = /* HTML */ ` <h2>Testing show attendance</h2> `;
 }

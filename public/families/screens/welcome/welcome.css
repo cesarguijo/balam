@@ -18,7 +18,7 @@
   /* Shadow in the same brown, lightened with the background, so it looks soft. */
   filter: drop-shadow(
     0 1px 1.5px
-      color-mix(in srgb, var(--icon-secondary) 65%, var(--surface-background))
+      color-mix(in srgb, var(--icon-secondary) 65%, var(--surface-primary))
   );
 }
 

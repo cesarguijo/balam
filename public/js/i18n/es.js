@@ -129,6 +129,43 @@ export const messages = {
 
   // Back arrow on the screens outside the app (logins)
   'outside.back': 'Volver',
+  'teachers.groups.all-groups': 'Todos mis grupos',
+  'teachers.groups.no-messages-yet': 'Aun no hay mensajes',
+  'teachers.groups.no-groups-yet':
+    'No estas agregado a ningún grupo. Contacta al administrador',
+  'page-title.back': 'Volver atrás',
+
+  'notice.edited': 'Editado',
+
+  today: 'hoy',
+  yesterday: 'ayer',
+  'action-sheet.cancel': 'Cancelar',
+  'notice.edit.title': 'Editar',
+  'notice.edit.description': 'Modificar el contenido del aviso',
+  'notice.delete.description': 'Quitar este aviso',
+  'notice.delete.title': 'Eliminar',
+  'composer.placeholder': 'Titulo en la primera linea',
+  'composer.send': 'Enviar aviso',
+  'composer.sending': 'Enviando el aviso…',
+  'composer.offline': 'No se envió. Revise su internet.',
+  'notice.delete.confirm-title': '¿Eliminar este aviso?',
+  'notice.delete.confirm': 'Sí, eliminar',
+  'notice.delete.confirm-description': 'Las familias ya no lo verán',
+  'notice.delete.cancel': 'Cancelar',
+  'notice.delete.cancel-description': 'Mantener este aviso',
+  'notice.delete.error-title': 'No se pudo eliminar',
+  'notice.delete.error-offline': 'Sin conexión a internet',
+  'notice.delete.error-unknown': 'Intente de nuevo en un momento',
+  'notice.delete.error-ok': 'Entendido',
+  'notice.edit.cancel': 'Cancelar edición',
+  'composer.save': 'Guardar cambios',
+  'notice.copy.title': 'Copiar',
+  'notice.copy.description': 'Agrega al portapapeles',
+
+  'teachers.navbar.grades': 'Notas',
+  'teachers.navbar.attendance': 'Asistencia',
+  'teachers.navbar.notices': 'Avisos',
+  'teachers.navbar.finals': 'Finales',
 };
 
 /**

@@ -13,7 +13,7 @@
 }
 
 .switch:disabled {
-  background-color: var(--control-switch-track-disable);
+  background-color: var(--control-switch-track-disabled);
 }
 
 .switch::before {

@@ -23,7 +23,8 @@ export const NOTICES_KEY = 'notices';
  * @property {string} id - Identifies the notice; used to edit or delete it.
  * @property {string} text - Full text; the first line is the title (see `splitNotice`).
  * @property {Date} createdAt - When it was published; sorts the list and decides whether it is recent.
- * @property {Date | null} updatedAt - When it was last edited, or `null` if never; the card shows "Editado".
+ * @property {Date} updatedAt - When it was last edited, or `null` if never; the card shows "Editado".
+ * @property {string[]} groupIds
  */
 
 /**
@@ -75,50 +76,54 @@ export class NoticeError extends Error {
  * Only the `offline` error uses the copy: any other error (e.g.
  * `not-allowed`, the family left the group) is thrown, so old notices are
  * never shown to someone who should no longer see them.
- * @param {string} groupId - The family's group.
+ * @param {string[]} groupIds - The family's group.
  * @returns {Promise<RecentNotices>} The notices, fresh from the server or from the copy.
  * @throws {NoticeError} If the server refuses it, or there is no internet and no copy.
  */
-export async function getRecentNotices(groupId) {
+export async function getRecentNotices(groupIds) {
   const cutoff = getCutoffDate(new Date());
+  const saved = readSavedNotices();
+  const since = newestUpdate(saved ?? [], cutoff);
+
   return adapter
-    .getNoticesSince(groupId, cutoff)
-    .then((notices) => {
+    .getNoticesUpdatedSince(groupIds, since)
+    .then((changed) => {
+      const notices = mergeNotices(saved ?? [], changed, cutoff);
       localStorage.setItem(NOTICES_KEY, JSON.stringify(notices));
       return { notices, offline: false };
     })
     .catch((noticeError) => {
-      if (noticeError.type === 'offline') {
-        const noticesString = localStorage.getItem(NOTICES_KEY);
-
-        if (noticesString === null) throw noticeError;
-
-        try {
-          const notices = fromArrayJsonToNotice(noticesString);
-          const filteredNotices = notices.filter(
-            (notice) => notice.createdAt >= cutoff,
-          );
-          return { notices: filteredNotices, offline: true };
-        } catch {
-          throw noticeError;
-        }
-      }
-      throw noticeError;
+      if (noticeError.type !== 'offline' || saved === null) throw noticeError;
+      return { notices: mergeNotices(saved, [], cutoff), offline: true };
     });
 }
 
-// TODO: decide whether the text is checked before sending (not empty, maximum
-// length), with a pure function in notice.js and its tests.
+/**
+ * Reads the copy of the notices saved on the phone.
+ * @returns {Notice[] | null} The notices, or `null` if there is no copy or it is damaged.
+ */
+function readSavedNotices() {
+  const noticesString = localStorage.getItem(NOTICES_KEY);
+  if (noticesString === null) return null;
+  try {
+    return fromArrayJsonToNotice(noticesString);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Publishes one notice for one or more groups. Creating it is what sends
  * the push notification to the families.
  * @param {string[]} groupIds - The groups the notice is for, e.g. `['7-1', '8-2']`.
  * @param {NoticeDraft} draft - Text typed by the teacher.
+ * @param {boolean} toAll - `true` if it goes to every group; the "Todos" screen reads it.
  * @returns {Promise<string>} The id of the new notice.
  * @throws {NoticeError} If there is no internet or the account is not the teacher's.
  */
-export async function publishNotice(groupIds, draft) {
-  return adapter.addNotice(groupIds, draft);
+export async function publishNotice(groupIds, draft, toAll) {
+  if (!navigator.onLine) throw new NoticeError('offline');
+  return adapter.addNotice(groupIds, draft, toAll);
 }
 
 /**
@@ -131,6 +136,8 @@ export async function publishNotice(groupIds, draft) {
  * @throws {NoticeError} If there is no internet, the notice no longer exists or the account is not the teacher's.
  */
 export async function editNotice(id, draft) {
+  if (!navigator.onLine) throw new NoticeError('offline');
+
   return adapter.updateNotice(id, draft);
 }
 
@@ -142,6 +149,7 @@ export async function editNotice(id, draft) {
  * @throws {NoticeError} If there is no internet or the account is not the teacher's.
  */
 export async function deleteNotice(id) {
+  if (!navigator.onLine) throw new NoticeError('offline');
   return adapter.removeNotice(id);
 }
 
@@ -152,4 +160,63 @@ export async function deleteNotice(id) {
  */
 export function clearNotices() {
   localStorage.removeItem(NOTICES_KEY);
+}
+
+/**
+ * Returns the notices sent to every group at once from the last
+ * `RECENT_DAYS` days, newest first. Used by the teacher's "Todos" screen.
+ * Unlike `getRecentNotices`, it keeps no copy on the phone yet, so without
+ * internet it throws.
+ * @param {string[]} groupIds - Every group of the teacher.
+ * @returns {Promise<RecentNotices>} The notices; `offline` is always `false`.
+ * @throws {NoticeError} If there is no internet or the server refuses it.
+ */
+export async function getRecentAllGroupsNotices(groupIds) {
+  const cutoff = getCutoffDate(new Date());
+  const notices = await adapter.getAllGroupsNoticesSince(groupIds, cutoff);
+  return { notices, offline: false };
+}
+
+/**
+ * Puts the changed notices into the saved copy: a changed notice replaces
+ * the saved one with the same id, new ones are added, old ones are dropped.
+ * Lets the phone download only what changed instead of every notice again.
+ * @param {Notice[]} saved - The copy already on the phone.
+ * @param {Notice[]} changed - Notices created or edited since the last download.
+ * @param {Date} cutoff - Oldest creation date to keep (see `getCutoffDate`).
+ * @returns {Notice[]} The merged notices, newest first.
+ */
+export function mergeNotices(saved, changed, cutoff) {
+  const byId = new Map(saved.map((notice) => [notice.id, notice]));
+  for (const notice of changed) byId.set(notice.id, notice);
+  return [...byId.values()]
+    .filter((notice) => notice.createdAt >= cutoff)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+/**
+ * Keeps only the notices for one group. Notices for every group of the
+ * family or teacher are downloaded in one query; each screen then shows
+ * just its group without spending more reads.
+ * @param {Notice[]} notices - Notices of every group.
+ * @param {string} groupId - The group to show, e.g. `'7-1'`.
+ * @returns {Notice[]} The notices whose `groupIds` include the group, in the same order.
+ */
+export function noticesForGroup(notices, groupId) {
+  return notices.filter((notice) => notice.groupIds.includes(groupId));
+}
+
+/**
+ * Returns the date to ask the server "what changed after this?": the newest
+ * `updatedAt` in the copy. Uses the server's dates, not the phone's clock,
+ * so a phone with the wrong time does not skip or repeat notices.
+ * @param {Notice[]} notices - The copy on the phone; empty the first time.
+ * @param {Date} cutoff - Returned when there is no copy, so the first
+ *   download brings every recent notice.
+ * @returns {Date} The newest `updatedAt`, or `cutoff` if there are no notices.
+ */
+export function newestUpdate(notices, cutoff) {
+  if (notices.length === 0) return cutoff;
+  const times = notices.map((notice) => notice.updatedAt.getTime());
+  return new Date(Math.max(...times));
 }

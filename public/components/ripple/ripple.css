@@ -1,25 +1,22 @@
 /*
- * Ripple component: a wave that grows from the center when an element is
- * pressed. It runs with a class set by JavaScript on pointerdown and not with
- * :active, because on phones the browser applies :active late (it waits to
- * see if the touch is a scroll), and the wave showed after the action.
+ * Ripple component: a circle that grows from the touch point when an element
+ * is pressed, stays while the finger is down and fades on release (like the
+ * Material ripple of Android apps such as WhatsApp). It runs with classes set
+ * by JavaScript on pointerdown and not with :active, because on phones the
+ * browser applies :active late (it waits to see if the touch is a scroll), and
+ * the wave showed after the action.
+ *
+ * JavaScript sets --ripple-x, --ripple-y (touch point) and --ripple-size
+ * (diameter that reaches the farthest corner).
  */
 
-/* Starts small and visible, and fades while it grows, like a drop in water */
-@keyframes ripple {
+@keyframes ripple-grow {
   from {
     transform: translate(-50%, -50%) scale(0);
-    opacity: 0.2;
   }
   to {
     transform: translate(-50%, -50%) scale(1);
-    opacity: 0;
   }
-}
-
-/* The animation runs whole each time the class is set, without waiting for release */
-.ripple_active::after {
-  animation: ripple 0.6s ease-out;
 }
 
 .ripple {
@@ -31,13 +28,33 @@
 .ripple::after {
   content: '';
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 200%;
-  height: 70px;
+  top: var(--ripple-y, 50%);
+  left: var(--ripple-x, 50%);
+  width: var(--ripple-size, 100%);
+  height: var(--ripple-size, 100%);
   background-color: currentColor;
-  border-radius: var(--radius-full);
-  /* Resting state: invisible and fully grown */
+  border-radius: 50%;
+  pointer-events: none;
+  /* Resting state: invisible */
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+}
+
+/* Pressed: grows fast and slows at the end, and stays visible while held */
+.ripple_active::after {
+  opacity: 0.12;
+  animation: ripple-grow 0.45s cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Released: keeps its full size and fades out */
+.ripple_fading::after {
   transform: translate(-50%, -50%) scale(1);
   opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple_active::after {
+    animation-duration: 0.01s;
+  }
 }
