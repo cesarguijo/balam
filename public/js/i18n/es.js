@@ -185,6 +185,11 @@ export const messages = {
   'composer.save': 'Guardar cambios',
   'notice.copy.title': 'Copiar',
   'notice.copy.description': 'Agrega al portapapeles',
+  'notice.share.title': 'Compartir',
+  'notice.share.description': 'Enviar también a otros grupos',
+  'notice.share.choose-title': '¿Con qué grupos?',
+  'notice.share.confirm': 'Compartir',
+  'notice.share.error-title': 'No se pudo compartir',
 
   'teachers.navbar.grades': 'Notas',
   'teachers.navbar.attendance': 'Asistencia',

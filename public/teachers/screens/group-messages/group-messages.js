@@ -4,7 +4,12 @@ import { teacherSession } from '../../js/teacher-session.js';
 import { groupAvatar, idToText } from '../groups/groups.js';
 import '../../../components/page-title/page-title.js';
 import { drawNoticeDays } from '../../../components/notice-day/notice-day.js';
-import { isForAll, splitNotice, targetGroups } from '../../../js/notice.js';
+import {
+  isForAll,
+  missingGroups,
+  splitNotice,
+  targetGroups,
+} from '../../../js/notice.js';
 import { t } from '../../../js/i18n/es.js';
 import '../../../components/message-composer/message-composer.js';
 import {
@@ -152,6 +157,17 @@ export async function showGroupMessage(app, params) {
           description: t('notice.copy.description'),
           action: () => navigator.clipboard.writeText(notice.text),
         },
+        // Only if some group of the teacher does not see it yet
+        ...(missingGroups(notice.groupIds, teacher.groupIds ?? []).length > 0
+          ? [
+              {
+                iconName: /** @type {const} */ ('share'),
+                text: t('notice.share.title'),
+                description: t('notice.share.description'),
+                action: () => chooseGroups(notice),
+              },
+            ]
+          : []),
         {
           iconName: 'edit',
           text: t('notice.edit.title'),
@@ -172,6 +188,55 @@ export async function showGroupMessage(app, params) {
     };
     sheet.open(actionSheetOption);
   });
+
+  /**
+   * Shows the teacher's groups that do not see the notice yet, to turn on
+   * the ones to share it with.
+   * @param {import('../../../js/notice.js').Notice} notice
+   */
+  function chooseGroups(notice) {
+    sheet.openChoices({
+      iconName: 'share',
+      title: t('notice.share.choose-title'),
+      subtitle: splitNotice(notice.text).title,
+      choices: missingGroups(notice.groupIds, teacher.groupIds ?? []).map(
+        (id) => ({ value: id, text: idToText(id) }),
+      ),
+      confirmText: t('notice.share.confirm'),
+      onConfirm: (groupIds) => share(notice, groupIds),
+    });
+  }
+
+  /**
+   * Publishes a copy of the notice for the chosen groups, with today's
+   * date: for those families it is new today (ADR 0017). Creating it sends
+   * the push, like any new notice. The copy only shows here in "Todos";
+   * a group screen only lists its own group.
+   * @param {import('../../../js/notice.js').Notice} notice - The notice to copy.
+   * @param {string[]} groupIds - The groups the copy is for.
+   */
+  async function share(notice, groupIds) {
+    let id;
+    try {
+      id = await publishNotice(groupIds, { text: notice.text }, false);
+    } catch (error) {
+      assertType(error, NoticeError);
+      showError(t('notice.share.error-title'), error.type);
+      return;
+    }
+    if (!isForAll(groupId)) return;
+    const now = new Date();
+    notices.push({
+      id,
+      text: notice.text,
+      createdAt: now,
+      updatedAt: now,
+      groupIds,
+      deleted: false,
+    });
+    noticeList.innerHTML = drawNoticeDays(notices);
+    noticeList.scrollTop = noticeList.scrollHeight;
+  }
 
   /**
    * Asks before deleting, because a deleted notice cannot be recovered.
@@ -209,7 +274,7 @@ export async function showGroupMessage(app, params) {
       await deleteNotice(notice.id);
     } catch (error) {
       assertType(error, NoticeError);
-      showDeleteError(error.type);
+      showError(t('notice.delete.error-title'), error.type);
       return;
     }
     const index = notices.indexOf(notice);
@@ -243,13 +308,14 @@ export async function showGroupMessage(app, params) {
   }
 
   /**
-   * Tells why the notice was not deleted.
+   * Tells why the notice was not deleted or shared.
+   * @param {string} title - What failed, already translated.
    * @param {import('../../../js/notices.js').NoticeErrorType} type
    */
-  function showDeleteError(type) {
+  function showError(title, type) {
     sheet.open({
       iconName: 'alert-circle',
-      title: t('notice.delete.error-title'),
+      title,
       subtitle:
         type === 'offline'
           ? t('notice.delete.error-offline')

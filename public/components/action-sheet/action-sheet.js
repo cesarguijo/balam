@@ -29,6 +29,24 @@ import { html } from '../../teachers/js/html.js';
  */
 
 /**
+ * One option the user can turn on or off, e.g. a group.
+ * @typedef {object} ActionSheetChoice
+ * @property {string} value - What `onConfirm` receives if it is on, e.g. `'8-2'`.
+ * @property {string} text - Visible text, already translated, e.g. "8° 2".
+ */
+
+/**
+ * What the sheet shows when it opens to choose several things.
+ * @typedef {object} ActionSheetChoices
+ * @property {import('../../js/icons.js').IconName} iconName - Icon of the header.
+ * @property {string} title - First line of the header.
+ * @property {string} [subtitle] - Second line, cut with "…" if long.
+ * @property {ActionSheetChoice[]} choices - The options, all off at the start.
+ * @property {string} confirmText - Text of the button that accepts the choice.
+ * @property {(values: string[]) => void} onConfirm - Receives the values turned on; not called if none.
+ */
+
+/**
  * `<balam-action-sheet>`: bottom sheet with a header and options. One sheet
  * per screen: each `open()` fills it with what was tapped. It closes on an
  * option, on Cancel, on the dark background, or with Esc or Android's back.
@@ -143,16 +161,7 @@ export class BalamActionSheet extends HTMLElement {
       .join('');
 
     this.#dialog.innerHTML = html`
-      <div class="action-sheet__handle">
-        <span></span>
-      </div>
-      <header class="action-sheet__header action-sheet__row">
-        <div class="action-sheet__thumbnail">${icon(iconName)}</div>
-        <div class="action-sheet__header-text">
-          <div class="action-sheet__title">${title}</div>
-          ${subtitle ? html`<p class="action-sheet__subtitle">${subtitle}</p>` : ''}
-        </div>
-      </header>
+      ${drawHeader(iconName, title, subtitle)}
       <div class="action-sheet__action-list">${itemsHTML}</div>
 
       <form method="dialog">
@@ -161,6 +170,85 @@ export class BalamActionSheet extends HTMLElement {
     `;
     this.#dialog.showModal();
   }
+
+  /**
+   * Fills the sheet with a header and a list of on/off options, and opens
+   * it. Nothing happens until the user taps the confirm button.
+   * @param {ActionSheetChoices} options - What to show.
+   */
+  openChoices({
+    iconName,
+    title,
+    subtitle = '',
+    choices,
+    confirmText,
+    onConfirm,
+  }) {
+    if (!this.#dialog) return;
+    this.#items = [];
+    const choicesHTML = choices
+      .map(
+        (choice) => html`<label class="action-sheet__row action-sheet__choice">
+          <span class="action-sheet__action-label">${choice.text}</span>
+          <input
+            class="switch"
+            role="switch"
+            type="checkbox"
+            value="${choice.value}"
+          />
+        </label>`,
+      )
+      .join('');
+
+    this.#dialog.innerHTML = html`
+      ${drawHeader(iconName, title, subtitle)}
+      <form method="dialog">
+        <div class="action-sheet__action-list">${choicesHTML}</div>
+        <div class="action-sheet__buttons">
+          <balam-button text="${confirmText}" data-confirm></balam-button>
+          <balam-button
+            text="${t('action-sheet.cancel')}"
+            variant="tertiary"
+          ></balam-button>
+        </div>
+      </form>
+    `;
+
+    // method="dialog" closes the sheet on any button; this only reads
+    // which one it was and which options were on
+    const form = requireElement(this.#dialog, 'form', HTMLFormElement);
+    form.addEventListener('submit', (event) => {
+      if (!(event.submitter instanceof Element)) return;
+      if (!event.submitter.closest('[data-confirm]')) return;
+      const values = [...form.querySelectorAll('input:checked')].map(
+        (input) => (input instanceof HTMLInputElement ? input.value : ''),
+      );
+      if (values.length > 0) onConfirm(values);
+    });
+    this.#dialog.showModal();
+  }
+}
+
+/**
+ * Draws the drag handle and the header, shared by both kinds of sheet.
+ * @param {import('../../js/icons.js').IconName} iconName - Icon of the header.
+ * @param {string} title - First line.
+ * @param {string} subtitle - Second line, or '' for none.
+ * @returns {string} HTML of the handle and the header.
+ */
+function drawHeader(iconName, title, subtitle) {
+  return html`
+    <div class="action-sheet__handle">
+      <span></span>
+    </div>
+    <header class="action-sheet__header action-sheet__row">
+      <div class="action-sheet__thumbnail">${icon(iconName)}</div>
+      <div class="action-sheet__header-text">
+        <div class="action-sheet__title">${title}</div>
+        ${subtitle ? html`<p class="action-sheet__subtitle">${subtitle}</p>` : ''}
+      </div>
+    </header>
+  `;
 }
 
 customElements.define('balam-action-sheet', BalamActionSheet);

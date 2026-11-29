@@ -234,6 +234,19 @@ export function isForAll(groupId) {
 }
 
 /**
+ * Picks the teacher's groups that do not see the notice yet: the ones it
+ * can still be shared with. Like the set difference B − A.
+ * @param {string[]} noticeGroupIds - The groups the notice is already for.
+ * @param {string[]} teacherGroupIds - Every group of the teacher.
+ * @returns {string[]} The groups missing from the notice, in the teacher's order.
+ * @example
+ * missingGroups(['7-1'], ['7-1', '8-2', '9-3']); // ['8-2', '9-3']
+ */
+export function missingGroups(noticeGroupIds, teacherGroupIds) {
+  return teacherGroupIds.filter((groupId) => !noticeGroupIds.includes(groupId));
+}
+
+/**
  * Tells whether the teacher changed the notice after publishing it. Both
  * dates get the same server time when the notice is created, so they only
  * differ after an edit.

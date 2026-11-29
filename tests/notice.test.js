@@ -6,6 +6,7 @@ import {
   isEdited,
   isForAll,
   MAX_NOTICE_LENGTH,
+  missingGroups,
   noticeTextError,
   splitNotice,
   targetGroups,
@@ -332,5 +333,18 @@ describe('isEdited', () => {
     test(value.testName, () => {
       assert.equal(isEdited(value.input), value.expectedOutput);
     });
+  });
+});
+
+describe('missingGroups', () => {
+  test('gives the teacher groups the notice does not have yet', () => {
+    assert.deepEqual(missingGroups(['7-1'], ['7-1', '8-2', '9-3']), [
+      '8-2',
+      '9-3',
+    ]);
+  });
+
+  test('gives an empty list when the notice is already in every group', () => {
+    assert.deepEqual(missingGroups(['7-1', '8-2'], ['7-1', '8-2']), []);
   });
 });

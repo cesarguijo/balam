@@ -129,3 +129,36 @@
 .action-sheet {
   transition: transform var(--duration-fast);
 }
+
+/* A row with a switch: the whole row is the label, so tapping the text
+   also turns it on */
+.action-sheet__choice {
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--space-24) * 2); /* 48 px touch target */
+  cursor: pointer;
+}
+
+.action-sheet__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12);
+}
+
+/* Desktop: a centered dialog instead of a full-width bottom sheet, so each
+   label stays close to its switch and the buttons keep a normal length.
+   The drag handle is hidden: there are no swipe gestures with a mouse. */
+@media (min-width: 1025px) {
+  .action-sheet {
+    inset: 0;
+    margin: auto;
+    max-width: calc(var(--space-16) * 30); /* 480 px */
+    height: fit-content; /* without it, inset: 0 stretches it to full height */
+    border-radius: var(--radius-12);
+  }
+
+  .action-sheet__handle {
+    display: none;
+  }
+}
