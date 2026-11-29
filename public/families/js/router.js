@@ -9,7 +9,7 @@ import { showWelcome } from '../screens/welcome/welcome.js';
 import { showLogin } from '../screens/login/login.js';
 import { showNotices } from '../screens/notices/notices.js';
 import { showFamily } from '../screens/family/family.js';
-import { showGrades } from '../screens/grades/grades.js';
+import { showProgress } from '../screens/progress/progress.js';
 import { showAttendance } from '../screens/attendance/attendance.js';
 import { showAccount } from '../screens/account/account.js';
 import { showInstall } from '../screens/install/install.js';
@@ -36,7 +36,7 @@ export const routes = {
   },
   '#/login': showLogin,
   '#/notices': (app) => showFamily(app, showNotices),
-  '#/grades': (app) => showFamily(app, showGrades),
+  '#/progress': (app) => showFamily(app, showProgress),
   '#/attendance': (app) => showFamily(app, showAttendance),
   '#/account': showAccount,
   '#/install': showInstall,

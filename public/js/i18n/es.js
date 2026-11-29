@@ -47,7 +47,7 @@ export const messages = {
   // Welcome screen. "Balam" is not here: a brand name is not translated.
 
   'welcome.tagline': 'La app de la clase del Prof. César',
-  'welcome.feature.notices': 'Avisos y notas en tu celular',
+  'welcome.feature.notices': 'Avisos y avance en tu celular',
   'welcome.feature.math': 'Matemáticas a tu ritmo',
   'welcome.feature.private': 'Privado, gratis y sin anuncios',
 
@@ -122,7 +122,7 @@ export const messages = {
   'family.installClose': 'Cerrar mensaje',
   'family.title': 'Balam',
   'family.navbar.notices': 'Avisos',
-  'family.navbar.grades': 'Notas',
+  'family.navbar.progress': 'Avance',
   'family.navbar.attendance': 'Asistencia',
 
   'notices.loading': 'Cargando avisos',
@@ -194,7 +194,7 @@ export const messages = {
   'notice.share.groups': 'grupos',
   'notice.share.error-title': 'No se pudo compartir',
 
-  'teachers.navbar.grades': 'Notas',
+  'teachers.navbar.progress': 'Avance',
   'teachers.navbar.attendance': 'Asistencia',
   'teachers.navbar.notices': 'Avisos',
   'teachers.navbar.finals': 'Finales',

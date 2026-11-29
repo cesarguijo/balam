@@ -63,7 +63,7 @@ export function showLogin(app) {
     teacherSession
       .logIn(username, password)
       .then(() => {
-        location.replace('#/grades');
+        location.replace('#/progress');
       })
       .catch((error) => {
         loginForm.showError(error.type);

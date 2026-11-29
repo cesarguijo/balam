@@ -1,6 +1,6 @@
 /**
  * @file Family layout: draws the frame shared by the family's sections
- * (notices, grades, attendance) and lets each section fill its middle.
+ * (notices, progress, attendance) and lets each section fill its middle.
  */
 
 import { icon } from '../../../js/icons.js';
@@ -41,7 +41,7 @@ function showInstallMessage(app) {
 /**
  * Draws the family layout (header, child tabs and nav) and asks the section
  * to draw itself in the middle. The layout does not know which section it
- * is: the router passes it, so notices, grades and attendance share the
+ * is: the router passes it, so notices, progress and attendance share the
  * same frame.
  * @param {HTMLElement} app - Container where the screen is drawn.
  * @param {(container: HTMLElement, family: Family, child: Child) => void} section - Function that draws the section of the selected child inside the layout's `<main>`, e.g. `showNotices`.
@@ -148,9 +148,9 @@ export async function showFamily(app, section) {
       label: t('family.navbar.notices'),
     },
     {
-      href: '#/grades',
+      href: '#/progress',
       icon: 'clipboard-check',
-      label: t('family.navbar.grades'),
+      label: t('family.navbar.progress'),
     },
     {
       href: '#/attendance',

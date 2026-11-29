@@ -5,7 +5,7 @@
 
 import { showAttendance } from '../screens/attendance/attendance.js';
 import { showFinals } from '../screens/finals/finals.js';
-import { showGrades } from '../screens/grades/grades.js';
+import { showProgress } from '../screens/progress/progress.js';
 import { showLogin } from '../screens/login/login.js';
 import { showGroups } from '../screens/groups/groups.js';
 import { showTeacher } from '../screens/teachers/teachers.js';
@@ -20,7 +20,7 @@ import { showGroupMessage } from '../screens/group-messages/group-messages.js';
  */
 export const routes = {
   '#/login': showLogin,
-  '#/grades': (app) => showTeacher(app, { primary: showGrades }),
+  '#/progress': (app) => showTeacher(app, { primary: showProgress }),
   '#/groups': (app) => showTeacher(app, { primary: showGroups }),
   '#/finals': (app) => showTeacher(app, { primary: showFinals }),
   '#/attendance': (app) => showTeacher(app, { primary: showAttendance }),

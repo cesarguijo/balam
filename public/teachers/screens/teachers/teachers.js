@@ -1,6 +1,6 @@
 /**
  * @file Teacher layout: draws the frame shared by the teacher's sections
- * (grades, attendance, messages, homeroom) and lets each section fill its
+ * (progress, attendance, messages, homeroom) and lets each section fill its
  * middle. For now it is a test version, to check that the login works.
  */
 
@@ -130,9 +130,9 @@ export async function showTeacher(app, { primary, secondary, section }) {
    */
   const navItems = [
     {
-      href: '#/grades',
+      href: '#/progress',
       icon: 'clipboard-check',
-      label: t('teachers.navbar.grades'),
+      label: t('teachers.navbar.progress'),
     },
     {
       href: '#/attendance',
