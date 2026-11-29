@@ -4,6 +4,7 @@
   gap: var(--space-8);
   align-items: center;
   max-width: 600px;
+  margin-inline: auto; /* center the 600px column inside the scroll box */
   padding-top: var(--space-12);
 }
 
