@@ -168,7 +168,6 @@ export const UNITS_7 = [
   {
     unit: 5,
     title: 'Ángulos',
-    classes: 8,
     startPage: 99,
     endPage: 118,
     exerciseClasses: 2,
