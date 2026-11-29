@@ -18,6 +18,7 @@ import {
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import {
+  connectAuthEmulator,
   getAuth,
   signInWithEmailAndPassword,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
@@ -35,6 +36,7 @@ import {
   addDoc,
   serverTimestamp,
   updateDoc,
+  connectFirestoreEmulator,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -76,6 +78,13 @@ export function connect(name) {
   const auth = getAuth(app);
   const db = getFirestore(app);
   connection = { app, auth, db };
+  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (isLocal) {
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', {
+      disableWarnings: true,
+    });
+    connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  }
   return connection;
 }
 

@@ -11,6 +11,8 @@
     "lint": "eslint public tests",
     "tokens": "style-dictionary build --config sd.config.mjs",
     "phone": "\"%LOCALAPPDATA%\\Android\\Sdk\\platform-tools\\adb.exe\" reverse tcp:5500 tcp:5500",
+    "emulators": "firebase emulators:start --only auth,firestore --import=./emulator-data --export-on-exit",
+    "seed": "node scripts/seed-emulator.js",
     "test:rules": "firebase emulators:exec --only firestore \"node --test \\\"tests/rules/*.test.js\\\"\""
   },
   "repository": {

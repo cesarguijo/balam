@@ -10,3 +10,4 @@ docs/investigacion.md
 # Firebase Admin private key: full access to the project
 scripts/service-account.json
 tools/responsively/
+emulator-data/
