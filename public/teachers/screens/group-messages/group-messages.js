@@ -3,8 +3,7 @@ import { html } from '../../js/html.js';
 import { teacherSession } from '../../js/teacher-session.js';
 import { groupAvatar, idToText } from '../groups/groups.js';
 import '../../../components/page-title/page-title.js';
-import { drawNoticeDay } from '../../../components/notice-day/notice-day.js';
-import { dayLabel } from '../../../js/dates.js';
+import { drawNoticeDays } from '../../../components/notice-day/notice-day.js';
 import { isForAll, splitNotice, targetGroups } from '../../../js/notice.js';
 import { t } from '../../../js/i18n/es.js';
 import '../../../components/message-composer/message-composer.js';
@@ -18,7 +17,7 @@ import {
   deleteNotice,
   editNotice,
   getRecentAllGroupsNotices,
-  getRecentNotices,
+  getRecentNoticesRetrying,
   NoticeError,
   noticesForGroup,
   publishNotice,
@@ -50,7 +49,10 @@ export async function showGroupMessage(app, params) {
 
   const { notices } = isForAll(groupId)
     ? await getRecentAllGroupsNotices(teacher.groupIds ?? [])
-    : await getRecentNotices(teacher.groupIds ?? []).then((result) => ({
+    : await getRecentNoticesRetrying(teacher.groupIds ?? [], async () => {
+        const fresh = await teacherSession.refresh();
+        return fresh.groupIds ?? [];
+      }).then((result) => ({
         notices: noticesForGroup(result.notices, groupId),
       }));
   notices.reverse();
@@ -59,7 +61,7 @@ export async function showGroupMessage(app, params) {
     <div class="group-messages">
       ${drawAppBar(start)}
       <div data-messages-notices class="group-messages__notices">
-        ${drawDays(notices)}
+        ${drawNoticeDays(notices)}
       </div>
       <balam-action-sheet data-action-sheet></balam-action-sheet>
       <balam-message-composer></balam-message-composer>
@@ -103,9 +105,10 @@ export async function showGroupMessage(app, params) {
       createdAt: now,
       updatedAt: now,
       groupIds: groupIds,
+      deleted: false,
     });
 
-    noticeList.innerHTML = drawDays(notices);
+    noticeList.innerHTML = drawNoticeDays(notices);
     noticeList.scrollTop = noticeList.scrollHeight;
     composer.removeAttribute('status');
     composer.clear();
@@ -211,7 +214,7 @@ export async function showGroupMessage(app, params) {
     }
     const index = notices.indexOf(notice);
     notices.splice(index, 1);
-    noticeList.innerHTML = drawDays(notices);
+    noticeList.innerHTML = drawNoticeDays(notices);
   }
 
   /**
@@ -233,7 +236,7 @@ export async function showGroupMessage(app, params) {
     notice.text = text;
     notice.updatedAt = new Date();
     editing = null;
-    noticeList.innerHTML = drawDays(notices);
+    noticeList.innerHTML = drawNoticeDays(notices);
     editComposer.removeAttribute('status');
     editComposer.clear();
     editor.close();
@@ -255,34 +258,4 @@ export async function showGroupMessage(app, params) {
       closeText: t('notice.delete.error-ok'),
     });
   }
-}
-
-/**
- * Puts the notices into one list per day, keeping their order.
- * @param {import('../../../js/notice.js').Notice[]} notices - The notices, oldest first.
- * @returns {Map<string, import('../../../js/notice.js').Notice[]>} One entry per day, in the order they appear.
- */
-function groupByDay(notices) {
-  const days = new Map();
-  notices.forEach((notice) => {
-    const day = notice.createdAt.toLocaleDateString();
-    if (!days.has(day)) days.set(day, []);
-    days.get(day).push(notice);
-  });
-  return days;
-}
-
-/**
- * Draws the notices grouped by day, each day with its label ("Hoy", "Ayer",
- * "3 nov"). Called when the screen opens and again after each new notice.
- * @param {import('../../../js/notice.js').Notice[]} notices - The group's notices, oldest first.
- * @returns {string} HTML of every day.
- */
-function drawDays(notices) {
-  return [...groupByDay(notices).values()]
-    .map((dayNotices) => {
-      const label = dayLabel(dayNotices[0].createdAt, new Date());
-      return drawNoticeDay(label, dayNotices);
-    })
-    .join('');
 }

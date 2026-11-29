@@ -28,6 +28,7 @@ const validNotices = [
     createdAt: SIX_DAYS_AGO,
     updatedAt: SIX_DAYS_AGO,
     groupIds: ['7-1'],
+    deleted: false,
   },
   {
     id: 'second-id-notice',
@@ -35,6 +36,7 @@ const validNotices = [
     createdAt: FOUR_DAYS_AGO,
     updatedAt: FOUR_DAYS_AGO,
     groupIds: ['7-1'],
+    deleted: false,
   },
 ];
 
@@ -57,6 +59,8 @@ const {
   mergeNotices,
   noticesForGroup,
   newestUpdate,
+  withoutDeleted,
+  getRecentNoticesRetrying,
 } = await import('../public/js/notices.js');
 
 // localStorage does not exist in Node, so the tests use a fake one. Its data
@@ -143,6 +147,7 @@ describe('getRecentNotices', () => {
       createdAt: new Date(),
       updatedAt: new Date(),
       groupIds: ['8-2'],
+      deleted: false,
     };
     getNoticesUpdatedSince.mock.mockImplementationOnce(() =>
       Promise.resolve([edited, added]),
@@ -178,6 +183,7 @@ describe('getRecentNotices', () => {
         createdAt: EIGHT_DAYS_AGO,
         updatedAt: EIGHT_DAYS_AGO,
         groupIds: ['7-1'],
+        deleted: false,
       },
     ];
 
@@ -232,6 +238,121 @@ describe('getRecentNotices', () => {
       type: 'not-allowed',
     });
   });
+
+  test('a notice deleted by the teacher leaves the list but stays in the copy', () => {
+    localStorage.setItem(NOTICES_KEY, JSON.stringify(validNotices));
+    const deleted = {
+      ...validNotices[1],
+      deleted: true,
+      updatedAt: new Date(),
+    };
+    getNoticesUpdatedSince.mock.mockImplementationOnce(() =>
+      Promise.resolve([deleted]),
+    );
+
+    return getRecentNotices(['7-1']).then((result) => {
+      assert.deepEqual(result, { notices: [validNotices[0]], offline: false });
+      const copy = JSON.parse(localStorage.getItem(NOTICES_KEY) ?? 'null');
+      assert.equal(copy.length, 2);
+    });
+  });
+
+  test('the next visit asks only for what changed after the deletion', () => {
+    const deleted = {
+      ...validNotices[1],
+      deleted: true,
+      updatedAt: new Date(),
+    };
+    localStorage.setItem(
+      NOTICES_KEY,
+      JSON.stringify([validNotices[0], deleted]),
+    );
+
+    return getRecentNotices(['7-1']).then(() => {
+      const since = getNoticesUpdatedSince.mock.calls[0].arguments[1];
+      assert.equal(since.getTime(), deleted.updatedAt.getTime());
+    });
+  });
+});
+
+describe('getRecentNoticesRetrying', () => {
+  beforeEach(() => {
+    storage.clear();
+    getNoticesUpdatedSince.mock.resetCalls();
+  });
+
+  test('if the groups are not allowed, asks for fresh groups and tries again', async () => {
+    getNoticesUpdatedSince.mock.mockImplementationOnce(() =>
+      Promise.reject(new NoticeError('not-allowed')),
+    );
+    const getFreshGroupIds = mock.fn(() => Promise.resolve(['7-1', '8-1']));
+
+    const result = await getRecentNoticesRetrying(
+      ['7-1', '9-1'],
+      getFreshGroupIds,
+    );
+
+    assert.equal(getFreshGroupIds.mock.callCount(), 1);
+    const [groupIds] = getNoticesUpdatedSince.mock.calls[1].arguments;
+    assert.deepEqual(groupIds, ['7-1', '8-1']);
+    assert.equal(result.offline, false);
+  });
+
+  test('when everything works, does not ask for fresh groups', async () => {
+    const getFreshGroupIds = mock.fn(() => Promise.resolve(['7-1']));
+    await getRecentNoticesRetrying(['7-1'], getFreshGroupIds);
+    assert.equal(getFreshGroupIds.mock.callCount(), 0);
+  });
+
+  test('without internet, does not ask for fresh groups', async () => {
+    getNoticesUpdatedSince.mock.mockImplementationOnce(() =>
+      Promise.reject(new NoticeError('offline')),
+    );
+    const getFreshGroupIds = mock.fn(() => Promise.resolve(['7-1']));
+    await assert.rejects(getRecentNoticesRetrying(['7-1'], getFreshGroupIds), {
+      type: 'offline',
+    });
+    assert.equal(getFreshGroupIds.mock.callCount(), 0);
+  });
+
+  test('tries only once: if it fails again, throws not-allowed', async () => {
+    getNoticesUpdatedSince.mock.mockImplementation(() =>
+      Promise.reject(new NoticeError('not-allowed')),
+    );
+    const getFreshGroupIds = mock.fn(() => Promise.resolve(['9-1']));
+    try {
+      await assert.rejects(
+        getRecentNoticesRetrying(['9-1'], getFreshGroupIds),
+        { type: 'not-allowed' },
+      );
+      assert.equal(getNoticesUpdatedSince.mock.callCount(), 2);
+    } finally {
+      getNoticesUpdatedSince.mock.restore();
+    }
+  });
+
+  test('if the fresh groups cannot be read, throws the first error', async () => {
+    getNoticesUpdatedSince.mock.mockImplementationOnce(() =>
+      Promise.reject(new NoticeError('not-allowed')),
+    );
+    const getFreshGroupIds = () => Promise.reject(new Error('no internet'));
+    await assert.rejects(getRecentNoticesRetrying(['9-1'], getFreshGroupIds), {
+      name: 'NoticeError',
+      type: 'not-allowed',
+    });
+  });
+});
+
+describe('withoutDeleted', () => {
+  test('leaves out the deleted notices and keeps the order', () => {
+    const deleted = { ...validNotices[0], deleted: true };
+    const result = withoutDeleted([validNotices[1], deleted, validNotices[0]]);
+    assert.deepEqual(result, [validNotices[1], validNotices[0]]);
+  });
+
+  test('an empty list stays empty', () => {
+    assert.deepEqual(withoutDeleted([]), []);
+  });
 });
 
 describe('clearNotices', () => {
@@ -253,6 +374,7 @@ describe('mergeNotices', () => {
         createdAt: FOUR_DAYS_AGO,
         updatedAt: FOUR_DAYS_AGO,
         groupIds: ['7-1'],
+        deleted: false,
       },
     ];
     const edited = { ...saved[0], text: 'New', updatedAt: new Date() };
@@ -268,6 +390,7 @@ describe('mergeNotices', () => {
         createdAt: FOUR_DAYS_AGO,
         updatedAt: FOUR_DAYS_AGO,
         groupIds: ['7-1'],
+        deleted: false,
       },
     ];
     const changed = [
@@ -277,6 +400,7 @@ describe('mergeNotices', () => {
         createdAt: new Date(),
         updatedAt: new Date(),
         groupIds: ['7-1'],
+        deleted: false,
       },
     ];
     const result = mergeNotices(saved, changed, cutoff);
@@ -291,6 +415,7 @@ describe('mergeNotices', () => {
         createdAt: EIGHT_DAYS_AGO,
         updatedAt: EIGHT_DAYS_AGO,
         groupIds: ['7-1'],
+        deleted: false,
       },
     ];
     const changed = [
@@ -300,6 +425,7 @@ describe('mergeNotices', () => {
         createdAt: new Date(),
         updatedAt: new Date(),
         groupIds: ['7-1'],
+        deleted: false,
       },
     ];
     const result = mergeNotices(saved, changed, cutoff);
@@ -314,6 +440,7 @@ describe('noticesForGroup', () => {
     createdAt: FOUR_DAYS_AGO,
     updatedAt: FOUR_DAYS_AGO,
     groupIds: ['7-1', '8-2'],
+    deleted: false,
   };
 
   test('a notice for two groups appears in both', () => {
@@ -327,6 +454,7 @@ describe('noticesForGroup', () => {
     createdAt: FOUR_DAYS_AGO,
     updatedAt: FOUR_DAYS_AGO,
     groupIds: ['7-1'],
+    deleted: false,
   };
 
   test('a notice for another group is left out', () => {
@@ -354,6 +482,7 @@ describe('newestUpdate', () => {
             createdAt: FOUR_DAYS_AGO,
             updatedAt: EIGHT_DAYS_AGO,
             groupIds: ['7-1'],
+            deleted: false,
           },
           {
             id: 'b',
@@ -361,6 +490,7 @@ describe('newestUpdate', () => {
             createdAt: FOUR_DAYS_AGO,
             updatedAt: FOUR_DAYS_AGO,
             groupIds: ['7-1'],
+            deleted: false,
           },
         ],
         cutoff: CUTOFF,

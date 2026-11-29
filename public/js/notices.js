@@ -25,6 +25,8 @@ export const NOTICES_KEY = 'notices';
  * @property {Date} createdAt - When it was published; sorts the list and decides whether it is recent.
  * @property {Date} updatedAt - When it was last edited, or `null` if never; the card shows "Editado".
  * @property {string[]} groupIds
+ * @property {boolean} deleted - `true` if the teacher deleted it. It is
+ *   marked instead of erased so the phones that saved it find out (ADR 0014).
  */
 
 /**
@@ -89,12 +91,15 @@ export async function getRecentNotices(groupIds) {
     .getNoticesUpdatedSince(groupIds, since)
     .then((changed) => {
       const notices = mergeNotices(saved ?? [], changed, cutoff);
+      // The copy keeps the deleted ones so `newestUpdate` does not go back
+      // in time and download them again on every visit.
       localStorage.setItem(NOTICES_KEY, JSON.stringify(notices));
-      return { notices, offline: false };
+      return { notices: withoutDeleted(notices), offline: false };
     })
     .catch((noticeError) => {
       if (noticeError.type !== 'offline' || saved === null) throw noticeError;
-      return { notices: mergeNotices(saved, [], cutoff), offline: true };
+      const notices = mergeNotices(saved, [], cutoff);
+      return { notices: withoutDeleted(notices), offline: true };
     });
 }
 
@@ -142,10 +147,38 @@ export async function editNotice(id, draft) {
 }
 
 /**
- * Deletes a notice for good. The screen asks for confirmation first, because
- * a deleted notice cannot be recovered.
+ * Like `getRecentNotices`, but if the server refuses the groups
+ * (`not-allowed`) it reads the account again and tries once more. The groups
+ * come from the copy of the account saved on the phone; if they changed on
+ * the server (a child moved to another group), the whole query is refused,
+ * so this fixes it without the family or teacher having to log out.
+ * @param {string[]} groupIds - The groups in the saved account.
+ * @param {() => Promise<string[]>} getFreshGroupIds - Reads the account
+ *   again from the server (e.g. with `familySession.refresh`) and returns its groups.
+ * @returns {Promise<RecentNotices>} The notices, as `getRecentNotices` returns them.
+ * @throws {NoticeError} If it fails for another reason, or fails again with the fresh groups.
+ */
+export async function getRecentNoticesRetrying(groupIds, getFreshGroupIds) {
+  try {
+    return await getRecentNotices(groupIds);
+  } catch (error) {
+    if (!(error instanceof NoticeError) || error.type !== 'not-allowed') {
+      throw error;
+    }
+    // If the account cannot be read either, the first error says more
+    const freshGroupIds = await getFreshGroupIds().catch(() => {
+      throw error;
+    });
+    return getRecentNotices(freshGroupIds);
+  }
+}
+
+/**
+ * Deletes a notice. The screen asks for confirmation first, because the app
+ * offers no way to recover it. The server keeps it marked as deleted so the
+ * families' phones also remove it (ADR 0014).
  * @param {string} id - The notice to delete.
- * @returns {Promise<void>} Fulfills when the server deleted it.
+ * @returns {Promise<void>} Fulfills when the server saved the deletion.
  * @throws {NoticeError} If there is no internet or the account is not the teacher's.
  */
 export async function deleteNotice(id) {
@@ -174,7 +207,17 @@ export function clearNotices() {
 export async function getRecentAllGroupsNotices(groupIds) {
   const cutoff = getCutoffDate(new Date());
   const notices = await adapter.getAllGroupsNoticesSince(groupIds, cutoff);
-  return { notices, offline: false };
+  return { notices: withoutDeleted(notices), offline: false };
+}
+
+/**
+ * Leaves out the notices the teacher deleted, so the screens never show
+ * them. The copy on the phone still keeps them (see `getRecentNotices`).
+ * @param {Notice[]} notices - Notices, deleted or not.
+ * @returns {Notice[]} Only the ones not deleted, in the same order.
+ */
+export function withoutDeleted(notices) {
+  return notices.filter((notice) => !notice.deleted);
 }
 
 /**

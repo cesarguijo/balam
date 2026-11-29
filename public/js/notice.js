@@ -139,6 +139,8 @@ function validateNotice(data) {
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
     groupIds: data.groupIds,
+    // Missing in notices created before soft delete, so anything but `true` is `false`
+    deleted: data.deleted === true,
   };
 }
 

@@ -20,6 +20,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
+  orderBy,
   query,
   setDoc,
   updateDoc,
@@ -160,6 +162,30 @@ describe('notices: read', () => {
 
   // The rules use `hasAny` and the screen asks with `array-contains`:
   // Firestore must accept that the query only returns allowed notices.
+  // The same query getNoticesUpdatedSince sends for a family with two children
+  test('A family with two children asks for what changed in both groups', async () => {
+    await seedSchool();
+    await seed({
+      'families/reyes': {
+        username: 'reyes',
+        children: [],
+        groupIds: ['7-1', '9-2'],
+      },
+    });
+    const notices = collection(signedIn('reyes'), 'notices');
+    await assertSucceeds(
+      getDocs(
+        query(
+          notices,
+          where('groupIds', 'array-contains-any', ['7-1', '9-2']),
+          where('updatedAt', '>', new Date(2026, 0, 1)),
+          orderBy('updatedAt'),
+          limit(50),
+        ),
+      ),
+    );
+  });
+
   test("A family asks for its group's notices", async () => {
     await seedSchool();
     const notices = collection(signedIn('ana'), 'notices');
@@ -286,25 +312,34 @@ describe('notices: write', () => {
     );
   });
 
-  test('A teacher deletes a notice of their group', async () => {
+  test('A teacher marks a notice of their group as deleted', async () => {
     await seedSchool();
     await assertSucceeds(
-      deleteDoc(doc(signedIn('teacher'), 'notices/notice71')),
+      updateDoc(doc(signedIn('teacher'), 'notices/notice71'), {
+        deleted: true,
+        updatedAt: new Date(),
+      }),
     );
   });
 
-  test('A teacher cannot delete a notice of another group', async () => {
+  test('A teacher cannot mark a notice of another group as deleted', async () => {
     await seedSchool();
-    await assertFails(deleteDoc(doc(signedIn('teacher'), 'notices/notice92')));
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'notices/notice92'), {
+        deleted: true,
+      }),
+    );
   });
 
-  test('A teacher cannot delete a notice that also goes to another group', async () => {
+  test('A family cannot mark a notice of its group as deleted', async () => {
     await seedSchool();
-    await assertFails(deleteDoc(doc(signedIn('teacher'), 'notices/shared')));
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'notices/notice71'), { deleted: true }),
+    );
   });
 
-  test('A family cannot delete a notice of its group', async () => {
+  test('Nobody erases a notice, not even the teacher of its group', async () => {
     await seedSchool();
-    await assertFails(deleteDoc(doc(signedIn('ana'), 'notices/notice71')));
+    await assertFails(deleteDoc(doc(signedIn('teacher'), 'notices/notice71')));
   });
 });

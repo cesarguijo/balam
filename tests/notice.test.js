@@ -123,8 +123,19 @@ describe('toNotice', () => {
       createdAt: new Date(2026, 10, 10, 10, 0, 0, 0),
       updatedAt: new Date(2026, 10, 10, 10, 0, 0, 0),
       groupIds: ['id-group'],
+      deleted: false,
     };
     assert.deepEqual(result, expected);
+  });
+
+  test('A deleted notice keeps deleted: true', () => {
+    const result = toNotice('an-id', { ...validData, deleted: true });
+    assert.equal(result.deleted, true);
+  });
+
+  test('Only deleted: true counts as deleted', () => {
+    const result = toNotice('an-id', { ...validData, deleted: 'yes' });
+    assert.equal(result.deleted, false);
   });
 
   describe('throws TypeError if', () => {
@@ -199,6 +210,7 @@ describe('fromArrayJsonToNotice', () => {
         createdAt: new Date(2026, 10, 10, 10, 0, 0, 0),
         updatedAt: new Date(2026, 10, 11, 10, 0, 0, 0),
         groupIds: ['id-group'],
+        deleted: false,
       },
       {
         id: 'second-id-notice',
@@ -206,6 +218,7 @@ describe('fromArrayJsonToNotice', () => {
         createdAt: new Date(2026, 10, 12, 10, 0, 0, 0),
         updatedAt: new Date(2026, 10, 12, 10, 0, 0, 0),
         groupIds: ['id-group'],
+        deleted: false,
       },
     ];
 

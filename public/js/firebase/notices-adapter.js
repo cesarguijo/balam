@@ -14,6 +14,9 @@
  * - `updatedAt` (Timestamp): set by the server when it is created (same
  *   time as `createdAt`) and again on every edit. Lets the phone ask only
  *   for what changed since its last download.
+ * - `deleted` (boolean, optional): `true` once the teacher deletes it. The
+ *   document is marked, not erased, so the phones that saved it learn about
+ *   it in their next "what changed?" download (ADR 0014).
  *
  * Creating a document is what triggers the Cloud Function that sends the
  * push notification (Sprint 2); editing does not.
@@ -30,7 +33,6 @@ import {
   addDoc,
   serverTimestamp,
   updateDoc,
-  deleteDoc,
   doc,
 } from './connection.js';
 
@@ -169,15 +171,19 @@ export async function updateNotice(id, draft) {
 }
 
 /**
- * Deletes a notice from Firestore.
+ * Marks a notice as deleted instead of erasing it, and updates `updatedAt`
+ * so the phones that saved it receive the change (ADR 0014).
  * @param {string} id - The notice to delete.
- * @returns {Promise<void>} Fulfills when Firestore deleted it.
- * @throws {NoticeError} If there is no internet or the rules refuse it.
+ * @returns {Promise<void>} Fulfills when Firestore saved the mark.
+ * @throws {NoticeError} If there is no internet, the notice no longer exists or the rules refuse it.
  */
 export async function removeNotice(id) {
   const { db } = getConnection();
   const noticeRef = doc(db, 'notices', id);
-  return deleteDoc(noticeRef).catch((error) => {
+  return updateDoc(noticeRef, {
+    deleted: true,
+    updatedAt: serverTimestamp(),
+  }).catch((error) => {
     throw new NoticeError(translateNoticeError(error.code), {
       cause: error,
     });

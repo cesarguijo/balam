@@ -14,6 +14,9 @@ import { install, isInstalled } from '../../../js/install.js';
 import { drawNavbar } from '../../../components/nav-bar/nav-bar.js';
 import { familySession } from '../../js/family-session.js';
 
+/** @typedef {import('../../js/family-session.js').Family} Family */
+/** @typedef {import('../../js/family-session.js').Child} Child */
+
 /**
  * Shows that Chrome is installing Balam, until the family closes it with
  * the X. There is a single message because the web cannot know when the
@@ -33,10 +36,7 @@ function showInstallMessage(app) {
   text.textContent = t('family.installing');
 }
 
-// TODO: draw one tab per child with getNoticeTabs(family.children)
-// instead of the fixed names; with a single child, show only the name.
-// TODO: when a tab is clicked, mark it (aria-selected, family__tab_selected)
-// and redraw the section with that child's groupId.
+// TODO: with a single child, show only the name instead of a tab.
 // TODO: move "Balam", "Avisos", "Notas" and "Asistencia" to es.js
 // (family.* keys) and use t().
 // TODO: pick icons that describe grades and attendance (today alert-circle
@@ -47,7 +47,7 @@ function showInstallMessage(app) {
  * is: the router passes it, so notices, grades and attendance share the
  * same frame.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {(container: HTMLElement) => void} section - Function that draws the section inside the layout's `<main>`, e.g. `showNotices`.
+ * @param {(container: HTMLElement, family: Family, child: Child) => void} section - Function that draws the section of the selected child inside the layout's `<main>`, e.g. `showNotices`.
  */
 export async function showFamily(app, section) {
   let family = await familySession.getSession();
@@ -66,6 +66,7 @@ export async function showFamily(app, section) {
         class="family__tab ${classSelected}"
         role="tab"
         aria-selected="${index === 0}"
+        data-child-index="${index}"
       >
         ${avatar({ text: getInitial(tab.label), order: index + 1 })}
         ${tab.label}
@@ -186,7 +187,19 @@ export async function showFamily(app, section) {
     throw new Error('main not found in app');
   }
 
-  section(main);
+  section(main, family, family.children[0]);
+
+  // A tab shows the same section for another child
+  app.querySelectorAll('[data-child-index]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      app.querySelectorAll('[data-child-index]').forEach((other) => {
+        other.classList.toggle('family__tab_selected', other === tab);
+        other.setAttribute('aria-selected', String(other === tab));
+      });
+      const index = Number(tab.getAttribute('data-child-index'));
+      section(main, family, family.children[index]);
+    });
+  });
 
   app.querySelector('[data-install-close]')?.addEventListener('click', () => {
     const message = app.querySelector('.family__install-status');

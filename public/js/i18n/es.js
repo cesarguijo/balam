@@ -108,6 +108,13 @@ export const messages = {
     'Chrome está instalando Balam. Puede tardar un poco; después búscala entre tus apps.',
   'family.installClose': 'Cerrar mensaje',
 
+  'notices.loading': 'Cargando avisos',
+  'notices.empty': 'Por ahora no hay avisos.',
+  'notices.cached': 'Sin internet. Puede haber avisos nuevos.',
+  'notices.offline': 'Sin internet. Conéctate para ver los avisos.',
+  'notices.error': 'No se pudieron cargar los avisos.',
+  'notices.retry': 'Intentar de nuevo',
+
   'account.title': 'Cuenta',
   'account.user': '<strong>Usuario:</strong>',
   'account.family': 'Mi familia',

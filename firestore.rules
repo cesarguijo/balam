@@ -44,10 +44,9 @@ service cloud.firestore {
       resource.data.groupIds.hasOnly(teacherGroupIds())
       );
 
-      allow delete: if(
-      request.auth != null &&
-      resource.data.groupIds.hasOnly(teacherGroupIds())
-      );
+      // Never erased: the app marks it with deleted: true (an update) so the
+      // families' phones learn about it in their next sync (ADR 0014).
+      allow delete: if false;
     }
   }
 

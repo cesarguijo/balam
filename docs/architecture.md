@@ -49,11 +49,22 @@ flowchart TD
   Screen -. "getListState()" .-> State[screens/notices/list-state.js]
   Screen -. "getNoticeTabs()" .-> Tabs[screens/notices/tabs.js]
   Notices -. "getCutoffDate()" .-> Notice[js/notice.js]
-  Notices -- "getNoticesSince(groupId, cutoff)" --> Adapter[js/firebase/notices-adapter.js]
+  Notices -- "getNoticesUpdatedSince(groupIds, since)" --> Adapter[js/firebase/notices-adapter.js]
   Adapter -. "toNotice()" .-> Notice
   Adapter --> Firestore[(Firestore<br/>notices)]
 ```
 
-The screen gets the children's groups from the session, then asks for each
-group's notices. Notices are not stored on the phone yet: with no internet,
-`getRecentNotices` throws a `NoticeError` with type `offline`.
+The screen gets the groups from the session and asks for the notices of
+all of them in one query. `getRecentNotices` keeps a copy on the phone and
+only downloads the notices whose `updatedAt` is newer than the newest one in
+the copy (`newestUpdate`), then joins them with `mergeNotices`. With no
+internet it returns the copy with `offline: true`.
+
+Deleting a notice does not erase it: it is marked `deleted: true` with a new
+`updatedAt`, so the next download brings the deletion to every phone. The
+copy keeps the mark; `withoutDeleted` hides it from the screens (ADR 0014).
+
+The groups come from the account saved on the phone. If they changed on the
+server, Firestore refuses the whole query (`not-allowed`), so the screens use
+`getRecentNoticesRetrying`: it reads the account again with the session's
+`refresh` and tries once more.

@@ -1,4 +1,4 @@
-import { getHour } from '../../js/dates.js';
+import { dayLabel, getHour } from '../../js/dates.js';
 import { t } from '../../js/i18n/es.js';
 import { isEdited, splitNotice } from '../../js/notice.js';
 import { escapeHtml } from '../../js/utils.js';
@@ -51,4 +51,35 @@ export function drawNoticeDay(label, notices) {
       </ol>
     </section>
   `;
+}
+
+/**
+ * Puts the notices into one list per day, keeping their order.
+ * @param {import('../../js/notice').Notice[]} notices - The notices, in the order they are shown.
+ * @returns {Map<string, import('../../js/notice').Notice[]>} One entry per day, in the order they appear.
+ */
+function groupByDay(notices) {
+  const days = new Map();
+  notices.forEach((notice) => {
+    const day = notice.createdAt.toLocaleDateString();
+    if (!days.has(day)) days.set(day, []);
+    days.get(day).push(notice);
+  });
+  return days;
+}
+
+/**
+ * Draws the notices grouped by day, each day with its label ("Hoy", "Ayer",
+ * "3 nov"). The teacher's chat passes them oldest first and the families'
+ * list newest first; the days follow the same order.
+ * @param {import('../../js/notice').Notice[]} notices - The notices, in the order they are shown.
+ * @returns {string} HTML of every day.
+ */
+export function drawNoticeDays(notices) {
+  return [...groupByDay(notices).values()]
+    .map((dayNotices) => {
+      const label = dayLabel(dayNotices[0].createdAt, new Date());
+      return drawNoticeDay(label, dayNotices);
+    })
+    .join('');
 }
