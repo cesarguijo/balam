@@ -4,7 +4,7 @@ import { buildPushMessage, getDeadFids } from '../functions/push-message.js';
 
 /**
  * @typedef {object} PushMessageInput
- * @property {string} text - The notice as the teacher typed it.
+ * @property {{ text: string, groupIds: string[], toAll?: boolean }} notice - The notice as saved in Firestore.
  * @property {string[]} fids - The phones to send it to.
  */
 
@@ -16,7 +16,10 @@ describe('buildPushMessage', () => {
     {
       testName: 'uses the first line as the title and the rest as the body',
       input: {
-        text: 'Salida temprano\nLos estudiantes salen a las 4:30',
+        notice: {
+          text: 'Salida temprano\nLos estudiantes salen a las 4:30',
+          groupIds: ['7-1'],
+        },
         fids: ['fid-1'],
       },
       expectedOutput: {
@@ -24,24 +27,34 @@ describe('buildPushMessage', () => {
         data: {
           title: 'Salida temprano',
           body: 'Los estudiantes salen a las 4:30',
+          groupIds: '7-1',
+          toAll: 'false',
         },
       },
     },
     {
       testName: 'leaves the body empty when the notice has one line',
       input: {
-        text: 'No hay clases mañana',
+        notice: { text: 'No hay clases mañana', groupIds: ['7-1'] },
         fids: ['fid-1', 'fid-2'],
       },
       expectedOutput: {
         fids: ['fid-1', 'fid-2'],
-        data: { title: 'No hay clases mañana', body: '' },
+        data: {
+          title: 'No hay clases mañana',
+          body: '',
+          groupIds: '7-1',
+          toAll: 'false',
+        },
       },
     },
     {
       testName: 'removes the spaces and blank lines around title and body',
       input: {
-        text: '  Salida temprano  \n\n  Los estudiantes salen a las 4:30\n',
+        notice: {
+          text: '  Salida temprano  \n\n  Los estudiantes salen a las 4:30\n',
+          groupIds: ['7-1'],
+        },
         fids: ['fid-1'],
       },
       expectedOutput: {
@@ -49,6 +62,24 @@ describe('buildPushMessage', () => {
         data: {
           title: 'Salida temprano',
           body: 'Los estudiantes salen a las 4:30',
+          groupIds: '7-1',
+          toAll: 'false',
+        },
+      },
+    },
+    {
+      testName: 'sends the groups as text, because FCM data is only text',
+      input: {
+        notice: { text: 'Reunión', groupIds: ['7-1', '8-2'], toAll: true },
+        fids: ['fid-1'],
+      },
+      expectedOutput: {
+        fids: ['fid-1'],
+        data: {
+          title: 'Reunión',
+          body: '',
+          groupIds: '7-1,8-2',
+          toAll: 'true',
         },
       },
     },
@@ -57,7 +88,7 @@ describe('buildPushMessage', () => {
   cases.forEach(({ testName, input, expectedOutput }) => {
     test(testName, () => {
       assert.deepEqual(
-        buildPushMessage(input.text, input.fids),
+        buildPushMessage(input.notice, input.fids),
         expectedOutput,
       );
     });

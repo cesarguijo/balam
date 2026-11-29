@@ -42,7 +42,7 @@ export const sendNoticePush = onDocumentCreated(
 
     const fids = phones.docs.map((phone) => phone.id);
     const result = await getMessaging().sendEachForMulticast(
-      buildPushMessage(notice.text, fids),
+      buildPushMessage(notice, fids),
     );
     logger.info('Notice push sent', {
       noticeId: event.params.noticeId,

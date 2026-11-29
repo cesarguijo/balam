@@ -78,6 +78,13 @@ export const messages = {
   'pushBanner.enable': 'Activar',
   'pushBanner.dismiss': 'Ahora no',
 
+  // Group names in the push title, e.g. "Séptimo 1 · Horario de salida".
+  // Short: Android cuts the title at about 30 characters.
+  'group.grade.7': 'Séptimo',
+  'group.grade.8': 'Octavo',
+  'group.grade.9': 'Noveno',
+  'group.all': 'Tercer ciclo',
+
   // Desktop: the person is sent to their phone with a QR code
   'install.desktop.title':
     'Balam funciona <span class="install-footer__underline">mejor</span> en tu celular',

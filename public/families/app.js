@@ -21,7 +21,8 @@ startRouter(routes, pickFamilyDefault);
 // Only if the browser supports it (very old ones do not).
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker
-    .register('sw.js')
+    // A module, so it can import the push title and the text catalog.
+    .register('sw.js', { type: 'module' })
     .then((registration) => {
       console.log('Service worker registered at:', registration.scope);
     })

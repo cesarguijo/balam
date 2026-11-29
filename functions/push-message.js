@@ -18,13 +18,17 @@ function splitNotice(text) {
  * Builds the FCM message for an urgent notice: the first line is the title,
  * the rest is the body, like the notice card in the app (ADR 0015).
  * Data only, so the service worker draws the notification (no Firebase SDK there).
- * @param {string} text - The notice as the teacher typed it.
+ * It also sends the groups, so the service worker can name them in the
+ * title with the text catalog (ADR 0016). FCM data values must be text.
+ * @param {{ text: string, groupIds: string[], toAll?: boolean }} notice - The notice as saved in Firestore.
  * @param {string[]} fids - The phones to send it to.
- * @returns {{ fids: string[], data: { title: string, body: string } }}
+ * @returns {{ fids: string[], data: { title: string, body: string, groupIds: string, toAll: string } }}
  */
-export function buildPushMessage(text, fids) {
-  const { title, body } = splitNotice(text);
-  return { fids, data: { title, body } };
+export function buildPushMessage(notice, fids) {
+  const { title, body } = splitNotice(notice.text);
+  const groupIds = notice.groupIds.join(',');
+  const toAll = notice.toAll ? 'true' : 'false';
+  return { fids, data: { title, body, groupIds, toAll } };
 }
 
 /**
