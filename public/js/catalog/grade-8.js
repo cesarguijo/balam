@@ -518,7 +518,7 @@ export const GRADE_8 = [
   },
   // Unit 2: Sistema de dos ecuaciones de primer grado en dos variables
   {
-    id: 'g8-c009',
+    id: 'g8-c011',
     grade: 8,
     unit: 2,
     lesson: 1,
@@ -528,7 +528,7 @@ export const GRADE_8 = [
     bookPage: 12,
   },
   {
-    id: 'g8-c010',
+    id: 'g8-c012',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -538,7 +538,7 @@ export const GRADE_8 = [
     bookPage: 14,
   },
   {
-    id: 'g8-c011',
+    id: 'g8-c013',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -548,7 +548,7 @@ export const GRADE_8 = [
     bookPage: 16,
   },
   {
-    id: 'g8-c012',
+    id: 'g8-c014',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -558,7 +558,7 @@ export const GRADE_8 = [
     bookPage: 19,
   },
   {
-    id: 'g8-c013',
+    id: 'g8-c015',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -568,7 +568,7 @@ export const GRADE_8 = [
     bookPage: 21,
   },
   {
-    id: 'g8-c014',
+    id: 'g8-c016',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -578,7 +578,7 @@ export const GRADE_8 = [
     bookPage: 22,
   },
   {
-    id: 'g8-c015',
+    id: 'g8-c017',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -588,7 +588,7 @@ export const GRADE_8 = [
     bookPage: 23,
   },
   {
-    id: 'g8-c016',
+    id: 'g8-c018',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -598,7 +598,7 @@ export const GRADE_8 = [
     bookPage: 24,
   },
   {
-    id: 'g8-c017',
+    id: 'g8-c019',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -608,7 +608,7 @@ export const GRADE_8 = [
     bookPage: 25,
   },
   {
-    id: 'g8-c018',
+    id: 'g8-c020',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -618,7 +618,7 @@ export const GRADE_8 = [
     bookPage: 26,
   },
   {
-    id: 'g8-c019',
+    id: 'g8-c021',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -628,7 +628,7 @@ export const GRADE_8 = [
     bookPage: 28,
   },
   {
-    id: 'g8-c020',
+    id: 'g8-c022',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -638,7 +638,7 @@ export const GRADE_8 = [
     bookPage: 29,
   },
   {
-    id: 'g8-c021',
+    id: 'g8-c023',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -648,7 +648,7 @@ export const GRADE_8 = [
     bookPage: 30,
   },
   {
-    id: 'g8-c022',
+    id: 'g8-c024',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -658,7 +658,7 @@ export const GRADE_8 = [
     bookPage: 31,
   },
   {
-    id: 'g8-c023',
+    id: 'g8-c025',
     grade: 8,
     unit: 2,
     lesson: 2,
@@ -668,7 +668,7 @@ export const GRADE_8 = [
     bookPage: 32,
   },
   {
-    id: 'g8-c024',
+    id: 'g8-c026',
     grade: 8,
     unit: 2,
     lesson: 3,
@@ -678,7 +678,7 @@ export const GRADE_8 = [
     bookPage: 33,
   },
   {
-    id: 'g8-c025',
+    id: 'g8-c027',
     grade: 8,
     unit: 2,
     lesson: 3,
@@ -688,7 +688,7 @@ export const GRADE_8 = [
     bookPage: 34,
   },
   {
-    id: 'g8-c026',
+    id: 'g8-c028',
     grade: 8,
     unit: 2,
     lesson: 3,
@@ -699,7 +699,7 @@ export const GRADE_8 = [
   },
   // Unit 3: Paralelismo
   {
-    id: 'g8-c027',
+    id: 'g8-c031',
     grade: 8,
     unit: 3,
     lesson: 1,
@@ -709,7 +709,7 @@ export const GRADE_8 = [
     bookPage: 40,
   },
   {
-    id: 'g8-c028',
+    id: 'g8-c032',
     grade: 8,
     unit: 3,
     lesson: 1,
@@ -719,7 +719,7 @@ export const GRADE_8 = [
     bookPage: 42,
   },
   {
-    id: 'g8-c029',
+    id: 'g8-c033',
     grade: 8,
     unit: 3,
     lesson: 1,
@@ -729,7 +729,7 @@ export const GRADE_8 = [
     bookPage: 45,
   },
   {
-    id: 'g8-c030',
+    id: 'g8-c034',
     grade: 8,
     unit: 3,
     lesson: 1,
@@ -739,7 +739,7 @@ export const GRADE_8 = [
     bookPage: 48,
   },
   {
-    id: 'g8-c031',
+    id: 'g8-c035',
     grade: 8,
     unit: 3,
     lesson: 1,
@@ -749,7 +749,7 @@ export const GRADE_8 = [
     bookPage: 49,
   },
   {
-    id: 'g8-c032',
+    id: 'g8-c036',
     grade: 8,
     unit: 3,
     lesson: 1,
@@ -759,7 +759,7 @@ export const GRADE_8 = [
     bookPage: 51,
   },
   {
-    id: 'g8-c033',
+    id: 'g8-c037',
     grade: 8,
     unit: 3,
     lesson: 1,
@@ -770,7 +770,7 @@ export const GRADE_8 = [
   },
   // Unit 4: Congruencia de triángulos
   {
-    id: 'g8-c034',
+    id: 'g8-c039',
     grade: 8,
     unit: 4,
     lesson: 1,
@@ -780,7 +780,7 @@ export const GRADE_8 = [
     bookPage: 58,
   },
   {
-    id: 'g8-c035',
+    id: 'g8-c040',
     grade: 8,
     unit: 4,
     lesson: 1,
@@ -790,7 +790,7 @@ export const GRADE_8 = [
     bookPage: 60,
   },
   {
-    id: 'g8-c036',
+    id: 'g8-c041',
     grade: 8,
     unit: 4,
     lesson: 2,
@@ -799,7 +799,7 @@ export const GRADE_8 = [
     bookPage: 62,
   },
   {
-    id: 'g8-c037',
+    id: 'g8-c042',
     grade: 8,
     unit: 4,
     lesson: 2,
@@ -809,7 +809,7 @@ export const GRADE_8 = [
     bookPage: 64,
   },
   {
-    id: 'g8-c038',
+    id: 'g8-c043',
     grade: 8,
     unit: 4,
     lesson: 2,
@@ -819,7 +819,7 @@ export const GRADE_8 = [
     bookPage: 66,
   },
   {
-    id: 'g8-c039',
+    id: 'g8-c044',
     grade: 8,
     unit: 4,
     lesson: 3,
@@ -829,7 +829,7 @@ export const GRADE_8 = [
     bookPage: 69,
   },
   {
-    id: 'g8-c040',
+    id: 'g8-c045',
     grade: 8,
     unit: 4,
     lesson: 3,
@@ -838,7 +838,7 @@ export const GRADE_8 = [
     bookPage: 71,
   },
   {
-    id: 'g8-c041',
+    id: 'g8-c046',
     grade: 8,
     unit: 4,
     lesson: 3,
@@ -847,7 +847,7 @@ export const GRADE_8 = [
     bookPage: 73,
   },
   {
-    id: 'g8-c042',
+    id: 'g8-c047',
     grade: 8,
     unit: 4,
     lesson: 3,
@@ -857,7 +857,7 @@ export const GRADE_8 = [
     bookPage: 74,
   },
   {
-    id: 'g8-c043',
+    id: 'g8-c048',
     grade: 8,
     unit: 4,
     lesson: 3,
@@ -867,7 +867,7 @@ export const GRADE_8 = [
     bookPage: 75,
   },
   {
-    id: 'g8-c044',
+    id: 'g8-c049',
     grade: 8,
     unit: 4,
     lesson: 3,
@@ -877,7 +877,7 @@ export const GRADE_8 = [
     bookPage: 77,
   },
   {
-    id: 'g8-c045',
+    id: 'g8-c050',
     grade: 8,
     unit: 4,
     lesson: 3,
@@ -887,7 +887,7 @@ export const GRADE_8 = [
     bookPage: 79,
   },
   {
-    id: 'g8-c046',
+    id: 'g8-c051',
     grade: 8,
     unit: 4,
     lesson: 4,
@@ -897,7 +897,7 @@ export const GRADE_8 = [
     bookPage: 82,
   },
   {
-    id: 'g8-c047',
+    id: 'g8-c052',
     grade: 8,
     unit: 4,
     lesson: 4,
@@ -907,7 +907,7 @@ export const GRADE_8 = [
     bookPage: 84,
   },
   {
-    id: 'g8-c048',
+    id: 'g8-c053',
     grade: 8,
     unit: 4,
     lesson: 4,
@@ -917,7 +917,7 @@ export const GRADE_8 = [
     bookPage: 85,
   },
   {
-    id: 'g8-c049',
+    id: 'g8-c054',
     grade: 8,
     unit: 4,
     lesson: 4,
@@ -927,7 +927,7 @@ export const GRADE_8 = [
     bookPage: 86,
   },
   {
-    id: 'g8-c050',
+    id: 'g8-c055',
     grade: 8,
     unit: 4,
     lesson: 4,
@@ -937,7 +937,7 @@ export const GRADE_8 = [
     bookPage: 88,
   },
   {
-    id: 'g8-c051',
+    id: 'g8-c056',
     grade: 8,
     unit: 4,
     lesson: 4,
@@ -947,7 +947,7 @@ export const GRADE_8 = [
     bookPage: 89,
   },
   {
-    id: 'g8-c052',
+    id: 'g8-c057',
     grade: 8,
     unit: 4,
     lesson: 4,
@@ -958,7 +958,7 @@ export const GRADE_8 = [
   },
   // Unit 5: Cuadriláteros
   {
-    id: 'g8-c053',
+    id: 'g8-c060',
     grade: 8,
     unit: 5,
     lesson: 1,
@@ -968,7 +968,7 @@ export const GRADE_8 = [
     bookPage: 96,
   },
   {
-    id: 'g8-c054',
+    id: 'g8-c061',
     grade: 8,
     unit: 5,
     lesson: 1,
@@ -978,7 +978,7 @@ export const GRADE_8 = [
     bookPage: 98,
   },
   {
-    id: 'g8-c055',
+    id: 'g8-c062',
     grade: 8,
     unit: 5,
     lesson: 1,
@@ -988,7 +988,7 @@ export const GRADE_8 = [
     bookPage: 99,
   },
   {
-    id: 'g8-c056',
+    id: 'g8-c063',
     grade: 8,
     unit: 5,
     lesson: 1,
@@ -998,7 +998,7 @@ export const GRADE_8 = [
     bookPage: 101,
   },
   {
-    id: 'g8-c057',
+    id: 'g8-c064',
     grade: 8,
     unit: 5,
     lesson: 1,
@@ -1008,7 +1008,7 @@ export const GRADE_8 = [
     bookPage: 102,
   },
   {
-    id: 'g8-c058',
+    id: 'g8-c065',
     grade: 8,
     unit: 5,
     lesson: 1,
@@ -1018,7 +1018,7 @@ export const GRADE_8 = [
     bookPage: 105,
   },
   {
-    id: 'g8-c059',
+    id: 'g8-c066',
     grade: 8,
     unit: 5,
     lesson: 1,
@@ -1027,7 +1027,7 @@ export const GRADE_8 = [
     bookPage: 107,
   },
   {
-    id: 'g8-c060',
+    id: 'g8-c067',
     grade: 8,
     unit: 5,
     lesson: 1,
@@ -1038,7 +1038,7 @@ export const GRADE_8 = [
   },
   // Unit 6: Funciones de primer grado
   {
-    id: 'g8-c061',
+    id: 'g8-c070',
     grade: 8,
     unit: 6,
     lesson: 1,
@@ -1047,7 +1047,7 @@ export const GRADE_8 = [
     bookPage: 114,
   },
   {
-    id: 'g8-c062',
+    id: 'g8-c071',
     grade: 8,
     unit: 6,
     lesson: 1,
@@ -1056,7 +1056,7 @@ export const GRADE_8 = [
     bookPage: 115,
   },
   {
-    id: 'g8-c063',
+    id: 'g8-c072',
     grade: 8,
     unit: 6,
     lesson: 1,
@@ -1065,7 +1065,7 @@ export const GRADE_8 = [
     bookPage: 116,
   },
   {
-    id: 'g8-c064',
+    id: 'g8-c073',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1075,7 +1075,7 @@ export const GRADE_8 = [
     bookPage: 118,
   },
   {
-    id: 'g8-c065',
+    id: 'g8-c074',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1085,7 +1085,7 @@ export const GRADE_8 = [
     bookPage: 119,
   },
   {
-    id: 'g8-c066',
+    id: 'g8-c075',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1094,7 +1094,7 @@ export const GRADE_8 = [
     bookPage: 120,
   },
   {
-    id: 'g8-c067',
+    id: 'g8-c076',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1104,7 +1104,7 @@ export const GRADE_8 = [
     bookPage: 121,
   },
   {
-    id: 'g8-c068',
+    id: 'g8-c077',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1113,7 +1113,7 @@ export const GRADE_8 = [
     bookPage: 123,
   },
   {
-    id: 'g8-c069',
+    id: 'g8-c078',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1123,7 +1123,7 @@ export const GRADE_8 = [
     bookPage: 124,
   },
   {
-    id: 'g8-c070',
+    id: 'g8-c079',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1133,7 +1133,7 @@ export const GRADE_8 = [
     bookPage: 125,
   },
   {
-    id: 'g8-c071',
+    id: 'g8-c080',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1143,7 +1143,7 @@ export const GRADE_8 = [
     bookPage: 126,
   },
   {
-    id: 'g8-c072',
+    id: 'g8-c081',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1152,7 +1152,7 @@ export const GRADE_8 = [
     bookPage: 127,
   },
   {
-    id: 'g8-c073',
+    id: 'g8-c082',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1161,7 +1161,7 @@ export const GRADE_8 = [
     bookPage: 128,
   },
   {
-    id: 'g8-c074',
+    id: 'g8-c083',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1171,7 +1171,7 @@ export const GRADE_8 = [
     bookPage: 129,
   },
   {
-    id: 'g8-c075',
+    id: 'g8-c084',
     grade: 8,
     unit: 6,
     lesson: 2,
@@ -1181,7 +1181,7 @@ export const GRADE_8 = [
     bookPage: 130,
   },
   {
-    id: 'g8-c076',
+    id: 'g8-c085',
     grade: 8,
     unit: 6,
     lesson: 3,
@@ -1191,7 +1191,7 @@ export const GRADE_8 = [
     bookPage: 131,
   },
   {
-    id: 'g8-c077',
+    id: 'g8-c086',
     grade: 8,
     unit: 6,
     lesson: 3,
@@ -1201,7 +1201,7 @@ export const GRADE_8 = [
     bookPage: 133,
   },
   {
-    id: 'g8-c078',
+    id: 'g8-c087',
     grade: 8,
     unit: 6,
     lesson: 3,
@@ -1211,7 +1211,7 @@ export const GRADE_8 = [
     bookPage: 134,
   },
   {
-    id: 'g8-c079',
+    id: 'g8-c088',
     grade: 8,
     unit: 6,
     lesson: 3,
@@ -1221,7 +1221,7 @@ export const GRADE_8 = [
     bookPage: 135,
   },
   {
-    id: 'g8-c080',
+    id: 'g8-c089',
     grade: 8,
     unit: 6,
     lesson: 3,
@@ -1231,7 +1231,7 @@ export const GRADE_8 = [
     bookPage: 137,
   },
   {
-    id: 'g8-c081',
+    id: 'g8-c090',
     grade: 8,
     unit: 6,
     lesson: 3,
@@ -1241,7 +1241,7 @@ export const GRADE_8 = [
     bookPage: 138,
   },
   {
-    id: 'g8-c082',
+    id: 'g8-c091',
     grade: 8,
     unit: 6,
     lesson: 3,
@@ -1251,7 +1251,7 @@ export const GRADE_8 = [
     bookPage: 139,
   },
   {
-    id: 'g8-c083',
+    id: 'g8-c092',
     grade: 8,
     unit: 6,
     lesson: 3,
@@ -1260,7 +1260,7 @@ export const GRADE_8 = [
     bookPage: 141,
   },
   {
-    id: 'g8-c084',
+    id: 'g8-c093',
     grade: 8,
     unit: 6,
     lesson: 4,
@@ -1270,7 +1270,7 @@ export const GRADE_8 = [
     bookPage: 143,
   },
   {
-    id: 'g8-c085',
+    id: 'g8-c094',
     grade: 8,
     unit: 6,
     lesson: 4,
@@ -1280,7 +1280,7 @@ export const GRADE_8 = [
     bookPage: 144,
   },
   {
-    id: 'g8-c086',
+    id: 'g8-c095',
     grade: 8,
     unit: 6,
     lesson: 4,
@@ -1291,7 +1291,7 @@ export const GRADE_8 = [
   },
   // Unit 7: Manera de contar
   {
-    id: 'g8-c087',
+    id: 'g8-c098',
     grade: 8,
     unit: 7,
     lesson: 1,
@@ -1301,7 +1301,7 @@ export const GRADE_8 = [
     bookPage: 150,
   },
   {
-    id: 'g8-c088',
+    id: 'g8-c099',
     grade: 8,
     unit: 7,
     lesson: 1,
@@ -1311,7 +1311,7 @@ export const GRADE_8 = [
     bookPage: 152,
   },
   {
-    id: 'g8-c089',
+    id: 'g8-c100',
     grade: 8,
     unit: 7,
     lesson: 1,
@@ -1321,7 +1321,7 @@ export const GRADE_8 = [
     bookPage: 154,
   },
   {
-    id: 'g8-c090',
+    id: 'g8-c101',
     grade: 8,
     unit: 7,
     lesson: 1,
@@ -1331,7 +1331,7 @@ export const GRADE_8 = [
     bookPage: 156,
   },
   {
-    id: 'g8-c091',
+    id: 'g8-c102',
     grade: 8,
     unit: 7,
     lesson: 1,
@@ -1341,7 +1341,7 @@ export const GRADE_8 = [
     bookPage: 157,
   },
   {
-    id: 'g8-c092',
+    id: 'g8-c103',
     grade: 8,
     unit: 7,
     lesson: 1,
@@ -1352,7 +1352,7 @@ export const GRADE_8 = [
   },
   // Unit 8: Probabilidad
   {
-    id: 'g8-c093',
+    id: 'g8-c106',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1361,7 +1361,7 @@ export const GRADE_8 = [
     bookPage: 164,
   },
   {
-    id: 'g8-c094',
+    id: 'g8-c107',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1370,7 +1370,7 @@ export const GRADE_8 = [
     bookPage: 167,
   },
   {
-    id: 'g8-c095',
+    id: 'g8-c108',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1379,7 +1379,7 @@ export const GRADE_8 = [
     bookPage: 169,
   },
   {
-    id: 'g8-c096',
+    id: 'g8-c109',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1388,7 +1388,7 @@ export const GRADE_8 = [
     bookPage: 170,
   },
   {
-    id: 'g8-c097',
+    id: 'g8-c110',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1398,7 +1398,7 @@ export const GRADE_8 = [
     bookPage: 171,
   },
   {
-    id: 'g8-c098',
+    id: 'g8-c111',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1407,7 +1407,7 @@ export const GRADE_8 = [
     bookPage: 172,
   },
   {
-    id: 'g8-c099',
+    id: 'g8-c112',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1417,7 +1417,7 @@ export const GRADE_8 = [
     bookPage: 173,
   },
   {
-    id: 'g8-c100',
+    id: 'g8-c113',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1427,7 +1427,7 @@ export const GRADE_8 = [
     bookPage: 174,
   },
   {
-    id: 'g8-c101',
+    id: 'g8-c114',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1437,7 +1437,7 @@ export const GRADE_8 = [
     bookPage: 175,
   },
   {
-    id: 'g8-c102',
+    id: 'g8-c115',
     grade: 8,
     unit: 8,
     lesson: 1,
@@ -1446,7 +1446,7 @@ export const GRADE_8 = [
     bookPage: 176,
   },
   {
-    id: 'g8-c103',
+    id: 'g8-c116',
     grade: 8,
     unit: 8,
     lesson: 1,
