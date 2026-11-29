@@ -48,6 +48,7 @@
   --size-reading-width: 600px; /** Maximum width of text to read, such as notice cards. About 65 characters */
   --size-avatar-small: 26px; /** Diameter of the child avatar */
   --size-avatar-large: 46px; /** Diameter of the group avatar in lists */
+  --size-icon: 24px;
   --size-primary-pane-width: 320px; /** Width of the primary pane on desktop: the list beside the secondary pane */
   --font-weight-regular: 400; /** Regular weight for body text */
   --font-weight-bold: 700; /** Bold weight for titles, labels and buttons */
@@ -110,6 +111,7 @@
   --action-danger-primary-text: var(--cream-50); /** Danger (filled) button text and icon. Contrast 5.2:1 on pink, always bold */
   --action-send-background: var(--blue-800); /** Send button background */
   --action-send-icon: var(--cream-50); /** Send button icon. Contrast 10.1:1 */
+  --action-dismiss-text: var(--gray-600);
   --focus-ring: var(--maya-500); /** Keyboard focus outline. 3 px wide, 3 px offset */
   --icon-secondary: var(--brown-700); /** Decorative icons and icons inside fields. Contrast 6.4:1 */
   --icon-on-selection: var(--blue-800); /** Icon on a selected item, such as the active nav item. Contrast 6.9:1 on selection */
@@ -135,8 +137,6 @@
   --avatar-background: var(--cream-50); /** Neutral avatar of the family tabs */
   --avatar-all-background: var(--maya-500); /** Avatar of "All my groups" */
   --avatar-all-text: var(--white); /** Icon of "All my groups". Contrast 11.3:1 */
-  --avatar-user-background: var(--amber-500); /** Avatar of the signed-in parent */
-  --avatar-user-text: var(--blue-800); /** Letter of the parent avatar. Contrast 4.6:1 on amber */
   --avatar-variant-1-background: var(--blue-100); /** Avatar color 1 of 10; the 11th starts over at 1 */
   --avatar-variant-1-text: var(--blue-800); /** Letter of avatar 1. Contrast 8.6:1 */
   --avatar-variant-2-background: var(--maya-100); /** Avatar color 2 of 10 */
@@ -157,6 +157,8 @@
   --avatar-variant-9-text: var(--brown-800); /** Letter of avatar 9. Contrast 8.4:1 */
   --avatar-variant-10-background: var(--pink-200); /** Avatar color 10 of 10 */
   --avatar-variant-10-text: var(--pink-900); /** Letter of avatar 10. Contrast 5.2:1 */
+  --avatar-user-background: var(--amber-500); /** Avatar of the signed-in parent */
+  --avatar-user-text: var(--blue-800); /** Letter of the parent avatar. Contrast 4.6:1 on amber */
   --illustration-ground: var(--sand-100); /** Ground and clouds in illustrations */
   --illustration-stone: var(--sand-200); /** Lit faces of the pyramid */
   --illustration-stone-shade: var(--sand-300); /** Shaded faces of the pyramid */
@@ -183,6 +185,8 @@
   --control-switch-track-height: var(--space-24);
   --control-switch-thumb: var(--cream-50);
   --control-switch-thumb-size: var(--space-16);
+  --banner-icon-background: var(--amber-100); /** Circle behind the banner icon */
+  --banner-icon-color: var(--amber-800); /** Banner icon. Contrast 4.7:1 on amber.100 */
   --control-switch-track-on: var(--selection-indicator);
   --control-switch-track-disabled: var(--action-disabled-background);
 }
