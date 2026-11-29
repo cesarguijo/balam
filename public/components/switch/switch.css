@@ -8,7 +8,7 @@
 }
 
 .switch:checked {
-  background-color: var(--control-switch-track-on);
+  background-color: var(--maya-500);
   position: relative;
 }
 

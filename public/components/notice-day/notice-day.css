@@ -1,3 +1,4 @@
+/* TODO: replace 600px and 12px with design tokens (no loose values). */
 .notice-day {
   display: flex;
   flex-direction: column;
