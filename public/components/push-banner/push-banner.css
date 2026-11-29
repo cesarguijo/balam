@@ -1,0 +1,59 @@
+balam-push-banner {
+  padding: var(--space-12);
+  width: 100%;
+  display: flex;
+}
+
+.push-banner {
+  width: 100%;
+  background-color: var(--surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12);
+}
+
+.push-banner__content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-text-icon);
+}
+
+.push-banner__icon {
+  background-color: var(--banner-icon-background);
+  border-radius: var(--radius-full);
+  height: 52px;
+  width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.push-banner__icon .icon {
+  width: 36px;
+}
+
+.push-banner__actions {
+  display: flex;
+  flex-direction: row;
+  align-items: end;
+  justify-content: end;
+  gap: var(--space-12);
+}
+
+.push-banner__dismiss,
+.push-banner__enable {
+  background-color: transparent;
+  border: none;
+  height: var(--size-control);
+}
+
+.push-banner__dismiss {
+  color: var(--action-dismiss-text);
+}
+
+.push-banner__enable {
+  color: var(--action-default-tertiary-text);
+}

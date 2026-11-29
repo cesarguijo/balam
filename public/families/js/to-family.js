@@ -89,3 +89,14 @@ export function toFamily(data) {
     children: toChildren(data.children),
   };
 }
+
+/**
+ * Lists the groups of a family's children, without repeats.
+ * @param {Child[]} children
+ * @returns {string[]} e.g. ['7-1', '8-2']
+ */
+export function getGroupIds(children) {
+  const groupIds = new Set();
+  children.forEach((child) => groupIds.add(child.groupId));
+  return [...groupIds];
+}

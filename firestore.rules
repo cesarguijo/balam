@@ -5,6 +5,17 @@ service cloud.firestore {
 
   match /databases/{database}/documents {
 
+    match /pushIds/{fid} {
+      allow create, update: if (
+      request.auth != null &&
+      request.resource.data.groupIds.size() > 0 &&
+      request.resource.data.groupIds.hasOnly(familyGroupIds()) &&
+      request.resource.data.keys().hasOnly(['groupIds', 'updatedAt'])
+      );
+      // Only the Cloud Function reads them (it skips the rules).
+      allow read, delete: if false;
+    }
+
     match /teachers/{uid} {
       allow read: if (request.auth != null && request.auth.uid == uid);
     }

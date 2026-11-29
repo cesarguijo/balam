@@ -4,7 +4,6 @@
  */
 
 import { icon } from '../../../js/icons.js';
-import '../../../components/install-banner/install-banner.js';
 import { getNoticeTabs } from './tabs.js';
 import { t } from '../../../js/i18n/es.js';
 import { BalamMenu } from '../../../components/menu/menu.js';
@@ -13,6 +12,9 @@ import { avatar, getInitial } from '../../../components/avatar/avatar.js';
 import { install, isInstalled } from '../../../js/install.js';
 import { drawNavbar } from '../../../components/nav-bar/nav-bar.js';
 import { familySession } from '../../js/family-session.js';
+import { requireElement } from '../../../js/utils.js';
+import { BalamPushBanner } from '../../../components/push-banner/push-banner.js';
+import { refreshPushId } from '../../js/family-push.js';
 
 /** @typedef {import('../../js/family-session.js').Family} Family */
 /** @typedef {import('../../js/family-session.js').Child} Child */
@@ -153,7 +155,7 @@ export async function showFamily(app, section) {
   app.innerHTML = /* HTML */ `
     <div class="family">
       ${drawAppBar(start, end)}
-
+      <balam-push-banner></balam-push-banner>
       <div class="family__install-status" hidden>
         <p class="family__install-text text-body" role="status"></p>
         <button
@@ -175,6 +177,13 @@ export async function showFamily(app, section) {
       ${drawNavbar(navItems)}
     </div>
   `;
+
+  requireElement(app, 'balam-push-banner', BalamPushBanner).family = family;
+  // Not awaited: the screen does not wait for it, and without internet it
+  // just tries again the next time Balam opens.
+  refreshPushId(family).catch((error) =>
+    console.warn('Push refresh failed:', error),
+  );
 
   const menu = app.querySelector('[data-balam-menu]');
   if (!(menu instanceof BalamMenu)) {

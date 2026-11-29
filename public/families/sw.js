@@ -16,3 +16,37 @@ self.addEventListener('activate', function () {
 self.addEventListener('fetch', function () {
   //console.log('[Service Worker] Fetching resource...', event);
 });
+
+/**
+ * A push arrived from FCM: shows the urgent notice as a notification, even
+ * when Balam is closed. The Cloud Function sends only data (title and body),
+ * so this file needs no Firebase code.
+ */
+self.addEventListener('push', function (event) {
+  const { title, body } = event.data.json().data;
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/img/icon-512.png',
+    }),
+  );
+});
+
+/**
+ * The family tapped the notification: opens Balam on the notices. If Balam
+ * is already open, it brings that window to the front instead of opening
+ * another one.
+ */
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then(function (windows) {
+      const open = windows[0];
+      if (open) {
+        open.navigate('/families/#/notices');
+        return open.focus();
+      }
+      return self.clients.openWindow('/families/#/notices');
+    }),
+  );
+});

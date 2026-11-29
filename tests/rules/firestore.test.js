@@ -343,3 +343,51 @@ describe('notices: write', () => {
     await assertFails(deleteDoc(doc(signedIn('teacher'), 'notices/notice71')));
   });
 });
+
+describe('pushIds', () => {
+  test('A family saves its phone with its own groups', async () => {
+    await seedSchool(); // 'ana' is in 7-1
+    await assertSucceeds(
+      setDoc(doc(signedIn('ana'), 'pushIds/ana-phone'), {
+        groupIds: ['7-1'],
+        updatedAt: new Date(),
+      }),
+    );
+  });
+
+  test('A family cannot subscribe to another group', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'pushIds/ana-phone'), {
+        groupIds: ['9-2'],
+        updatedAt: new Date(),
+      }),
+    );
+  });
+
+  test('A family cannot sneak another group next to its own', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'pushIds/ana-phone'), {
+        groupIds: ['7-1', '9-2'],
+        updatedAt: new Date(),
+      }),
+    );
+  });
+
+  test('A family cannot save extra fields', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'pushIds/ana-phone'), {
+        groupIds: ['7-1'],
+        updatedAt: new Date(),
+        extraField: 'text',
+      }),
+    );
+  });
+
+  test('Nobody reads the saved phones, not even their family', async () => {
+    await seed({ 'pushIds/ana-phone': { groupIds: ['7-1'] } });
+    await assertFails(getDoc(doc(signedIn('ana'), 'pushIds/ana-phone')));
+  });
+});

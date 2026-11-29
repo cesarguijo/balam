@@ -10,6 +10,11 @@
  * together: the CDN URLs in this file, `firebase` in package.json (for the
  * types) and `paths` in jsconfig.json.
  */
+import {
+  getMessaging,
+  register,
+  onRegistered,
+} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-messaging.js';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import {
@@ -26,6 +31,7 @@ import {
   limit,
   query,
   getDocs,
+  setDoc,
   addDoc,
   serverTimestamp,
   updateDoc,
@@ -45,6 +51,7 @@ const firebaseConfig = {
  * @typedef {object} Connection
  * @property {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js').Auth} auth - Login service; keeps the session of this connection.
  * @property {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js').Firestore} db - Database the adapters read and write.
+ * @property {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js').FirebaseApp} app
  */
 
 /**
@@ -68,7 +75,7 @@ export function connect(name) {
 
   const auth = getAuth(app);
   const db = getFirestore(app);
-  connection = { auth, db };
+  connection = { app, auth, db };
   return connection;
 }
 
@@ -98,7 +105,11 @@ export {
   query,
   limit,
   getDocs,
+  setDoc,
   addDoc,
   serverTimestamp,
   updateDoc,
+  getMessaging,
+  register,
+  onRegistered,
 };

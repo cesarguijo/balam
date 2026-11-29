@@ -38,6 +38,7 @@
 layer(components);
 @import url('../components/loader/loader.css') layer(components);
 @import url('../components/notice-editor/notice-editor.css') layer(components);
+@import url('../components/push-banner/push-banner.css') layer(components);
 
 /**
  * App screens

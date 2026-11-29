@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toFamily } from '../public/js/family.js';
+import { getGroupIds, toFamily } from '../public/families/js/to-family.js';
 
 const USERNAME = 'arguijo.reyes';
 const CHILDREN = [
@@ -202,6 +202,57 @@ describe('toFamily', () => {
         name: 'TypeError',
         message: 'Child 1 has no text id',
       });
+    });
+  });
+});
+
+describe('getGroupsIds', () => {
+  const cases = [
+    {
+      testName: 'two children in different groups',
+      input: [
+        {
+          id: 'an-id',
+          name: 'Sofia Reyes',
+          grade: 7,
+          groupId: '7-1',
+        },
+        {
+          id: 'another-id',
+          name: 'Leonardo Reyes',
+          grade: 7,
+          groupId: '7-2',
+        },
+      ],
+      expectedOutput: ['7-1', '7-2'],
+    },
+    {
+      testName: 'two children in the same group',
+      input: [
+        {
+          id: 'an-id',
+          name: 'Sofia Reyes',
+          grade: 7,
+          groupId: '7-1',
+        },
+        {
+          id: 'another-id',
+          name: 'Leonardo Reyes',
+          grade: 7,
+          groupId: '7-1',
+        },
+      ],
+      expectedOutput: ['7-1'],
+    },
+    {
+      testName: 'empty list',
+      input: [],
+      expectedOutput: [],
+    },
+  ];
+  cases.forEach(({ testName, input, expectedOutput }) => {
+    test(testName, () => {
+      assert.deepEqual(getGroupIds(input), expectedOutput);
     });
   });
 });

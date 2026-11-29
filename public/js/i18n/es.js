@@ -72,6 +72,12 @@ export const messages = {
   'installBanner.install': 'Instalar',
   'installBanner.dismiss': 'Ahora no',
 
+  'pushBanner.label': 'Avisos urgentes',
+  'pushBanner.text':
+    'Activa los avisos para enterarte de cambios urgentes, como la hora de salida.',
+  'pushBanner.enable': 'Activar',
+  'pushBanner.dismiss': 'Ahora no',
+
   // Desktop: the person is sent to their phone with a QR code
   'install.desktop.title':
     'Balam funciona <span class="install-footer__underline">mejor</span> en tu celular',
