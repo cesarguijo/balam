@@ -4,6 +4,13 @@ import { countBusinessDays, isAfterDay } from './utils.js';
  * A lesson in the catalog. Each lesson is one class of the Teacher's Guide.
  * @typedef {object} Lesson
  * @property {string} id - Grade and class number, for example `'g7-c001'`.
+ * @property {number} grade - Grade the lesson belongs to, for example `7`.
+ * @property {number} unit - Unit of the Teacher's Guide, starting at 1.
+ * @property {number} lesson - Lesson inside the unit, starting at 1.
+ * @property {number} number - Class number inside the lesson, starting at 1.
+ * @property {string} objective - What the student learns, in Spanish, as
+ *   written in the guide.
+ * @property {number} bookPage - Page of the student's book.
  */
 
 /**
@@ -12,6 +19,15 @@ import { countBusinessDays, isAfterDay } from './utils.js';
  * @property {Lesson[]} catalog - All lessons, in teaching order.
  * @property {string | null} lastId - Id of the last finished lesson, or
  *   `null` if the student has not finished any.
+ */
+
+/**
+ * Where a student is in the catalog, plus the grade to count.
+ * @typedef {object} GradeProgress
+ * @property {Lesson[]} catalog - All lessons, in teaching order.
+ * @property {string | null} lastId - Id of the last finished lesson, or
+ *   `null` if the student has not finished any.
+ * @property {number} grade - Grade to count, for example `7`.
  */
 
 /**
@@ -68,4 +84,27 @@ export function expectedLesson({ startDate, offWeeks, today, totalLessons }) {
 
   const lessons = 4 * (finishedWeeks - finishedOffWeeks);
   return Math.min(lessons, totalLessons);
+}
+
+/**
+ * Counts how many lessons of one grade the student has finished. If the last
+ * lesson is from an earlier grade it gives `0`; if it is from a later grade,
+ * the whole grade is finished.
+ * @param {GradeProgress} progress - Where the student is and the grade.
+ * @returns {number} Finished lessons in the grade, from `0` to the grade's
+ *   total.
+ */
+export function lessonNumber({ catalog, lastId, grade }) {
+  if (lastId === null) return 0;
+
+  const lastLesson = catalog.find((lesson) => lesson.id === lastId);
+  if (lastLesson === undefined) return 0;
+
+  const gradeLessons = catalog.filter((lesson) => lesson.grade === grade);
+
+  if (lastLesson.grade < grade) return 0;
+  if (lastLesson.grade > grade) return gradeLessons.length;
+
+  const position = gradeLessons.findIndex((lesson) => lesson.id === lastId);
+  return position + 1;
 }

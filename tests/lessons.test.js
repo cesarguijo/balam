@@ -1,12 +1,38 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { expectedLesson, nextLesson } from '../public/js/lessons.js';
+import {
+  expectedLesson,
+  lessonNumber,
+  nextLesson,
+} from '../public/js/lessons.js';
 
 /** @typedef {import('../public/js/lessons.js').Progress} Progress */
 /** @typedef {import('../public/js/lessons.js').Lesson} Lesson */
-describe('nextLesson', () => {
-  const catalog = [{ id: 'g7-c001' }, { id: 'g7-c115' }, { id: 'g8-c001' }];
+/**
+ * Builds a lesson for the tests. Only `id` and `grade` matter here; the other
+ * fields get placeholder values.
+ * @param {string} id - Lesson id, for example `'g7-c001'`.
+ * @param {number} grade - Grade of the lesson.
+ * @returns {Lesson} A lesson with placeholder unit, class and page.
+ */
+function makeLesson(id, grade) {
+  return {
+    id,
+    grade,
+    unit: 1,
+    lesson: 1,
+    number: 1,
+    objective: '',
+    bookPage: 1,
+  };
+}
 
+const catalog = [
+  makeLesson('g7-c001', 7),
+  makeLesson('g7-c115', 7),
+  makeLesson('g8-c001', 8),
+];
+describe('nextLesson', () => {
   /** @type {TestCase<Progress , string | null>[]} */
   const cases = [
     {
@@ -119,6 +145,43 @@ describe('expectedLesson', () => {
   cases.forEach(({ testName, input, expectedOutput }) => {
     test(testName, () => {
       assert.equal(expectedLesson(input), expectedOutput);
+    });
+  });
+});
+
+/** @typedef {import('../public/js/lessons.js').GradeProgress} GradeProgress */
+describe('lessonNumber', () => {
+  /** @type {TestCase<GradeProgress, number>[]} */
+  const cases = [
+    {
+      testName: 'counts nothing when no lesson is done',
+      input: { catalog, lastId: null, grade: 7 },
+      expectedOutput: 0,
+    },
+    {
+      testName: 'counts nothing when the last lesson is not in the catalog',
+      input: { catalog, lastId: 'g7-c999', grade: 7 },
+      expectedOutput: 0,
+    },
+    {
+      testName: 'counts the position of the last lesson',
+      input: { catalog, lastId: 'g7-c115', grade: 7 },
+      expectedOutput: 2,
+    },
+    {
+      testName: 'counts only the lessons of the grade',
+      input: { catalog, lastId: 'g8-c001', grade: 7 },
+      expectedOutput: 2,
+    },
+    {
+      testName: 'counts nothing when the last lesson is from an earlier grade',
+      input: { catalog, lastId: 'g7-c115', grade: 8 },
+      expectedOutput: 0,
+    },
+  ];
+  cases.forEach(({ testName, input, expectedOutput }) => {
+    test(testName, () => {
+      assert.equal(lessonNumber(input), expectedOutput);
     });
   });
 });
