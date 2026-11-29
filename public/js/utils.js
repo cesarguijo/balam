@@ -158,3 +158,106 @@ export function escapeHtml(text) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 }
+
+/**
+ * Counts the business days (Monday to Friday) between two dates, counting
+ * both ends: from a Monday to the Friday of the same week gives 5. The time
+ * of day is ignored.
+ * @param {Date} startDate - First day to count.
+ * @param {Date} endDate - Last day to count.
+ * @returns {number} Business days in the range, or `0` if `endDate` is
+ *   before `startDate`.
+ */
+export function countBusinessDays(startDate, endDate) {
+  const start = new Date(
+    startDate.getFullYear(),
+    startDate.getMonth(),
+    startDate.getDate(),
+  );
+  const end = new Date(
+    endDate.getFullYear(),
+    endDate.getMonth(),
+    endDate.getDate(),
+  );
+
+  if (end < start) return 0;
+
+  const msPerDay = 86400000;
+  const totalDias =
+    Math.floor((end.getTime() - start.getTime()) / msPerDay) + 1;
+
+  const completeWeek = Math.floor(totalDias / 7);
+  let businessDays = completeWeek * 5;
+
+  const remainingDays = totalDias % 7;
+  let currentDay = start.getUTCDay(); // 0 = Domingo, 6 = Sábado
+
+  for (let i = 0; i < remainingDays; i++) {
+    if (currentDay !== 0 && currentDay !== 6) {
+      businessDays++;
+    }
+    currentDay = (currentDay + 1) % 7;
+  }
+
+  return businessDays;
+}
+
+/**
+ * Validates whether a given date falls between Monday and Friday.
+ * @param {Date} date
+ * @return {boolean}
+ */
+export function isBusinessDay(date) {
+  const day = date.getDay(); // 0 = Sunday, 6 = Saturday
+  return day >= 1 && day <= 5; // or: day !== 0 && day !== 6
+}
+
+/**
+ * Checks if targetDate falls on a strictly later calendar day than baseDate (ignoring time).
+ * @param {Date} targetDate
+ * @param {Date} baseDate
+ * @returns { boolean }
+ */
+export function isAfterDay(targetDate, baseDate) {
+  // Normalize both dates to 00:00:00
+  const target = new Date(
+    targetDate.getFullYear(),
+    targetDate.getMonth(),
+    targetDate.getDate(),
+  );
+  const base = new Date(
+    baseDate.getFullYear(),
+    baseDate.getMonth(),
+    baseDate.getDate(),
+  );
+
+  return target.getTime() > base.getTime();
+}
+
+/**
+ * Checks if two dates fall within the same week (Monday to Sunday).
+ * @param {Date} dateA
+ * @param {Date} dateB
+ * @returns { boolean }
+ */
+export function isSameWeek(dateA, dateB) {
+  return getStartOfWeek(dateA) === getStartOfWeek(dateB);
+}
+
+/**
+ *
+ * @param {Date} date
+ * @returns {number}
+ */
+function getStartOfWeek(date) {
+  // Clone and normalize to midnight (00:00:00)
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+
+  // Calculate how many days to subtract to get back to Monday
+  // If Sunday (0), go back 6 days; otherwise go back (day - 1) days
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+
+  d.setDate(d.getDate() + diffToMonday);
+  return d.getTime();
+}

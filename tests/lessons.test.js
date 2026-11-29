@@ -1,0 +1,124 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { expectedLesson, nextLesson } from '../public/js/lessons.js';
+
+/** @typedef {import('../public/js/lessons.js').Progress} Progress */
+/** @typedef {import('../public/js/lessons.js').Lesson} Lesson */
+describe('nextLesson', () => {
+  const catalog = [{ id: 'g7-c001' }, { id: 'g7-c115' }, { id: 'g8-c001' }];
+
+  /** @type {TestCase<Progress , string | null>[]} */
+  const cases = [
+    {
+      testName: 'starts with the first lesson',
+      input: { catalog, lastId: null },
+      expectedOutput: 'g7-c001',
+    },
+    {
+      testName: 'moves from 7th to 8th grade',
+      input: { catalog, lastId: 'g7-c115' },
+      expectedOutput: 'g8-c001',
+    },
+    {
+      testName: 'returns null after the last lesson',
+      input: { catalog, lastId: 'g8-c001' },
+      expectedOutput: null,
+    },
+  ];
+
+  cases.forEach(({ testName, input, expectedOutput }) => {
+    test(testName, () => {
+      assert.equal(nextLesson(input), expectedOutput);
+    });
+  });
+});
+
+/** @typedef {import('../public/js/lessons.js').ExpectedLesson} ExpectedLesson */
+describe('expectedLesson', () => {
+  const startDate = new Date(2027, 1, 8); // Monday, February 8 (months start at 0)
+
+  /** @type {TestCase<ExpectedLesson, number>[]} */
+  const cases = [
+    {
+      testName: 'counts nothing before the first week ends',
+      input: {
+        startDate,
+        offWeeks: [],
+        today: new Date(2027, 1, 12),
+        totalLessons: 115,
+      },
+      expectedOutput: 0,
+    },
+    {
+      testName: 'adds 4 lessons per finished week',
+      input: {
+        startDate,
+        offWeeks: [],
+        today: new Date(2027, 1, 22),
+
+        totalLessons: 115,
+      },
+      expectedOutput: 8,
+    },
+    {
+      testName: 'skips off weeks',
+      input: {
+        startDate,
+        offWeeks: [new Date(2027, 1, 15)],
+        today: new Date(2027, 2, 1),
+
+        totalLessons: 115,
+      },
+      expectedOutput: 8,
+    },
+    {
+      testName: 'counts nothing before classes start',
+      input: {
+        startDate,
+        offWeeks: [],
+        today: new Date(2027, 1, 1),
+
+        totalLessons: 115,
+      },
+      expectedOutput: 0,
+    },
+    {
+      testName: 'skips two off weeks',
+      input: {
+        startDate,
+        offWeeks: [new Date(2027, 1, 15), new Date(2027, 1, 22)],
+        today: new Date(2027, 2, 1),
+
+        totalLessons: 115,
+      },
+      expectedOutput: 4,
+    },
+    {
+      testName: 'keeps finished weeks during an off week',
+      input: {
+        startDate,
+        offWeeks: [new Date(2027, 1, 15)],
+        today: new Date(2027, 1, 17),
+
+        totalLessons: 115,
+      },
+      expectedOutput: 4,
+    },
+    {
+      testName: 'never goes above the lessons of the grade',
+      input: {
+        startDate,
+        offWeeks: [],
+        today: new Date(2028, 0, 1),
+        totalLessons: 118,
+      },
+      expectedOutput: 118,
+    },
+  ];
+
+  cases.forEach(({ testName, input, expectedOutput }) => {
+    test(testName, () => {
+      assert.equal(expectedLesson(input), expectedOutput);
+    });
+  });
+});
