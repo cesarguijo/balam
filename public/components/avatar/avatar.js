@@ -40,9 +40,9 @@ export function getInitial(name) {
 
 /**
  * Gets the avatar color of a child from their place in the family.
- * There are 4 colors; from the 5th child on they start over at 1.
+ * There are 10 colors; from the 11th child on they start over at 1.
  * @param {number} order Place of the child in the family, starting at 1.
- * @returns {number} Color number, from 1 to 4.
+ * @returns {number} Color number, from 1 to 10.
  */
 export function getColorNumber(order) {
   return ((order - 1) % 10) + 1;

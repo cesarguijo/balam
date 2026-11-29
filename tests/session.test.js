@@ -173,13 +173,14 @@ describe('logIn (session.js)', () => {
   });
 
   describe('when the adapter answers', () => {
-    test('passes the username and password to the adapter', () => {
+    test('passes the username, password and collection to the adapter', () => {
       return familySession
         .logIn(credentials.username, credentials.password)
         .then(() => {
           assert.deepEqual(adapterLogIn.mock.calls[0].arguments, [
             credentials.username,
             credentials.password,
+            'families',
           ]);
         });
     });

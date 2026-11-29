@@ -55,14 +55,20 @@ describe('getColorNumber', () => {
     },
 
     {
-      testName: 'return 1 for the fifth child',
-      data: 5,
+      testName: 'return 10 for the tenth child',
+      data: 10,
+      expectedResult: 10,
+    },
+
+    {
+      testName: 'return 1 for the eleventh child',
+      data: 11,
       expectedResult: 1,
     },
 
     {
-      testName: 'return 4 for the eighth child',
-      data: 8,
+      testName: 'return 4 for the fourteenth child',
+      data: 14,
       expectedResult: 4,
     },
   ];
