@@ -5,6 +5,7 @@
  * can be tested in Node, and the rules are not repeated in each adapter
  * (Firebase today, PHP tomorrow).
  */
+import { t } from './i18n/i18n.js';
 import { assertTextItems } from './utils.js';
 
 /** @typedef {import('./notices.js').Notice} Notice */
@@ -244,6 +245,19 @@ export function isForAll(groupId) {
  */
 export function missingGroups(noticeGroupIds, teacherGroupIds) {
   return teacherGroupIds.filter((groupId) => !noticeGroupIds.includes(groupId));
+}
+
+/**
+ * Text of the share button, so the teacher sees how many groups the notice
+ * goes to before tapping.
+ * @param {number} count - How many groups are turned on.
+ * @returns {string} E.g. `'Compartir'`, `'Compartir en 1 grupo'` or `'Compartir en 2 grupos'`.
+ */
+export function shareButtonText(count) {
+  if (count === 0) return t('notice.share.confirm');
+  const groupWord =
+    count === 1 ? t('notice.share.group') : t('notice.share.groups');
+  return `${t('notice.share.confirm-in')} ${count} ${groupWord}`;
 }
 
 /**

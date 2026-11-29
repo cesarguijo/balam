@@ -189,6 +189,9 @@ export const messages = {
   'notice.share.description': 'Enviar también a otros grupos',
   'notice.share.choose-title': '¿Con qué grupos?',
   'notice.share.confirm': 'Compartir',
+  'notice.share.confirm-in': 'Compartir en',
+  'notice.share.group': 'grupo',
+  'notice.share.groups': 'grupos',
   'notice.share.error-title': 'No se pudo compartir',
 
   'teachers.navbar.grades': 'Notas',

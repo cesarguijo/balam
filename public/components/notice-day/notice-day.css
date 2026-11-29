@@ -42,6 +42,15 @@
   color: var(--text-body);
 }
 
+/* Compact: a long notice shows only its first lines, e.g. in a preview */
+.notice-day--compact .notice-day__notice-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
 .notice-day .notice-day__notice-meta {
   color: var(--text-secondary);
   text-align: end;

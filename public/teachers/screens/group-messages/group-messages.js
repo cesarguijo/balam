@@ -3,10 +3,14 @@ import { html } from '../../js/html.js';
 import { teacherSession } from '../../js/teacher-session.js';
 import { groupAvatar, idToText } from '../groups/groups.js';
 import '../../../components/page-title/page-title.js';
-import { drawNoticeDays } from '../../../components/notice-day/notice-day.js';
+import {
+  drawNotice,
+  drawNoticeDays,
+} from '../../../components/notice-day/notice-day.js';
 import {
   isForAll,
   missingGroups,
+  shareButtonText,
   splitNotice,
   targetGroups,
 } from '../../../js/notice.js';
@@ -196,13 +200,17 @@ export async function showGroupMessage(app, params) {
    */
   function chooseGroups(notice) {
     sheet.openChoices({
-      iconName: 'share',
       title: t('notice.share.choose-title'),
-      subtitle: splitNotice(notice.text).title,
+      // The bubble as in the chat; notice-day styles need this wrapper
+      preview: html`<div class="notice-day notice-day--compact">
+        <ol class="notice-day__list">
+          ${drawNotice(notice)}
+        </ol>
+      </div>`,
       choices: missingGroups(notice.groupIds, teacher.groupIds ?? []).map(
         (id) => ({ value: id, text: idToText(id) }),
       ),
-      confirmText: t('notice.share.confirm'),
+      confirmText: shareButtonText,
       onConfirm: (groupIds) => share(notice, groupIds),
     });
   }

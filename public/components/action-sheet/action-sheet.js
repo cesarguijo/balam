@@ -4,6 +4,7 @@
  */
 
 import { t } from '../../js/i18n/es.js';
+import { BalamButton } from '../button/button.js';
 import { icon } from '../../js/icons.js';
 import { requireElement } from '../../js/utils.js';
 import { html } from '../../teachers/js/html.js';
@@ -38,11 +39,12 @@ import { html } from '../../teachers/js/html.js';
 /**
  * What the sheet shows when it opens to choose several things.
  * @typedef {object} ActionSheetChoices
- * @property {import('../../js/icons.js').IconName} iconName - Icon of the header.
+ * @property {import('../../js/icons.js').IconName} [iconName] - Icon of the header; none makes it a plain heading.
  * @property {string} title - First line of the header.
  * @property {string} [subtitle] - Second line, cut with "…" if long.
+ * @property {string} [preview] - HTML shown above the header, e.g. the notice bubble.
  * @property {ActionSheetChoice[]} choices - The options, all off at the start.
- * @property {string} confirmText - Text of the button that accepts the choice.
+ * @property {(count: number) => string} confirmText - Text of the button that accepts the choice, given how many options are on. The button is off while none is.
  * @property {(values: string[]) => void} onConfirm - Receives the values turned on; not called if none.
  */
 
@@ -180,6 +182,7 @@ export class BalamActionSheet extends HTMLElement {
     iconName,
     title,
     subtitle = '',
+    preview = '',
     choices,
     confirmText,
     onConfirm,
@@ -188,24 +191,25 @@ export class BalamActionSheet extends HTMLElement {
     this.#items = [];
     const choicesHTML = choices
       .map(
-        (choice) => html`<label class="action-sheet__row action-sheet__choice">
-          <span class="action-sheet__action-label">${choice.text}</span>
-          <input
-            class="switch"
-            role="switch"
-            type="checkbox"
-            value="${choice.value}"
-          />
-        </label>`,
+        (choice) =>
+          html`<label class="action-sheet__row action-sheet__choice">
+            <span class="action-sheet__action-label">${choice.text}</span>
+            <input
+              class="switch"
+              role="switch"
+              type="checkbox"
+              value="${choice.value}"
+            />
+          </label>`,
       )
       .join('');
 
     this.#dialog.innerHTML = html`
-      ${drawHeader(iconName, title, subtitle)}
+      ${drawHeader(iconName, title, subtitle, preview)}
       <form method="dialog">
         <div class="action-sheet__action-list">${choicesHTML}</div>
         <div class="action-sheet__buttons">
-          <balam-button text="${confirmText}" data-confirm></balam-button>
+          <balam-button text="${confirmText(0)}" data-confirm></balam-button>
           <balam-button
             text="${t('action-sheet.cancel')}"
             variant="tertiary"
@@ -217,11 +221,19 @@ export class BalamActionSheet extends HTMLElement {
     // method="dialog" closes the sheet on any button; this only reads
     // which one it was and which options were on
     const form = requireElement(this.#dialog, 'form', HTMLFormElement);
+    const confirmButton = requireElement(form, '[data-confirm]', BalamButton);
+    confirmButton.disabled = true;
+    // Each switch tapped updates the count on the button
+    form.addEventListener('change', () => {
+      const count = form.querySelectorAll('input:checked').length;
+      confirmButton.text = confirmText(count);
+      confirmButton.disabled = count === 0;
+    });
     form.addEventListener('submit', (event) => {
       if (!(event.submitter instanceof Element)) return;
       if (!event.submitter.closest('[data-confirm]')) return;
-      const values = [...form.querySelectorAll('input:checked')].map(
-        (input) => (input instanceof HTMLInputElement ? input.value : ''),
+      const values = [...form.querySelectorAll('input:checked')].map((input) =>
+        input instanceof HTMLInputElement ? input.value : '',
       );
       if (values.length > 0) onConfirm(values);
     });
@@ -231,18 +243,20 @@ export class BalamActionSheet extends HTMLElement {
 
 /**
  * Draws the drag handle and the header, shared by both kinds of sheet.
- * @param {import('../../js/icons.js').IconName} iconName - Icon of the header.
+ * @param {import('../../js/icons.js').IconName | undefined} iconName - Icon of the header, or none.
  * @param {string} title - First line.
  * @param {string} subtitle - Second line, or '' for none.
+ * @param {string} [preview] - HTML between the handle and the header, or '' for none.
  * @returns {string} HTML of the handle and the header.
  */
-function drawHeader(iconName, title, subtitle) {
+function drawHeader(iconName, title, subtitle, preview = '') {
   return html`
     <div class="action-sheet__handle">
       <span></span>
     </div>
+    ${preview ? html`<div class="action-sheet__preview">${preview}</div>` : ''}
     <header class="action-sheet__header action-sheet__row">
-      <div class="action-sheet__thumbnail">${icon(iconName)}</div>
+      ${iconName ? html`<div class="action-sheet__thumbnail">${icon(iconName)}</div>` : ''}
       <div class="action-sheet__header-text">
         <div class="action-sheet__title">${title}</div>
         ${subtitle ? html`<p class="action-sheet__subtitle">${subtitle}</p>` : ''}

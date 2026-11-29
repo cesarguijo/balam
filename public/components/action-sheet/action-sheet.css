@@ -48,12 +48,19 @@
 
 .action-sheet__header {
   border-bottom: 1px solid var(--border-subtle);
+  align-items: center;
+}
+
+/* Same background as the chat, so the bubble looks as it does there */
+.action-sheet__preview {
+  background-color: var(--surface-primary);
 }
 
 .action-sheet__header-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  align-items: center;
 }
 
 .action-sheet__title {

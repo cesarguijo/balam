@@ -82,6 +82,23 @@ export class BalamButton extends HTMLElement {
       this.#label.textContent = this.#text;
     }
   }
+
+  /**
+   * Changes the visible text after the button is drawn, e.g. to show a count.
+   * @param {string} value - The new text, already translated.
+   */
+  set text(value) {
+    this.setAttribute('text', value);
+    this.#label.textContent = value;
+  }
+
+  /**
+   * Turns the button off (gray, does not respond) or on again.
+   * @param {boolean} value - `true` to turn it off.
+   */
+  set disabled(value) {
+    this.#button.disabled = value;
+  }
 }
 
 customElements.define('balam-button', BalamButton);

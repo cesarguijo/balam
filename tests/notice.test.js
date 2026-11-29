@@ -8,6 +8,7 @@ import {
   MAX_NOTICE_LENGTH,
   missingGroups,
   noticeTextError,
+  shareButtonText,
   splitNotice,
   targetGroups,
   toNotice,
@@ -346,5 +347,19 @@ describe('missingGroups', () => {
 
   test('gives an empty list when the notice is already in every group', () => {
     assert.deepEqual(missingGroups(['7-1', '8-2'], ['7-1', '8-2']), []);
+  });
+});
+
+describe('shareButtonText', () => {
+  test('says only "Compartir" while no group is on', () => {
+    assert.equal(shareButtonText(0), 'Compartir');
+  });
+
+  test('uses the singular for one group', () => {
+    assert.equal(shareButtonText(1), 'Compartir en 1 grupo');
+  });
+
+  test('uses the plural for several groups', () => {
+    assert.equal(shareButtonText(2), 'Compartir en 2 grupos');
   });
 });
