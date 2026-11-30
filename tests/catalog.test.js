@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GRADE_7, UNITS_7 } from '../public/js/catalog/grade-7.js';
 import { GRADE_8, UNITS_8 } from '../public/js/catalog/grade-8.js';
+import { GRADE_9, UNITS_9 } from '../public/js/catalog/grade-9.js';
 
 /**
  * Builds a class id, for example `classId(7, 42)` → `'g7-c042'`.
@@ -51,6 +52,7 @@ function sumClasses(sections) {
 const catalogs = [
   { grade: 7, units: UNITS_7, classes: GRADE_7, totalClasses: 115 },
   { grade: 8, units: UNITS_8, classes: GRADE_8, totalClasses: 118 },
+  { grade: 9, units: UNITS_9, classes: GRADE_9, totalClasses: 125 },
 ];
 
 for (const { grade, units, classes, totalClasses } of catalogs) {
