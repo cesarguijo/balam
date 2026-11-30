@@ -11,6 +11,17 @@ import { countBusinessDays, isAfterDay } from './utils.js';
  * @property {string} objective - What the student learns, in Spanish, as
  *   written in the guide.
  * @property {number} bookPage - Page of the student's book.
+ * @property {Exercise[]} [exercises] - Exercises of the class, in book
+ *   order. Not every lesson has them yet.
+ */
+
+/**
+ * An exercise from the student's book.
+ * @typedef {object} Exercise
+ * @property {number} number - Exercise number inside the class, starting at 1.
+ * @property {number} page - Page of the student's book.
+ * @property {string} prompt - Instruction, in Spanish, as written in the book.
+ * @property {string[]} items - Parts of the exercise, in book order.
  */
 
 /**
