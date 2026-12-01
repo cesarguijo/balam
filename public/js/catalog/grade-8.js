@@ -446,6 +446,7 @@ export const GRADE_8 = [
     unit: 1,
     lesson: 1,
     number: 1,
+    shortName: 'Monomios y polinomios',
     objective:
       'Definir monomios y polinomios. Clasificar los polinomios como monomios, binomios y trinomios.',
     bookPage: 2,
@@ -471,6 +472,7 @@ export const GRADE_8 = [
     unit: 1,
     lesson: 1,
     number: 2,
+    shortName: 'Grado de un polinomio',
     objective:
       'Definir el grado de un monomio y un polinomio. Encontrar el grado de un monomio y un polinomio.',
     bookPage: 3,
@@ -495,6 +497,7 @@ export const GRADE_8 = [
     unit: 1,
     lesson: 1,
     number: 3,
+    shortName: 'Sumar polinomios',
     objective: 'Sumar polinomios.',
     bookPage: 4,
     exercises: [
@@ -524,6 +527,7 @@ export const GRADE_8 = [
     unit: 1,
     lesson: 1,
     number: 4,
+    shortName: 'Restar polinomios',
     objective: 'Restar polinomios.',
     bookPage: 5,
     exercises: [
@@ -555,6 +559,7 @@ export const GRADE_8 = [
     unit: 1,
     lesson: 1,
     number: 5,
+    shortName: 'Polinomio y un número',
     objective:
       'Multiplicar un polinomio por un número. Dividir un polinomio entre un número.',
     bookPage: 6,
@@ -588,6 +593,7 @@ export const GRADE_8 = [
     unit: 1,
     lesson: 1,
     number: 6,
+    shortName: 'Sumas con productos',
     objective: 'Sumar y restar productos de un número por polinomio.',
     bookPage: 7,
     exercises: [
@@ -619,6 +625,7 @@ export const GRADE_8 = [
     unit: 1,
     lesson: 1,
     number: 7,
+    shortName: 'Monomio por monomio',
     objective: 'Multiplicar un monomio por un monomio.',
     bookPage: 8,
     exercises: [
@@ -636,6 +643,7 @@ export const GRADE_8 = [
     unit: 1,
     lesson: 1,
     number: 8,
+    shortName: 'Monomio entre monomio',
     objective:
       'Multiplicar un monomio por un monomio. Dividir un monomio entre un monomio.',
     bookPage: 9,
@@ -661,6 +669,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 1,
     number: 1,
+    shortName: 'Despejar variables',
     objective:
       'Despejar una variable aplicando las propiedades de la igualdad.',
     bookPage: 12,
@@ -686,6 +695,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 1,
+    shortName: 'Ecuación con dos variables',
     objective:
       'Definir una ecuación de primer grado en dos variables. Resolver ecuaciones de primer grado en dos variables sustituyendo valores.',
     bookPage: 14,
@@ -706,6 +716,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 2,
+    shortName: 'Sistemas de ecuaciones',
     objective:
       'Definir un sistema de dos ecuaciones de primer grado en dos variables. Resolver sistemas de dos ecuaciones de primer grado en dos variables sustituyendo valores.',
     bookPage: 16,
@@ -731,6 +742,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 3,
+    shortName: 'Método de eliminación',
     objective:
       'Comprender el método de eliminación para resolver sistemas de dos ecuaciones de primer grado en dos variables.',
     bookPage: 19,
@@ -754,6 +766,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 4,
+    shortName: 'Eliminación: opuestos',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son opuestos o los de y).',
     bookPage: 21,
@@ -777,6 +790,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 5,
+    shortName: 'Eliminación: iguales',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son iguales o los de y).',
     bookPage: 22,
@@ -800,6 +814,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 6,
+    shortName: 'Eliminación: distintos',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son distintos o los de y).',
     bookPage: 23,
@@ -823,6 +838,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 7,
+    shortName: 'Eliminación: distintos (2)',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son distintos o los de y).',
     bookPage: 24,
@@ -846,6 +862,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 8,
+    shortName: 'Eliminación: distintos (3)',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son distintos o los de y).',
     bookPage: 25,
@@ -865,6 +882,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 9,
+    shortName: 'Sustitución',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado utilizando el método de sustitución (Con coeficiente igual a 1 en la variable a sustituir).',
     bookPage: 26,
@@ -883,6 +901,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 10,
+    shortName: 'Sustitución (2)',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado utilizando el método de sustitución (Con coeficiente distinto de 1 en la variable a sustituir).',
     bookPage: 28,
@@ -907,6 +926,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 11,
+    shortName: 'Sistemas con paréntesis',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado donde una de las ecuaciones tiene paréntesis.',
     bookPage: 29,
@@ -931,6 +951,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 12,
+    shortName: 'Sistemas con paréntesis (2)',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado donde las dos ecuaciones tienen paréntesis.',
     bookPage: 30,
@@ -954,6 +975,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 13,
+    shortName: 'Sistemas con fracciones',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado convirtiendo los coeficientes fraccionarios en números enteros.',
     bookPage: 31,
@@ -978,6 +1000,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 2,
     number: 14,
+    shortName: 'Sistemas con decimales',
     objective:
       'Resolver sistemas de dos ecuaciones de primer grado convirtiendo los coeficientes decimales en números enteros.',
     bookPage: 32,
@@ -1002,6 +1025,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 3,
     number: 1,
+    shortName: 'Problemas con sistemas',
     objective:
       'Resolver problemas utilizando los sistemas de dos ecuaciones de primer grado.',
     bookPage: 33,
@@ -1021,6 +1045,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 3,
     number: 2,
+    shortName: 'Problemas con sistemas (2)',
     objective:
       'Resolver problemas utilizando los sistemas de dos ecuaciones de primer grado.',
     bookPage: 34,
@@ -1040,6 +1065,7 @@ export const GRADE_8 = [
     unit: 2,
     lesson: 3,
     number: 3,
+    shortName: 'Problemas con sistemas (3)',
     objective:
       'Resolver problemas utilizando los sistemas de dos ecuaciones de primer grado.',
     bookPage: 35,
@@ -1060,6 +1086,7 @@ export const GRADE_8 = [
     unit: 3,
     lesson: 1,
     number: 1,
+    shortName: 'Rectas paralelas',
     objective:
       'Definir y designar rectas paralelas. Definir y reconocer rectas transversales.',
     bookPage: 40,
@@ -1070,6 +1097,7 @@ export const GRADE_8 = [
     unit: 3,
     lesson: 1,
     number: 2,
+    shortName: 'Ángulos y transversal',
     objective:
       'Identificar y clasificar los ángulos formados por dos rectas y una transversal. Reconocer las rectas que son paralelas dadas las medidas de los ángulos correspondientes y viceversa.',
     bookPage: 42,
@@ -1092,6 +1120,7 @@ export const GRADE_8 = [
     unit: 3,
     lesson: 1,
     number: 3,
+    shortName: 'Ángulos internos',
     objective:
       'Encontrar la medida de los ángulos internos de dos rectas paralelas y una transversal dado un ángulo externo.',
     bookPage: 45,
@@ -1128,6 +1157,7 @@ export const GRADE_8 = [
     unit: 3,
     lesson: 1,
     number: 4,
+    shortName: 'Ángulos entre paralelas',
     objective:
       'Indicar que si dos rectas son paralelas entonces: a) Los ángulos correspondientes son congruentes b) Los ángulos alternos internos son congruentes c) Los ángulos alternos externos son congruentes d) Dos ángulos internos consecutivos son suplementarios.',
     bookPage: 48,
@@ -1152,6 +1182,7 @@ export const GRADE_8 = [
     unit: 3,
     lesson: 1,
     number: 5,
+    shortName: 'Ángulos entre paralelas (2)',
     objective:
       'Indicar que si dos rectas son paralelas entonces: a) Los ángulos correspondientes son congruentes b) Los ángulos alternos internos son congruentes c) Los ángulos alternos externos son congruentes d) Dos ángulos internos consecutivos son suplementarios.',
     bookPage: 49,
@@ -1182,6 +1213,7 @@ export const GRADE_8 = [
     unit: 3,
     lesson: 1,
     number: 6,
+    shortName: 'Distancia entre paralelas',
     objective:
       'Construir una recta perpendicular en un punto cualquiera P de una de las rectas paralelas y calcular su distancia a la otra recta. Definir distancia entre rectas paralelas.',
     bookPage: 51,
@@ -1204,6 +1236,7 @@ export const GRADE_8 = [
     unit: 3,
     lesson: 1,
     number: 7,
+    shortName: 'Trazar paralelas',
     objective:
       'Construir la recta que pasa por un punto exterior a una recta dada y es paralela a esta, utilizando el concepto de a) ángulos correspondientes b) ángulos alternos internos.',
     bookPage: 53,
@@ -1225,6 +1258,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 1,
     number: 1,
+    shortName: 'Ángulos del triángulo',
     objective:
       'Verificar que la suma de las medidas de los ángulos internos de un triángulo es 180°.',
     bookPage: 58,
@@ -1235,6 +1269,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 1,
     number: 2,
+    shortName: 'Ángulos externos',
     objective:
       'Definir e identificar los ángulos externos de un triángulo. Encontrar la medida de un ángulo externo de un triángulo.',
     bookPage: 60,
@@ -1255,6 +1290,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 2,
     number: 1,
+    shortName: 'Polígonos',
     objective: 'Repasar la definición y elementos de un polígono.',
     bookPage: 62,
     exercises: [
@@ -1285,6 +1321,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 2,
     number: 2,
+    shortName: 'Suma de ángulos internos',
     objective:
       'Encontrar la suma de las medidas de los ángulos internos de un polígono.',
     bookPage: 64,
@@ -1295,6 +1332,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 2,
     number: 3,
+    shortName: 'Suma de ángulos externos',
     objective:
       'Encontrar la suma de las medidas de los ángulos externos de un polígono.',
     bookPage: 66,
@@ -1328,6 +1366,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 3,
     number: 1,
+    shortName: 'Figuras congruentes',
     objective:
       'Definir figuras congruentes. Establecer la relación entre las partes correspondientes de triángulos congruentes.',
     bookPage: 69,
@@ -1348,6 +1387,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 3,
     number: 2,
+    shortName: 'Trazar triángulos',
     objective: 'Trazar triángulos congruentes dadas sus medidas.',
     bookPage: 71,
     exercises: [
@@ -1367,6 +1407,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 3,
     number: 3,
+    shortName: 'Criterios de congruencia',
     objective: 'Establecer los criterios de congruencia de triángulos.',
     bookPage: 73,
   },
@@ -1376,6 +1417,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 3,
     number: 4,
+    shortName: 'LLA no es criterio',
     objective:
       'Identificar construcciones de 2 triángulos diferentes con las mismas condiciones dadas. Concluir que LLA por lo general, no es un criterio de congruencia de triángulos.',
     bookPage: 74,
@@ -1403,6 +1445,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 3,
     number: 5,
+    shortName: 'Hipótesis y demostración',
     objective:
       'Definir los términos: hipótesis, conclusión y demostración o prueba. Definir el método directo (Si…entonces) para la demostración en geometría.',
     bookPage: 75,
@@ -1423,6 +1466,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 3,
     number: 6,
+    shortName: 'Razonamiento deductivo',
     objective:
       'Emplear el razonamiento lógico y el deductivo al completar esquemas de demostración por el método directo (Si… entonces).',
     bookPage: 77,
@@ -1443,6 +1487,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 3,
     number: 7,
+    shortName: 'Demostrar congruencias',
     objective:
       'Demostrar aplicando los criterios de congruencia de triángulos.',
     bookPage: 79,
@@ -1474,6 +1519,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 4,
     number: 1,
+    shortName: 'Triángulo isósceles',
     objective:
       'Hacer demostraciones sobre propiedades de triángulos isósceles aplicando los criterios de congruencia de triángulos.',
     bookPage: 82,
@@ -1484,6 +1530,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 4,
     number: 2,
+    shortName: 'Triángulo isósceles (2)',
     objective:
       'Hacer demostraciones sobre propiedades de triángulos isósceles aplicando los criterios de congruencia de triángulos.',
     bookPage: 84,
@@ -1504,6 +1551,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 4,
     number: 3,
+    shortName: 'Triángulo isósceles (3)',
     objective:
       'Hacer demostraciones sobre propiedades de triángulos isósceles aplicando los criterios de congruencia de triángulos.',
     bookPage: 85,
@@ -1527,6 +1575,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 4,
     number: 4,
+    shortName: 'Triángulo equilátero',
     objective:
       'Indicar que en un triángulo equilátero los tres ángulos son congruentes y cada uno mide 60°.',
     bookPage: 86,
@@ -1547,6 +1596,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 4,
     number: 5,
+    shortName: 'Triángulos rectángulos',
     objective:
       'Establecer los criterios de congruencia de triángulos rectángulos.',
     bookPage: 88,
@@ -1567,6 +1617,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 4,
     number: 6,
+    shortName: 'Triángulos rectángulos (2)',
     objective:
       'Establecer los criterios de congruencia de triángulos rectángulos.',
     bookPage: 89,
@@ -1595,6 +1646,7 @@ export const GRADE_8 = [
     unit: 4,
     lesson: 4,
     number: 7,
+    shortName: 'Triángulos rectángulos (3)',
     objective:
       'Establecer los criterios de congruencia de triángulos rectángulos.',
     bookPage: 91,
@@ -1624,6 +1676,7 @@ export const GRADE_8 = [
     unit: 5,
     lesson: 1,
     number: 1,
+    shortName: 'Cuadriláteros',
     objective:
       'Identificar elementos de un cuadrilátero. Clasificar los cuadriláteros.',
     bookPage: 96,
@@ -1656,6 +1709,7 @@ export const GRADE_8 = [
     unit: 5,
     lesson: 1,
     number: 2,
+    shortName: 'Paralelogramos',
     objective:
       'Indicar que la diagonal de un paralelogramo determina dos triángulos congruentes. Determinar la medida de lados y ángulos opuestos en un paralelogramo.',
     bookPage: 98,
@@ -1666,6 +1720,7 @@ export const GRADE_8 = [
     unit: 5,
     lesson: 1,
     number: 3,
+    shortName: 'Diagonales',
     objective:
       'Indicar que las diagonales de un paralelogramo se cortan en el punto medio. Determinar la longitud de las diagonales de un paralelogramo.',
     bookPage: 99,
@@ -1685,6 +1740,7 @@ export const GRADE_8 = [
     unit: 5,
     lesson: 1,
     number: 4,
+    shortName: 'Lados opuestos',
     objective:
       'Indicar que un cuadrilátero es un paralelogramo si tiene dos pares de lados opuestos congruentes.',
     bookPage: 101,
@@ -1695,6 +1751,7 @@ export const GRADE_8 = [
     unit: 5,
     lesson: 1,
     number: 5,
+    shortName: 'Ángulos opuestos',
     objective:
       'Indicar que un cuadrilátero es un paralelogramo si tiene dos pares de ángulos opuestos congruentes.',
     bookPage: 102,
@@ -1723,6 +1780,7 @@ export const GRADE_8 = [
     unit: 5,
     lesson: 1,
     number: 6,
+    shortName: '¿Es paralelogramo?',
     objective:
       'Verificar las condiciones para que un cuadrilátero sea un paralelogramo.',
     bookPage: 105,
@@ -1743,6 +1801,7 @@ export const GRADE_8 = [
     unit: 5,
     lesson: 1,
     number: 7,
+    shortName: 'Diagonales del rectángulo',
     objective: 'Indicar que las diagonales del rectángulo son congruentes.',
     bookPage: 107,
   },
@@ -1752,6 +1811,7 @@ export const GRADE_8 = [
     unit: 5,
     lesson: 1,
     number: 8,
+    shortName: 'Trapecio isósceles',
     objective:
       'Determinar la medida de ángulos basales en trapecios isósceles.',
     bookPage: 109,
@@ -1781,6 +1841,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 1,
     number: 1,
+    shortName: 'Relación entre variables',
     objective: 'Determinar la relación entre dos variables.',
     bookPage: 114,
     exercises: [
@@ -1800,6 +1861,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 1,
     number: 2,
+    shortName: 'Función y = ax + b',
     objective: 'Definir una función de primer grado de la forma y = ax + b.',
     bookPage: 115,
   },
@@ -1809,6 +1871,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 1,
     number: 3,
+    shortName: 'Razón de cambio',
     objective: 'Encontrar la razón de cambio en una función de primer grado.',
     bookPage: 116,
     exercises: [
@@ -1827,6 +1890,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 1,
+    shortName: 'Plano cartesiano',
     objective:
       'Encontrar las coordenadas de un punto en el sistema de coordenadas. Ubicar un punto en el sistema de coordenadas dadas sus coordenadas.',
     bookPage: 118,
@@ -1852,6 +1916,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 2,
+    shortName: 'Puntos de una función',
     objective:
       'Ubicar los puntos correspondientes a una función de primer grado.',
     bookPage: 119,
@@ -1880,6 +1945,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 3,
+    shortName: 'Graficar funciones',
     objective: 'Trazar la gráfica de una función de primer grado.',
     bookPage: 120,
     exercises: [
@@ -1898,6 +1964,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 4,
+    shortName: 'Traslación de gráficas',
     objective:
       'Trazar la gráfica de una función de primer grado de la forma y = ax + b mediante la traslación de la gráfica y = ax.',
     bookPage: 121,
@@ -1918,6 +1985,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 5,
+    shortName: 'Significado de a y b',
     objective: 'Conocer el significado de a y b en la función y = ax + b.',
     bookPage: 123,
     exercises: [
@@ -1936,6 +2004,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 6,
+    shortName: 'Tabla, expresión y gráfica',
     objective:
       'Conocer el significado de a y b en la función y = ax + b y establecer la relación entre la tabla, la expresión y la gráfica.',
     bookPage: 124,
@@ -1956,6 +2025,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 7,
+    shortName: 'Pendiente y ordenada',
     objective:
       'Graficar una función de primer grado en dos variables utilizando la ordenada al origen y la pendiente.',
     bookPage: 125,
@@ -1966,6 +2036,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 8,
+    shortName: 'Función desde su gráfica',
     objective:
       'Encontrar la función de primer grado dada su gráfica utilizando la pendiente y ordenada al origen. Encontrar la función de primer grado dada la pendiente de su gráfica y un punto de la misma.',
     bookPage: 126,
@@ -1993,6 +2064,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 9,
+    shortName: 'Recta por dos puntos',
     objective: 'Encontrar la ecuación de la recta dados dos puntos de esta.',
     bookPage: 127,
     exercises: [
@@ -2022,6 +2094,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 10,
+    shortName: 'Ecuación de paralelas',
     objective: 'Encontrar la ecuación de una recta paralela a otra.',
     bookPage: 128,
     exercises: [
@@ -2050,6 +2123,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 11,
+    shortName: 'Rectas perpendiculares',
     objective:
       'Determinar si dos rectas son perpendiculares usando el criterio de perpendicularidad.',
     bookPage: 129,
@@ -2076,6 +2150,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 2,
     number: 12,
+    shortName: 'Ecuación perpendicular',
     objective:
       'Encontrar la función de primer grado que su gráfica pasa por un punto y es perpendicular a una recta.',
     bookPage: 130,
@@ -2086,6 +2161,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 3,
     number: 1,
+    shortName: 'Gráfica de una ecuación',
     objective:
       'Trazar la gráfica de una ecuación de primer grado en dos variables.',
     bookPage: 131,
@@ -2105,6 +2181,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 3,
     number: 2,
+    shortName: 'Rectas x = a, y = b',
     objective:
       'Trazar la gráfica de una ecuación de primer grado de la forma x = a, y = b.',
     bookPage: 133,
@@ -2129,6 +2206,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 3,
     number: 3,
+    shortName: 'Interceptos',
     objective:
       'Encontrar los interceptos en los ejes x y y de la recta de una ecuación de primer grado en dos variables.',
     bookPage: 134,
@@ -2155,6 +2233,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 3,
     number: 4,
+    shortName: 'Graficar con interceptos',
     objective:
       'Trazar la gráfica de una ecuación de primer grado en dos variables usando los interceptos.',
     bookPage: 135,
@@ -2190,6 +2269,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 3,
     number: 5,
+    shortName: 'Sistemas por gráfica',
     objective:
       'Encontrar de forma gráfica la solución de un sistema de dos ecuaciones de primer grado en dos variables.',
     bookPage: 137,
@@ -2209,6 +2289,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 3,
     number: 6,
+    shortName: 'Punto de intersección',
     objective:
       'Encontrar las coordenadas del punto de intersección de dos rectas.',
     bookPage: 138,
@@ -2219,6 +2300,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 3,
     number: 7,
+    shortName: 'Infinitas o ninguna',
     objective:
       'Determinar si un sistema de ecuaciones tiene infinitas soluciones o no tiene solución.',
     bookPage: 139,
@@ -2248,6 +2330,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 3,
     number: 8,
+    shortName: '¿Tiene solución?',
     objective: 'Determinar si un sistema de ecuaciones tiene solución o no.',
     bookPage: 141,
     exercises: [
@@ -2279,6 +2362,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 4,
     number: 1,
+    shortName: 'Datos experimentales',
     objective:
       'Resolver problemas sobre datos experimentales utilizando las funciones de primer grado.',
     bookPage: 143,
@@ -2301,6 +2385,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 4,
     number: 2,
+    shortName: 'Problemas de geometría',
     objective:
       'Resolver problemas de geometría utilizando la función de primer grado.',
     bookPage: 144,
@@ -2324,6 +2409,7 @@ export const GRADE_8 = [
     unit: 6,
     lesson: 4,
     number: 3,
+    shortName: 'Problemas con gráficas',
     objective:
       'Resolver problemas sobre ecuaciones de primer grado utilizando gráficas.',
     bookPage: 145,
@@ -2349,6 +2435,7 @@ export const GRADE_8 = [
     unit: 7,
     lesson: 1,
     number: 1,
+    shortName: 'Principio de la suma',
     objective:
       'Encontrar la cantidad de maneras de ocurrencia de 2 casos aplicando el principio de la suma.',
     bookPage: 150,
@@ -2377,6 +2464,7 @@ export const GRADE_8 = [
     unit: 7,
     lesson: 1,
     number: 2,
+    shortName: 'Conteo con tablas',
     objective:
       'Encontrar la cantidad de maneras de ocurrencia de 2 casos por medio de una tabla.',
     bookPage: 152,
@@ -2405,6 +2493,7 @@ export const GRADE_8 = [
     unit: 7,
     lesson: 1,
     number: 3,
+    shortName: 'Diagrama de árbol',
     objective:
       'Encontrar la cantidad de maneras de ocurrencia de 2 o más casos por medio de un diagrama de árbol.',
     bookPage: 154,
@@ -2424,6 +2513,7 @@ export const GRADE_8 = [
     unit: 7,
     lesson: 1,
     number: 4,
+    shortName: 'Principio del producto',
     objective:
       'Encontrar la cantidad de maneras de ocurrencia de 2 casos aplicando el principio del producto.',
     bookPage: 156,
@@ -2450,6 +2540,7 @@ export const GRADE_8 = [
     unit: 7,
     lesson: 1,
     number: 5,
+    shortName: 'Producto con 3 casos',
     objective:
       'Encontrar la cantidad de maneras de ocurrencia de 3 o más casos aplicando el principio del producto.',
     bookPage: 157,
@@ -2476,6 +2567,7 @@ export const GRADE_8 = [
     unit: 7,
     lesson: 1,
     number: 6,
+    shortName: 'Combinaciones',
     objective:
       'Encontrar las posibles combinaciones de 2 casos tomando en cuenta que el caso AB es el mismo que BA.',
     bookPage: 159,
@@ -2503,6 +2595,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 1,
+    shortName: 'Razón y probabilidad',
     objective: 'Establecer la relación entre la razón y la probabilidad.',
     bookPage: 164,
   },
@@ -2512,6 +2605,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 2,
+    shortName: 'Fórmula de probabilidad',
     objective: 'Determinar la fórmula de la probabilidad de un evento.',
     bookPage: 167,
     exercises: [
@@ -2533,6 +2627,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 3,
+    shortName: 'Usar la fórmula',
     objective: 'Entender la fórmula de la probabilidad de un evento.',
     bookPage: 169,
     exercises: [
@@ -2562,6 +2657,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 4,
+    shortName: 'Propiedades',
     objective: 'Determinar las propiedades de la probabilidad.',
     bookPage: 170,
     exercises: [
@@ -2583,6 +2679,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 5,
+    shortName: 'Tablas y árboles',
     objective:
       'Construir tablas y diagramas de árbol que representen todos los eventos involucrados en el cálculo de la probabilidad.',
     bookPage: 171,
@@ -2605,6 +2702,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 6,
+    shortName: 'Probabilidad con árbol',
     objective: 'Encontrar la probabilidad utilizando un diagrama de árbol.',
     bookPage: 172,
     exercises: [
@@ -2627,6 +2725,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 7,
+    shortName: 'Probabilidad contraria',
     objective:
       'Entender la relación entre la probabilidad de ocurrir un evento y la probabilidad de no ocurrir ese evento.',
     bookPage: 173,
@@ -2648,6 +2747,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 8,
+    shortName: 'Probabilidad contraria (2)',
     objective:
       'Entender la relación entre la probabilidad de ocurrir un evento y la probabilidad de no ocurrir ese evento.',
     bookPage: 174,
@@ -2658,6 +2758,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 9,
+    shortName: 'Probabilidad con tablas',
     objective:
       'Encontrar la probabilidad utilizando una tabla donde los casos AB y BA son los mismos.',
     bookPage: 175,
@@ -2677,6 +2778,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 10,
+    shortName: 'Problemas de probabilidad',
     objective: 'Resolver problemas aplicando lo aprendido sobre probabilidad.',
     bookPage: 176,
   },
@@ -2686,6 +2788,7 @@ export const GRADE_8 = [
     unit: 8,
     lesson: 1,
     number: 11,
+    shortName: 'Repaso de probabilidad',
     objective: 'Resolver problemas aplicando lo aprendido sobre probabilidad.',
     bookPage: 177,
     exercises: [

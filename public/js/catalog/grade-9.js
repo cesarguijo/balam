@@ -461,6 +461,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 1,
     number: 1,
+    shortName: 'Polinomio por monomio',
     objective: 'Multiplicar un polinomio por un monomio.',
     bookPage: 2,
     exercises: [
@@ -485,6 +486,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 1,
     number: 2,
+    shortName: 'Polinomio entre monomio',
     objective: 'Dividir un polinomio entre un monomio.',
     bookPage: 3,
     exercises: [
@@ -509,6 +511,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 1,
     number: 3,
+    shortName: 'Multiplicar polinomios',
     objective: 'Multiplicar polinomios con variables no comunes.',
     bookPage: 4,
     exercises: [
@@ -531,6 +534,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 1,
     number: 4,
+    shortName: 'Polinomios: variable común',
     objective: 'Multiplicar polinomios con al menos una variable común.',
     bookPage: 5,
     exercises: [
@@ -570,6 +574,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 1,
     number: 5,
+    shortName: 'Valor numérico',
     objective: 'Encontrar el valor numérico de un polinomio.',
     bookPage: 6,
     exercises: [
@@ -606,6 +611,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 2,
     number: 1,
+    shortName: '(x + a)(x + b)',
     objective:
       'Desarrollar multiplicaciones de binomios con término común de la forma (x + a)(x + b).',
     bookPage: 7,
@@ -631,6 +637,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 2,
     number: 2,
+    shortName: 'Binomio al cuadrado',
     objective:
       'Desarrollar el cuadrado de la suma (a + b)² y el cuadrado de la diferencia (a - b)².',
     bookPage: 8,
@@ -656,6 +663,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 2,
     number: 3,
+    shortName: 'Suma por diferencia',
     objective: 'Desarrollar multiplicaciones de la forma (x + a)(x - a).',
     bookPage: 9,
     exercises: [
@@ -680,6 +688,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 2,
     number: 4,
+    shortName: 'Coeficientes distintos de 1',
     objective:
       'Desarrollar multiplicaciones de binomios con coeficientes de la variable diferentes de 1.',
     bookPage: 10,
@@ -705,6 +714,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 2,
     number: 5,
+    shortName: 'Productos notables',
     objective:
       'Desarrollar multiplicaciones de polinomios aplicando productos notables. Aplicar los productos notables al cálculo numérico.',
     bookPage: 11,
@@ -739,6 +749,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 3,
     number: 1,
+    shortName: 'Factorización',
     objective: 'Definir el proceso de factorización.',
     bookPage: 12,
     exercises: [
@@ -762,6 +773,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 3,
     number: 2,
+    shortName: 'Factor común',
     objective: 'Factorizar un polinomio por factor común y/o por agrupación.',
     bookPage: 13,
     exercises: [
@@ -792,6 +804,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 3,
     number: 3,
+    shortName: 'Trinomios por tanteo',
     objective: 'Factorizar trinomios por tanteo.',
     bookPage: 14,
     exercises: [
@@ -821,6 +834,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 3,
     number: 4,
+    shortName: 'Trinomio cuadrado perfecto',
     objective: 'Factorizar trinomios cuadrados perfectos.',
     bookPage: 16,
     exercises: [
@@ -858,6 +872,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 3,
     number: 5,
+    shortName: 'Diferencia de cuadrados',
     objective: 'Factorizar diferencia de cuadrados.',
     bookPage: 17,
     exercises: [
@@ -887,6 +902,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 3,
     number: 6,
+    shortName: 'Tanteo compuesto',
     objective:
       'Factorizar trinomios con coeficiente principal distinto de uno usando tanteo compuesto.',
     bookPage: 18,
@@ -905,6 +921,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 3,
     number: 7,
+    shortName: 'Factorización combinada',
     objective: 'Factorizar utilizando varios tipos de factorización.',
     bookPage: 20,
     exercises: [
@@ -927,6 +944,7 @@ export const GRADE_9 = [
     unit: 1,
     lesson: 3,
     number: 8,
+    shortName: 'Aplicar factorización',
     objective: 'Resolver ejercicios de aplicación usando la factorización.',
     bookPage: 21,
     exercises: [
@@ -953,6 +971,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 1,
     number: 1,
+    shortName: 'Aproximar raíces',
     objective:
       'Determinar la raíz cuadrada de un número utilizando la aproximación.',
     bookPage: 24,
@@ -963,6 +982,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 1,
     number: 2,
+    shortName: 'Raíz cuadrada',
     objective:
       'Definir la raíz cuadrada de un número. Calcular la raíz cuadrada de un número.',
     bookPage: 25,
@@ -1019,6 +1039,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 1,
     number: 3,
+    shortName: 'Comparar raíces',
     objective: 'Establecer la relación de orden con raíces cuadradas.',
     bookPage: 27,
     exercises: [
@@ -1042,6 +1063,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 2,
     number: 1,
+    shortName: 'Números irracionales',
     objective:
       'Definir el conjunto de números irracionales. Representar números irracionales en la recta numérica.',
     bookPage: 28,
@@ -1068,6 +1090,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 3,
     number: 1,
+    shortName: 'Números reales',
     objective: 'Definir el conjunto de números reales.',
     bookPage: 29,
     exercises: [
@@ -1118,6 +1141,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 1,
+    shortName: 'Multiplicar raíces',
     objective:
       'Comprobar la propiedad de la multiplicación de raíces cuadradas.',
     bookPage: 31,
@@ -1138,6 +1162,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 2,
+    shortName: 'Multiplicar y dividir raíces',
     objective: 'Multiplicar y dividir raíces cuadradas.',
     bookPage: 32,
     exercises: [
@@ -1169,6 +1194,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 3,
+    shortName: 'Forma a√b',
     objective: 'Expresar una raíz en la forma a√b.',
     bookPage: 33,
     exercises: [
@@ -1212,6 +1238,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 4,
+    shortName: 'a√b con factores primos',
     objective:
       'Expresar un número de la forma a√b utilizando la descomposición en factores primos.',
     bookPage: 34,
@@ -1242,6 +1269,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 5,
+    shortName: 'Operar con a√b',
     objective:
       'Multiplicar expresiones de la forma a√b. Dividir expresiones de la forma a√b.',
     bookPage: 35,
@@ -1284,6 +1312,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 6,
+    shortName: 'Simplificar raíces',
     objective:
       'Utilizar la simplificación para multiplicar o dividir raíces cuadradas.',
     bookPage: 36,
@@ -1318,6 +1347,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 7,
+    shortName: 'Práctica con raíces',
     objective: 'Multiplicar y dividir raíces cuadradas.',
     bookPage: 37,
     exercises: [
@@ -1341,6 +1371,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 8,
+    shortName: 'Racionalizar',
     objective:
       'Racionalizar expresiones que tengan raíz cuadrada en el denominador.',
     bookPage: 38,
@@ -1394,6 +1425,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 9,
+    shortName: 'Raíces semejantes',
     objective: 'Sumar o restar raíces cuadradas semejantes.',
     bookPage: 40,
     exercises: [
@@ -1419,6 +1451,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 10,
+    shortName: 'Identificar semejantes',
     objective: 'Identificar raíces cuadradas semejantes para sumar o restar.',
     bookPage: 41,
     exercises: [
@@ -1452,6 +1485,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 11,
+    shortName: 'Sumar raíces simplificando',
     objective: 'Sumar o restar raíces cuadradas utilizando la simplificación.',
     bookPage: 42,
     exercises: [
@@ -1478,6 +1512,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 12,
+    shortName: 'Sumar y restar raíces',
     objective: 'Sumar y restar raíces cuadradas utilizando la simplificación.',
     bookPage: 43,
     exercises: [
@@ -1511,6 +1546,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 13,
+    shortName: 'Sumar racionalizando',
     objective: 'Sumar o restar raíces cuadradas utilizando la racionalización.',
     bookPage: 44,
     exercises: [
@@ -1537,6 +1573,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 14,
+    shortName: 'Distributiva con raíces',
     objective:
       'Usar la propiedad distributiva cuando hay un paréntesis en una expresión con raíces cuadradas.',
     bookPage: 45,
@@ -1570,6 +1607,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 15,
+    shortName: 'Distributiva con raíces (2)',
     objective:
       'Usar la propiedad distributiva cuando hay un paréntesis en una expresión con raíces cuadradas.',
     bookPage: 46,
@@ -1601,6 +1639,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 16,
+    shortName: 'Productos notables con √',
     objective:
       'Realizar cálculos con raíces cuadradas empleando la fórmula de los productos notables.',
     bookPage: 47,
@@ -1636,6 +1675,7 @@ export const GRADE_9 = [
     unit: 2,
     lesson: 4,
     number: 17,
+    shortName: 'Raíces por sustitución',
     objective: 'Realizar cálculos con raíces cuadradas utilizando sustitución.',
     bookPage: 49,
     exercises: [
@@ -1660,6 +1700,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 1,
     number: 1,
+    shortName: 'Ecuación de segundo grado',
     objective: 'Definir una ecuación de segundo grado.',
     bookPage: 56,
     exercises: [
@@ -1692,6 +1733,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 1,
     number: 2,
+    shortName: 'Sustituir valores',
     objective: 'Resolver ecuaciones de segundo grado sustituyendo valores.',
     bookPage: 58,
     exercises: [
@@ -1721,6 +1763,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 2,
     number: 1,
+    shortName: 'Resolver factorizando',
     objective:
       'Resolver ecuaciones de segundo grado de la forma ax² + bx + c = 0 mediante la factorización.',
     bookPage: 59,
@@ -1751,6 +1794,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 2,
     number: 2,
+    shortName: 'Resolver factorizando (2)',
     objective:
       'Resolver ecuaciones de segundo grado de la forma ax² + bx + c = 0 mediante la factorización.',
     bookPage: 61,
@@ -1780,6 +1824,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 2,
     number: 3,
+    shortName: 'Usar la raíz cuadrada',
     objective: 'Resolver ecuaciones de segundo grado usando la raíz cuadrada.',
     bookPage: 62,
     exercises: [
@@ -1809,6 +1854,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 2,
     number: 4,
+    shortName: 'Completar cuadrados',
     objective:
       'Resolver ecuaciones de segundo grado usando completación de cuadrados.',
     bookPage: 63,
@@ -1827,6 +1873,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 2,
     number: 5,
+    shortName: 'Fórmula cuadrática',
     objective: 'Deducir la fórmula cuadrática.',
     bookPage: 65,
   },
@@ -1836,6 +1883,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 2,
     number: 6,
+    shortName: 'Usar la fórmula',
     objective:
       'Resolver ecuaciones de segundo grado usando la fórmula cuadrática.',
     bookPage: 66,
@@ -1871,6 +1919,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 3,
     number: 1,
+    shortName: 'Problemas cuadráticos',
     objective: 'Resolver problemas aplicando las ecuaciones de segundo grado.',
     bookPage: 68,
     exercises: [
@@ -1891,6 +1940,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 3,
     number: 2,
+    shortName: 'Problemas cuadráticos (2)',
     objective: 'Resolver problemas aplicando las ecuaciones de segundo grado.',
     bookPage: 69,
     exercises: [
@@ -1909,6 +1959,7 @@ export const GRADE_9 = [
     unit: 3,
     lesson: 3,
     number: 3,
+    shortName: 'Problemas cuadráticos (3)',
     objective: 'Resolver problemas aplicando las ecuaciones de segundo grado.',
     bookPage: 70,
     exercises: [
@@ -1929,6 +1980,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 1,
+    shortName: 'Figuras semejantes',
     objective:
       'Ampliar y reducir figuras en cuadrícula. Definir figuras semejantes.',
     bookPage: 74,
@@ -1948,6 +2000,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 2,
+    shortName: 'Triángulos semejantes',
     objective:
       'Determinar las condiciones que cumplen dos triángulos semejantes. Designar y leer dos triángulos semejantes. Encontrar la longitud de un lado de un triángulo semejante a otro.',
     bookPage: 76,
@@ -1967,6 +2020,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 3,
+    shortName: 'Lados semejantes',
     objective:
       'Encontrar la longitud de un lado de un triángulo semejante a otro.',
     bookPage: 78,
@@ -1987,6 +2041,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 4,
+    shortName: 'Criterios de semejanza',
     objective: 'Establecer los criterios de semejanza de triángulos.',
     bookPage: 79,
     exercises: [
@@ -2006,6 +2061,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 5,
+    shortName: 'Demostrar semejanza',
     objective:
       'Demostrar proposiciones aplicando los criterios de semejanza de triángulos.',
     bookPage: 81,
@@ -2026,6 +2082,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 6,
+    shortName: 'Demostrar semejanza (2)',
     objective:
       'Demostrar proposiciones aplicando los criterios de semejanza de triángulos.',
     bookPage: 82,
@@ -2053,6 +2110,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 7,
+    shortName: 'Demostrar semejanza (3)',
     objective:
       'Demostrar proposiciones aplicando los criterios de semejanza de triángulos.',
     bookPage: 83,
@@ -2073,6 +2131,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 8,
+    shortName: 'Paralelas y proporciones',
     objective:
       'Demostrar proposiciones aplicando semejanza de triángulos formados con rectas paralelas y proporciones.',
     bookPage: 84,
@@ -2083,6 +2142,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 9,
+    shortName: 'Lados con paralelas',
     objective:
       'Encontrar la medida de un lado aplicando semejanza de triángulos formados con rectas paralelas y proporciones.',
     bookPage: 85,
@@ -2103,6 +2163,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 10,
+    shortName: 'Triángulo y proporciones',
     objective: 'Establecer la relación entre el triángulo y las proporciones.',
     bookPage: 86,
     exercises: [
@@ -2124,6 +2185,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 11,
+    shortName: 'Segmento medio',
     objective:
       'Establecer la relación entre el triángulo y las proporciones. Definir segmento medio de un triángulo.',
     bookPage: 88,
@@ -2144,6 +2206,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 12,
+    shortName: 'Teorema del segmento medio',
     objective: 'Aplicar el teorema del segmento medio para triángulos.',
     bookPage: 90,
   },
@@ -2153,6 +2216,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 13,
+    shortName: 'Paralelas y proporción',
     objective: 'Establecer la relación entre paralelas y proporción.',
     bookPage: 91,
     exercises: [
@@ -2180,6 +2244,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 14,
+    shortName: 'Teorema de Thales',
     objective:
       'Dividir un segmento en partes iguales aplicando el teorema de Thales.',
     bookPage: 93,
@@ -2190,6 +2255,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 15,
+    shortName: 'Problemas de semejanza',
     objective: 'Resolver problemas aplicando la semejanza de triángulos.',
     bookPage: 94,
     exercises: [
@@ -2209,6 +2275,7 @@ export const GRADE_9 = [
     unit: 4,
     lesson: 1,
     number: 16,
+    shortName: 'Problemas de semejanza (2)',
     objective: 'Resolver problemas aplicando la semejanza de triángulos.',
     bookPage: 96,
     exercises: [
@@ -2244,6 +2311,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 1,
+    shortName: 'Cuadrados en los lados',
     objective:
       'Establecer la relación entre las áreas de los cuadrados contiguos a los catetos de un triángulo rectángulo y el cuadrado de la hipotenusa.',
     bookPage: 102,
@@ -2266,6 +2334,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 2,
+    shortName: 'Teorema de Pitágoras',
     objective: 'Definir el teorema de Pitágoras.',
     bookPage: 103,
   },
@@ -2275,6 +2344,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 3,
+    shortName: 'Lado que falta',
     objective:
       'Encontrar la medida del lado que falta en un triángulo rectángulo aplicando el teorema de Pitágoras.',
     bookPage: 104,
@@ -2303,6 +2373,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 4,
+    shortName: 'Lado que falta (2)',
     objective:
       'Encontrar la medida del lado que falta en un triángulo rectángulo aplicando el teorema de Pitágoras.',
     bookPage: 105,
@@ -2330,6 +2401,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 5,
+    shortName: 'Recíproco de Pitágoras',
     objective:
       'Determinar cuándo un triángulo es rectángulo aplicando el recíproco del teorema de Pitágoras.',
     bookPage: 106,
@@ -2356,6 +2428,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 6,
+    shortName: 'Diagonal del rectángulo',
     objective:
       'Calcular la medida de la diagonal de un rectángulo y un cuadrado aplicando el teorema de Pitágoras.',
     bookPage: 107,
@@ -2384,6 +2457,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 7,
+    shortName: 'Altura del equilátero',
     objective:
       'Calcular la medida de la altura de un triángulo equilátero aplicando el teorema de Pitágoras.',
     bookPage: 108,
@@ -2411,6 +2485,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 8,
+    shortName: 'Demostrar con la altura',
     objective:
       'Demostrar que la altura de un triángulo equilátero lo divide en dos triángulos rectángulos congruentes.',
     bookPage: 109,
@@ -2431,6 +2506,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 9,
+    shortName: 'Diagonal de un prisma',
     objective:
       'Calcular la medida de la diagonal de un prisma aplicando el teorema de Pitágoras.',
     bookPage: 110,
@@ -2451,6 +2527,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 10,
+    shortName: 'Altura de una pirámide',
     objective:
       'Calcular la medida de la altura de una pirámide de base cuadrada y rectangular.',
     bookPage: 111,
@@ -2471,6 +2548,7 @@ export const GRADE_9 = [
     unit: 5,
     lesson: 1,
     number: 11,
+    shortName: 'Altura de un cono',
     objective:
       'Calcular la medida de la altura de un cono aplicando el teorema de Pitágoras.',
     bookPage: 112,
@@ -2491,6 +2569,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 1,
     number: 1,
+    shortName: 'Polígonos regulares',
     objective:
       'Definir un polígono regular. Calcular la medida del ángulo interno de un polígono regular.',
     bookPage: 116,
@@ -2526,6 +2605,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 1,
     number: 2,
+    shortName: 'Círculo circunscrito',
     objective:
       'Indicar que el centro de un polígono regular equidista de sus vértices. Definir y trazar un círculo circunscrito a un polígono regular. Calcular la medida de ángulos centrales de polígonos regulares inscritos en una circunferencia.',
     bookPage: 118,
@@ -2548,6 +2628,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 1,
     number: 3,
+    shortName: 'Círculo inscrito',
     objective:
       'Definir y trazar un círculo inscrito en un polígono regular. Deducir la fórmula del área de un polígono regular en relación con su perímetro y su apotema.',
     bookPage: 120,
@@ -2571,6 +2652,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 1,
     number: 4,
+    shortName: 'Inscribir polígonos',
     objective:
       'Inscribir un polígono regular en un círculo haciendo uso del transportador.',
     bookPage: 122,
@@ -2590,6 +2672,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 1,
     number: 5,
+    shortName: 'Construir con compás',
     objective:
       'Construir con regla y compás polígonos regulares de 6, 4 y 3 lados inscritos en un círculo dado.',
     bookPage: 123,
@@ -2609,6 +2692,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 1,
     number: 6,
+    shortName: 'Lados de polígonos',
     objective:
       'Calcular la longitud de los lados de un polígono regular de 6, 4 y 3 lados.',
     bookPage: 124,
@@ -2641,6 +2725,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 1,
     number: 7,
+    shortName: 'Lados de polígonos (2)',
     objective:
       'Calcular la longitud de los lados de un polígono regular de 6, 4 y 3 lados.',
     bookPage: 125,
@@ -2670,6 +2755,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 2,
     number: 1,
+    shortName: 'Elementos del círculo',
     objective: 'Identificar los elementos de un círculo.',
     bookPage: 126,
     exercises: [
@@ -2689,6 +2775,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 2,
     number: 2,
+    shortName: 'Centro del círculo',
     objective: 'Construir con regla y compás el centro de un círculo.',
     bookPage: 127,
     exercises: [
@@ -2707,6 +2794,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 2,
     number: 3,
+    shortName: 'Recta tangente',
     objective:
       'Indicar que la tangente a un círculo lo toca en un único punto. Indicar que el radio que llega al punto de tangencia es perpendicular a la tangente.',
     bookPage: 128,
@@ -2730,6 +2818,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 2,
     number: 4,
+    shortName: 'Usar la tangente',
     objective:
       'Aplicar la propiedad de la tangente de un círculo en la resolución de ejercicios.',
     bookPage: 130,
@@ -2752,6 +2841,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 2,
     number: 5,
+    shortName: 'Demostrar con tangentes',
     objective: 'Demostrar proposiciones usando el concepto de tangencia.',
     bookPage: 131,
     exercises: [
@@ -2770,6 +2860,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 2,
     number: 6,
+    shortName: 'Trazar tangentes',
     objective:
       'Construir una tangente a un círculo dado que pase por un punto externo del círculo. Deducir el área del círculo a partir de un polígono regular circunscrito a un círculo.',
     bookPage: 132,
@@ -2798,6 +2889,7 @@ export const GRADE_9 = [
     unit: 6,
     lesson: 2,
     number: 7,
+    shortName: 'Círculo inscrito: área',
     objective:
       'Calcular el área de un círculo inscrito en un polígono no regular.',
     bookPage: 134,
@@ -2818,6 +2910,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 1,
+    shortName: 'Desarrollos de sólidos',
     objective:
       'Construir y manipular sólidos geométricos utilizando desarrollos.',
     bookPage: 140,
@@ -2845,6 +2938,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 2,
+    shortName: 'Área de prismas',
     objective:
       'Determinar la forma que tienen las superficies laterales de los prismas y de las pirámides. Calcular el área total (laterales y bases) de un prisma.',
     bookPage: 143,
@@ -2873,6 +2967,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 3,
+    shortName: 'Pirámides y cilindros',
     objective:
       'Encontrar el área total de las superficies laterales de las pirámides regulares y de los cilindros.',
     bookPage: 146,
@@ -2912,6 +3007,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 4,
+    shortName: 'Área del cono',
     objective: 'Calcular el área de la superficie lateral del cono.',
     bookPage: 149,
   },
@@ -2921,6 +3017,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 5,
+    shortName: 'Cono y esfera',
     objective:
       'Calcular el área de la superficie lateral del cono y de la esfera.',
     bookPage: 150,
@@ -2956,6 +3053,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 6,
+    shortName: 'Volumen del cilindro',
     objective: 'Calcular el volumen de cilindros.',
     bookPage: 153,
     exercises: [
@@ -2983,6 +3081,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 7,
+    shortName: 'Volumen de pirámides',
     objective: 'Calcular el volumen de pirámides.',
     bookPage: 155,
     exercises: [
@@ -3009,6 +3108,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 8,
+    shortName: 'Volumen del cono',
     objective: 'Calcular el volumen de conos.',
     bookPage: 157,
   },
@@ -3018,6 +3118,7 @@ export const GRADE_9 = [
     unit: 7,
     lesson: 1,
     number: 9,
+    shortName: 'Volumen cono y esfera',
     objective: 'Calcular el volumen de conos y de esferas.',
     bookPage: 158,
     exercises: [
@@ -3053,6 +3154,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 1,
     number: 1,
+    shortName: 'Tablas de frecuencia',
     objective:
       'Elaborar tablas de frecuencias dadas las distribuciones de datos estadísticos.',
     bookPage: 166,
@@ -3077,6 +3179,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 1,
     number: 2,
+    shortName: 'Agrupar datos',
     objective:
       'Elaborar tablas de frecuencias que muestren la distribución de frecuencias a través de la agrupación de datos. Conocer los términos: clase, frecuencia y tabla de distribución de frecuencia.',
     bookPage: 168,
@@ -3101,6 +3204,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 1,
     number: 3,
+    shortName: 'Histogramas',
     objective: 'Trazar histogramas y polígonos de frecuencia.',
     bookPage: 171,
     exercises: [
@@ -3122,6 +3226,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 1,
     number: 4,
+    shortName: 'Frecuencia relativa',
     objective:
       'Elaborar tablas de distribución de frecuencia relativa. Trazar polígonos de frecuencia relativa. Comparar dos distribuciones de frecuencia mediante polígonos de frecuencia relativa.',
     bookPage: 174,
@@ -3153,6 +3258,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 2,
     number: 1,
+    shortName: 'Moda',
     objective: 'Calcular la moda de un conjunto de datos.',
     bookPage: 177,
     exercises: [
@@ -3183,6 +3289,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 2,
     number: 2,
+    shortName: 'Media',
     objective: 'Calcular la media de un conjunto de datos.',
     bookPage: 179,
     exercises: [
@@ -3211,6 +3318,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 2,
     number: 3,
+    shortName: 'Mediana',
     objective: 'Calcular la mediana de un conjunto de datos.',
     bookPage: 181,
     exercises: [
@@ -3241,6 +3349,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 2,
     number: 4,
+    shortName: 'Media y mediana',
     objective: 'Comparar la media y la mediana de un conjunto de datos.',
     bookPage: 182,
     exercises: [
@@ -3263,6 +3372,7 @@ export const GRADE_9 = [
     unit: 8,
     lesson: 2,
     number: 5,
+    shortName: 'Moda, media y mediana',
     objective:
       'Encontrar la moda, la media y la mediana de un conjunto de datos.',
     bookPage: 183,

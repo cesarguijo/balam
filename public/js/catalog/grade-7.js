@@ -326,6 +326,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 1,
     number: 1,
+    shortName: 'Temperatura con signos',
     objective: 'Expresar la temperatura con números positivos y negativos.',
     bookPage: 2,
     exercises: [
@@ -349,6 +350,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 1,
     number: 2,
+    shortName: 'Altura y direcciones',
     objective:
       'Expresar cantidades con números positivos o negativos, referente a la altura y profundidad; o la posición o movimiento hacia el Este y el Oeste o hacia el Norte y el Sur.',
     bookPage: 4,
@@ -390,6 +392,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 1,
     number: 3,
+    shortName: 'Altura y direcciones (2)',
     objective:
       'Expresar cantidades con números positivos o negativos, referente a la altura y profundidad; o la posición o movimiento hacia el Este y el Oeste o hacia el Norte y el Sur.',
     bookPage: 5,
@@ -424,6 +427,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 1,
     number: 4,
+    shortName: 'Naturales y enteros',
     objective:
       'Definir el conjunto de los números naturales (ℕ) y el conjunto de los números enteros (ℤ).',
     bookPage: 6,
@@ -448,6 +452,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 1,
     number: 5,
+    shortName: 'Números racionales',
     objective: 'Definir el conjunto de los números racionales.',
     bookPage: 7,
     exercises: [
@@ -487,6 +492,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 1,
     number: 6,
+    shortName: 'Recta numérica',
     objective:
       'Representar números positivos y negativos en la recta numérica.',
     bookPage: 9,
@@ -518,6 +524,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 1,
     number: 7,
+    shortName: 'Comparar números',
     objective:
       'Comparar dos números y establecer la relación de orden entre ellos.',
     bookPage: 10,
@@ -547,6 +554,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 1,
     number: 8,
+    shortName: 'Valor absoluto',
     objective:
       'Encontrar el valor absoluto de un número y asociarlo a la relación de orden.',
     bookPage: 11,
@@ -590,6 +598,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 2,
     number: 1,
+    shortName: 'Suma con igual signo',
     objective:
       'Comprender el sentido de la suma de dos números con igual signo en la recta numérica. Sumar dos números con igual signo.',
     bookPage: 13,
@@ -622,6 +631,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 2,
     number: 2,
+    shortName: 'Suma con distinto signo',
     objective:
       'Comprender el sentido de la suma de dos números con diferente signo en la recta numérica. Sumar dos números enteros con diferente signo.',
     bookPage: 15,
@@ -654,6 +664,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 2,
     number: 3,
+    shortName: 'Propiedades de la suma',
     objective:
       'Sumar números positivos y negativos aplicando la propiedad conmutativa y asociativa.',
     bookPage: 17,
@@ -678,6 +689,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 2,
     number: 4,
+    shortName: 'Resta en la recta',
     objective:
       'Comprender el sentido de la sustracción en la recta numérica. Restar dos números convirtiendo la sustracción en una adición.',
     bookPage: 18,
@@ -688,6 +700,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 2,
     number: 5,
+    shortName: 'Resta en la recta (2)',
     objective:
       'Comprender el sentido de la sustracción en la recta numérica. Restar dos números convirtiendo la sustracción en una adición.',
     bookPage: 19,
@@ -723,6 +736,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 2,
     number: 6,
+    shortName: 'PO solo con sumas',
     objective:
       'Convertir un PO con adiciones y sustracciones en un PO solo con adición y calcularlo.',
     bookPage: 20,
@@ -748,6 +762,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 2,
     number: 7,
+    shortName: 'Quitar paréntesis',
     objective:
       'Eliminar los paréntesis en adición y sustracción combinadas y calcularlo.',
     bookPage: 21,
@@ -808,6 +823,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 1,
+    shortName: 'Sentido de multiplicar',
     objective:
       'Interpretar el sentido de la multiplicación de dos números en términos de la velocidad, el tiempo y la posición.',
     bookPage: 23,
@@ -818,6 +834,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 2,
+    shortName: 'Multiplicar con signos',
     objective: 'Multiplicar dos números según el signo.',
     bookPage: 24,
     exercises: [
@@ -859,6 +876,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 3,
+    shortName: 'Multiplicar por 1, −1 y 0',
     objective: 'Multiplicar un número por +1, -1 y 0.',
     bookPage: 26,
     exercises: [
@@ -900,6 +918,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 4,
+    shortName: 'Multiplicar tres números',
     objective:
       'Multiplicar tres números en el orden más conveniente aplicando la propiedad conmutativa y asociativa.',
     bookPage: 27,
@@ -923,6 +942,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 5,
+    shortName: 'De multiplicar a dividir',
     objective: 'Escribir un PO de multiplicación como un PO de división.',
     bookPage: 28,
   },
@@ -932,6 +952,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 6,
+    shortName: 'Dividir con signos',
     objective: 'Dividir dos números según el signo.',
     bookPage: 29,
     exercises: [
@@ -955,6 +976,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 7,
+    shortName: 'Fracción a decimal',
     objective: 'Convertir una fracción a su equivalente decimal.',
     bookPage: 30,
     exercises: [
@@ -978,6 +1000,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 8,
+    shortName: 'Recíproco',
     objective: 'Encontrar el recíproco de una fracción.',
     bookPage: 31,
     exercises: [
@@ -1002,6 +1025,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 9,
+    shortName: 'Potencias',
     objective: 'Calcular potencias de 2 y 3.',
     bookPage: 32,
     exercises: [
@@ -1025,6 +1049,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 10,
+    shortName: 'Operaciones combinadas',
     objective:
       'Calcular las operaciones combinadas siguiendo la jerarquía de las operaciones.',
     bookPage: 33,
@@ -1056,6 +1081,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 11,
+    shortName: 'Propiedad distributiva',
     objective: 'Aplicar la propiedad distributiva.',
     bookPage: 34,
     exercises: [
@@ -1078,6 +1104,7 @@ export const GRADE_7 = [
     unit: 1,
     lesson: 3,
     number: 12,
+    shortName: 'Problemas con negativos',
     objective:
       'Resolver problemas de la vida real utilizando el concepto de número negativo.',
     bookPage: 35,
@@ -1098,6 +1125,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 1,
+    shortName: 'Variables',
     objective: 'Definir el concepto de variable y expresión algebraica.',
     bookPage: 40,
     exercises: [
@@ -1117,6 +1145,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 2,
+    shortName: 'Problemas con variables',
     objective:
       'Expresar con variables problemas verbales sobre situaciones de la vida real.',
     bookPage: 41,
@@ -1145,6 +1174,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 3,
+    shortName: 'Expresión algebraica',
     objective: 'Identificar una expresión algebraica y una variable.',
     bookPage: 42,
     exercises: [
@@ -1178,6 +1208,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 4,
+    shortName: 'Escribir productos',
     objective:
       'Aplicar las reglas convencionales para la escritura de multiplicación de expresiones algebraicas.',
     bookPage: 43,
@@ -1208,6 +1239,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 5,
+    shortName: 'División como fracción',
     objective:
       'Expresar la división de expresiones algebraicas como una fracción.',
     bookPage: 44,
@@ -1243,6 +1275,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 6,
+    shortName: 'Cantidades con variables',
     objective: 'Expresar cantidades con variables.',
     bookPage: 45,
     exercises: [
@@ -1269,6 +1302,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 7,
+    shortName: 'Varias operaciones',
     objective:
       'Expresar con variables problemas verbales con más de dos operaciones.',
     bookPage: 46,
@@ -1295,6 +1329,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 8,
+    shortName: 'Varias variables',
     objective: 'Expresar problemas verbales con más de dos variables.',
     bookPage: 47,
     exercises: [
@@ -1318,6 +1353,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 9,
+    shortName: 'Valor numérico',
     objective:
       'Encontrar el valor numérico de expresiones algebraicas con una variable.',
     bookPage: 48,
@@ -1343,6 +1379,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 10,
+    shortName: 'Valor numérico: potencias',
     objective:
       'Encontrar el valor numérico de un cociente y una potencia con expresiones algebraicas con una variable.',
     bookPage: 49,
@@ -1376,6 +1413,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 1,
     number: 11,
+    shortName: 'Valor con dos variables',
     objective:
       'Encontrar el valor numérico de expresiones algebraicas con dos variables.',
     bookPage: 50,
@@ -1412,6 +1450,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 1,
+    shortName: 'Términos y coeficientes',
     objective:
       'Identificar los términos y los coeficientes en las expresiones algebraicas.',
     bookPage: 51,
@@ -1436,6 +1475,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 2,
+    shortName: 'Términos semejantes',
     objective:
       'Reducir dos o más términos semejantes en una expresión algebraica.',
     bookPage: 52,
@@ -1454,6 +1494,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 3,
+    shortName: 'Sumar expresiones',
     objective: 'Sumar expresiones algebraicas.',
     bookPage: 53,
     exercises: [
@@ -1490,6 +1531,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 4,
+    shortName: 'Sumar y restar expresiones',
     objective: 'Sumar y restar expresiones algebraicas.',
     bookPage: 54,
     exercises: [
@@ -1523,6 +1565,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 5,
+    shortName: 'Expresión por un número',
     objective: 'Calcular el producto de expresiones algebraicas por un número.',
     bookPage: 55,
     exercises: [
@@ -1540,6 +1583,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 6,
+    shortName: 'Expresión entre un número',
     objective:
       'Calcular la división de una expresión algebraica entre un número.',
     bookPage: 56,
@@ -1567,6 +1611,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 7,
+    shortName: 'Binomio por un número',
     objective:
       'Calcular la multiplicación de una expresión algebraica de dos términos por un número.',
     bookPage: 57,
@@ -1591,6 +1636,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 8,
+    shortName: 'Binomio y un número',
     objective:
       'Calcular la multiplicación de un número por una expresión algebraica de dos términos. Calcular la división de una expresión algebraica de dos términos entre un número.',
     bookPage: 58,
@@ -1623,6 +1669,7 @@ export const GRADE_7 = [
     unit: 2,
     lesson: 2,
     number: 9,
+    shortName: 'Binomios con denominador',
     objective:
       'Calcular la multiplicación de un número por una expresión algebraica de dos términos con denominador. Sumar y restar expresiones algebraicas que implican multiplicación.',
     bookPage: 59,
@@ -1657,6 +1704,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 1,
+    shortName: 'Ecuación de primer grado',
     objective: 'Definir una ecuación de primer grado.',
     bookPage: 64,
     exercises: [
@@ -1675,6 +1723,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 2,
+    shortName: 'Ecuaciones con balanzas',
     objective: 'Resolver ecuaciones de primer grado utilizando balanzas.',
     bookPage: 66,
     exercises: [
@@ -1698,6 +1747,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 3,
+    shortName: 'Ecuaciones con balanzas (2)',
     objective: 'Resolver ecuaciones de primer grado utilizando balanzas.',
     bookPage: 67,
     exercises: [
@@ -1717,6 +1767,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 4,
+    shortName: 'Propiedades 1 y 2',
     objective:
       'Resolver ecuaciones de primer grado utilizando las propiedades 1 y 2 de la igualdad.',
     bookPage: 68,
@@ -1743,6 +1794,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 5,
+    shortName: 'Propiedades 3 y 4',
     objective:
       'Resolver ecuaciones de primer grado utilizando las propiedades 3 y 4 de la igualdad.',
     bookPage: 70,
@@ -1773,6 +1825,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 6,
+    shortName: 'Propiedades de la igualdad',
     objective:
       'Aplicar propiedades de la igualdad para encontrar la solución de ecuaciones de primer grado.',
     bookPage: 72,
@@ -1798,6 +1851,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 7,
+    shortName: 'Transponer términos',
     objective:
       'Encontrar la solución de una ecuación usando transposición de términos.',
     bookPage: 73,
@@ -1823,6 +1877,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 8,
+    shortName: 'Transponer términos (2)',
     objective:
       'Encontrar la solución de una ecuación usando transposición de términos.',
     bookPage: 74,
@@ -1860,6 +1915,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 9,
+    shortName: 'Ecuaciones con paréntesis',
     objective:
       'Encontrar la solución de una ecuación de primer grado con signo de agrupación.',
     bookPage: 75,
@@ -1888,6 +1944,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 10,
+    shortName: 'Ecuaciones con decimales',
     objective:
       'Encontrar la solución de una ecuación de primer grado con coeficientes decimales.',
     bookPage: 76,
@@ -1916,6 +1973,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 11,
+    shortName: 'Ecuaciones con fracciones',
     objective:
       'Encontrar la solución de una ecuación de primer grado con coeficientes fraccionarios.',
     bookPage: 77,
@@ -1947,6 +2005,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 1,
     number: 12,
+    shortName: 'Ecuaciones fraccionarias',
     objective:
       'Encontrar la solución de una ecuación de primer grado expresada en forma fraccionaria.',
     bookPage: 78,
@@ -1979,6 +2038,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 2,
     number: 1,
+    shortName: 'Problemas de dinero',
     objective:
       'Resolver problemas de dinero utilizando ecuaciones de primer grado.',
     bookPage: 79,
@@ -1998,6 +2058,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 2,
     number: 2,
+    shortName: 'Problemas de reparto',
     objective:
       'Resolver problemas de distribución utilizando ecuaciones de primer grado.',
     bookPage: 80,
@@ -2017,6 +2078,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 2,
     number: 3,
+    shortName: 'Distancia y tiempo',
     objective:
       'Resolver problemas de distancias o tiempo utilizando ecuaciones de primer grado.',
     bookPage: 81,
@@ -2036,6 +2098,7 @@ export const GRADE_7 = [
     unit: 3,
     lesson: 2,
     number: 4,
+    shortName: 'Problemas de dinero (2)',
     objective:
       'Resolver problemas que involucren dinero utilizando ecuaciones de primer grado.',
     bookPage: 82,
@@ -2056,6 +2119,7 @@ export const GRADE_7 = [
     unit: 4,
     lesson: 1,
     number: 1,
+    shortName: 'Punto, recta y plano',
     objective:
       'Explorar la noción de punto, recta y plano. Designar y trazar puntos, rectas y planos. Dar ejemplos de objetos que sugieren la idea de punto, recta y plano.',
     bookPage: 86,
@@ -2066,6 +2130,7 @@ export const GRADE_7 = [
     unit: 4,
     lesson: 2,
     number: 1,
+    shortName: 'Segmentos y rayos',
     objective:
       'Definir y designar segmentos y rayos. Encontrar la longitud de un segmento.',
     bookPage: 88,
@@ -2092,6 +2157,7 @@ export const GRADE_7 = [
     unit: 4,
     lesson: 2,
     number: 2,
+    shortName: 'Punto medio',
     objective:
       'Definir la congruencia de segmentos. Definir el punto medio de un segmento. Definir y trazar el bisector de un segmento.',
     bookPage: 91,
@@ -2120,6 +2186,7 @@ export const GRADE_7 = [
     unit: 4,
     lesson: 2,
     number: 3,
+    shortName: 'Puntos colineales',
     objective: 'Definir puntos colineales.',
     bookPage: 94,
     exercises: [
@@ -2156,6 +2223,7 @@ export const GRADE_7 = [
     unit: 5,
     lesson: 1,
     number: 1,
+    shortName: 'Ángulos',
     objective:
       'Definir y designar ángulos. Medir y construir ángulos usando el transportador.',
     bookPage: 100,
@@ -2176,6 +2244,7 @@ export const GRADE_7 = [
     unit: 5,
     lesson: 1,
     number: 2,
+    shortName: 'Clasificar ángulos',
     objective:
       'Clasificar ángulos según su medida. Encontrar la medida de los ángulos formados por dos rectas que se cortan en un punto, dada la medida de uno de ellos.',
     bookPage: 102,
@@ -2217,6 +2286,7 @@ export const GRADE_7 = [
     unit: 5,
     lesson: 2,
     number: 1,
+    shortName: 'Bisectriz',
     objective: 'Construir la bisectriz de un ángulo.',
     bookPage: 106,
     exercises: [
@@ -2236,6 +2306,7 @@ export const GRADE_7 = [
     unit: 5,
     lesson: 3,
     number: 1,
+    shortName: 'Rectas perpendiculares',
     objective:
       'Definir y designar dos rectas perpendiculares. Construir rectas perpendiculares.',
     bookPage: 108,
@@ -2256,6 +2327,7 @@ export const GRADE_7 = [
     unit: 5,
     lesson: 3,
     number: 2,
+    shortName: 'Mediatriz',
     objective:
       'Definir la mediatriz de un segmento. Construir la mediatriz de un segmento. Construir el punto que dista lo mismo de tres puntos no alineados.',
     bookPage: 110,
@@ -2292,6 +2364,7 @@ export const GRADE_7 = [
     unit: 5,
     lesson: 3,
     number: 3,
+    shortName: 'Distancia punto-recta',
     objective:
       'Construir la recta que pasa por un punto exterior a una recta dada y es perpendicular a esta, usando la mediatriz. Encontrar la distancia entre un punto exterior a una recta y esta.',
     bookPage: 114,
@@ -2313,6 +2386,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 1,
     number: 1,
+    shortName: 'Términos de una razón',
     objective:
       'Conocer los términos de una razón. Encontrar la razón inversa de una razón.',
     bookPage: 120,
@@ -2332,6 +2406,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 1,
     number: 2,
+    shortName: 'Razón entre cantidades',
     objective:
       'Encontrar la razón entre dos cantidades. Encontrar la razón inversa de una razón.',
     bookPage: 121,
@@ -2356,6 +2431,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 1,
     number: 3,
+    shortName: 'Valor de una razón',
     objective: 'Encontrar el valor de una razón.',
     bookPage: 122,
     exercises: [
@@ -2376,6 +2452,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 1,
     number: 4,
+    shortName: 'Razones equivalentes',
     objective:
       'Encontrar razones equivalentes simplificando y amplificando. Aplicar la propiedad a : b = an : bn (multiplicar ambos términos de una razón por un mismo número).',
     bookPage: 123,
@@ -2395,6 +2472,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 1,
     number: 5,
+    shortName: 'Simplificar razones',
     objective: 'Encontrar la mínima expresión de una razón.',
     bookPage: 124,
   },
@@ -2404,6 +2482,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 1,
     number: 6,
+    shortName: 'Proporciones',
     objective:
       'Identificar proporciones. Conocer los términos de una proporción. Encontrar el valor de una cuarta proporcional aplicando la propiedad fundamental de las proporciones.',
     bookPage: 125,
@@ -2438,6 +2517,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 1,
     number: 7,
+    shortName: 'Problemas con proporción',
     objective: 'Resolver problemas utilizando proporciones.',
     bookPage: 127,
     exercises: [
@@ -2472,6 +2552,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 1,
     number: 8,
+    shortName: 'Problemas con proporción (2)',
     objective: 'Resolver problemas utilizando proporciones.',
     bookPage: 128,
     exercises: [
@@ -2494,6 +2575,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 2,
     number: 1,
+    shortName: 'Proporcionalidad directa',
     objective:
       'Identificar situaciones de proporcionalidad directa. Expresar la relación de proporcionalidad directa mediante la fórmula y = ax.',
     bookPage: 129,
@@ -2527,6 +2609,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 2,
     number: 2,
+    shortName: 'Constante directa',
     objective: 'Encontrar la constante de proporcionalidad a = y/x.',
     bookPage: 131,
     exercises: [
@@ -2555,6 +2638,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 3,
     number: 1,
+    shortName: 'Proporcionalidad inversa',
     objective:
       'Identificar situaciones de proporcionalidad inversa. Expresar la relación de proporcionalidad inversa mediante la fórmula y = a/x.',
     bookPage: 133,
@@ -2587,6 +2671,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 3,
     number: 2,
+    shortName: 'Constante inversa',
     objective: 'Encontrar la constante de proporcionalidad a = xy.',
     bookPage: 135,
     exercises: [
@@ -2615,6 +2700,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 4,
     number: 1,
+    shortName: 'Problemas directos',
     objective: 'Resolver problemas aplicando la proporcionalidad directa.',
     bookPage: 136,
     exercises: [
@@ -2636,6 +2722,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 4,
     number: 2,
+    shortName: 'Problemas directos (2)',
     objective: 'Resolver problemas aplicando la proporcionalidad directa.',
     bookPage: 137,
     exercises: [
@@ -2663,6 +2750,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 4,
     number: 3,
+    shortName: 'Problemas inversos',
     objective: 'Resolver problemas aplicando la proporcionalidad inversa.',
     bookPage: 138,
     exercises: [
@@ -2683,6 +2771,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 5,
     number: 1,
+    shortName: 'Razón a porcentaje',
     objective: 'Escribir una razón como tanto por ciento.',
     bookPage: 139,
     exercises: [
@@ -2719,6 +2808,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 5,
     number: 2,
+    shortName: 'Porcentaje de un número',
     objective:
       'Resolver problemas calculando el tanto por ciento de un número.',
     bookPage: 141,
@@ -2741,6 +2831,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 5,
     number: 3,
+    shortName: 'Porcentaje de un número (2)',
     objective:
       'Resolver problemas calculando el tanto por ciento de un número.',
     bookPage: 142,
@@ -2759,6 +2850,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 5,
     number: 4,
+    shortName: 'Qué porcentaje es',
     objective:
       'Resolver problemas calculando el porcentaje que representa un número de otro.',
     bookPage: 143,
@@ -2781,6 +2873,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 5,
     number: 5,
+    shortName: 'Qué porcentaje es (2)',
     objective:
       'Resolver problemas calculando el porcentaje que representa un número de otro.',
     bookPage: 144,
@@ -2813,6 +2906,7 @@ export const GRADE_7 = [
     unit: 6,
     lesson: 5,
     number: 6,
+    shortName: 'Total dado un porcentaje',
     objective:
       'Resolver problemas calculando el total dado un porcentaje del total.',
     bookPage: 145,
@@ -2836,6 +2930,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 1,
     number: 1,
+    shortName: 'Gráficas de faja',
     objective: 'Conocer las gráficas de faja.',
     bookPage: 150,
     exercises: [
@@ -2855,6 +2950,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 1,
     number: 2,
+    shortName: 'Porcentaje del total',
     objective: 'Encontrar el porcentaje de un dato respecto al total.',
     bookPage: 151,
     exercises: [
@@ -2873,6 +2969,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 1,
     number: 3,
+    shortName: 'Construir gráficas de faja',
     objective: 'Construir gráficas de faja con porcentaje.',
     bookPage: 152,
     exercises: [
@@ -2891,6 +2988,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 1,
     number: 4,
+    shortName: 'Comparar gráficas de faja',
     objective: 'Interpretar la información de dos gráficas de faja.',
     bookPage: 153,
     exercises: [
@@ -2916,6 +3014,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 2,
     number: 1,
+    shortName: 'Gráficas circulares',
     objective: 'Conocer las gráficas circulares.',
     bookPage: 154,
     exercises: [
@@ -2935,6 +3034,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 2,
     number: 2,
+    shortName: 'Ángulo central',
     objective: 'Determinar la medida del ángulo central usando proporciones.',
     bookPage: 155,
   },
@@ -2944,6 +3044,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 2,
     number: 3,
+    shortName: 'Ángulo desde porcentaje',
     objective:
       'Determinar la medida del ángulo central cuando se conoce el porcentaje del dato.',
     bookPage: 156,
@@ -2970,6 +3071,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 2,
     number: 4,
+    shortName: 'Dato desde porcentaje',
     objective:
       'Encontrar el dato de un problema conociendo el porcentaje de su categoría.',
     bookPage: 157,
@@ -2980,6 +3082,7 @@ export const GRADE_7 = [
     unit: 7,
     lesson: 2,
     number: 5,
+    shortName: 'Repaso de ángulo central',
     objective:
       'Confirmar la manera de escribir la medida de ángulo central conociendo sus datos.',
     bookPage: 158,
