@@ -18,10 +18,28 @@ Progress is counted by class (ADR 0018).
 
 ## Decision
 
-The family app shows, per child, only **today's task**: the section title from
-the lesson catalog and the book pages. Below it, one button, "Help with the
-homework", opens a **guide**. Overall progress ("Class 12 of 115" and a bar)
-stays small at the bottom.
+The family app shows, per child, only **one task: the oldest pending one**. If
+the child is up to date, that is today's task. The screen shows the section
+title from the lesson catalog and the book pages. Below it, one button, "Help
+with the homework", opens a **guide**. Overall progress ("Class 12 of 115", a
+bar and the counters) stays small.
+
+At the end of the screen, a quieter button, "<Child> did this task" (for
+example "Ana did this task"), marks the task as done and shows the next
+pending one.
+
+A task has three states:
+
+1. **Pending:** nobody marked it yet.
+2. **Not reviewed:** the family marked it as done; the teacher has not checked
+   it.
+3. **Reviewed:** the teacher checked it in class (teacher app).
+
+The family sees two counters, for example "1 task pending · 1 not reviewed".
+Marking a task moves it from the first counter to the second. The app sets the order, so the parent
+never has to choose which task comes next. The two buttons do very different
+things (get help, close the task), so they do not ask the parent to choose
+between similar options.
 
 The guide is a short sequence, one screen at a time:
 
@@ -39,12 +57,18 @@ two or three families. Classes without a guide do not show the button.
   chooses, not for a parent who helps.
 - **Two buttons ("Practice" and "Guide"):** the parent would not know the
   difference. One button means no choice to make.
+- **"Previous / Next" arrows between tasks:** the parent would have to decide
+  where to go. A "<Child> did this task" button keeps the order in the app.
 - **Progress summary only:** tells the parent whether the child is on track,
   but not what to do today or how to help.
 
 ## Consequences
 
 - The screen reuses data the catalog already has (section titles and pages).
+- The app must now **save** the state of each child's tasks. Each tap on
+  "<Child> did this task" is one write, and the teacher app writes when it
+  marks a task as reviewed. Where to save it (on the phone, in Firestore or
+  both) is still open and needs its own decision.
 - The main cost is content: a worked example and questions for each class.
   Starting with one unit keeps that cost small until families confirm it helps.
 - The catalog needs a shape for guides (example, questions, options and the
