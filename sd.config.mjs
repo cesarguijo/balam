@@ -18,6 +18,24 @@ export default {
         },
       },
 
+      // A color with transparency arrives as { components: '#1a7088', alpha: 0.35 };
+      // writes it as rgba(26, 112, 136, 0.35). Waits until the reference
+      // ('{maya.500}') is resolved to a hex color.
+      'color/alpha': {
+        type: 'value',
+        transitive: true,
+        filter: (token) =>
+          token.$type === 'color' && typeof token.$value === 'object',
+        transform: (token) => {
+          const { components, alpha } = token.$value;
+          if (components.startsWith('{')) return undefined;
+          const [r, g, b] = [1, 3, 5].map((i) =>
+            parseInt(components.slice(i, i + 2), 16),
+          );
+          return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        },
+      },
+
       // Figma has no font-weight variable: weights are exported as
       // dimensions (700px), which is invalid CSS. Writes the bare number.
       'font-weight/number': {
@@ -35,12 +53,11 @@ export default {
     css: {
       // Explicit list instead of transformGroup: 'css', which would turn px into rem.
       // font-weight/number goes before value/with-unit so the weight never gets a unit.
-      // TODO: colors written as { components: '{maya.500}', alpha: 0.35 } come out as
-      // "[object Object]" in tokens.css (decoration.maya-fret-on-dark, illustration.plant).
-      // Add a transform that turns them into CSS before coding the class-marker facets.
+      // color/alpha goes before color/css so color/css gets a string, not an object.
       transforms: [
         'attribute/cti',
         'name/kebab',
+        'color/alpha',
         'color/css',
         'font-weight/number',
         'value/with-unit',
