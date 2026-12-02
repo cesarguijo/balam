@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="system-ui, sans-serif">
+  <!-- Proposal: lesson-block. Left: open. Right: done and coming-soon. -->
+  <defs>
+    <polygon id="body" points="6,0 42,0 48,6 48,42 42,48 6,48 0,42 0,6"/>
+    <polygon id="lip" points="6,4 42,4 48,10 48,46 42,52 6,52 0,46 0,10"/>
+    <g id="facets">
+      <polygon points="6,0 42,0 48,6 41,10 38,7 10,7 7,10 0,6" fill="#fff" fill-opacity="0.25"/>
+      <polygon points="0,6 7,10 7,38 0,42" fill="#fff" fill-opacity="0.10"/>
+      <polygon points="48,6 48,42 41,38 41,10" fill="#1b3a6b" fill-opacity="0.10"/>
+      <polygon points="0,42 7,38 10,41 38,41 41,38 48,42 42,48 6,48" fill="#1b3a6b" fill-opacity="0.25"/>
+    </g>
+    <pattern id="rungs-done" width="12" height="8" patternUnits="userSpaceOnUse">
+      <rect width="12" height="8" fill="#dcc9a3"/><rect width="12" height="1.5" fill="#9c7458"/>
+      <rect width="1.5" height="8" fill="#9c7458"/><rect x="10.5" width="1.5" height="8" fill="#9c7458"/>
+    </pattern>
+    <pattern id="rungs-future" width="12" height="8" patternUnits="userSpaceOnUse">
+      <rect width="12" height="8" fill="#d3d1c7"/><rect width="12" height="1.5" fill="#b4b2a9"/>
+      <rect width="1.5" height="8" fill="#b4b2a9"/><rect x="10.5" width="1.5" height="8" fill="#b4b2a9"/>
+    </pattern>
+    <path id="chev-right" d="M0 0l6 6l-6 6" fill="none" stroke="#5f5e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="chev-up" d="M0 6l6-6l6 6" fill="none" stroke="#5f5e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="chev-down" d="M0 0l6 6l6-6" fill="none" stroke="#5f5e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Stepped pyramid, 96 × 56 -->
+    <path id="pyramid" d="M0 56h96v-14h-10v-14h-10v-14h-12v-14h-32v14h-12v14h-10v14h-10z"/>
+  </defs>
+
+  <rect width="760" height="560" fill="#f7f3e6"/>
+
+  <!-- ===== OPEN ===== -->
+  <text x="20" y="24" font-size="13" font-weight="700" fill="#5f5e5a">state = open · lección en curso</text>
+  <rect x="20" y="36" width="320" height="504" rx="12" fill="#ffffff" stroke="#d3d1c7"/>
+  <!-- Header (tappable, min 56 px) -->
+  <text x="36" y="66" font-size="16" font-weight="700" fill="#1b3a6b">Unidad 1 - Lección 1: Números</text>
+  <text x="36" y="86" font-size="16" font-weight="700" fill="#1b3a6b">positivos y negativos</text>
+  <use href="#chev-up" x="312" y="68"/>
+
+  <!-- Connectors -->
+  <rect x="50" y="160" width="12" height="40" fill="url(#rungs-done)"/>
+  <rect x="50" y="264" width="12" height="48" fill="url(#rungs-future)"/>
+
+  <!-- Row: mastered -->
+  <g transform="translate(32 108)">
+    <use href="#lip" fill="#6b3fa0"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#6b3fa0"/><use href="#facets"/>
+    <use href="#pyramid" transform="translate(12 14) scale(0.25)" fill="none" stroke="#f7f3e6" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+  <text x="92" y="128" font-size="14" font-weight="700" fill="#1b3a6b">Clase 1 · Temperatura con</text><text x="92" y="146" font-size="14" font-weight="700" fill="#1b3a6b">signos</text>
+  <text x="92" y="164" font-size="12" font-weight="700" fill="#6b3fa0">Dominada</text>
+  <use href="#chev-right" x="318" y="126"/>
+
+  <!-- Row: current -->
+  <rect x="26" y="196" width="308" height="76" rx="12" fill="#fbe4c6" stroke="#e89030" stroke-width="2"/>
+  <g transform="translate(32 208)">
+    <use href="#lip" fill="#e89030"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#e89030"/><use href="#facets"/>
+    <g fill="none" stroke="#1b3a6b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 29L20 25H28L31 29V33L28 36H26L24 34.5L22 36H20L17 33Z"/>
+      <path d="M11 21.5H14L15.5 23V26L14 27.5H11L9.5 26V23Z"/>
+      <path d="M18 12.5H21L22.5 14V17L21 18.5H18L16.5 17V14Z"/>
+      <path d="M27 12.5H30L31.5 14V17L30 18.5H27L25.5 17V14Z"/>
+      <path d="M34 21.5H37L38.5 23V26L37 27.5H34L32.5 26V23Z"/>
+    </g>
+  </g>
+  <rect x="92" y="204" width="92" height="20" rx="10" fill="#1b3a6b"/>
+  <text x="138" y="218" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Ana va aquí</text>
+  <text x="92" y="243" font-size="14" font-weight="700" fill="#1b3a6b">Clase 5 · Números racionales</text>
+  <text x="92" y="262" font-size="12" font-weight="700" fill="#9a5410">Pendiente</text>
+  <use href="#chev-right" x="318" y="228"/>
+
+  <!-- Row: future, last (no connector) -->
+  <g transform="translate(32 312)">
+    <use href="#lip" fill="#d3d1c7"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#d3d1c7" stroke="#b4b2a9"/><use href="#facets"/>
+    <g transform="translate(12 12)" fill="none" stroke="#5f5e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-6"/>
+      <path d="M8 11v-4a4 4 0 1 1 8 0v4"/>
+    </g>
+  </g>
+  <text x="92" y="332" font-size="14" fill="#5f5e5a">Clase 8 · Valor absoluto</text>
+  <text x="92" y="352" font-size="12" font-weight="700" fill="#5f5e5a">Futura</text>
+
+  <!-- Goal -->
+  <line x1="36" y1="388" x2="324" y2="388" stroke="#d3d1c7"/>
+  <use href="#pyramid" x="132" y="408" fill="none" stroke="#b4b2a9" stroke-width="2" stroke-linejoin="round"/>
+  <text x="180" y="494" font-size="14" font-weight="700" fill="#5f5e5a" text-anchor="middle">Meta: Lección 1 completada</text>
+  <text x="180" y="516" font-size="13" fill="#5f5e5a" text-anchor="middle">1 de 8 clases dominadas</text>
+
+  <!-- ===== DONE ===== -->
+  <text x="400" y="24" font-size="13" font-weight="700" fill="#5f5e5a">state = done · las 8 clases dominadas</text>
+  <rect x="400" y="36" width="320" height="96" rx="12" fill="#ffffff" stroke="#d3d1c7"/>
+  <use href="#pyramid" transform="translate(416 58) scale(0.42)" fill="#6b3fa0"/>
+  <text x="468" y="66" font-size="15" font-weight="700" fill="#1b3a6b">Unidad 1 - Lección 1: Números</text>
+  <text x="468" y="86" font-size="15" font-weight="700" fill="#1b3a6b">positivos y negativos</text>
+  <text x="468" y="110" font-size="13" font-weight="700" fill="#6b3fa0">8 de 8 clases dominadas</text>
+  <use href="#chev-down" x="694" y="80"/>
+
+  <!-- ===== COMING SOON ===== -->
+  <text x="400" y="164" font-size="13" font-weight="700" fill="#5f5e5a">state = coming-soon · todavía no empieza</text>
+  <rect x="400" y="176" width="320" height="96" rx="12" fill="#efe8d4" stroke="#d3d1c7"/>
+  <g transform="translate(420 206)" fill="none" stroke="#5f5e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1z"/>
+  </g>
+  <text x="468" y="206" font-size="15" font-weight="700" fill="#1b3a6b">Unidad 1 - Lección 2: Adición y</text>
+  <text x="468" y="226" font-size="15" font-weight="700" fill="#1b3a6b">sustracción de números…</text>
+  <text x="468" y="250" font-size="13" fill="#5f5e5a">Próximamente</text>
+
+  <!-- Notes -->
+  <g font-size="12" fill="#3d3c38">
+    <text x="400" y="320" font-weight="700" fill="#1b3a6b">Notas</text>
+    <text x="400" y="342">· Encabezado: alto mínimo 56 px (abre y cierra).</text>
+    <text x="400" y="362">· done se puede abrir: lleva flecha.</text>
+    <text x="400" y="382">· coming-soon no se abre: sin flecha.</text>
+    <text x="400" y="402">· Pirámide pendiente: goal-pending → gray-300.</text>
+    <text x="400" y="422">· Pirámide lograda: goal-done → purple-700.</text>
+    <text x="400" y="442">· Relleno space-16 · esquinas radius-12.</text>
+    <text x="400" y="462">· Borde: lesson-block/border → gray-200.</text>
+  </g>
+</svg>

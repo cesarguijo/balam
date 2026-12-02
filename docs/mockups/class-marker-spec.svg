@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" width="640" height="500" font-family="system-ui, sans-serif">
+  <!-- class-marker measurements, drawn at 6× (1 px = 6 units). -->
+  <defs>
+    <marker id="tick" viewBox="0 0 2 10" refX="1" refY="5" markerWidth="2" markerHeight="10" orient="auto">
+      <rect width="2" height="10" fill="#1b3a6b"/>
+    </marker>
+  </defs>
+  <rect width="640" height="500" fill="#f7f3e6"/>
+  <text x="24" y="30" font-size="16" font-weight="700" fill="#1b3a6b">class-marker · medidas (dibujo a 6×)</text>
+
+  <!-- Stone -->
+  <g transform="translate(120 80) scale(6)">
+    <polygon points="6,4 42,4 48,10 48,46 42,52 6,52 0,46 0,10" fill="#a8406b"/>
+    <polygon points="6,4 42,4 48,10 48,46 42,52 6,52 0,46 0,10" fill="#1b3a6b" fill-opacity="0.35"/>
+    <polygon points="6,0 42,0 48,6 48,42 42,48 6,48 0,42 0,6" fill="#a8406b"/>
+    <polygon points="6,0 42,0 48,6 41,10 38,7 10,7 7,10 0,6" fill="#fff" fill-opacity="0.25"/>
+    <polygon points="0,6 7,10 7,38 0,42" fill="#fff" fill-opacity="0.10"/>
+    <polygon points="48,6 48,42 41,38 41,10" fill="#1b3a6b" fill-opacity="0.10"/>
+    <polygon points="0,42 7,38 10,41 38,41 41,38 48,42 42,48 6,48" fill="#1b3a6b" fill-opacity="0.25"/>
+    <!-- Icon area 24 × 24, centered -->
+    <rect x="12" y="12" width="24" height="24" fill="none" stroke="#fff" stroke-width="0.35" stroke-dasharray="1 1"/>
+  </g>
+
+  <g stroke="#1b3a6b" stroke-width="1.5" marker-start="url(#tick)" marker-end="url(#tick)">
+    <!-- Width 48 -->
+    <line x1="120" y1="58" x2="408" y2="58"/>
+    <!-- Chamfer 6 -->
+    <line x1="120" y1="72" x2="156" y2="72"/>
+    <!-- Body height 48 -->
+    <line x1="92" y1="80" x2="92" y2="368"/>
+    <!-- Total height 52 -->
+    <line x1="60" y1="80" x2="60" y2="392"/>
+    <!-- Bevel 7 -->
+    <line x1="432" y1="80" x2="432" y2="122"/>
+    <!-- Lip 4 -->
+    <line x1="432" y1="368" x2="432" y2="392"/>
+    <!-- Face 34 -->
+    <line x1="162" y1="420" x2="366" y2="420"/>
+    <!-- Icon 24 -->
+    <line x1="192" y1="456" x2="336" y2="456"/>
+    <!-- Inner chamfer 3 -->
+    <line x1="162" y1="134" x2="180" y2="134" stroke="#fff"/>
+    <!-- Margin 5 around the icon -->
+    <line x1="162" y1="440" x2="192" y2="440"/>
+  </g>
+  <!-- Guides from the stone down to the bottom dimensions -->
+  <g stroke="#1b3a6b" stroke-width="0.75" stroke-dasharray="3 3">
+    <line x1="162" y1="122" x2="162" y2="444"/>
+    <line x1="366" y1="122" x2="366" y2="424"/>
+    <line x1="192" y1="296" x2="192" y2="460"/>
+    <line x1="336" y1="296" x2="336" y2="460"/>
+  </g>
+
+  <g font-size="13" fill="#1b3a6b" font-weight="700">
+    <text x="264" y="52" text-anchor="middle">48</text>
+    <text x="164" y="76">6 chaflán (esquina cortada)</text>
+    <text x="100" y="228" transform="rotate(-90 100 228)" text-anchor="middle" dy="-12">48 cuerpo</text>
+    <text x="40" y="236" transform="rotate(-90 40 236)" text-anchor="middle" dy="4">52 total con labio</text>
+    <text x="442" y="105">7 bisel (facetas)</text>
+    <text x="442" y="384">4 labio</text>
+    <text x="374" y="424">34 cara central</text>
+    <text x="344" y="460">24 icono</text>
+    <text x="198" y="444" font-weight="400">5 margen</text>
+    <text x="186" y="139" font-size="11" fill="#fff">3 chaflán interior</text>
+  </g>
+</svg>

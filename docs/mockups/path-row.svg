@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="system-ui, sans-serif">
+  <!-- Proposal: path-row = class-marker + title + status-label (+ chevron) + connector. -->
+  <defs>
+    <polygon id="body" points="6,0 42,0 48,6 48,42 42,48 6,48 0,42 0,6"/>
+    <polygon id="lip" points="6,4 42,4 48,10 48,46 42,52 6,52 0,46 0,10"/>
+    <g id="facets">
+      <polygon points="6,0 42,0 48,6 41,10 38,7 10,7 7,10 0,6" fill="#fff" fill-opacity="0.25"/>
+      <polygon points="0,6 7,10 7,38 0,42" fill="#fff" fill-opacity="0.10"/>
+      <polygon points="48,6 48,42 41,38 41,10" fill="#1b3a6b" fill-opacity="0.10"/>
+      <polygon points="0,42 7,38 10,41 38,41 41,38 48,42 42,48 6,48" fill="#1b3a6b" fill-opacity="0.25"/>
+    </g>
+    <!-- Connector pieces: 12 px wide, rungs every 6 px -->
+    <pattern id="rungs-done" width="12" height="6" patternUnits="userSpaceOnUse">
+      <rect width="12" height="6" fill="#dcc9a3"/>
+      <rect y="0" width="12" height="1.5" fill="#9c7458"/>
+    </pattern>
+    <pattern id="rungs-future" width="12" height="6" patternUnits="userSpaceOnUse">
+      <rect width="12" height="6" fill="#d3d1c7"/>
+      <rect y="0" width="12" height="1.5" fill="#b4b2a9"/>
+    </pattern>
+    <path id="chevron" d="M0 0l6 6l-6 6" fill="none" stroke="#5f5e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+
+  <rect width="760" height="440" fill="#f7f3e6"/>
+  <!-- Phone width guide: 360 -->
+  <rect x="0" y="0" width="360" height="440" fill="#fdfaf1"/>
+
+  <!-- Connectors (drawn first, behind the markers) -->
+  <rect x="34" y="68" width="12" height="32" fill="url(#rungs-done)"/>
+  <rect x="34" y="144" width="12" height="40" fill="url(#rungs-done)"/>
+  <rect x="34" y="248" width="12" height="40" fill="url(#rungs-future)"/>
+  <rect x="34" y="340" width="12" height="28" fill="url(#rungs-future)"/>
+
+  <!-- Row 1 · reviewed · connector done -->
+  <g transform="translate(16 20)">
+    <use href="#lip" fill="#2a7556"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#2a7556"/><use href="#facets"/>
+    <path d="M17 24l5 5l10-10" fill="none" stroke="#f7f3e6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="76" y="40" font-size="15" font-weight="700" fill="#1b3a6b">Clase 2 · Altura y direcciones</text>
+  <text x="76" y="60" font-size="13" font-weight="700" fill="#2a7556">Revisada</text>
+  <use href="#chevron" x="334" y="38"/>
+
+  <!-- Row 2 · needs-fixing · connector done -->
+  <g transform="translate(16 96)">
+    <use href="#lip" fill="#a8406b"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#a8406b"/><use href="#facets"/>
+    <g transform="translate(12 12)" fill="none" stroke="#f7f3e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 9v4M12 17h.01M10.24 3.96l-8.42 14.06a2 2 0 0 0 1.7 2.98h16.85a2 2 0 0 0 1.7-2.98l-8.43-14.06a2 2 0 0 0-3.4 0z"/>
+    </g>
+  </g>
+  <text x="76" y="116" font-size="15" font-weight="700" fill="#1b3a6b">Clase 3 · Movimiento y tiempo</text>
+  <text x="76" y="136" font-size="13" font-weight="700" fill="#a8406b">Por corregir</text>
+  <use href="#chevron" x="334" y="114"/>
+
+  <!-- Row 3 · current · connector future -->
+  <rect x="8" y="176" width="344" height="80" rx="12" fill="#fbe4c6" stroke="#e89030" stroke-width="2"/>
+  <g transform="translate(16 188)">
+    <use href="#lip" fill="#e89030"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#e89030"/><use href="#facets"/>
+    <g fill="none" stroke="#1b3a6b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 29L20 25H28L31 29V33L28 36H26L24 34.5L22 36H20L17 33Z"/>
+      <path d="M11 21.5H14L15.5 23V26L14 27.5H11L9.5 26V23Z"/>
+      <path d="M18 12.5H21L22.5 14V17L21 18.5H18L16.5 17V14Z"/>
+      <path d="M27 12.5H30L31.5 14V17L30 18.5H27L25.5 17V14Z"/>
+      <path d="M34 21.5H37L38.5 23V26L37 27.5H34L32.5 26V23Z"/>
+    </g>
+  </g>
+  <rect x="76" y="186" width="96" height="22" rx="11" fill="#1b3a6b"/>
+  <text x="124" y="201" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Ana va aquí</text>
+  <text x="76" y="228" font-size="15" font-weight="700" fill="#1b3a6b">Clase 5 · Números racionales</text>
+  <text x="76" y="247" font-size="13" font-weight="700" fill="#9a5410">Pendiente</text>
+  <use href="#chevron" x="334" y="210"/>
+
+  <!-- Row 4 · future · connector future -->
+  <g transform="translate(16 288)">
+    <use href="#lip" fill="#d3d1c7"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#d3d1c7" stroke="#b4b2a9"/><use href="#facets"/>
+    <g transform="translate(12 12)" fill="none" stroke="#5f5e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-6"/>
+      <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/>
+    </g>
+  </g>
+  <text x="76" y="308" font-size="15" fill="#5f5e5a">Clase 6 · Recta numérica</text>
+  <text x="76" y="328" font-size="13" font-weight="700" fill="#5f5e5a">Futura</text>
+
+  <!-- Row 5 · future · connector none (last of the lesson) -->
+  <g transform="translate(16 368)">
+    <use href="#lip" fill="#d3d1c7"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#d3d1c7" stroke="#b4b2a9"/><use href="#facets"/>
+    <g transform="translate(12 12)" fill="none" stroke="#5f5e5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-6"/>
+      <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/>
+    </g>
+  </g>
+  <text x="76" y="388" font-size="15" fill="#5f5e5a">Clase 8 · Valor absoluto</text>
+  <text x="76" y="408" font-size="13" font-weight="700" fill="#5f5e5a">Futura</text>
+
+  <!-- Annotations -->
+  <g font-size="12" fill="#3d3c38">
+    <text x="380" y="34" font-weight="700" fill="#1b3a6b">state = default · connector = done</text>
+    <text x="380" y="52">class-marker + título + status-label + ›</text>
+    <text x="380" y="68">Alto mínimo 56 px: se toca toda la fila</text>
+
+    <text x="380" y="118" font-weight="700" fill="#1b3a6b">state = default · connector = done</text>
+    <text x="380" y="136">Separación marcador–texto: space-12</text>
+
+    <text x="380" y="200" font-weight="700" fill="#1b3a6b">state = current · connector = future</text>
+    <text x="380" y="218">Tarjeta: current-background (amber-100)</text>
+    <text x="380" y="234">Borde: current-border (amber-500)</text>
+    <text x="380" y="250">Etiqueta: here-background (blue-800) + white</text>
+
+    <text x="380" y="304" font-weight="700" fill="#1b3a6b">state = future · connector = future</text>
+    <text x="380" y="322">Título sin negritas en text-secondary · sin ›</text>
+
+    <text x="380" y="384" font-weight="700" fill="#1b3a6b">state = future · connector = none</text>
+    <text x="380" y="402">Última clase de la lección: sin tramo</text>
+
+    <text x="380" y="432" fill="#1a7088">Tramo: 12 px de ancho, peldaños cada 6 px</text>
+  </g>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 504" width="880" height="504" font-family="system-ui, sans-serif">
+  <!-- Proposal: class-marker stone, 48 × 48 px.
+       Each state only changes the base fill; the facets are the same
+       translucent light (white) and shade (blue-800) layers on top. -->
+  <defs>
+    <!-- Chamfered square, like the button -->
+    <polygon id="body" points="6,0 42,0 48,6 48,42 42,48 6,48 0,42 0,6"/>
+    <!-- Lip: the same shape, 4 px lower -->
+    <polygon id="lip" points="6,4 42,4 48,10 48,46 42,52 6,52 0,46 0,10"/>
+    <g id="facets">
+      <!-- top: light-strong (white 25 %) -->
+      <polygon points="6,0 42,0 48,6 41,10 38,7 10,7 7,10 0,6" fill="#ffffff" fill-opacity="0.25"/>
+      <!-- left: light-soft (white 10 %) -->
+      <polygon points="0,6 7,10 7,38 0,42" fill="#ffffff" fill-opacity="0.10"/>
+      <!-- right: shade-soft (blue-800 10 %) -->
+      <polygon points="48,6 48,42 41,38 41,10" fill="#1b3a6b" fill-opacity="0.10"/>
+      <!-- bottom: shade-strong (blue-800 25 %) -->
+      <polygon points="0,42 7,38 10,41 38,41 41,38 48,42 42,48 6,48" fill="#1b3a6b" fill-opacity="0.25"/>
+    </g>
+  </defs>
+
+  <rect width="880" height="504" fill="#f7f3e6"/>
+
+  <!-- Detail at 4× -->
+  <text x="32" y="36" font-size="15" font-weight="700" fill="#1b3a6b">Detalle (4×) · Por corregir</text>
+  <g transform="translate(32 56) scale(4)">
+    <use href="#lip" fill="#a8406b"/>
+    <use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#a8406b"/>
+    <use href="#facets"/>
+  </g>
+  <g font-size="13" fill="#3d3c38">
+    <line x1="160" y1="70" x2="250" y2="70" stroke="#5f5e5a"/>
+    <text x="258" y="74">Faceta superior · white 25 %</text>
+    <line x1="48" y1="150" x2="20" y2="150" stroke="#5f5e5a"/>
+    <line x1="20" y1="150" x2="20" y2="275" stroke="#5f5e5a"/>
+    <text x="28" y="292">Faceta izquierda · white 10 %</text>
+    <line x1="210" y1="150" x2="250" y2="150" stroke="#5f5e5a"/>
+    <text x="258" y="154">Faceta derecha · blue-800 10 %</text>
+    <line x1="160" y1="238" x2="250" y2="200" stroke="#5f5e5a"/>
+    <text x="258" y="204">Faceta inferior · blue-800 25 %</text>
+    <line x1="200" y1="258" x2="250" y2="246" stroke="#5f5e5a"/>
+    <text x="258" y="250">Labio · relleno + blue-800 35 %</text>
+    <text x="258" y="110" fill="#1b3a6b" font-weight="700">Cara central · solo el relleno del estado</text>
+    <line x1="140" y1="106" x2="250" y2="106" stroke="#5f5e5a" stroke-dasharray="3 3"/>
+  </g>
+
+  <!-- The 7 states at 2× -->
+  <text x="32" y="336" font-size="15" font-weight="700" fill="#1b3a6b">Los 7 estados (2×) · mismas facetas, cambia el relleno</text>
+
+  <g transform="translate(32 356) scale(2)">
+    <use href="#lip" fill="#6b3fa0"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#6b3fa0"/><use href="#facets"/>
+  </g>
+  <g transform="translate(152 356) scale(2)">
+    <use href="#lip" fill="#e3f0e9"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#e3f0e9" stroke="#2a7556" stroke-width="1"/><use href="#facets"/>
+  </g>
+  <g transform="translate(272 356) scale(2)">
+    <use href="#lip" fill="#a8406b"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#a8406b"/><use href="#facets"/>
+  </g>
+  <g transform="translate(392 356) scale(2)">
+    <use href="#lip" fill="#1a7088"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#1a7088"/><use href="#facets"/>
+  </g>
+  <g transform="translate(512 356) scale(2)">
+    <use href="#lip" fill="#fbe4c6"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#fbe4c6" stroke="#9a5410" stroke-width="1"/><use href="#facets"/>
+  </g>
+  <g transform="translate(632 356) scale(2)">
+    <use href="#lip" fill="#e89030"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#e89030"/><use href="#facets"/>
+  </g>
+  <g transform="translate(752 356) scale(2)">
+    <use href="#lip" fill="#d3d1c7"/><use href="#lip" fill="#1b3a6b" fill-opacity="0.35"/>
+    <use href="#body" fill="#d3d1c7" stroke="#b4b2a9" stroke-width="1"/><use href="#facets"/>
+  </g>
+
+  <g font-size="12" fill="#3d3c38" text-anchor="middle">
+    <text x="80" y="486">mastered</text>
+    <text x="200" y="486">reviewed</text>
+    <text x="320" y="486">needs-fixing</text>
+    <text x="440" y="486">not-reviewed</text>
+    <text x="560" y="486">pending</text>
+    <text x="680" y="486">current</text>
+    <text x="800" y="486">future</text>
+  </g>
+</svg>

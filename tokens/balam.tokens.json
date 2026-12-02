@@ -11,7 +11,7 @@
     "200": {
       "$type": "color",
       "$value": "#b9cce6",
-      "$description": "",
+      "$description": "Light blue · progress track and selection indicator",
       "$extensions": {
         "mode": {}
       }
@@ -121,7 +121,7 @@
     "200": {
       "$type": "color",
       "$value": "#a8d3de",
-      "$description": "",
+      "$description": "Light maya blue · background of the 7th child avatar",
       "$extensions": {
         "mode": {}
       }
@@ -147,7 +147,7 @@
     "100": {
       "$type": "color",
       "$value": "#f1e6dc",
-      "$description": "",
+      "$description": "Pale deer brown · background of the 8th child avatar",
       "$extensions": {
         "mode": {}
       }
@@ -171,7 +171,7 @@
     "800": {
       "$type": "color",
       "$value": "#5a3822",
-      "$description": "",
+      "$description": "Dark deer brown · letter of the 9th child avatar",
       "$extensions": {
         "mode": {}
       }
@@ -327,7 +327,7 @@
     "50": {
       "$type": "color",
       "$value": "#e3f0e9",
-      "$description": "",
+      "$description": "Pale jade · success background",
       "$extensions": {
         "mode": {}
       }
@@ -335,7 +335,25 @@
     "600": {
       "$type": "color",
       "$value": "#2a7556",
-      "$description": "",
+      "$description": "Jade · correct answer and reviewed class. Contrast 5.0:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "purple": {
+    "50": {
+      "$type": "color",
+      "$value": "#ede5f5",
+      "$description": "Pale purple · background of a mastered lesson",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "700": {
+      "$type": "color",
+      "$value": "#6b3fa0",
+      "$description": "Royal purple · mastered class. Contrast 6.7:1 on cream",
       "$extensions": {
         "mode": {}
       }
@@ -592,7 +610,7 @@
       "text": {
         "$type": "color",
         "$value": "{gray.600}",
-        "$description": "",
+        "$description": "Text of a dismiss action, such as \"Not now\"",
         "$extensions": {
           "mode": {}
         }
@@ -749,6 +767,19 @@
         "mode": {}
       }
     },
+    "primary-pane": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 320,
+          "unit": "px"
+        },
+        "$description": "Width of the primary pane on desktop: the list beside the secondary pane",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
     "reading": {
       "width": {
         "$type": "dimension",
@@ -760,6 +791,17 @@
         "$extensions": {
           "mode": {}
         }
+      }
+    },
+    "icon": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Size of line icons",
+      "$extensions": {
+        "mode": {}
       }
     },
     "avatar": {
@@ -785,30 +827,6 @@
           "mode": {}
         }
       }
-    },
-    "icon": {
-      "$type": "dimension",
-      "$value": {
-        "value": 24,
-        "unit": "px"
-      },
-      "$description": "",
-      "$extensions": {
-        "mode": {}
-      }
-    },
-    "primary-pane": {
-      "width": {
-        "$type": "dimension",
-        "$value": {
-          "value": 320,
-          "unit": "px"
-        },
-        "$description": "Width of the primary pane on desktop: the list beside the secondary pane",
-        "$extensions": {
-          "mode": {}
-        }
-      }
     }
   },
   "feedback": {
@@ -830,21 +848,21 @@
     }
   },
   "alert": {
-    "error": {
-      "background": {
-        "$type": "color",
-        "$value": "{pink.50}",
-        "$description": "Server error message background",
-        "$extensions": {
-          "mode": {}
-        }
-      }
-    },
     "success": {
       "background": {
         "$type": "color",
         "$value": "{green.50}",
         "$description": "Success message background",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "error": {
+      "background": {
+        "$type": "color",
+        "$value": "{pink.50}",
+        "$description": "Server error message background",
         "$extensions": {
           "mode": {}
         }
@@ -1064,6 +1082,24 @@
         }
       }
     },
+    "user": {
+      "background": {
+        "$type": "color",
+        "$value": "{amber.500}",
+        "$description": "Avatar of the signed-in parent",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Letter of the parent avatar. Contrast 4.6:1 on amber",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
     "variant": {
       "1": {
         "background": {
@@ -1245,24 +1281,6 @@
           }
         }
       }
-    },
-    "user": {
-      "background": {
-        "$type": "color",
-        "$value": "{amber.500}",
-        "$description": "Avatar of the signed-in parent",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "text": {
-        "$type": "color",
-        "$value": "{blue.800}",
-        "$description": "Letter of the parent avatar. Contrast 4.6:1 on amber",
-        "$extensions": {
-          "mode": {}
-        }
-      }
     }
   },
   "illustration": {
@@ -1308,6 +1326,56 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "clock": {
+      "face": {
+        "$type": "color",
+        "$value": "{cream.50}",
+        "$description": "Clock face",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "rim": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Clock rim",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "tick": {
+        "$type": "color",
+        "$value": "{gray.600}",
+        "$description": "Hour marks on the clock. Contrast 5.8:1 on the face",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "now": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Hand and center dot of the \"now\" clock",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "before": {
+        "$type": "color",
+        "$value": "{pink.600}",
+        "$description": "Arrow and hand of the \"before\" clock: negative sign",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "after": {
+        "$type": "color",
+        "$value": "{maya.500}",
+        "$description": "Arrow and hand of the \"after\" clock: positive sign",
+        "$extensions": {
+          "mode": {}
+        }
+      }
     }
   },
   "scrollbar": {
@@ -1315,6 +1383,56 @@
       "$type": "color",
       "$value": "{gray.300}",
       "$description": "Scrollbar handle",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "status": {
+    "mastered": {
+      "$type": "color",
+      "$value": "{purple.700}",
+      "$description": "Mastered class: passed the weekly quiz. Contrast 6.7:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "reviewed": {
+      "$type": "color",
+      "$value": "{green.600}",
+      "$description": "Reviewed class: the teacher checked the task. Contrast 5.0:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "needs-fixing": {
+      "$type": "color",
+      "$value": "{pink.600}",
+      "$description": "Class whose task must be fixed. Never red. Contrast 5.2:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "not-reviewed": {
+      "$type": "color",
+      "$value": "{maya.500}",
+      "$description": "Task handed in, waiting for the teacher. Contrast 5.1:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "pending": {
+      "$type": "color",
+      "$value": "{amber.800}",
+      "$description": "Task not done yet. Contrast 5.2:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "future": {
+      "$type": "color",
+      "$value": "{gray.600}",
+      "$description": "Class not started yet. Contrast 5.8:1 on cream",
       "$extensions": {
         "mode": {}
       }
@@ -1378,7 +1496,7 @@
         "primary": {
           "$type": "color",
           "$value": "{brown.700}",
-          "$description": "Solid 5 px shadow under the button",
+          "$description": "Solid 4 px shadow under the button",
           "$extensions": {
             "mode": {}
           }
@@ -1386,7 +1504,7 @@
         "secondary": {
           "$type": "color",
           "$value": "{blue.800}",
-          "$description": "Solid 5 px shadow under the button",
+          "$description": "Solid 4 px shadow under the button",
           "$extensions": {
             "mode": {}
           }
@@ -1397,7 +1515,7 @@
       "lip": {
         "$type": "color",
         "$value": "{pink.900}",
-        "$description": "Solid 5 px shadow under both danger buttons",
+        "$description": "Solid 4 px shadow under both danger buttons",
         "$extensions": {
           "mode": {}
         }
@@ -1463,6 +1581,17 @@
         "mode": {}
       }
     },
+    "chamfer": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Size of the cut corners",
+      "$extensions": {
+        "mode": {}
+      }
+    },
     "ring": {
       "$type": "dimension",
       "$value": {
@@ -1474,21 +1603,10 @@
         "mode": {}
       }
     },
-    "chamfer": {
-      "$type": "dimension",
-      "$value": {
-        "value": 10,
-        "unit": "px"
-      },
-      "$description": "Size of the cut corners",
-      "$extensions": {
-        "mode": {}
-      }
-    },
     "lip-height": {
       "$type": "dimension",
       "$value": {
-        "value": 5,
+        "value": 4,
         "unit": "px"
       },
       "$description": "Height of the solid shadow; the button sinks this much when pressed",
@@ -1545,7 +1663,7 @@
     "facet-width": {
       "$type": "dimension",
       "$value": {
-        "value": 11,
+        "value": 7,
         "unit": "px"
       },
       "$description": "Width of the side facets",
@@ -1560,7 +1678,7 @@
         "off": {
           "$type": "color",
           "$value": "{brown.500}",
-          "$description": "",
+          "$description": "Switch track when off",
           "$extensions": {
             "mode": {}
           }
@@ -1568,7 +1686,7 @@
         "on": {
           "$type": "color",
           "$value": "{selection.indicator}",
-          "$description": "",
+          "$description": "Switch track when on",
           "$extensions": {
             "mode": {}
           }
@@ -1576,7 +1694,7 @@
         "disabled": {
           "$type": "color",
           "$value": "{action.disabled.background}",
-          "$description": "",
+          "$description": "Switch track when disabled",
           "$extensions": {
             "mode": {}
           }
@@ -1587,7 +1705,7 @@
             "value": 44,
             "unit": "px"
           },
-          "$description": "",
+          "$description": "Width of the switch track",
           "$extensions": {
             "mode": {}
           }
@@ -1595,7 +1713,7 @@
         "height": {
           "$type": "dimension",
           "$value": "{space.24}",
-          "$description": "",
+          "$description": "Height of the switch track",
           "$extensions": {
             "mode": {}
           }
@@ -1605,7 +1723,7 @@
         "$root": {
           "$type": "color",
           "$value": "{cream.50}",
-          "$description": "",
+          "$description": "Switch thumb",
           "$extensions": {
             "mode": {}
           }
@@ -1613,7 +1731,7 @@
         "size": {
           "$type": "dimension",
           "$value": "{space.16}",
-          "$description": "",
+          "$description": "Diameter of the switch thumb",
           "$extensions": {
             "mode": {}
           }
@@ -1638,6 +1756,264 @@
         "$extensions": {
           "mode": {}
         }
+      }
+    }
+  },
+  "class-marker": {
+    "facet": {
+      "light-strong": {
+        "$type": "color",
+        "$value": {
+          "components": "{white}",
+          "alpha": 0.25
+        },
+        "$description": "Top facet of the stone, white at 25%",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "light-soft": {
+        "$type": "color",
+        "$value": {
+          "components": "{white}",
+          "alpha": 0.1
+        },
+        "$description": "Left facet of the stone, white at 10%",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "shade-soft": {
+        "$type": "color",
+        "$value": {
+          "components": "{blue.800}",
+          "alpha": 0.1
+        },
+        "$description": "Right facet of the stone, blue-800 at 10%",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "shade-strong": {
+        "$type": "color",
+        "$value": {
+          "components": "{blue.800}",
+          "alpha": 0.25
+        },
+        "$description": "Bottom facet of the stone, blue-800 at 25%",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "lip": {
+        "$type": "color",
+        "$value": {
+          "components": "{blue.800}",
+          "alpha": 0.35
+        },
+        "$description": "Solid 4 px lip under the stone, blue-800 at 35%",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    }
+  },
+  "callout": {
+    "accent": {
+      "$type": "color",
+      "$value": "{brown.700}",
+      "$description": "Icon and title of a neutral callout. Contrast 4.7:1 on sand",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "retry-background": {
+      "$type": "color",
+      "$value": "{sand.200}",
+      "$description": "Background of a callout after a wrong answer. Not red",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "success-accent": {
+      "$type": "color",
+      "$value": "{green.600}",
+      "$description": "Icon and text of a callout after a right answer. Contrast 4.7:1 on green-50",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "answer-option": {
+    "border": {
+      "$type": "color",
+      "$value": "{brown.500}",
+      "$description": "Border of an answer at rest. Contrast 4.2:1 on white",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "correct-border": {
+      "$type": "color",
+      "$value": "{green.600}",
+      "$description": "Border of the right answer",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "disabled-border": {
+      "$type": "color",
+      "$value": "{gray.300}",
+      "$description": "Border of an answer that can no longer be picked",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "wrong-background": {
+      "$type": "color",
+      "$value": "{sand.100}",
+      "$description": "Background of a wrong answer. Not red",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "wrong-accent": {
+      "$type": "color",
+      "$value": "{brown.700}",
+      "$description": "Border, icon and text of a wrong answer. Contrast 5.7:1 on sand",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "exercise-block": {
+    "tag-background": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "\"Ejercicio\" part of the slanted tag",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "tag-text": {
+      "$type": "color",
+      "$value": "{white}",
+      "$description": "Text of the tag. Contrast 11.3:1 on blue",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "number-background": {
+      "$type": "color",
+      "$value": "{amber.200}",
+      "$description": "Number part of the tag. Blue text on it: 7.0:1",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "progress-bar": {
+    "fill": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "Done part of the bar. Contrast 6.9:1 on the track",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "track": {
+      "$type": "color",
+      "$value": "{blue.200}",
+      "$description": "Part of the bar still to go",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "path-row": {
+    "current-background": {
+      "$type": "color",
+      "$value": "{amber.100}",
+      "$description": "Card around the class the student is on",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "current-border": {
+      "$type": "color",
+      "$value": "{amber.500}",
+      "$description": "Border of the current class card",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "here-background": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "\"Ana va aquí\" tag. White text: 11.3:1",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-done": {
+      "$type": "color",
+      "$value": "{sand.300}",
+      "$description": "Path segment already walked",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-done-rung": {
+      "$type": "color",
+      "$value": "{brown.500}",
+      "$description": "Steps and rails of a walked segment",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-future": {
+      "$type": "color",
+      "$value": {
+        "components": "{gray.200}",
+        "alpha": 0.7
+      },
+      "$description": "Path segment still to walk, at 70%",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-future-rung": {
+      "$type": "color",
+      "$value": "{gray.300}",
+      "$description": "Steps and rails of a segment still to walk",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "lesson-block": {
+    "done-background": {
+      "$type": "color",
+      "$value": "{purple.50}",
+      "$description": "Background of a mastered lesson. Title 9.2:1, label 6.0:1",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{gray.200}",
+      "$description": "Border of the lesson card",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "goal-pending": {
+      "$type": "color",
+      "$value": "{gray.300}",
+      "$description": "Goal pyramid not reached yet",
+      "$extensions": {
+        "mode": {}
       }
     }
   },
@@ -1744,7 +2120,7 @@
         "Components",
         "Measures"
       ],
-      "createdAt": "2026-11-29T13:29:22.976Z"
+      "createdAt": "2026-12-02T21:35:38.623Z"
     }
   }
 }

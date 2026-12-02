@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 8" width="12" height="8">
+  <!-- One step of the path connector. Repeat it vertically. -->
+  <!-- Step stone -->
+  <rect width="12" height="8" fill="#dcc9a3"/>
+  <!-- Rung: the line between two steps -->
+  <rect width="12" height="1.5" fill="#9c7458"/>
+  <!-- Side rails -->
+  <rect width="1.5" height="8" fill="#9c7458"/>
+  <rect x="10.5" width="1.5" height="8" fill="#9c7458"/>
+</svg>

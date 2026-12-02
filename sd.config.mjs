@@ -35,6 +35,9 @@ export default {
     css: {
       // Explicit list instead of transformGroup: 'css', which would turn px into rem.
       // font-weight/number goes before value/with-unit so the weight never gets a unit.
+      // TODO: colors written as { components: '{maya.500}', alpha: 0.35 } come out as
+      // "[object Object]" in tokens.css (decoration.maya-fret-on-dark, illustration.plant).
+      // Add a transform that turns them into CSS before coding the class-marker facets.
       transforms: [
         'attribute/cti',
         'name/kebab',
