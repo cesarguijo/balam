@@ -1,0 +1,19 @@
+# Work plan: the path and practice
+
+Build **one lesson end to end** first (7th grade, Unit 1, Lesson 1), then grow
+to the rest of 7th, 8th and 9th grade. Building one lesson shows which data and
+illustrations the screens really need, so the later review of the other grades
+knows what to look for.
+
+| # | Stage | Done when |
+| --- | --- | --- |
+| 1 | **Close the design.** Export the Figma tokens and add the Style Dictionary transform for colors with alpha (TODO in `sd.config.mjs`). | `npm run tokens` writes `tokens.css` with no `[object Object]`. |
+| 2 | **Data for one lesson.** Split the catalog (ADR 0021): `catalog/grade-7.js` with units and lessons, `lessons/grade-7/unit-1-lesson-1.js` with its classes. List what each screen needs and compare with the book PDF. | The lesson file has everything the path, help and practice screens need for its 8 classes. |
+| 3 | **Pure logic with tests.** Class state, oldest pending task (ADR 0019), weekly quiz rules (ADR 0020), lesson-block state. | `npm test` passes. |
+| 4 | **Components in code.** `status-label`, `class-marker`, `path-row`, `lesson-block`, `progress-bar`. | The path screen works with test data at 320 px. |
+| 5 | **Help and practice screens.** `exercise-block`, `answer-option`, `callout`, worked example, `illustration` (clock). | The "Movimiento y tiempo" practice works with test data. |
+| 6 | **Firebase adapter.** Read progress with few reads (`getDoc`/`getDocs`, `limit()`, cache). | The screens show real data. |
+| 7 | **Real phone and deploy.** | The first lesson is in families' hands. |
+| 8 | **Grow.** Fill the lesson files and list the illustrations, one unit at a time, from 7th to 9th grade. | All 52 lessons are ready. |
+
+Figma components are tracked in [figma-components.md](figma-components.md).
