@@ -13,6 +13,7 @@ import { showProgress } from '../screens/progress/progress.js';
 import { showAttendance } from '../screens/attendance/attendance.js';
 import { showAccount } from '../screens/account/account.js';
 import { showInstall } from '../screens/install/install.js';
+import { showHelp } from '../screens/help/help.js';
 import { familySession } from './family-session.js';
 
 /** @typedef {import('../../js/router.js').Screen} Screen */
@@ -40,6 +41,7 @@ export const routes = {
   '#/attendance': (app) => showFamily(app, showAttendance),
   '#/account': showAccount,
   '#/install': showInstall,
+  '#/help': showHelp,
 };
 
 /**

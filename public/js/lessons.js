@@ -24,6 +24,9 @@ import { countBusinessDays, isAfterDay } from './utils.js';
  * @property {number} page - Page of the student's book.
  * @property {string} prompt - Instruction, in Spanish, as written in the book.
  * @property {string[]} items - Parts of the exercise, in book order.
+ * @property {{ text: string, illustration?: string }} [workedExample] -
+ *   Solved example for the parent; `text` may have `<b>` tags.
+ * @property {string} [keyIdea] - The idea to remember, in one or two lines.
  */
 
 /**
@@ -120,4 +123,24 @@ export function lessonNumber({ catalog, lastId, grade }) {
 
   const position = gradeLessons.findIndex((lesson) => lesson.id === lastId);
   return position + 1;
+}
+
+/**
+ * Finds a class and one of its exercises, as a route names them
+ * (`#/help?class=g7-c003&exercise=6`).
+ * @param {Lesson[]} classes - Classes of the lesson file.
+ * @param {string} classId - Id of the class, for example `'g7-c003'`.
+ * @param {number} exerciseNumber - Number of the exercise in the book.
+ * @returns {{ lessonClass: Lesson, exercise: Exercise } | null} The class
+ *   and the exercise, or `null` if either does not exist.
+ * @example
+ * findExercise(CLASSES, 'g7-c003', 6); // class 3 and its exercise 6
+ */
+export function findExercise(classes, classId, exerciseNumber) {
+  const lessonClass = classes.find((value) => value.id === classId);
+  const exercise = lessonClass?.exercises?.find(
+    (value) => value.number === exerciseNumber,
+  );
+  if (!lessonClass || !exercise) return null;
+  return { lessonClass, exercise };
 }

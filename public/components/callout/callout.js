@@ -18,12 +18,25 @@ const iconNames = {
  * person.
  * @param {'neutral'|'success'|'retry'} [tone] `neutral` is a tip, `success`
  * follows a right answer and `retry` follows a wrong one (calm, not red).
+ * @param {string} [title] Short title next to the icon, such as "La idea
+ * clave". With a title, the text goes below it.
  * @returns {string} HTML of the callout.
  * @example
  * callout(t('practice.tip'));
  * callout(t('practice.wrong'), 'retry');
+ * callout(exercise.keyIdea, 'neutral', t('help.key-idea'));
  */
-export function callout(text, tone = 'neutral') {
+export function callout(text, tone = 'neutral', title = '') {
+  if (title) {
+    return /* HTML */ `
+      <div class="callout callout--${tone} callout--titled">
+        <p class="callout__title">
+          ${icon(iconNames[tone], { className: 'callout__icon' })} ${title}
+        </p>
+        <p class="callout__text">${text}</p>
+      </div>
+    `;
+  }
   return /* HTML */ `
     <div class="callout callout--${tone}">
       ${icon(iconNames[tone], { className: 'callout__icon' })}

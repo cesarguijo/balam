@@ -212,6 +212,10 @@ export const messages = {
   'exercise-block.tag': 'Ejercicio',
   'exercise-block.to-fix-title': 'Lo que hay que corregir',
   'worked-example.title': 'Ejemplo resuelto',
+  'help.title': 'Ayuda con la tarea',
+  'help.key-idea': 'La idea clave',
+  'help.practice-with': 'Practicar con',
+  'help.not-found': 'No encontramos esta ayuda.',
   'illustration.now': 'Ahora',
   'illustration.minutes': 'minutos',
 

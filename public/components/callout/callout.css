@@ -24,6 +24,24 @@
   margin: 0;
 }
 
+/* With a title: icon and title on top, the text below in the main color */
+.callout--titled {
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.callout__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-text-icon);
+  margin: 0;
+  font-size: var(--font-size-label);
+}
+
+.callout--titled .callout__text {
+  color: var(--text-primary);
+}
+
 .callout--success {
   background-color: var(--alert-success-background);
   color: var(--callout-success-accent);
