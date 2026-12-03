@@ -14,6 +14,7 @@ import { t } from '../../../js/i18n/es.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { findExercise } from '../../../js/lessons.js';
 import { getSavedProgress } from '../../../js/progress.js';
+import { rowState } from '../../../progress/js/row-state.js';
 import { buildTasks, findChild } from '../../js/child-task.js';
 
 /**
@@ -70,7 +71,7 @@ export async function showHelp(app, params = new URLSearchParams()) {
       ),
     )}
     <main class="help">
-      ${task ? `<balam-status-badge state="${task.state}"></balam-status-badge>` : ''}
+      ${task ? `<balam-status-badge state="${rowState({ task, currentId: null })}"></balam-status-badge>` : ''}
       ${workedExample(
         exercise.workedExample.text,
         exercise.workedExample.illustration,
