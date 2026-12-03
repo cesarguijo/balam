@@ -50,7 +50,7 @@ export function showPathRow(app) {
           state="${state}"
           number="${index + 1}"
           name="Temperatura con signos"
-          href="#/path-row"
+          href="${state === 'future' ? '' : '#/path-row'}"
           student="Ana"
         ></balam-path-row>
       `,

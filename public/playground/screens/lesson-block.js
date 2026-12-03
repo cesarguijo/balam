@@ -50,7 +50,7 @@ function drawRows(lessonClasses) {
           state="${lessonClass.state}"
           number="${index + 1}"
           name="${lessonClass.name}"
-          href="#/lesson-block"
+          href="${lessonClass.state === 'future' ? '' : '#/lesson-block'}"
           student="Ana"
         ></balam-path-row>
       `,

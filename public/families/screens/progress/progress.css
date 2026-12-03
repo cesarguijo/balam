@@ -1,8 +1,10 @@
 /* The path screen: the header with the course bar, then the lessons. */
+/* Same side margin as the child chips above, so both line up. */
 .progress {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+  padding: var(--space-8) var(--space-12) 0;
 }
 
 .progress__header {

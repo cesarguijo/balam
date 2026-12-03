@@ -10,7 +10,7 @@ import '../status-label/status-label.js';
  *   current or future.
  * - `number`: the class number in the lesson, e.g. `1`.
  * - `name`: the class name, e.g. `Temperatura con signos`.
- * - `href`: route that opens the class.
+ * - `href`: route that opens the class. Without it, the row is not a link.
  * - `student`: the student's first name, for the tag on the current class.
  *
  * @example
@@ -44,9 +44,10 @@ export class BalamPathRow extends HTMLElement {
       </span>
     `;
 
+    // Without a route there is nowhere to go: no link, no arrow (ADR 0019)
     this.innerHTML =
-      state === 'future'
-        ? `<div class="path-row path-row--future">${marker}${text}</div>`
+      href === ''
+        ? `<div class="path-row path-row--${state}">${marker}${text}</div>`
         : `<a class="path-row path-row--${state} ripple" href="${href}">${marker}${text}${icon('chevron-right')}</a>`;
   }
 }
