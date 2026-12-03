@@ -1,6 +1,11 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextState, oldestPendingTask } from '../../public/progress/js/task-state.js';
+import {
+  nextState,
+  oldestPendingTask,
+  classTasks,
+  currentClassNumber,
+} from '../../public/progress/js/task-state.js';
 
 /** @typedef {import('../../public/progress/js/task-state.js').ClassTask} ClassTask */
 
@@ -59,5 +64,53 @@ describe('nextState', () => {
 
   test('a mastered task stays mastered when nothing applies', () => {
     assert.equal(nextState('mastered', 'teacherAskedFix'), 'mastered');
+  });
+});
+
+describe('classTasks', () => {
+  test('a class after markedUpTo and up to expected is pending', () => {
+    const progress = { markedUpTo: 0, notReviewed: [], needsFixing: [] };
+    const tasks = classTasks({ classIds: ['g7-c001'], progress, expected: 1 });
+    assert.deepEqual(tasks, [{ classId: 'g7-c001', state: 'pending' }]);
+  });
+  test('a marked class waiting for the teacher is notReviewed', () => {
+    const progress = {
+      markedUpTo: 1,
+      notReviewed: ['g7-c001'],
+      needsFixing: [],
+    };
+    const tasks = classTasks({ classIds: ['g7-c001'], progress, expected: 1 });
+    assert.deepEqual(tasks, [{ classId: 'g7-c001', state: 'notReviewed' }]);
+  });
+  test('a marked class in no list is reviewed', () => {
+    const progress = { markedUpTo: 1, notReviewed: [], needsFixing: [] };
+    const tasks = classTasks({ classIds: ['g7-c001'], progress, expected: 1 });
+    assert.deepEqual(tasks, [{ classId: 'g7-c001', state: 'reviewed' }]);
+  });
+  test('a marked class the teacher asked to fix is needsFixing', () => {
+    const progress = {
+      markedUpTo: 1,
+      notReviewed: [],
+      needsFixing: ['g7-c001'],
+    };
+    const tasks = classTasks({ classIds: ['g7-c001'], progress, expected: 1 });
+    assert.deepEqual(tasks, [{ classId: 'g7-c001', state: 'needsFixing' }]);
+  });
+});
+
+describe('currentClassNumber', () => {
+  test('is the number of the oldest pending task', () => {
+    const tasks = [
+      { classId: 'g7-c001', state: 'reviewed' },
+      { classId: 'g7-c002', state: 'pending' },
+    ];
+    assert.equal(currentClassNumber(tasks), 2);
+  });
+  test('is the last task when the student is up to date', () => {
+    const tasks = [
+      { classId: 'g7-c001', state: 'reviewed' },
+      { classId: 'g7-c002', state: 'notReviewed' },
+    ];
+    assert.equal(currentClassNumber(tasks), 2);
   });
 });

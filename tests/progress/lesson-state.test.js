@@ -9,7 +9,10 @@ describe('lessonState', () => {
   test('is open when some class is not mastered yet', () => {
     assert.equal(lessonState(['mastered', 'reviewed', 'pending']), 'open');
   });
-  test('is coming-soon when every class is still pending', () => {
-    assert.equal(lessonState(['pending', 'pending', 'pending']), 'coming-soon');
+  test('is open when every class is pending, since they are already due', () => {
+    assert.equal(lessonState(['pending', 'pending', 'pending']), 'open');
+  });
+  test('is coming-soon when no class has a task yet', () => {
+    assert.equal(lessonState([]), 'coming-soon');
   });
 });

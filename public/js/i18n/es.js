@@ -216,6 +216,11 @@ export const messages = {
   'lesson-block.coming-soon': 'Próximamente',
   'lesson-block.goal': 'Meta:',
   'lesson-block.completed': 'completada',
+  'progress.path-of': 'Camino de',
+  'progress.class': 'Clase',
+  'progress.of': 'de',
+  'progress.of-course': 'del curso',
+  'progress.course': 'Avance del curso',
 };
 
 /**

@@ -4,12 +4,14 @@
 
 /**
  * Gives the state of a lesson from the states of its classes.
- * @param {TaskState[]} classStates - The state of each class in the lesson.
+ * @param {TaskState[]} classStates - The state of each class task in the
+ *   lesson. Classes with no task yet are left out (ADR 0024), so a lesson
+ *   that has not started gives an empty list.
  * @returns {'open' | 'done' | 'coming-soon'}
  */
 export function lessonState(classStates) {
+  if (classStates.length === 0) return 'coming-soon';
   if (classStates.every((state) => state === 'mastered')) return 'done';
-  if (classStates.every((state) => state === 'pending')) return 'coming-soon';
 
   return 'open';
 }

@@ -72,7 +72,7 @@ two or three families. Classes without a guide do not show the button.
 - The app must now **save** the state of each child's tasks. Each tap on
   "<Child> did this task" is one write, and the teacher app writes when it
   marks a task as reviewed. Where to save it (on the phone, in Firestore or
-  both) is still open and needs its own decision.
+  both) is decided in ADR 0024.
 - The main cost is content: a worked example and questions for each class.
   Starting with one unit keeps that cost small until families confirm it helps.
 - The catalog needs a shape for guides (example, questions, options and the

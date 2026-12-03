@@ -33,7 +33,6 @@ export function nextState(state, event) {
   return state;
 }
 
-
 /**
  * One class of a student and the state of its task.
  * @typedef {object} ClassTask
@@ -53,4 +52,60 @@ export function oldestPendingTask(classes) {
       (value) => value.state === 'pending' || value.state === 'needsFixing',
     ) ?? null
   );
+}
+
+/**
+ * What Firebase saves per student (ADR 0024).
+ * @typedef {object} TaskProgress
+ * @property {number} markedUpTo - The family marked classes 1 to this one, e.g. 4.
+ * @property {string[]} notReviewed - Classes marked and waiting for the teacher, e.g. ["g7-c004"].
+ * @property {string[]} needsFixing - Classes the teacher asked to fix, e.g. ["g7-c002"].
+ */
+
+/**
+ * Gives the state of a class the family already marked (ADR 0024).
+ * @param {string} classId - e.g. "g7-c001".
+ * @param {TaskProgress} progress - The student's saved progress.
+ * @returns {TaskState} "needsFixing", "notReviewed" or "reviewed".
+ */
+function markedState(classId, progress) {
+  if (progress.needsFixing.includes(classId)) return 'needsFixing';
+  if (progress.notReviewed.includes(classId)) return 'notReviewed';
+  return 'reviewed';
+}
+
+/**
+ * Builds the student's tasks from the saved progress and the calendar
+ * (ADR 0024). Classes with no task yet (future) are left out.
+ * @param {object} input - The classes, the progress and the calendar.
+ * @param {string[]} input.classIds - Ids of the grade's classes, in class order.
+ * @param {TaskProgress} input.progress - The student's saved progress.
+ * @param {number} input.expected - Classes the group should have finished by today, from `expectedLesson`.
+ * @returns {ClassTask[]} The tasks, in class order, e.g. [{ classId: "g7-c001", state: "pending" }].
+ */
+export function classTasks({ classIds, progress, expected }) {
+  /** @type {ClassTask[]} */
+  const marked = classIds.slice(0, progress.markedUpTo).map((classId) => ({
+    classId,
+    state: markedState(classId, progress),
+  }));
+  /** @type {ClassTask[]} */
+  const pending = classIds
+    .slice(progress.markedUpTo, expected)
+    .map((classId) => ({ classId, state: 'pending' }));
+  return [...marked, ...pending];
+}
+
+/**
+ * Gives the number of the class where the student is: the class of the
+ * oldest pending task, or the last task when the student is up to date.
+ * Tasks start at class 1 and go in class order, so the position in the list
+ * plus one is the class number.
+ * @param {ClassTask[]} tasks - The student's tasks, from `classTasks`.
+ * @returns {number} The class number, e.g. 5.
+ */
+export function currentClassNumber(tasks) {
+  const current = oldestPendingTask(tasks);
+  if (current === null) return tasks.length;
+  return tasks.indexOf(current) + 1;
 }
