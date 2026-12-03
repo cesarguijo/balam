@@ -1,0 +1,71 @@
+/* The progress tab: whose progress, what to do now, the button to the path. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-groups);
+  padding: var(--space-8) var(--space-12) 0;
+}
+
+.summary__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.summary__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-title);
+}
+
+/* "Clase 2 de 115" */
+.summary__detail {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+.summary__now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-elements);
+}
+
+/* "Qué hacer ahora" */
+.summary__heading {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label-large);
+}
+
+/* Loading and messages ("no internet") sit in the middle. */
+.summary_centered {
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-16);
+  text-align: center;
+}
+
+.summary__message {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* Shown above the summary when it comes from the copy on the phone. */
+.summary__warning {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-secondary);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}

@@ -27,6 +27,12 @@ is still `wrong` or not checked yet.
 
 - ~~**Question templates.**~~ Decided in ADR 0022 (practice from templates,
   mistakes retried at the end).
+- **Summary: "needs help with" and "recent activity".** The Figma summary
+  shows the parts of an exercise the child got wrong and a history ("Clase 3
+  revisada · ayer"). The progress document keeps neither, so the summary
+  shows only the current class and the task to do now. Add them when the
+  teacher app can record the wrong parts, and only if the extra reads pay
+  off.
 - **Phones keep old files after a deploy.** Firebase Hosting sends
   `Cache-Control: max-age=3600`, so for up to an hour a phone keeps the old
   JS (seen with `school-year.js`), and it may mix old and new modules. Fix:

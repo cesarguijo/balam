@@ -9,7 +9,8 @@ import { showWelcome } from '../screens/welcome/welcome.js';
 import { showLogin } from '../screens/login/login.js';
 import { showNotices } from '../screens/notices/notices.js';
 import { showFamily } from '../screens/family/family.js';
-import { showProgress } from '../screens/progress/progress.js';
+import { showSummary } from '../screens/summary/summary.js';
+import { showPath } from '../screens/progress/progress.js';
 import { showAttendance } from '../screens/attendance/attendance.js';
 import { showAccount } from '../screens/account/account.js';
 import { showInstall } from '../screens/install/install.js';
@@ -39,7 +40,8 @@ export const routes = {
   },
   '#/login': showLogin,
   '#/notices': (app) => showFamily(app, showNotices),
-  '#/progress': (app) => showFamily(app, showProgress),
+  '#/progress': (app) => showFamily(app, showSummary),
+  '#/path': showPath,
   '#/attendance': (app) => showFamily(app, showAttendance),
   '#/account': showAccount,
   '#/install': showInstall,

@@ -1,13 +1,15 @@
 /**
- * @file Progress section: the path of the child's classes (ADR 0018, ADR 0024).
+ * @file Path screen: every class of the lesson and its state (ADR 0018,
+ * ADR 0024). It opens from the summary in the progress tab.
  */
 
 import '../../../components/path-row/path-row.js';
 import '../../../components/lesson-block/lesson-block.js';
 import '../../../components/progress-bar/progress-bar.js';
-import { loader } from '../../../components/loader/loader.js';
+import '../../../components/page-title/page-title.js';
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { t } from '../../../js/i18n/es.js';
-import { getChildProgress } from '../../../js/progress.js';
+import { getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import {
@@ -16,12 +18,11 @@ import {
 } from '../../../progress/js/task-state.js';
 import { lessonState } from '../../../progress/js/lesson-state.js';
 import { rowState } from '../../../progress/js/row-state.js';
-import { buildTasks, TOTAL_CLASSES } from '../../js/child-task.js';
+import { buildTasks, findChild, TOTAL_CLASSES } from '../../js/child-task.js';
 
 /**
  * @typedef {import('../../../progress/js/task-state.js').ClassTask} ClassTask
  * @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress
- * @typedef {import('../../js/family-session.js').Family} Family
  * @typedef {import('../../js/family-session.js').Child} Child
  */
 
@@ -76,105 +77,39 @@ function drawLesson(tasks, child) {
 }
 
 /**
- * Draws the header: whose path it is, the current class and the course bar.
- * @param {ClassTask[]} tasks - The child's tasks.
- * @param {string} student - The child's first name, e.g. "Ana".
- * @returns {string} HTML of the header.
+ * Shows the child's path: the course bar and the lesson with its classes.
+ * It uses the copy the summary just saved, so it costs no read. Without a
+ * copy (the route was opened directly), it goes back to the summary, which
+ * reads it.
+ * @param {HTMLElement} app - Container where the screen is drawn.
+ * @param {URLSearchParams} [params] - `child` from the route, e.g. `#/path?child=ana-123`.
  */
-function drawHeader(tasks, student) {
-  const number = currentClassNumber(tasks);
+export async function showPath(app, params = new URLSearchParams()) {
+  const child = await findChild(params);
+  const progress = child ? getSavedProgress(child.id) : null;
+  if (!child || !progress) {
+    location.replace('#/progress');
+    return;
+  }
 
-  return /* HTML */ `
-    <header class="progress__header">
-      <h2 class="progress__title">${t('progress.path-of')} ${student}</h2>
-      <p class="progress__detail">
-        ${t('progress.class')} ${number} ${t('progress.of')} ${TOTAL_CLASSES}
-      </p>
+  const tasks = buildTasks(progress);
+  const number = currentClassNumber(tasks);
+  app.innerHTML = /* HTML */ `
+    ${drawAppBar(/* HTML */ `
+      <balam-page-title
+        text="${t('progress.path-of')} ${child.name}"
+        detail="${t('progress.class')} ${number} ${t('progress.of')} ${TOTAL_CLASSES}"
+        back="#/progress"
+      ></balam-page-title>
+    `)}
+    <main class="progress">
       <balam-progress-bar
         type="course"
         value="${number}"
         max="${TOTAL_CLASSES}"
         label="${t('progress.course')}"
       ></balam-progress-bar>
-    </header>
+      ${drawLesson(tasks, child)}
+    </main>
   `;
-}
-
-/**
- * Draws the path from the child's tasks: the header with the course bar,
- * then the lesson with its classes.
- * @param {ClassTask[]} tasks - The child's tasks.
- * @param {boolean} offline - `true` if it is the copy on the phone; a warning says it may be out of date.
- * @param {Child} child - The selected child.
- * @returns {string} HTML of the path.
- */
-function drawPath(tasks, offline, child) {
-  const warning = offline
-    ? `<p class="progress__warning" role="status">${t('progress.cached')}</p>`
-    : '';
-
-  return /* HTML */ `
-    <div class="progress">
-      ${warning} ${drawHeader(tasks, child.name)} ${drawLesson(tasks, child)}
-    </div>
-  `;
-}
-
-/**
- * Draws a short message in the middle, with the retry button.
- * @param {string} text - The message, already translated.
- * @returns {string} HTML of the message.
- */
-function drawMessage(text) {
-  return /* HTML */ `
-    <div class="progress progress_centered">
-      <p class="progress__message">${text}</p>
-      <button
-        class="button button--secondary"
-        type="button"
-        data-progress-retry
-      >
-        <span class="button__body">
-          <span class="button__label">${t('progress.retry')}</span>
-        </span>
-      </button>
-    </div>
-  `;
-}
-
-/**
- * Shows the selected child's path inside the content area of the family
- * layout. It reads the child's progress (one read, ADR 0024) and, while it
- * arrives, shows the loader.
- * @param {HTMLElement} container - The layout's `<main>`, where the path is drawn.
- * @param {Family} _family - Not used: the path needs only the selected child.
- * @param {Child} child - The selected child.
- */
-export async function showProgress(container, _family, child) {
-  container.dataset.childId = child.id;
-  container.innerHTML = /* HTML */ `
-    <div class="progress progress_centered" role="status">
-      ${loader()}
-      <p class="progress__message">${t('progress.loading')}</p>
-    </div>
-  `;
-
-  let html;
-  try {
-    const { progress, offline } = await getChildProgress(child.id);
-    html = drawPath(buildTasks(progress), offline, child);
-  } catch (error) {
-    // The screen only says "it failed"; the console keeps the real cause
-    console.warn(error.cause ?? error);
-    html = drawMessage(
-      t(error.type === 'offline' ? 'progress.offline' : 'progress.error'),
-    );
-  }
-
-  // The family may have picked another child while waiting
-  if (container.dataset.childId !== child.id) return;
-  container.innerHTML = html;
-  container
-    .querySelector('[data-progress-retry]')
-    ?.addEventListener('click', () => showProgress(container, _family, child));
 }

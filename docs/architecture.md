@@ -73,7 +73,8 @@ server, Firestore refuses the whole query (`not-allowed`), so the screens use
 
 ```mermaid
 flowchart TD
-  Screen[families/screens/progress/progress.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
+  Screen[families/screens/summary/summary.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
+  Path[families/screens/progress/progress.js] -- "getSavedProgress(childId)" --> Progress
   Screen -. "classTasks()" .-> Tasks[progress/js/task-state.js]
   Progress -. "markDone()" .-> Tasks
   Progress -- "getProgressData(childId)<br/>saveProgressData(childId, progress)" --> Adapter[js/firebase/progress-adapter.js]
@@ -81,13 +82,16 @@ flowchart TD
   Adapter --> Firestore[(Firestore<br/>progress/childId)]
 ```
 
-Each child has one document (ADR 0024), so showing the path costs one read
-per child. `getChildProgress` saves a copy on the phone; with no internet it
+Each child has one document (ADR 0024), so the progress tab costs one read
+per child. The tab shows a summary (`#/progress`): the current class, the one
+task to do now and "Ver camino". The path (`#/path?child=<id>`) and the help
+screen use the copy with `getSavedProgress`, so they cost no read; the path
+goes back to the summary if there is no copy. `getChildProgress` saves a copy on the phone; with no internet it
 returns the copy with `offline: true`. The document is created empty by
 `scripts/create-family.js`: the rules refuse a missing document, because
 there is no `familyUids` to check. Logging out erases the copy.
 
-The current class on the path opens the task screen
+The task in the summary and the current class on the path open the task screen
 (`#/task?child=<id>`), which shows the oldest pending task. "Ana terminó
 esta tarea" (`families/screens/task/mark-done.js`) is shown wherever the task or
 its correction is shown: the task screen and the end of the practice. It
