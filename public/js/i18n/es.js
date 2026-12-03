@@ -211,6 +211,9 @@ export const messages = {
   'answer-option.wrong': 'incorrecta',
   'exercise-block.tag': 'Ejercicio',
   'exercise-block.to-fix-title': 'Lo que hay que corregir',
+  'worked-example.title': 'Ejemplo resuelto',
+  'illustration.now': 'Ahora',
+  'illustration.minutes': 'minutos',
 
   'path-row.here': 'va aquí',
   'lesson-block.unit': 'Unidad',

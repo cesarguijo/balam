@@ -31,6 +31,7 @@ import { showCallout } from '../screens/callout.js';
 import { showAnswerOption } from '../screens/answer-option.js';
 import { showExerciseBlock } from '../screens/exercise-block.js';
 import { showIllustration } from '../screens/illustration.js';
+import { showWorkedExample } from '../screens/worked-example.js';
 
 /** @typedef {import('./catalog.js').CatalogScreen} CatalogScreen */
 /** @typedef {import('../../js/router.js').Screen} Screen */
@@ -74,6 +75,7 @@ const screens = [
   { route: '#/answer-option', title: 'Answer option', show: showAnswerOption },
   { route: '#/exercise-block', title: 'Exercise block', show: showExerciseBlock },
   { route: '#/illustration', title: 'Illustration', show: showIllustration },
+  { route: '#/worked-example', title: 'Worked example', show: showWorkedExample },
 ];
 
 /**

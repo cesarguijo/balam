@@ -1,6 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getHandAngle } from '../public/components/illustration/illustration.js';
+import {
+  getHandAngle,
+  getSignedMinutes,
+} from '../public/components/illustration/illustration.js';
 
 describe('getHandAngle', () => {
   test('now points to the 12', () => {
@@ -18,5 +21,19 @@ describe('getHandAngle', () => {
 
   test('a full hour comes back to the 12', () => {
     assert.equal(getHandAngle(60), 0);
+  });
+});
+
+describe('getSignedMinutes', () => {
+  test('after now has a plus sign', () => {
+    assert.equal(getSignedMinutes(15), '+15');
+  });
+
+  test('before now has a minus sign', () => {
+    assert.equal(getSignedMinutes(-20), '-20');
+  });
+
+  test('now has no sign', () => {
+    assert.equal(getSignedMinutes(0), '0');
   });
 });

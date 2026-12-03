@@ -42,3 +42,35 @@
 .illustration__clock-center {
   fill: var(--illustration-clock-now);
 }
+
+/* Clocks side by side, each with its label below */
+.clock-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clock-row__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.clock-row__label {
+  color: var(--illustration-clock-now);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.clock-row__label--before {
+  color: var(--illustration-clock-before);
+}
+
+.clock-row__label--after {
+  color: var(--illustration-clock-after);
+}

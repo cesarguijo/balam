@@ -4,6 +4,8 @@
  * the screen writes the labels.
  */
 
+import { t } from '../../js/i18n/i18n.js';
+
 /**
  * Turns minutes from now into the angle of the minute hand, in degrees
  * clockwise from the 12. Each minute is 6 degrees (360 ÷ 60).
@@ -70,4 +72,70 @@ export function clock(minutes) {
       <g class="illustration__clock-arrow">${arrows[time]}</g>
     </svg>
   `;
+}
+
+/**
+ * Writes minutes from now with their sign, as the lessons do: after is
+ * positive (+) and before is negative (-). Now has no sign.
+ * @param {number} minutes Minutes from now, such as -20, 0 or 15.
+ * @returns {string} The number with its sign.
+ * @example
+ * getSignedMinutes(15); // '+15'
+ * getSignedMinutes(-20); // '-20'
+ */
+export function getSignedMinutes(minutes) {
+  if (minutes > 0) return `+${minutes}`;
+  return String(minutes);
+}
+
+/**
+ * Draws several clocks side by side, each with its label below: "Ahora"
+ * for now, or the minutes with their sign.
+ * @param {number[]} minutesList Minutes from now of each clock.
+ * @returns {string} HTML of the row of clocks.
+ * @example
+ * clockRow([-20, 0, 15]);
+ */
+export function clockRow(minutesList) {
+  const clocks = minutesList.map((minutes) => {
+    let time = 'now';
+    if (minutes < 0) time = 'before';
+    if (minutes > 0) time = 'after';
+
+    let label = t('illustration.now');
+    if (minutes !== 0) {
+      label = `${getSignedMinutes(minutes)} ${t('illustration.minutes')}`;
+    }
+
+    return /* HTML */ `
+      <li class="clock-row__item">
+        ${clock(minutes)}
+        <span class="clock-row__label clock-row__label--${time}">${label}</span>
+      </li>
+    `;
+  });
+
+  return /* HTML */ `<ul class="clock-row">${clocks.join('')}</ul>`;
+}
+
+/**
+ * Each illustration named in the lesson files and how to draw it.
+ * The minutes match the worked example text.
+ */
+const drawings = {
+  'clocks-before-after': () => clockRow([-20, 0, 15]),
+};
+
+/**
+ * Draws the illustration with the given name, as the lesson files call it.
+ * @param {string} name Name of the illustration, such as
+ * 'clocks-before-after'.
+ * @returns {string} HTML of the drawing, or empty if it is not drawn yet.
+ * @example
+ * illustration('clocks-before-after');
+ */
+export function illustration(name) {
+  const draw = drawings[name];
+  if (!draw) return '';
+  return draw();
 }
