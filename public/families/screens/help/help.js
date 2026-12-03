@@ -13,7 +13,8 @@ import { callout } from '../../../components/callout/callout.js';
 import { t } from '../../../js/i18n/es.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { findExercise } from '../../../js/lessons.js';
-import { findChild } from '../../js/child-task.js';
+import { getSavedProgress } from '../../../js/progress.js';
+import { buildTasks, findChild } from '../../js/child-task.js';
 
 /**
  * Shows the help for one exercise, named in the route:
@@ -28,23 +29,31 @@ export async function showHelp(app, params = new URLSearchParams()) {
     return;
   }
   const student = child.name;
-  // Test data: the task screen will pass the real state
-  const state = 'pending';
-
   const classId = params.get('class') ?? '';
+  // The state comes from the copy the task screen just saved: no read
+  const progress = getSavedProgress(child.id);
+  const task = progress
+    ? buildTasks(progress).find((value) => value.classId === classId)
+    : undefined;
   const exerciseNumber = Number(params.get('exercise'));
   const found = findExercise(CLASSES, classId, exerciseNumber);
 
-  const title = /* HTML */ `
+  /**
+   * Draws the title in the app bar, with the class under it if there is one.
+   * @param {string} [detail] - E.g. "Clase 3 · Movimiento y tiempo".
+   * @returns {string} HTML of the title.
+   */
+  const drawTitle = (detail) => /* HTML */ `
     <balam-page-title
       text="${t('help.title')}"
+      ${detail ? `detail="${detail}"` : ''}
       back="#/task?child=${child.id}"
     ></balam-page-title>
   `;
 
   if (!found) {
     app.innerHTML = /* HTML */ `
-      ${drawAppBar(title)}
+      ${drawAppBar(drawTitle())}
       <main class="help">
         <p class="help__detail">${t('help.not-found')}</p>
       </main>
@@ -55,28 +64,30 @@ export async function showHelp(app, params = new URLSearchParams()) {
   const { lessonClass, exercise } = found;
 
   app.innerHTML = /* HTML */ `
-    ${drawAppBar(title)}
+    ${drawAppBar(
+      drawTitle(
+        `${t('progress.class')} ${lessonClass.number} · ${lessonClass.shortName}`,
+      ),
+    )}
     <main class="help">
-      <header class="help__header">
-        <p class="help__detail">
-          ${t('progress.class')} ${lessonClass.number} ·
-          ${lessonClass.shortName}
-        </p>
-        <balam-status-label state="${state}"></balam-status-label>
-      </header>
+      ${task ? `<balam-status-label state="${task.state}"></balam-status-label>` : ''}
       ${workedExample(
         exercise.workedExample.text,
         exercise.workedExample.illustration,
       )}
       ${callout(exercise.keyIdea, 'neutral', t('help.key-idea'))}
-      <balam-button
-        class="help__practice"
-        text="${t('help.practice-with')} ${student}"
-      ></balam-button>
+      ${
+        exercise.practiceTemplate
+          ? /* HTML */ `<balam-button
+              class="help__practice"
+              text="${t('help.practice-with')} ${student}"
+            ></balam-button>`
+          : ''
+      }
     </main>
   `;
 
-  // The practice screen comes next in stage 5
+  // Only exercises with a practice template have the button (ADR 0022)
   app.querySelector('.help__practice')?.addEventListener('click', () => {
     location.hash = `#/practice?child=${child.id}&class=${classId}&exercise=${exerciseNumber}`;
   });

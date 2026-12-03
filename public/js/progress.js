@@ -117,6 +117,16 @@ function readSaved() {
   }
 }
 
+/**
+ * Returns the copy of one child's progress saved on the phone, with no
+ * read. For screens opened from the task screen, which just saved it.
+ * @param {string} childId - The child's id, e.g. `'ana-123'`.
+ * @returns {TaskProgress | null} The copy, or `null` if there is none.
+ */
+export function getSavedProgress(childId) {
+  return readSaved()[childId] ?? null;
+}
+
 /** Erases the copies from the phone, on logout. */
 export function clearProgress() {
   localStorage.removeItem(PROGRESS_KEY);

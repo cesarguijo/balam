@@ -7,8 +7,8 @@
 .worked-example__title {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-title);
-  line-height: var(--font-line-height-title);
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
   font-weight: var(--font-weight-bold);
 }
 

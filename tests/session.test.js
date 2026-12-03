@@ -73,7 +73,8 @@ const { familySession } =
   await import('../public/families/js/family-session.js');
 
 const { NOTICES_KEY } = await import('../public/js/notices.js');
-const { PROGRESS_KEY } = await import('../public/js/progress.js');
+const { PROGRESS_KEY, getSavedProgress } =
+  await import('../public/js/progress.js');
 
 describe('getSession (session.js)', () => {
   beforeEach(() => {
@@ -245,5 +246,28 @@ describe('logOut (session.js)', () => {
     return familySession.logOut().then(() => {
       assert.equal(globalThis.localStorage.getItem(PROGRESS_KEY), null);
     });
+  });
+});
+
+describe('getSavedProgress (progress.js)', () => {
+  beforeEach(() => storage.clear());
+
+  test("returns the child's copy saved on the phone", () => {
+    const progress = { markedUpTo: 2, notReviewed: [], needsFixing: [] };
+    globalThis.localStorage.setItem(
+      PROGRESS_KEY,
+      JSON.stringify({ 'test-ana': progress }),
+    );
+    assert.deepEqual(getSavedProgress('test-ana'), progress);
+  });
+
+  test('returns null if that child has no copy', () => {
+    globalThis.localStorage.setItem(PROGRESS_KEY, '{}');
+    assert.equal(getSavedProgress('test-ana'), null);
+  });
+
+  test('returns null if the copy is damaged', () => {
+    globalThis.localStorage.setItem(PROGRESS_KEY, 'not json');
+    assert.equal(getSavedProgress('test-ana'), null);
   });
 });
