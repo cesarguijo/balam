@@ -47,7 +47,7 @@ export class BalamPathRow extends HTMLElement {
     this.innerHTML =
       state === 'future'
         ? `<div class="path-row path-row--future">${marker}${text}</div>`
-        : `<a class="path-row path-row--${state}" href="${href}">${marker}${text}${icon('chevron-right')}</a>`;
+        : `<a class="path-row path-row--${state} ripple" href="${href}">${marker}${text}${icon('chevron-right')}</a>`;
   }
 }
 

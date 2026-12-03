@@ -5,6 +5,7 @@
   gap: var(--spacing-text-icon);
   min-height: var(--size-control);
   padding-inline: var(--space-4);
+  border-radius: var(--radius-12); /* the ripple wave gets round corners */
   color: var(--text-primary);
   text-decoration: none;
 }
