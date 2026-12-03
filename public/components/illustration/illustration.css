@@ -1,0 +1,44 @@
+.illustration {
+  --_accent: var(--illustration-clock-now);
+
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The sign sets the color of the hand and the arrow */
+.illustration--before {
+  --_accent: var(--illustration-clock-before);
+}
+
+.illustration--after {
+  --_accent: var(--illustration-clock-after);
+}
+
+.illustration__clock-face {
+  fill: var(--illustration-clock-face);
+  stroke: var(--illustration-clock-rim);
+  stroke-width: 6;
+}
+
+.illustration__clock-ticks {
+  stroke: var(--illustration-clock-tick);
+  stroke-width: 3;
+}
+
+.illustration__clock-hand {
+  stroke: var(--_accent);
+  stroke-width: 5;
+}
+
+.illustration__clock-arrow {
+  stroke: var(--_accent);
+  stroke-width: 4;
+}
+
+.illustration__clock-center {
+  fill: var(--illustration-clock-now);
+}

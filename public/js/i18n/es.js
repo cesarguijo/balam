@@ -207,6 +207,10 @@ export const messages = {
   'status-label.future': 'Futura',
   'status-label.current': 'En curso',
   'path-row.class': 'Clase',
+  'answer-option.correct': 'correcta',
+  'answer-option.wrong': 'incorrecta',
+  'exercise-block.tag': 'Ejercicio',
+  'exercise-block.to-fix-title': 'Lo que hay que corregir',
 
   'path-row.here': 'va aquí',
   'lesson-block.unit': 'Unidad',

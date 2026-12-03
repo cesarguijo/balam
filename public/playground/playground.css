@@ -172,3 +172,10 @@
   overflow-y: auto;
   padding: var(--space-12);
 }
+
+/* Three clocks side by side: each illustration fills its column */
+.playground__clocks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-row);
+}

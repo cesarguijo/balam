@@ -1,0 +1,48 @@
+.answer-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--size-control);
+  padding: var(--space-16);
+  border: 2px solid var(--answer-option-border);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Holds the icon, so the icon can sit to its left without moving it */
+.answer-option__text {
+  position: relative;
+}
+
+.answer-option__icon {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  translate: 0 -50%;
+  margin-right: var(--spacing-text-icon);
+  width: var(--space-32);
+  height: var(--space-32);
+  color: inherit; /* the global .icon rule in text-field.css would paint it brown */
+}
+
+.answer-option--correct {
+  border-color: var(--answer-option-correct-border);
+  background-color: var(--alert-success-background);
+  color: var(--feedback-correct);
+}
+
+.answer-option--wrong {
+  border-color: var(--answer-option-wrong-accent);
+  background-color: var(--answer-option-wrong-background);
+  color: var(--answer-option-wrong-accent);
+}
+
+.answer-option--disabled {
+  border-color: var(--answer-option-disabled-border);
+  color: var(--action-disabled-text);
+}

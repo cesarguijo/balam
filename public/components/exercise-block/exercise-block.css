@@ -1,0 +1,89 @@
+.exercise-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-elements);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+.exercise-block__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ---------- Slanted tag: two parallelograms side by side ---------- */
+.exercise-block__tag {
+  --_slant: var(--space-12); /* how far each side leans */
+
+  display: flex;
+  margin: 0;
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.exercise-block__tag-name,
+.exercise-block__tag-number {
+  padding: var(--space-4) var(--space-24);
+  clip-path: polygon(
+    var(--_slant) 0,
+    100% 0,
+    calc(100% - var(--_slant)) 100%,
+    0 100%
+  );
+}
+
+.exercise-block__tag-name {
+  background-color: var(--exercise-block-tag-background);
+  color: var(--exercise-block-tag-text);
+}
+
+/* Moves left by one slant so both slanted edges meet */
+.exercise-block__tag-number {
+  margin-left: calc(-1 * var(--_slant));
+  background-color: var(--exercise-block-number-background);
+  color: var(--text-primary);
+}
+
+.exercise-block__prompt {
+  margin: 0;
+}
+
+/* ---------- Items: the letter in its own column, the text wraps under the text ---------- */
+.exercise-block__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0 0 0 var(--space-24);
+  list-style: none;
+}
+
+.exercise-block__item {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.exercise-block__letter {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ---------- to-fix: a card, and the items in a box inside ---------- */
+.exercise-block--to-fix {
+  padding: var(--space-24) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+}
+
+.exercise-block--to-fix .exercise-block__items {
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-primary);
+}

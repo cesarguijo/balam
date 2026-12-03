@@ -27,6 +27,10 @@ import { showClassMarker } from '../screens/class-marker.js';
 import { showPathRow } from '../screens/path-row.js';
 import { showLessonBlock } from '../screens/lesson-block.js';
 import { showProgressBar } from '../screens/progress-bar.js';
+import { showCallout } from '../screens/callout.js';
+import { showAnswerOption } from '../screens/answer-option.js';
+import { showExerciseBlock } from '../screens/exercise-block.js';
+import { showIllustration } from '../screens/illustration.js';
 
 /** @typedef {import('./catalog.js').CatalogScreen} CatalogScreen */
 /** @typedef {import('../../js/router.js').Screen} Screen */
@@ -66,6 +70,10 @@ const screens = [
   { route: '#/path-row', title: 'Path row', show: showPathRow },
   { route: '#/lesson-block', title: 'Lesson block', show: showLessonBlock },
   { route: '#/progress-bar', title: 'Progress bar', show: showProgressBar },
+  { route: '#/callout', title: 'Callout', show: showCallout },
+  { route: '#/answer-option', title: 'Answer option', show: showAnswerOption },
+  { route: '#/exercise-block', title: 'Exercise block', show: showExerciseBlock },
+  { route: '#/illustration', title: 'Illustration', show: showIllustration },
 ];
 
 /**

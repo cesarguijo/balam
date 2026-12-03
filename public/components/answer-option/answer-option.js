@@ -1,0 +1,50 @@
+/**
+ * @file Answer option component: one choice in a practice question.
+ * Style-only (no Custom Element); the practice screen listens for the tap.
+ */
+
+import { t } from '../../js/i18n/es.js';
+import { icon } from '../../js/icons.js';
+
+/** The icon that marks an answer once it is checked. */
+const iconNames = {
+  correct: 'circle-check',
+  wrong: 'refresh',
+};
+
+/**
+ * Draws one answer as a button. Only `default` can be tapped: once an
+ * answer is checked, it stays still.
+ * @param {string} text The answer, such as "-25".
+ * @param {'default'|'correct'|'wrong'|'disabled'} [state] `correct` and
+ * `wrong` show an icon and say it to screen readers. `disabled` is an answer
+ * that can no longer be picked.
+ * @returns {string} HTML of the answer.
+ * @example
+ * answerOption('-25');
+ * answerOption('+25', 'wrong');
+ */
+export function answerOption(text, state = 'default') {
+  const iconName = iconNames[state];
+  const label = iconName ? `aria-label="${text}, ${t(`answer-option.${state}`)}"` : '';
+  const canTap = state === 'default';
+  // The ripple only on an answer that can be tapped: it would wave on a
+  // disabled one too.
+  const ripple = canTap ? 'ripple' : '';
+  const disabled = canTap ? '' : 'disabled';
+
+  return /* HTML */ `
+    <button
+      class="answer-option answer-option--${state} ${ripple}"
+      type="button"
+      value="${text}"
+      ${label}
+      ${disabled}
+    >
+      <span class="answer-option__text">
+        ${iconName ? icon(iconName, { className: 'answer-option__icon' }) : ''}
+        ${text}
+      </span>
+    </button>
+  `;
+}

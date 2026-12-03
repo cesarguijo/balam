@@ -26,6 +26,10 @@
 @import url('../components/ripple/ripple.css') layer(components);
 @import url('../components/avatar/avatar.css') layer(components);
 @import url('../components/card/card.css') layer(components);
+@import url('../components/callout/callout.css') layer(components);
+@import url('../components/answer-option/answer-option.css') layer(components);
+@import url('../components/exercise-block/exercise-block.css') layer(components);
+@import url('../components/illustration/illustration.css') layer(components);
 @import url('../components/list/list.css') layer(components);
 @import url('../components/switch/switch.css') layer(components);
 @import url('../components/login-form/login-form.css') layer(components);
