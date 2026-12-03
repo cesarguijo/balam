@@ -35,6 +35,10 @@ A task has three states:
    it.
 3. **Reviewed:** the teacher checked it in class (teacher app).
 
+A task that **Needs fixing** (ADR 0020) also counts as pending: the family has
+to act on it again. The oldest pending task is the first class, in class order,
+that is Pending or Needs fixing. If there is none, the child is up to date.
+
 The family sees two counters, for example "1 task pending · 1 not reviewed".
 Marking a task moves it from the first counter to the second. The app sets the order, so the parent
 never has to choose which task comes next. The two buttons do very different

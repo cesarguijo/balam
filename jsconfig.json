@@ -10,5 +10,5 @@
       ]
     }
   },
-  "include": ["public/**/*.js"]
+  "include": ["public/**/*.js", "tests/progress/weekly-quiz.test.js"]
 }
