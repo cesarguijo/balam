@@ -7,6 +7,7 @@
 
 import { toFamily } from '../js/to-family.js';
 import { clearNotices } from '../../js/notices.js';
+import { clearProgress } from '../../js/progress.js';
 import { createSession } from '../../js/create-session.js';
 
 /**
@@ -38,5 +39,9 @@ export const familySession = createSession({
   key: 'family',
   collection: 'families',
   convert: toFamily,
-  onLogOut: clearNotices,
+  // Erases the child's data from the phone, which may be shared
+  onLogOut: () => {
+    clearNotices();
+    clearProgress();
+  },
 });

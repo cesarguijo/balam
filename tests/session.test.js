@@ -66,12 +66,14 @@ mock.module('../public/js/firebase/auth-adapter.js', {
 });
 
 mock.module('../public/js/firebase/notices-adapter.js');
+mock.module('../public/js/firebase/progress-adapter.js');
 
 const { SessionError } = await import('../public/js/create-session.js');
 const { familySession } =
   await import('../public/families/js/family-session.js');
 
 const { NOTICES_KEY } = await import('../public/js/notices.js');
+const { PROGRESS_KEY } = await import('../public/js/progress.js');
 
 describe('getSession (session.js)', () => {
   beforeEach(() => {
@@ -235,6 +237,13 @@ describe('logOut (session.js)', () => {
     globalThis.localStorage.setItem(NOTICES_KEY, '[]');
     return familySession.logOut().then(() => {
       assert.equal(globalThis.localStorage.getItem(NOTICES_KEY), null);
+    });
+  });
+
+  test("removes the copy of the children's progress", () => {
+    globalThis.localStorage.setItem(PROGRESS_KEY, '{}');
+    return familySession.logOut().then(() => {
+      assert.equal(globalThis.localStorage.getItem(PROGRESS_KEY), null);
     });
   });
 });

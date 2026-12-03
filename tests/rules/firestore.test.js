@@ -143,6 +143,66 @@ describe('families', () => {
   });
 });
 
+describe('progress', () => {
+  /**
+   * Saves one student of 'ana' in 7-1 and one of 'luis' in 9-2.
+   * @returns {Promise<void>} Fulfills when everything is saved.
+   */
+  async function seedProgress() {
+    await seedSchool();
+    const empty = { markedUpTo: 0, notReviewed: [], needsFixing: [] };
+    await seed({
+      'progress/ana-child': { groupId: '7-1', familyUids: ['ana'], ...empty },
+      'progress/luis-child': { groupId: '9-2', familyUids: ['luis'], ...empty },
+    });
+  }
+
+  test("A family reads its child's progress", async () => {
+    await seedProgress();
+    await assertSucceeds(getDoc(doc(signedIn('ana'), 'progress/ana-child')));
+  });
+
+  test("A family cannot read another family's child", async () => {
+    await seedProgress();
+    await assertFails(getDoc(doc(signedIn('ana'), 'progress/luis-child')));
+  });
+
+  test('A teacher reads the progress of their group', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      getDoc(doc(signedIn('teacher'), 'progress/ana-child')),
+    );
+  });
+
+  test('A teacher reads a whole group with one query', async () => {
+    await seedProgress();
+    const progressQuery = query(
+      collection(signedIn('teacher'), 'progress'),
+      where('groupId', '==', '7-1'),
+      limit(50),
+    );
+    await assertSucceeds(getDocs(progressQuery));
+  });
+
+  test('A teacher cannot read another group', async () => {
+    await seedProgress();
+    await assertFails(getDoc(doc(signedIn('teacher'), 'progress/luis-child')));
+  });
+
+  test('Without a session nobody reads progress', async () => {
+    await seedProgress();
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'progress/ana-child')));
+  });
+
+  test('A family cannot write its progress yet', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { markedUpTo: 9 }),
+    );
+  });
+});
+
 describe('notices: read', () => {
   test('A family reads a notice of its group', async () => {
     await seedSchool();

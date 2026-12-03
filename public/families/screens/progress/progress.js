@@ -5,10 +5,14 @@
 import '../../../components/path-row/path-row.js';
 import '../../../components/lesson-block/lesson-block.js';
 import '../../../components/progress-bar/progress-bar.js';
+import { loader } from '../../../components/loader/loader.js';
 import { t } from '../../../js/i18n/es.js';
+import { getChildProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { expectedLesson } from '../../../js/lessons.js';
+import { SCHOOL_CALENDAR } from '../../../js/school-calendar.js';
+import { today } from '../../../js/today.js';
 import {
   classTasks,
   currentClassNumber,
@@ -20,28 +24,12 @@ import { rowState } from '../../../progress/js/row-state.js';
 /**
  * @typedef {import('../../../progress/js/task-state.js').ClassTask} ClassTask
  * @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress
+ * @typedef {import('../../js/family-session.js').Family} Family
+ * @typedef {import('../../js/family-session.js').Child} Child
  */
-
-/**
- * Test progress document until the Firebase adapter exists (stage 6).
- * @type {TaskProgress}
- */
-const testProgress = {
-  markedUpTo: 3,
-  notReviewed: ['g7-c003'],
-  needsFixing: ['g7-c002'],
-};
 
 /** Classes in 7th grade (ADR 0018). */
 const TOTAL_CLASSES = 115;
-
-/** Test calendar: one finished week, so 4 classes are due. */
-const testCalendar = {
-  startDate: new Date(2026, 10, 23),
-  offWeeks: [],
-  today: new Date(2026, 11, 3),
-  totalLessons: CLASSES.length,
-};
 
 /**
  * Draws one path row per class of the lesson.
@@ -99,7 +87,6 @@ function drawLesson(tasks, student) {
  */
 function drawHeader(tasks, student) {
   const number = currentClassNumber(tasks);
-  const percent = Math.round((number / TOTAL_CLASSES) * 100);
 
   return /* HTML */ `
     <header class="progress__header">
@@ -113,27 +100,92 @@ function drawHeader(tasks, student) {
         max="${TOTAL_CLASSES}"
         label="${t('progress.course')}"
       ></balam-progress-bar>
-      <p class="progress__detail">${percent}% ${t('progress.of-course')}</p>
     </header>
   `;
 }
 
 /**
- * Shows the child's path inside the content area of the family layout: the
- * header with the course bar, then the lesson with its classes.
- * @param {HTMLElement} container - The layout's `<main>`, where the path is drawn.
+ * Draws the path from the child's progress: the header with the course bar,
+ * then the lesson with its classes.
+ * @param {TaskProgress} progress - The child's saved progress.
+ * @param {boolean} offline - `true` if it is the copy on the phone; a warning says it may be out of date.
+ * @param {string} student - The child's name, e.g. "Ana".
+ * @returns {string} HTML of the path.
  */
-export function showProgress(container) {
-  const student = 'Ana';
+function drawPath(progress, offline, student) {
   const tasks = classTasks({
     classIds: CLASSES.map((lessonClass) => lessonClass.id),
-    progress: testProgress,
-    expected: expectedLesson(testCalendar),
+    progress,
+    expected: expectedLesson({
+      ...SCHOOL_CALENDAR,
+      today: today(),
+      totalLessons: TOTAL_CLASSES,
+    }),
   });
+  const warning = offline
+    ? `<p class="progress__warning" role="status">${t('progress.cached')}</p>`
+    : '';
 
-  container.innerHTML = /* HTML */ `
+  return /* HTML */ `
     <div class="progress">
-      ${drawHeader(tasks, student)} ${drawLesson(tasks, student)}
+      ${warning} ${drawHeader(tasks, student)} ${drawLesson(tasks, student)}
     </div>
   `;
+}
+
+/**
+ * Draws a short message in the middle, with the retry button.
+ * @param {string} text - The message, already translated.
+ * @returns {string} HTML of the message.
+ */
+function drawMessage(text) {
+  return /* HTML */ `
+    <div class="progress progress_centered">
+      <p class="progress__message">${text}</p>
+      <button
+        class="button button--secondary"
+        type="button"
+        data-progress-retry
+      >
+        <span class="button__body">
+          <span class="button__label">${t('progress.retry')}</span>
+        </span>
+      </button>
+    </div>
+  `;
+}
+
+/**
+ * Shows the selected child's path inside the content area of the family
+ * layout. It reads the child's progress (one read, ADR 0024) and, while it
+ * arrives, shows the loader.
+ * @param {HTMLElement} container - The layout's `<main>`, where the path is drawn.
+ * @param {Family} _family - Not used: the path needs only the selected child.
+ * @param {Child} child - The selected child.
+ */
+export async function showProgress(container, _family, child) {
+  container.dataset.childId = child.id;
+  container.innerHTML = /* HTML */ `
+    <div class="progress progress_centered" role="status">
+      ${loader()}
+      <p class="progress__message">${t('progress.loading')}</p>
+    </div>
+  `;
+
+  const html = await getChildProgress(child.id)
+    .then(({ progress, offline }) => drawPath(progress, offline, child.name))
+    .catch((error) => {
+      // The screen only says "it failed"; the console keeps the real cause
+      console.warn(error.cause ?? error);
+      return drawMessage(
+        t(error.type === 'offline' ? 'progress.offline' : 'progress.error'),
+      );
+    });
+
+  // The family may have picked another child while waiting
+  if (container.dataset.childId !== child.id) return;
+  container.innerHTML = html;
+  container
+    .querySelector('[data-progress-retry]')
+    ?.addEventListener('click', () => showProgress(container, _family, child));
 }

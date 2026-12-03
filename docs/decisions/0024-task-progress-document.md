@@ -37,13 +37,13 @@ Each student has **one document** with one number and two short lists:
 
 The state of each class is calculated by a pure function:
 
-| State          | How it is known                                                    |
-| -------------- | ------------------------------------------------------------------ |
-| `needsFixing`  | It is in `needsFixing`.                                            |
-| `notReviewed`  | It is in `notReviewed`.                                            |
-| `reviewed`     | It is up to `markedUpTo` and in neither list.                      |
-| `pending`      | It is after `markedUpTo` and up to `expectedLesson`.               |
-| no task (future) | It is after `expectedLesson` and after `markedUpTo`.             |
+| State            | How it is known                                      |
+| ---------------- | ---------------------------------------------------- |
+| `needsFixing`    | It is in `needsFixing`.                              |
+| `notReviewed`    | It is in `notReviewed`.                              |
+| `reviewed`       | It is up to `markedUpTo` and in neither list.        |
+| `pending`        | It is after `markedUpTo` and up to `expectedLesson`. |
+| no task (future) | It is after `expectedLesson` and after `markedUpTo`. |
 
 Each event of ADR 0020 changes the document like this:
 
@@ -75,5 +75,33 @@ Each event of ADR 0020 changes the document like this:
   when the teacher's quiz screen is built.
 - It depends on tasks being done in order. If the app ever lets the family
   choose a task out of order, `markedUpTo` is no longer enough.
-- The document path in Firestore and its security rules are decided with the
-  Firebase adapter (work plan, stage 6).
+
+## Where it lives in Firestore (stage 6)
+
+The document lives in its own collection, `progress/{childId}`, with two extra
+fields for the security rules:
+
+```js
+// progress/{childId}
+{
+  groupId: '7-1',             // the teacher reads the whole group at once
+  familyUids: ['abc123'],     // the families that can read it
+  markedUpTo: 4,
+  notReviewed: ['g7-c004'],
+  needsFixing: ['g7-c002'],
+}
+```
+
+- **A family** can read it if its `uid` is in `familyUids`. One read per
+  child, saved on the phone.
+- **A teacher** can read it if `groupId` is one of their groups. The teacher
+  app reads a whole group with one query: `where('groupId', '==', id)` with
+  `limit()`.
+
+**Alternative considered:** saving it inside the family,
+`families/{uid}/progress/{childId}`. The family rule is simpler, but the
+teacher would need a collection group query over every family to see one
+group, with its own index and harder rules.
+
+Writing (family marks a task, teacher reviews it) is decided when those
+screens are built.

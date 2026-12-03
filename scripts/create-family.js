@@ -100,13 +100,14 @@ async function savePassword() {
 
 const uid = await savePassword();
 const groupId = `${grade}-${section}`;
+const childId = randomUUID();
 await getFirestore()
   .doc(`families/${uid}`)
   .set({
     username,
     children: [
       {
-        id: randomUUID(),
+        id: childId,
         name: childName,
         grade,
         groupId,
@@ -116,6 +117,17 @@ await getFirestore()
     // rules have no loops: they cannot search children[], but they can ask
     // whether a notice's groupId is `in` this list.
     groupIds: [groupId],
+  });
+// The child's progress starts empty (ADR 0024). It must exist before the
+// family opens the path: the rules cannot check a missing document.
+await getFirestore()
+  .doc(`progress/${childId}`)
+  .set({
+    groupId,
+    familyUids: [uid],
+    markedUpTo: 0,
+    notReviewed: [],
+    needsFixing: [],
   });
 console.log(
   `Family saved: ${username} / ${childName}, grade ${grade}, ${groupId}.`,

@@ -33,6 +33,21 @@ service cloud.firestore {
       allow read: if (request.auth != null && request.auth.uid==uid);
     }
 
+    // One document per student (ADR 0024). Each family reads only its
+    // children; each teacher, the students of their groups. A missing
+    // document is refused: there is no familyUids to check.
+    match /progress/{childId} {
+      allow read: if (
+      request.auth != null &&
+      (
+      request.auth.uid in resource.data.familyUids ||
+      resource.data.groupId in teacherGroupIds()
+      )
+      );
+      // Writing is decided with the screens that mark and review tasks.
+      allow write: if false;
+    }
+
     match /notices/{noticeId} {
       allow read: if(
       request.auth != null &&

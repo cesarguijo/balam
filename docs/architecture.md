@@ -68,3 +68,20 @@ The groups come from the account saved on the phone. If they changed on the
 server, Firestore refuses the whole query (`not-allowed`), so the screens use
 `getRecentNoticesRetrying`: it reads the account again with the session's
 `refresh` and tries once more.
+
+## Progress (the path)
+
+```mermaid
+flowchart TD
+  Screen[families/screens/progress/progress.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
+  Screen -. "classTasks()" .-> Tasks[progress/js/task-state.js]
+  Progress -- "getProgressData(childId)" --> Adapter[js/firebase/progress-adapter.js]
+  Progress -. "toProgress()" .-> Convert[progress/js/to-progress.js]
+  Adapter --> Firestore[(Firestore<br/>progress/childId)]
+```
+
+Each child has one document (ADR 0024), so showing the path costs one read
+per child. `getChildProgress` saves a copy on the phone; with no internet it
+returns the copy with `offline: true`. The document is created empty by
+`scripts/create-family.js`: the rules refuse a missing document, because
+there is no `familyUids` to check. Logging out erases the copy.

@@ -1,12 +1,13 @@
 /**
- * @file Firebase errors: translates Firebase error codes into SessionError
- * and NoticeError types. It is pure (it only compares strings, it does not
+ * @file Firebase errors: translates Firebase error codes into SessionError,
+ * NoticeError and ProgressError types. It is pure (it only compares strings, it does not
  * import Firebase) so it can be tested in Node. It is deleted together with the other
  * Firebase files when moving to PHP (ADR 0008).
  */
 
 /** @typedef {import('../create-session.js').SessionErrorType} SessionErrorType */
 /** @typedef {import('../notices.js').NoticeErrorType} NoticeErrorType */
+/** @typedef {import('../progress.js').ProgressErrorType} ProgressErrorType */
 
 /**
  * Maps each Firebase error code to the type the app understands. Several
@@ -67,5 +68,18 @@ export function translateNoticeError(code) {
   if (code !== undefined && Object.hasOwn(noticeErrorTypes, code)) {
     return noticeErrorTypes[code];
   }
+  return 'unknown';
+}
+
+/**
+ * Translates a Firestore error code into the progress error type. Reading
+ * a missing document is not an error (it is a new student), so only
+ * `offline` and `not-allowed` are told apart.
+ * @param {string | undefined} code - The Firestore error code (`error.code`), e.g. `unavailable`; `undefined` if the error is not from Firebase.
+ * @returns {ProgressErrorType} The error type the progress screen understands.
+ */
+export function translateProgressError(code) {
+  if (code === 'unavailable') return 'offline';
+  if (code === 'permission-denied') return 'not-allowed';
   return 'unknown';
 }

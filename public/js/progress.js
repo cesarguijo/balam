@@ -1,0 +1,98 @@
+/**
+ * @file Progress: reads each child's task progress (ADR 0024) and keeps a
+ * copy on the phone, so the path can be seen without internet. It does not
+ * know which server is behind it (Firebase today, PHP tomorrow). It is the
+ * only thing the screens import for progress.
+ */
+
+import * as adapter from './firebase/progress-adapter.js';
+import { toProgress } from '../progress/js/to-progress.js';
+
+/** @typedef {import('../progress/js/task-state.js').TaskProgress} TaskProgress */
+
+/**
+ * Name the copies are stored under in `localStorage`: one object with the
+ * progress of each child, by id, e.g. `{ "ana-123": { markedUpTo: 4, ... } }`.
+ */
+export const PROGRESS_KEY = 'progress';
+
+/**
+ * Progress error types. The screen shows a different message for each.
+ * - `offline`: there is no internet and no copy on the phone.
+ * - `not-allowed`: the server refused it (e.g. the child left the family).
+ * - `unknown`: any other error, also a damaged document.
+ * @typedef {'offline' | 'not-allowed' | 'unknown'} ProgressErrorType
+ */
+
+/** Progress error, with its type so the screen knows what to show. */
+export class ProgressError extends Error {
+  /**
+   * @param {ProgressErrorType} type - What went wrong.
+   * @param {ErrorOptions} [options] - Extra details, such as the `cause` of the error.
+   */
+  constructor(type, options) {
+    super(`Progress failed: ${type}`, options);
+    this.name = 'ProgressError';
+    this.type = type;
+  }
+}
+
+/**
+ * What `getChildProgress` returns: the progress and where it came from.
+ * @typedef {object} ChildProgress
+ * @property {TaskProgress} progress - The child's progress.
+ * @property {boolean} offline - `true` if it came from the copy on the phone
+ *   because there is no internet; the screen warns it may be out of date.
+ */
+
+/**
+ * Returns one child's progress and saves a copy on the phone. Like the
+ * notices, only the `offline` error uses the copy: if the server refuses
+ * it, the old copy is never shown.
+ * @param {string} childId - The child's id, e.g. `'ana-123'`.
+ * @returns {Promise<ChildProgress>} The progress, fresh from the server or from the copy.
+ * @throws {ProgressError} If the server refuses it, the data is damaged, or there is no internet and no copy.
+ */
+export async function getChildProgress(childId) {
+  const saved = readSaved();
+  try {
+    const progress = toProgress(await adapter.getProgressData(childId));
+    localStorage.setItem(
+      PROGRESS_KEY,
+      JSON.stringify({ ...saved, [childId]: progress }),
+    );
+    return { progress, offline: false };
+  } catch (error) {
+    const copy = saved[childId];
+    if (error.type === 'offline' && copy) {
+      return { progress: copy, offline: true };
+    }
+    if (error instanceof ProgressError) throw error;
+    // A TypeError from `toProgress`: the document on the server is damaged
+    throw new ProgressError('unknown', { cause: error });
+  }
+}
+
+/**
+ * Reads the copies saved on the phone. A damaged copy is dropped: the
+ * server gives a new one on the next read.
+ * @returns {Record<string, TaskProgress>} The progress of each child, by id; empty if there is none.
+ */
+function readSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}');
+    /** @type {Record<string, TaskProgress>} */
+    const clean = {};
+    for (const [childId, data] of Object.entries(saved)) {
+      clean[childId] = toProgress(data);
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+/** Erases the copies from the phone, on logout. */
+export function clearProgress() {
+  localStorage.removeItem(PROGRESS_KEY);
+}

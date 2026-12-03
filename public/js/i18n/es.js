@@ -237,8 +237,12 @@ export const messages = {
   'progress.path-of': 'Camino de',
   'progress.class': 'Clase',
   'progress.of': 'de',
-  'progress.of-course': 'del curso',
   'progress.course': 'Avance del curso',
+  'progress.loading': 'Cargando el camino',
+  'progress.cached': 'Sin internet. Puede haber cambios nuevos.',
+  'progress.offline': 'Sin internet. Conéctate para ver el camino.',
+  'progress.error': 'No se pudo cargar el camino.',
+  'progress.retry': 'Intentar de nuevo',
 };
 
 /**

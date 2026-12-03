@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   translateFirebaseError,
   translateNoticeError,
+  translateProgressError,
 } from '../public/js/firebase/errors.js';
 
 describe('translateFirebaseError (firebase/errors.js)', () => {
@@ -78,6 +79,22 @@ describe('translateNoticeError (firebase/errors.js)', () => {
           assert.equal(translateNoticeError(input), 'unknown');
         });
       });
+    });
+  });
+});
+
+describe('translateProgressError (firebase/errors.js)', () => {
+  const expected = {
+    unavailable: 'offline',
+    'permission-denied': 'not-allowed',
+    'not-found': 'unknown',
+    something: 'unknown',
+    undefined: 'unknown',
+  };
+  Object.entries(expected).forEach(([code, type]) => {
+    test(type + ' when the error is ' + code, () => {
+      const input = code === 'undefined' ? undefined : code;
+      assert.equal(translateProgressError(input), type);
     });
   });
 });

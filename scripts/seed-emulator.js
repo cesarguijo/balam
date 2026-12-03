@@ -96,6 +96,28 @@ await db.doc('families/family-2').set({
   groupIds: ['7-1', '7-2'],
 });
 
+// Progress of each child (ADR 0024): Ana has marked 3 classes, one waiting
+// for the teacher and one to fix; the others are just starting.
+await db.doc('progress/child-1').set({
+  groupId: '7-1',
+  familyUids: ['family-1'],
+  markedUpTo: 3,
+  notReviewed: ['g7-c003'],
+  needsFixing: ['g7-c002'],
+});
+for (const [childId, groupId] of [
+  ['child-2', '7-1'],
+  ['child-3', '7-2'],
+]) {
+  await db.doc(`progress/${childId}`).set({
+    groupId,
+    familyUids: ['family-2'],
+    markedUpTo: 0,
+    notReviewed: [],
+    needsFixing: [],
+  });
+}
+
 // Notices: one per group, one for everyone, and one deleted (ADR 0014).
 const notices = [
   {
