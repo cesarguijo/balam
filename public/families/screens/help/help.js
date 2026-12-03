@@ -6,7 +6,7 @@
 
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import '../../../components/page-title/page-title.js';
-import '../../../components/status-label/status-label.js';
+import '../../../components/status-badge/status-badge.js';
 import '../../../components/button/button.js';
 import { workedExample } from '../../../components/worked-example/worked-example.js';
 import { callout } from '../../../components/callout/callout.js';
@@ -70,7 +70,7 @@ export async function showHelp(app, params = new URLSearchParams()) {
       ),
     )}
     <main class="help">
-      ${task ? `<balam-status-label state="${task.state}"></balam-status-label>` : ''}
+      ${task ? `<balam-status-badge state="${task.state}"></balam-status-badge>` : ''}
       ${workedExample(
         exercise.workedExample.text,
         exercise.workedExample.illustration,

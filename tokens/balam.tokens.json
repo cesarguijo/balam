@@ -848,21 +848,21 @@
     }
   },
   "alert": {
-    "success": {
-      "background": {
-        "$type": "color",
-        "$value": "{green.50}",
-        "$description": "Success message background",
-        "$extensions": {
-          "mode": {}
-        }
-      }
-    },
     "error": {
       "background": {
         "$type": "color",
         "$value": "{pink.50}",
         "$description": "Server error message background",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "success": {
+      "background": {
+        "$type": "color",
+        "$value": "{green.50}",
+        "$description": "Success message background",
         "$extensions": {
           "mode": {}
         }
@@ -1082,24 +1082,6 @@
         }
       }
     },
-    "user": {
-      "background": {
-        "$type": "color",
-        "$value": "{amber.500}",
-        "$description": "Avatar of the signed-in parent",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "text": {
-        "$type": "color",
-        "$value": "{blue.800}",
-        "$description": "Letter of the parent avatar. Contrast 4.6:1 on amber",
-        "$extensions": {
-          "mode": {}
-        }
-      }
-    },
     "variant": {
       "1": {
         "background": {
@@ -1281,6 +1263,24 @@
           }
         }
       }
+    },
+    "user": {
+      "background": {
+        "$type": "color",
+        "$value": "{amber.500}",
+        "$description": "Avatar of the signed-in parent",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Letter of the parent avatar. Contrast 4.6:1 on amber",
+        "$extensions": {
+          "mode": {}
+        }
+      }
     }
   },
   "illustration": {
@@ -1433,6 +1433,22 @@
       "$type": "color",
       "$value": "{gray.600}",
       "$description": "Class not started yet. Contrast 5.8:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "pending-background": {
+      "$type": "color",
+      "$value": "{amber.100}",
+      "$description": "Background of the pending status badge. Text status/pending on it: contrast 4.7:1",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "needs-fixing-background": {
+      "$type": "color",
+      "$value": "{pink.50}",
+      "$description": "Background of the needs-fixing status badge. Text status/needs-fixing on it: contrast 5.0:1",
       "$extensions": {
         "mode": {}
       }
@@ -2249,7 +2265,7 @@
         "Components",
         "Measures"
       ],
-      "createdAt": "2026-12-03T07:27:49.969Z"
+      "createdAt": "2026-12-03T13:00:30.308Z"
     }
   }
 }

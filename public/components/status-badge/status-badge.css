@@ -1,0 +1,26 @@
+/* A round pill: icon and state, on a light tint of the state color. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.status-badge .icon {
+  width: 1em;
+  height: 1em;
+}
+
+.status-badge--pending {
+  color: var(--status-pending);
+  background-color: var(--status-pending-background);
+}
+
+.status-badge--needs-fixing {
+  color: var(--status-needs-fixing);
+  background-color: var(--status-needs-fixing-background);
+}
