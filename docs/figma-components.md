@@ -43,3 +43,5 @@ Ordered from small to large: each one can use the ones above it.
 
 - States come from ADR 0019 and ADR 0020.
 - Names match the future custom elements and BEM blocks (ADR 0003, 0005).
+- The app bar stays dark blue with the amber line, as in the code, on every
+  screen. The cream app bar in the Figma mockups is out of date.
