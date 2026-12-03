@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  bookNumber,
   expectedLesson,
   findExercise,
   lessonNumber,
@@ -214,5 +215,15 @@ describe('findExercise', () => {
 
   test('an exercise that does not exist gives null', () => {
     assert.equal(findExercise(classes, 'g7-c003', 99), null);
+  });
+});
+
+describe('bookNumber', () => {
+  test('joins the lesson and the exercise with a dot', () => {
+    assert.equal(bookNumber(1, 2), '1.2');
+  });
+
+  test('works with numbers of two digits', () => {
+    assert.equal(bookNumber(12, 10), '12.10');
   });
 });

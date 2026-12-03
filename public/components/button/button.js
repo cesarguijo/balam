@@ -5,6 +5,7 @@
 
 import { t } from '../../js/i18n/es.js';
 import { loader } from '../loader/loader.js';
+import { icon } from '../../js/icons.js';
 
 /**
  * Balam button with a carved-stone style.
@@ -18,6 +19,8 @@ import { loader } from '../loader/loader.js';
  *   for minor actions like Cancel. Default: `default-primary`.
  * - `loading-text`: text shown while loading, so it can say what is
  *   happening ("Instalando…"). Default: `t('button.loading')`.
+ * - `icon` (optional): name of an icon shown before the text, e.g.
+ *   `clipboard-check`.
  *
  * @example
  * <balam-button text="Install" variant="secondary"></balam-button>
@@ -29,6 +32,7 @@ export class BalamButton extends HTMLElement {
             <button class="button button--${this.#variant}">
                 <span class="button__body">
                     ${loader()}
+                    ${this.#icon}
                     <span class="button__label">${this.#text}</span>
                 </span>
             </button>
@@ -39,6 +43,10 @@ export class BalamButton extends HTMLElement {
     return this.getAttribute('text') ?? t('button.default');
   }
 
+  get #icon() {
+    const name = this.getAttribute('icon');
+    return name ? icon(name, { className: 'button__icon' }) : '';
+  }
   get #variant() {
     return this.getAttribute('variant') ?? 'default-primary';
   }

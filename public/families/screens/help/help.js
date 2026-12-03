@@ -13,16 +13,22 @@ import { callout } from '../../../components/callout/callout.js';
 import { t } from '../../../js/i18n/es.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { findExercise } from '../../../js/lessons.js';
+import { findChild } from '../../js/child-task.js';
 
 /**
  * Shows the help for one exercise, named in the route:
- * `#/help?class=g7-c003&exercise=6`.
+ * `#/help?child=ana-123&class=g7-c003&exercise=6`.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {URLSearchParams} [params] - `class` and `exercise` from the route.
+ * @param {URLSearchParams} [params] - `child`, `class` and `exercise` from the route.
  */
-export function showHelp(app, params = new URLSearchParams()) {
-  // Test data until the Firebase adapter exists (stage 6)
-  const student = 'Ana';
+export async function showHelp(app, params = new URLSearchParams()) {
+  const child = await findChild(params);
+  if (!child) {
+    location.replace('#/progress');
+    return;
+  }
+  const student = child.name;
+  // Test data: the task screen will pass the real state
   const state = 'pending';
 
   const classId = params.get('class') ?? '';
@@ -32,7 +38,7 @@ export function showHelp(app, params = new URLSearchParams()) {
   const title = /* HTML */ `
     <balam-page-title
       text="${t('help.title')}"
-      back="#/progress"
+      back="#/task?child=${child.id}"
     ></balam-page-title>
   `;
 
@@ -53,7 +59,8 @@ export function showHelp(app, params = new URLSearchParams()) {
     <main class="help">
       <header class="help__header">
         <p class="help__detail">
-          ${t('progress.class')} ${lessonClass.number} · ${lessonClass.shortName}
+          ${t('progress.class')} ${lessonClass.number} ·
+          ${lessonClass.shortName}
         </p>
         <balam-status-label state="${state}"></balam-status-label>
       </header>
@@ -71,6 +78,6 @@ export function showHelp(app, params = new URLSearchParams()) {
 
   // The practice screen comes next in stage 5
   app.querySelector('.help__practice')?.addEventListener('click', () => {
-    location.hash = `#/practice?class=${classId}&exercise=${exerciseNumber}`;
+    location.hash = `#/practice?child=${child.id}&class=${classId}&exercise=${exerciseNumber}`;
   });
 }

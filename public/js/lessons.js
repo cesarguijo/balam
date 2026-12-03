@@ -146,3 +146,16 @@ export function findExercise(classes, classId, exerciseNumber) {
   if (!lessonClass || !exercise) return null;
   return { lessonClass, exercise };
 }
+
+/**
+ * Gives an exercise's number as the book prints it: lesson, a dot, and the
+ * exercise number inside the lesson.
+ * @param {number} lesson - The lesson number, from the catalog (`UNITS_7`), e.g. `1`.
+ * @param {number} exercise - The exercise number inside the lesson, e.g. `2`.
+ * @returns {string} The book number, e.g. `'1.2'`.
+ * @example
+ * bookNumber(1, 2); // '1.2'
+ */
+export function bookNumber(lesson, exercise) {
+  return `${lesson}.${exercise}`;
+}

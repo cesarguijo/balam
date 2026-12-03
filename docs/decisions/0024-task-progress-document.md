@@ -97,6 +97,10 @@ fields for the security rules:
 - **A teacher** can read it if `groupId` is one of their groups. The teacher
   app reads a whole group with one query: `where('groupId', '==', id)` with
   `limit()`.
+- **A family** can update it only as `markDone` does: one class more in
+  `notReviewed`, and either `markedUpTo` up by one or one class out of
+  `needsFixing`. It cannot jump classes or change `groupId`/`familyUids`.
+  The teacher's writes are decided with the review screen.
 
 **Alternative considered:** saving it inside the family,
 `families/{uid}/progress/{childId}`. The family rule is simpler, but the

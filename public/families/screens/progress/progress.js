@@ -10,16 +10,13 @@ import { t } from '../../../js/i18n/es.js';
 import { getChildProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { expectedLesson } from '../../../js/lessons.js';
-import { SCHOOL_CALENDAR } from '../../../js/school-calendar.js';
-import { today } from '../../../js/today.js';
 import {
-  classTasks,
   currentClassNumber,
   oldestPendingTask,
 } from '../../../progress/js/task-state.js';
 import { lessonState } from '../../../progress/js/lesson-state.js';
 import { rowState } from '../../../progress/js/row-state.js';
+import { buildTasks, TOTAL_CLASSES } from '../../js/child-task.js';
 
 /**
  * @typedef {import('../../../progress/js/task-state.js').ClassTask} ClassTask
@@ -28,16 +25,14 @@ import { rowState } from '../../../progress/js/row-state.js';
  * @typedef {import('../../js/family-session.js').Child} Child
  */
 
-/** Classes in 7th grade (ADR 0018). */
-const TOTAL_CLASSES = 115;
-
 /**
- * Draws one path row per class of the lesson.
+ * Draws one path row per class of the lesson. The current class opens the
+ * child's task screen.
  * @param {ClassTask[]} tasks - The child's tasks.
- * @param {string} student - The child's first name, e.g. "Ana".
+ * @param {Child} child - The selected child.
  * @returns {string} HTML of the rows.
  */
-function drawRows(tasks, student) {
+function drawRows(tasks, child) {
   const currentId = oldestPendingTask(tasks)?.classId ?? null;
 
   return CLASSES.map((lessonClass) => {
@@ -48,7 +43,8 @@ function drawRows(tasks, student) {
         state="${rowState({ task, currentId })}"
         number="${lessonClass.number}"
         name="${lessonClass.shortName}"
-        student="${student}"
+        student="${child.name}"
+        href="${lessonClass.id === currentId ? `#/task?child=${child.id}` : ''}"
       ></balam-path-row>
     `;
   }).join('');
@@ -57,10 +53,10 @@ function drawRows(tasks, student) {
 /**
  * Draws the lesson block with its path rows inside.
  * @param {ClassTask[]} tasks - The child's tasks.
- * @param {string} student - The child's first name, e.g. "Ana".
+ * @param {Child} child - The selected child.
  * @returns {string} HTML of the lesson block.
  */
-function drawLesson(tasks, student) {
+function drawLesson(tasks, child) {
   const states = tasks.map((task) => task.state);
   const unit = UNITS_7[0];
   const lesson = unit.lessons[0];
@@ -74,7 +70,7 @@ function drawLesson(tasks, student) {
       mastered="${states.filter((state) => state === 'mastered').length}"
       total="${CLASSES.length}"
     >
-      ${drawRows(tasks, student)}
+      ${drawRows(tasks, child)}
     </balam-lesson-block>
   `;
 }
@@ -105,30 +101,21 @@ function drawHeader(tasks, student) {
 }
 
 /**
- * Draws the path from the child's progress: the header with the course bar,
+ * Draws the path from the child's tasks: the header with the course bar,
  * then the lesson with its classes.
- * @param {TaskProgress} progress - The child's saved progress.
+ * @param {ClassTask[]} tasks - The child's tasks.
  * @param {boolean} offline - `true` if it is the copy on the phone; a warning says it may be out of date.
- * @param {string} student - The child's name, e.g. "Ana".
+ * @param {Child} child - The selected child.
  * @returns {string} HTML of the path.
  */
-function drawPath(progress, offline, student) {
-  const tasks = classTasks({
-    classIds: CLASSES.map((lessonClass) => lessonClass.id),
-    progress,
-    expected: expectedLesson({
-      ...SCHOOL_CALENDAR,
-      today: today(),
-      totalLessons: TOTAL_CLASSES,
-    }),
-  });
+function drawPath(tasks, offline, child) {
   const warning = offline
     ? `<p class="progress__warning" role="status">${t('progress.cached')}</p>`
     : '';
 
   return /* HTML */ `
     <div class="progress">
-      ${warning} ${drawHeader(tasks, student)} ${drawLesson(tasks, student)}
+      ${warning} ${drawHeader(tasks, child.name)} ${drawLesson(tasks, child)}
     </div>
   `;
 }
@@ -172,15 +159,17 @@ export async function showProgress(container, _family, child) {
     </div>
   `;
 
-  const html = await getChildProgress(child.id)
-    .then(({ progress, offline }) => drawPath(progress, offline, child.name))
-    .catch((error) => {
-      // The screen only says "it failed"; the console keeps the real cause
-      console.warn(error.cause ?? error);
-      return drawMessage(
-        t(error.type === 'offline' ? 'progress.offline' : 'progress.error'),
-      );
-    });
+  let html;
+  try {
+    const { progress, offline } = await getChildProgress(child.id);
+    html = drawPath(buildTasks(progress), offline, child);
+  } catch (error) {
+    // The screen only says "it failed"; the console keeps the real cause
+    console.warn(error.cause ?? error);
+    html = drawMessage(
+      t(error.type === 'offline' ? 'progress.offline' : 'progress.error'),
+    );
+  }
 
   // The family may have picked another child while waiting
   if (container.dataset.childId !== child.id) return;

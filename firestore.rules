@@ -44,8 +44,33 @@ service cloud.firestore {
       resource.data.groupId in teacherGroupIds()
       )
       );
-      // Writing is decided with the screens that mark and review tasks.
-      allow write: if false;
+      allow update: if familyMarksDone();
+      // The teacher's review is decided with its screen.
+      allow create, delete: if false;
+    }
+
+    // A family marks one task as done (markDone, ADR 0024): one class more
+    // waits for the teacher, and either markedUpTo goes up by one (a pending
+    // task) or one class leaves needsFixing (a task to fix). Nothing else
+    // changes, so a family cannot jump classes or move a child to a group.
+    function familyMarksDone() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return (
+      request.auth != null &&
+      request.auth.uid in before.familyUids &&
+      after.diff(before).affectedKeys().hasOnly(['markedUpTo', 'notReviewed', 'needsFixing']) &&
+      after.notReviewed.size() == before.notReviewed.size() + 1 &&
+      after.notReviewed.hasAll(before.notReviewed) &&
+      (
+      (after.markedUpTo == before.markedUpTo + 1 && after.needsFixing == before.needsFixing) ||
+      (
+      after.markedUpTo == before.markedUpTo &&
+      after.needsFixing.size() == before.needsFixing.size() - 1 &&
+      before.needsFixing.hasAll(after.needsFixing)
+      )
+      )
+      );
     }
 
     match /notices/{noticeId} {

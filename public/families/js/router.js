@@ -13,6 +13,7 @@ import { showProgress } from '../screens/progress/progress.js';
 import { showAttendance } from '../screens/attendance/attendance.js';
 import { showAccount } from '../screens/account/account.js';
 import { showInstall } from '../screens/install/install.js';
+import { showTask } from '../screens/task/task.js';
 import { showHelp } from '../screens/help/help.js';
 import { showPractice } from '../screens/practice/practice.js';
 import { familySession } from './family-session.js';
@@ -42,6 +43,7 @@ export const routes = {
   '#/attendance': (app) => showFamily(app, showAttendance),
   '#/account': showAccount,
   '#/install': showInstall,
+  '#/task': showTask,
   '#/help': showHelp,
   '#/practice': showPractice,
 };

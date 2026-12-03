@@ -11,9 +11,11 @@
  *   (string[]): the progress itself.
  *
  * It is created empty when the child is enrolled (`scripts/create-family.js`).
+ * Families only update the progress itself; the rules check that they mark
+ * one task at a time.
  */
 
-import { getConnection, doc, getDoc } from './connection.js';
+import { getConnection, doc, getDoc, updateDoc } from './connection.js';
 
 // Circular import on purpose, like notices-adapter.js: ProgressError is only
 // used inside the function, when both modules have finished loading.
@@ -33,6 +35,29 @@ export async function getProgressData(childId) {
   try {
     const snapshot = await getDoc(doc(db, 'progress', childId));
     return snapshot.data();
+  } catch (error) {
+    throw new ProgressError(translateProgressError(error.code), {
+      cause: error,
+    });
+  }
+}
+
+/**
+ * Saves one student's progress: one write. Only the progress fields change;
+ * `groupId` and `familyUids` stay as they are.
+ * @param {string} childId - The child's id, e.g. `'ana-123'`.
+ * @param {import('../../progress/js/task-state.js').TaskProgress} progress - The new progress, from `markDone`.
+ * @returns {Promise<void>} Fulfills when the server saved it.
+ * @throws {ProgressError} If the rules refuse it or something else fails.
+ */
+export async function saveProgressData(childId, progress) {
+  const { db } = getConnection();
+  try {
+    await updateDoc(doc(db, 'progress', childId), {
+      markedUpTo: progress.markedUpTo,
+      notReviewed: progress.notReviewed,
+      needsFixing: progress.needsFixing,
+    });
   } catch (error) {
     throw new ProgressError(translateProgressError(error.code), {
       cause: error,

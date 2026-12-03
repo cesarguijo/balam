@@ -14,7 +14,9 @@ import { exerciseBlock } from '../../../components/exercise-block/exercise-block
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { findExercise } from '../../../js/lessons.js';
+import { bookNumber, findExercise } from '../../../js/lessons.js';
+import { findChild, LESSON_NUMBER } from '../../js/child-task.js';
+import { drawMarkDone, listenMarkDone } from '../task/mark-done.js';
 import {
   answerPractice,
   startPractice,
@@ -74,17 +76,21 @@ function drawOptions(question, chosen, canTryAgain) {
 
 /**
  * Shows the practice of one exercise, named in the route:
- * `#/practice?class=g7-c003&exercise=6`.
+ * `#/practice?child=ana-123&class=g7-c003&exercise=6`.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {URLSearchParams} [params] - `class` and `exercise` from the route.
+ * @param {URLSearchParams} [params] - `child`, `class` and `exercise` from the route.
  */
-export function showPractice(app, params = new URLSearchParams()) {
-  // Test data until the Firebase adapter exists (stage 6)
-  const student = 'Ana';
+export async function showPractice(app, params = new URLSearchParams()) {
+  const child = await findChild(params);
+  if (!child) {
+    location.replace('#/progress');
+    return;
+  }
+  const student = child.name;
 
   const classId = params.get('class') ?? '';
   const exerciseNumber = Number(params.get('exercise'));
-  const helpRoute = `#/help?class=${classId}&exercise=${exerciseNumber}`;
+  const helpRoute = `#/help?child=${child.id}&class=${classId}&exercise=${exerciseNumber}`;
   const found = findExercise(CLASSES, classId, exerciseNumber);
   const template = found?.exercise.practiceTemplate;
 
@@ -99,6 +105,8 @@ export function showPractice(app, params = new URLSearchParams()) {
   }
 
   const { exercise } = found;
+  // The number as the book prints it, e.g. "1.2"
+  const number = bookNumber(LESSON_NUMBER, exercise.number);
   /** @type {PracticeItem[]} */
   let practice = startPractice(
     template,
@@ -168,23 +176,30 @@ export function showPractice(app, params = new URLSearchParams()) {
     });
   }
 
-  /** Draws the end: the child is ready to do the book exercise. */
+  /**
+   * Draws the end: the child is ready to do the book exercise. The task is
+   * shown again, so "Ana terminó esta tarea" is there too.
+   */
   function drawEnd() {
     app.innerHTML = /* HTML */ `
       ${drawAppBar(drawBack(helpRoute))}
       <main class="practice">
-        <span class="practice__done">${icon('checkmark', { className: 'practice__done-icon' })}</span>
+        <span class="practice__done"
+          >${icon('checkmark', { className: 'practice__done-icon' })}</span
+        >
         <h1 class="practice__prompt">
-          ${student} ${t('practice.ready')} ${exercise.number}.
+          ${student} ${t('practice.ready')} ${number}.
         </h1>
         ${callout(t('practice.reminder'), 'neutral', t('practice.reminder-title'))}
-        ${exerciseBlock(exercise)}
+        ${exerciseBlock({ ...exercise, number })} ${drawMarkDone(student)}
         <balam-button
           class="practice__back"
           text="${t('practice.back')}"
+          variant="tertiary"
         ></balam-button>
       </main>
     `;
+    listenMarkDone(app, child.id, classId);
     app.querySelector('.practice__back')?.addEventListener('click', () => {
       location.hash = '#/progress';
     });

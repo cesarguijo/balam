@@ -24,9 +24,10 @@ title from the lesson catalog and the book pages. Below it, one button, "Help
 with the homework", opens a **guide**. Overall progress ("Class 12 of 115", a
 bar and the counters) stays small.
 
-At the end of the screen, a quieter button, "<Child> did this task" (for
-example "Ana did this task"), marks the task as done and shows the next
-pending one.
+At the end of the screen, a quieter button, "Ana terminó esta tarea", marks the
+task as done and shows the next pending one. The same button is shown
+wherever the task or its correction is shown, such as the end of the
+practice.
 
 A task has three states:
 

@@ -5,6 +5,7 @@ import {
   oldestPendingTask,
   classTasks,
   currentClassNumber,
+  markDone,
 } from '../../public/progress/js/task-state.js';
 
 /** @typedef {import('../../public/progress/js/task-state.js').ClassTask} ClassTask */
@@ -112,5 +113,53 @@ describe('currentClassNumber', () => {
       { classId: 'g7-c002', state: 'notReviewed' },
     ];
     assert.equal(currentClassNumber(tasks), 2);
+  });
+});
+
+describe('markDone', () => {
+  test('a pending task moves markedUpTo and waits for the teacher', () => {
+    const progress = { markedUpTo: 2, notReviewed: [], needsFixing: [] };
+    const result = markDone(progress, { classId: 'g7-c003', state: 'pending' });
+    assert.deepEqual(result, {
+      markedUpTo: 3,
+      notReviewed: ['g7-c003'],
+      needsFixing: [],
+    });
+  });
+
+  test('a task to fix leaves needsFixing and waits for the teacher', () => {
+    const progress = {
+      markedUpTo: 3,
+      notReviewed: ['g7-c003'],
+      needsFixing: ['g7-c002'],
+    };
+    const result = markDone(progress, {
+      classId: 'g7-c002',
+      state: 'needsFixing',
+    });
+    assert.deepEqual(result, {
+      markedUpTo: 3,
+      notReviewed: ['g7-c003', 'g7-c002'],
+      needsFixing: [],
+    });
+  });
+
+  test('a task already done leaves the progress the same', () => {
+    const progress = { markedUpTo: 1, notReviewed: [], needsFixing: [] };
+    const result = markDone(progress, {
+      classId: 'g7-c001',
+      state: 'reviewed',
+    });
+    assert.deepEqual(result, progress);
+  });
+
+  test('does not change the progress it gets', () => {
+    const progress = { markedUpTo: 0, notReviewed: [], needsFixing: [] };
+    markDone(progress, { classId: 'g7-c001', state: 'pending' });
+    assert.deepEqual(progress, {
+      markedUpTo: 0,
+      notReviewed: [],
+      needsFixing: [],
+    });
   });
 });

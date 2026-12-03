@@ -221,3 +221,8 @@ balam-button {
 .button[aria-busy='true'] .loader {
   display: flex;
 }
+
+/* While loading, the pyramid takes the icon's place */
+.button[aria-busy='true'] .button__icon {
+  display: none;
+}

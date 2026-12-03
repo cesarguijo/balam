@@ -109,3 +109,32 @@ export function currentClassNumber(tasks) {
   if (current === null) return tasks.length;
   return tasks.indexOf(current) + 1;
 }
+
+/**
+ * Gives the progress after the family marks a task as done (ADR 0024). It
+ * does not change the progress it gets: it returns a new one.
+ * - A pending task: `markedUpTo` goes up by one and the class waits for the
+ *   teacher in `notReviewed`.
+ * - A task to fix: it leaves `needsFixing` and waits for the teacher again.
+ * Any other task is already done, so the progress stays the same.
+ * @param {TaskProgress} progress - The student's saved progress.
+ * @param {ClassTask} task - The task the family marked, e.g. { classId: "g7-c003", state: "pending" }.
+ * @returns {TaskProgress} The new progress, ready to save.
+ */
+export function markDone(progress, task) {
+  if (task.state === 'pending') {
+    return {
+      markedUpTo: progress.markedUpTo + 1,
+      notReviewed: [...progress.notReviewed, task.classId],
+      needsFixing: progress.needsFixing,
+    };
+  }
+  if (task.state === 'needsFixing') {
+    return {
+      markedUpTo: progress.markedUpTo,
+      notReviewed: [...progress.notReviewed, task.classId],
+      needsFixing: progress.needsFixing.filter((id) => id !== task.classId),
+    };
+  }
+  return progress;
+}

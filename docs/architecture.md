@@ -75,7 +75,8 @@ server, Firestore refuses the whole query (`not-allowed`), so the screens use
 flowchart TD
   Screen[families/screens/progress/progress.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
   Screen -. "classTasks()" .-> Tasks[progress/js/task-state.js]
-  Progress -- "getProgressData(childId)" --> Adapter[js/firebase/progress-adapter.js]
+  Progress -. "markDone()" .-> Tasks
+  Progress -- "getProgressData(childId)<br/>saveProgressData(childId, progress)" --> Adapter[js/firebase/progress-adapter.js]
   Progress -. "toProgress()" .-> Convert[progress/js/to-progress.js]
   Adapter --> Firestore[(Firestore<br/>progress/childId)]
 ```
@@ -85,3 +86,11 @@ per child. `getChildProgress` saves a copy on the phone; with no internet it
 returns the copy with `offline: true`. The document is created empty by
 `scripts/create-family.js`: the rules refuse a missing document, because
 there is no `familyUids` to check. Logging out erases the copy.
+
+The current class on the path opens the task screen
+(`#/task?child=<id>`), which shows the oldest pending task. "Ana terminó
+esta tarea" (`families/screens/task/mark-done.js`) is shown wherever the task or
+its correction is shown: the task screen and the end of the practice. It
+reads the progress again, `markDone` gives the new one, and the adapter saves
+it (one read, one write); then the path shows the next task. Without
+internet it fails right away with a message.

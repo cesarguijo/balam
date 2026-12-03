@@ -243,6 +243,17 @@ export const messages = {
   'progress.offline': 'Sin internet. Conéctate para ver el camino.',
   'progress.error': 'No se pudo cargar el camino.',
   'progress.retry': 'Intentar de nuevo',
+  'task.title': 'Tarea de',
+  'task.loading': 'Cargando la tarea',
+  'task.page': 'Libro, página',
+  'task.learns': 'aprende a:',
+  'task.up-to-date': 'está al día. No hay tareas pendientes.',
+  'task.offline': 'Sin internet. Conéctate para ver la tarea.',
+  'task.error': 'No se pudo cargar la tarea.',
+  'mark-done.button': 'terminó esta tarea',
+  'mark-done.saving': 'Guardando…',
+  'mark-done.offline': 'Sin internet. Conéctate para guardar la tarea.',
+  'mark-done.error': 'No se pudo guardar la tarea. Intenta de nuevo.',
 };
 
 /**

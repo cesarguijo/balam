@@ -195,10 +195,72 @@ describe('progress', () => {
     await assertFails(getDoc(doc(db, 'progress/ana-child')));
   });
 
-  test('A family cannot write its progress yet', async () => {
+  test('A family marks a pending task as done', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        markedUpTo: 1,
+        notReviewed: ['g7-c001'],
+      }),
+    );
+  });
+
+  test('A family marks a task to fix as done', async () => {
+    await seedProgress();
+    await seed({
+      'progress/ana-child': {
+        groupId: '7-1',
+        familyUids: ['ana'],
+        markedUpTo: 2,
+        notReviewed: [],
+        needsFixing: ['g7-c002'],
+      },
+    });
+    await assertSucceeds(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        notReviewed: ['g7-c002'],
+        needsFixing: [],
+      }),
+    );
+  });
+
+  test('A family cannot jump several classes', async () => {
     await seedProgress();
     await assertFails(
-      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { markedUpTo: 9 }),
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        markedUpTo: 9,
+        notReviewed: ['g7-c001'],
+      }),
+    );
+  });
+
+  test('A family cannot move its child to another group', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        groupId: '9-2',
+        markedUpTo: 1,
+        notReviewed: ['g7-c001'],
+      }),
+    );
+  });
+
+  test("A family cannot mark another family's child", async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/luis-child'), {
+        markedUpTo: 1,
+        notReviewed: ['g7-c001'],
+      }),
+    );
+  });
+
+  test('A teacher cannot write progress yet', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        notReviewed: [],
+      }),
     );
   });
 });
