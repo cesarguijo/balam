@@ -33,6 +33,8 @@ is still `wrong` or not checked yet.
   shows only the current class and the task to do now. Add them when the
   teacher app can record the wrong parts, and only if the extra reads pay
   off.
+  The same data would let "Cómo ayudar" list the parts to fix (b and d);
+  today it sends the family to the marks in the notebook.
 - **Phones keep old files after a deploy.** Firebase Hosting sends
   `Cache-Control: max-age=3600`, so for up to an hour a phone keeps the old
   JS (seen with `school-year.js`), and it may mix old and new modules. Fix:

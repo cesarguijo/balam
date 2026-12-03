@@ -15,7 +15,11 @@ import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { bookNumber, findExercise } from '../../../js/lessons.js';
-import { findChild, LESSON_NUMBER } from '../../js/child-task.js';
+import {
+  findChild,
+  findSavedTask,
+  LESSON_NUMBER,
+} from '../../js/child-task.js';
 import { drawMarkDone, listenMarkDone } from '../task/mark-done.js';
 import {
   answerPractice,
@@ -90,6 +94,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
   const student = child.name;
 
   const classId = params.get('class') ?? '';
+  // From the copy the task screen saved: no read
+  const isFix = findSavedTask(child.id, classId)?.state === 'needsFixing';
   const exerciseNumber = Number(params.get('exercise'));
   const helpRoute = `#/help?child=${child.id}&class=${classId}&exercise=${exerciseNumber}`;
   const found = findExercise(CLASSES, classId, exerciseNumber);
@@ -194,11 +200,12 @@ export async function showPractice(app, params = new URLSearchParams()) {
           >${icon('checkmark', { className: 'practice__done-icon' })}</span
         >
         <h1 class="practice__prompt">
-          ${student} ${t('practice.ready')} ${number}.
+          ${student} ${t(isFix ? 'practice.ready-fix' : 'practice.ready')}
+          ${number}.
         </h1>
         ${callout(t('practice.reminder'), 'neutral', t('practice.reminder-title'))}
         ${exerciseBlock({ ...exercise, number })}
-        ${drawMarkDone(student, 'default-primary')}
+        ${drawMarkDone(student, { variant: 'default-primary', isFix })}
         <balam-button
           class="practice__back"
           text="${t('practice.back')}"

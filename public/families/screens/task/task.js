@@ -60,9 +60,10 @@ function drawTitle(child, detail = '') {
  * tarea".
  * @param {Lesson} lessonClass - The class of the task.
  * @param {Child} child - The selected child.
+ * @param {boolean} isFix - True when the teacher asked to fix the task.
  * @returns {string} HTML of the task.
  */
-function drawTask(lessonClass, child) {
+function drawTask(lessonClass, child, isFix) {
   const exercises = lessonClass.exercises ?? [];
   const guided = exercises.find((exercise) => exercise.workedExample);
 
@@ -90,7 +91,9 @@ function drawTask(lessonClass, child) {
         <h2 class="task__goal-title">${child.name} ${t('task.learns')}</h2>
         <p class="task__goal-text">${lessonClass.objective}</p>
       </section>
-      <div class="task__actions">${help} ${drawMarkDone(child.name)}</div>
+      <div class="task__actions">
+        ${help} ${drawMarkDone(child.name, { isFix })}
+      </div>
     </main>
   `;
 }
@@ -118,7 +121,7 @@ export async function showTask(app, params = new URLSearchParams()) {
     lessonClass = CLASSES.find((value) => value.id === task?.classId);
     if (!task) html = drawMessage(`${child.name} ${t('task.up-to-date')}`);
     else if (!lessonClass) html = drawMessage(t('task.error'));
-    else html = drawTask(lessonClass, child);
+    else html = drawTask(lessonClass, child, task.state === 'needsFixing');
   } catch (error) {
     // The screen only says "it failed"; the console keeps the real cause
     console.warn(error.cause ?? error);

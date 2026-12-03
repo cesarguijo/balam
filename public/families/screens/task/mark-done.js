@@ -11,16 +11,23 @@ import { markClassDone } from '../../js/child-task.js';
 /**
  * Draws the button and the place for its error message.
  * @param {string} student - The child's first name, e.g. "Ana".
- * @param {string} [variant] - `secondary` on the task screen, where help
- *   comes first; `default-primary` at the end of the practice, where it is
- *   the only thing left to do.
+ * @param {object} [options]
+ * @param {string} [options.variant] - `secondary` on the task screen, where
+ *   help comes first; `default-primary` at the end of the practice, where it
+ *   is the only thing left to do.
+ * @param {boolean} [options.isFix] - True when the task needs fixing: the
+ *   button says "Ana corrigió la tarea".
  * @returns {string} HTML of the button.
  */
-export function drawMarkDone(student, variant = 'secondary') {
+export function drawMarkDone(
+  student,
+  { variant = 'secondary', isFix = false } = {},
+) {
+  const text = t(isFix ? 'mark-done.button-fix' : 'mark-done.button');
   return /* HTML */ `
     <div class="mark-done">
       <balam-button
-        text="${student} ${t('mark-done.button')}"
+        text="${student} ${text}"
         variant="${variant}"
         icon="clipboard-check"
         loading-text="${t('mark-done.saving')}"

@@ -13,9 +13,8 @@ import { callout } from '../../../components/callout/callout.js';
 import { t } from '../../../js/i18n/es.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { findExercise } from '../../../js/lessons.js';
-import { getSavedProgress } from '../../../js/progress.js';
 import { rowState } from '../../../progress/js/row-state.js';
-import { buildTasks, findChild } from '../../js/child-task.js';
+import { findChild, findSavedTask } from '../../js/child-task.js';
 
 /**
  * Shows the help for one exercise, named in the route:
@@ -32,10 +31,8 @@ export async function showHelp(app, params = new URLSearchParams()) {
   const student = child.name;
   const classId = params.get('class') ?? '';
   // The state comes from the copy the task screen just saved: no read
-  const progress = getSavedProgress(child.id);
-  const task = progress
-    ? buildTasks(progress).find((value) => value.classId === classId)
-    : undefined;
+  const task = findSavedTask(child.id, classId);
+  const isFix = task?.state === 'needsFixing';
   const exerciseNumber = Number(params.get('exercise'));
   const found = findExercise(CLASSES, classId, exerciseNumber);
 
@@ -46,7 +43,7 @@ export async function showHelp(app, params = new URLSearchParams()) {
    */
   const drawTitle = (detail) => /* HTML */ `
     <balam-page-title
-      text="${t('help.title')}"
+      text="${isFix ? `${t('help.title-fix')} ${student}` : t('help.title')}"
       ${detail ? `detail="${detail}"` : ''}
       back="#/task?child=${child.id}"
     ></balam-page-title>
@@ -72,6 +69,7 @@ export async function showHelp(app, params = new URLSearchParams()) {
     )}
     <main class="help">
       ${task ? `<balam-status-badge state="${rowState({ task, currentId: null })}"></balam-status-badge>` : ''}
+      ${isFix ? callout(t('help.fix-text'), 'neutral', t('help.fix-title')) : ''}
       ${workedExample(
         exercise.workedExample.text,
         exercise.workedExample.illustration,

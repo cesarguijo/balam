@@ -4,7 +4,11 @@
  * as done. The path, task and practice screens use it.
  */
 
-import { getChildProgress, markTaskDone } from '../../js/progress.js';
+import {
+  getChildProgress,
+  getSavedProgress,
+  markTaskDone,
+} from '../../js/progress.js';
 import { ProgressError } from '../../js/progress.js';
 import { CLASSES } from '../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { UNITS_7 } from '../../js/catalog/grade-7.js';
@@ -44,6 +48,19 @@ export function buildTasks(progress) {
       totalLessons: TOTAL_CLASSES,
     }),
   });
+}
+
+/**
+ * Finds one class task in the copy saved on the phone, with no read. For
+ * the screens opened after the task screen, which just saved the copy.
+ * @param {string} childId - The child's id, e.g. `'ana-123'`.
+ * @param {string} classId - The class id, e.g. `'g7-c003'`.
+ * @returns {ClassTask | undefined} The task, or `undefined` if there is no copy.
+ */
+export function findSavedTask(childId, classId) {
+  const progress = getSavedProgress(childId);
+  if (!progress) return undefined;
+  return buildTasks(progress).find((task) => task.classId === classId);
 }
 
 /**
