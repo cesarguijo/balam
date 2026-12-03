@@ -7,7 +7,7 @@
 
 /** @type {import('./school-calendar.js').SchoolYear} */
 export const SCHOOL_YEAR = {
-  startDate: '2027-02-08',
+  startDate: '2026-11-23',
   lastDay: '2027-10-30',
   offWeeks: [
     { monday: '2027-03-22', kind: 'holiday', name: 'Semana Santa' },
