@@ -13,3 +13,5 @@ tools/responsively/
 emulator-data/
 # Book screenshots used to transcribe exercises
 Exercises/
+# Teacher guides (PDF, copyrighted and too heavy for git)
+docs/teacher-guides/

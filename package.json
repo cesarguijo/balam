@@ -14,7 +14,8 @@
     "emulators": "firebase emulators:start --only auth,firestore --import=./emulator-data --export-on-exit",
     "seed": "node scripts/seed-emulator.js",
     "dev": "bash scripts/dev.sh",
-    "test:rules": "firebase emulators:exec --only firestore \"node --test \\\"tests/rules/*.test.js\\\"\""
+    "test:rules": "firebase emulators:exec --only firestore \"node --test \\\"tests/rules/*.test.js\\\"\"",
+    "review": "node scripts/review-server.js"
   },
   "repository": {
     "type": "git",

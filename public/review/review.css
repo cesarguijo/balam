@@ -1,0 +1,413 @@
+/* Lesson review: one class on the left, its teacher guide pages on the right. */
+
+/* Dark theme, easier on the eyes for long reviews. Only this page changes:
+   it points the app's color names at darker colors of the same palette. */
+body {
+  color-scheme: dark;
+  --review-background: color-mix(in srgb, var(--gray-800), black 45%);
+  --surface-primary: var(--review-background);
+  --surface-raised: var(--gray-800);
+  --text-primary: var(--cream-50);
+  --text-body: var(--cream-50);
+  --text-secondary: var(--gray-300);
+  --border-subtle: var(--gray-600);
+  --review-accent: var(--amber-200);
+
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  margin: 0;
+  background: var(--surface-primary);
+  color: var(--text-body);
+}
+
+.review h2,
+.review h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.review p {
+  margin: 0;
+}
+
+/* Top bar with the three menus */
+
+.review__bar {
+  display: flex;
+  gap: var(--space-16);
+  align-items: end;
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.review__bar label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+.review__bar select {
+  min-height: var(--size-control);
+  padding-inline: var(--space-8);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-body);
+}
+
+.review__next {
+  min-height: var(--size-control);
+  padding-inline: var(--space-24);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--review-accent);
+  color: var(--gray-800);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+/* Two panes */
+
+.review {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+}
+
+.review__data {
+  overflow-y: auto;
+  padding: var(--space-24);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.review__empty {
+  padding: var(--space-16);
+  color: var(--text-secondary);
+}
+
+/* Class */
+
+.review__class-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-bottom: var(--space-24);
+}
+
+.review__class-head h2 {
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+}
+
+.review__meta {
+  color: var(--text-secondary);
+}
+
+/* Exercise: book, help and practice */
+
+.review__exercise {
+  margin-bottom: var(--space-32);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.review__exercise-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-12) var(--space-16);
+  color: var(--text-secondary);
+}
+
+.review__tag {
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--review-accent);
+  color: var(--gray-800);
+  font-weight: var(--font-weight-bold);
+}
+
+.review__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.review__block-title {
+  font-size: var(--font-size-title);
+}
+
+.review__items {
+  margin: 0;
+  padding-left: var(--space-24);
+  list-style: lower-alpha;
+}
+
+.review__items li {
+  margin-block: var(--space-4);
+}
+
+.review__label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-secondary);
+}
+
+/* ✓ and ✗ buttons to mark a part as right or wrong, with the part's name */
+.review__check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-secondary);
+}
+
+.review__check button {
+  width: var(--size-chip);
+  height: var(--size-chip);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.review__check button:hover {
+  border-color: var(--text-primary);
+}
+
+.review__check [data-set='ok'][aria-pressed='true'] {
+  border-color: var(--green-600);
+  background: var(--green-600);
+  color: var(--cream-50);
+}
+
+.review__check [data-set='wrong'][aria-pressed='true'] {
+  border-color: var(--pink-700);
+  background: var(--pink-700);
+  color: var(--cream-50);
+}
+
+.review__check[data-status='ok'] {
+  color: var(--green-50);
+}
+
+.review__check[data-status='wrong'] {
+  color: var(--pink-200);
+}
+
+/* Where to write what is wrong */
+.review__note {
+  flex-basis: 100%;
+  min-height: var(--size-control);
+  padding-inline: var(--space-12);
+  border: 1px solid var(--pink-400);
+  border-radius: var(--radius-12);
+  background: var(--review-background);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-regular);
+}
+
+.review__progress {
+  align-self: start;
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-bold);
+}
+
+.review__progress--done {
+  background: var(--green-600);
+  color: var(--cream-50);
+}
+
+.review__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.review__box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--review-background);
+}
+
+.review__box b {
+  color: var(--review-accent);
+}
+
+.review__box--idea {
+  border-left: 4px solid var(--review-accent);
+}
+
+/* Practice question */
+
+.review__question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--review-background);
+}
+
+.review__prompt {
+  font-weight: var(--font-weight-bold);
+}
+
+.review__hint,
+.review__feedback {
+  color: var(--text-secondary);
+}
+
+.review__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review__option {
+  padding: var(--space-4) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.review__option--right {
+  border-color: var(--green-600);
+  background: var(--green-600);
+  color: var(--cream-50);
+  font-weight: var(--font-weight-bold);
+}
+
+/* A field that the screens need is missing */
+.review__missing {
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-12);
+  background: var(--pink-700);
+  color: var(--cream-50);
+  font-weight: var(--font-weight-bold);
+}
+
+/* PDF */
+
+.review__pdf {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.review__pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  padding: var(--space-8);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.review__pages button {
+  min-width: var(--size-control);
+  min-height: var(--size-control);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  cursor: pointer;
+}
+
+.review__pages button:hover {
+  border-color: var(--review-accent);
+}
+
+/* No scroll bars: the wheel zooms and dragging moves the page */
+.review__page {
+  flex: 1;
+  overflow: hidden;
+  padding: var(--space-16);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.review__page--dragging {
+  cursor: grabbing;
+}
+
+/* Dark pages: invert the colors, then turn the hues back so a blue stays blue.
+   Its width (the zoom) is set by review.js. */
+.review__page canvas {
+  display: block;
+  margin-inline: auto;
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Summary: each class of the lesson with its exercises */
+
+.review__summary-button {
+  min-height: var(--size-control);
+  padding-inline: var(--space-24);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.review__summary {
+  width: 100%;
+  margin-top: var(--space-16);
+  border-collapse: collapse;
+}
+
+.review__summary th,
+.review__summary td {
+  padding: var(--space-8) var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+.review__summary th {
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+.review__summary-class {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review__summary-class:hover {
+  color: var(--review-accent);
+  text-decoration: underline;
+}
