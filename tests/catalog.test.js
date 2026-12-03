@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import { GRADE_7, UNITS_7 } from '../public/js/catalog/grade-7.js';
 import { GRADE_8, UNITS_8 } from '../public/js/catalog/grade-8.js';
 import { GRADE_9, UNITS_9 } from '../public/js/catalog/grade-9.js';
+import { CLASSES as UNIT_1_LESSON_1 } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
+
+// Classes already moved to lesson files (ADR 0021). The file name gives
+// their grade, unit and lesson, so they are added back here.
+const moved7 = UNIT_1_LESSON_1.map((c) => ({
+  ...c,
+  grade: 7,
+  unit: 1,
+  lesson: 1,
+}));
 
 /**
  * Builds a class id, for example `classId(7, 42)` → `'g7-c042'`.
@@ -50,7 +60,12 @@ function sumClasses(sections) {
 }
 
 const catalogs = [
-  { grade: 7, units: UNITS_7, classes: GRADE_7, totalClasses: 115 },
+  {
+    grade: 7,
+    units: UNITS_7,
+    classes: [...moved7, ...GRADE_7],
+    totalClasses: 115,
+  },
   { grade: 8, units: UNITS_8, classes: GRADE_8, totalClasses: 118 },
   { grade: 9, units: UNITS_9, classes: GRADE_9, totalClasses: 125 },
 ];
@@ -75,7 +90,10 @@ for (const { grade, units, classes, totalClasses } of catalogs) {
 
     test(`every class belongs to grade ${grade}`, () => {
       const wrong = classes.filter((lesson) => lesson.grade !== grade);
-      assert.deepEqual(wrong.map((lesson) => lesson.id), []);
+      assert.deepEqual(
+        wrong.map((lesson) => lesson.id),
+        [],
+      );
     });
 
     test('each lesson has as many classes as its sections, numbered from 1', () => {
@@ -100,9 +118,13 @@ for (const { grade, units, classes, totalClasses } of catalogs) {
     test('every class has an objective', () => {
       const missing = classes.filter(
         (lesson) =>
-          typeof lesson.objective !== 'string' || lesson.objective.trim() === '',
+          typeof lesson.objective !== 'string' ||
+          lesson.objective.trim() === '',
       );
-      assert.deepEqual(missing.map((lesson) => lesson.id), []);
+      assert.deepEqual(
+        missing.map((lesson) => lesson.id),
+        [],
+      );
     });
 
     test("every class has a book page inside its unit's pages", () => {
@@ -114,14 +136,20 @@ for (const { grade, units, classes, totalClasses } of catalogs) {
           lesson.bookPage > unit.endPage
         );
       });
-      assert.deepEqual(wrong.map((lesson) => lesson.id), []);
+      assert.deepEqual(
+        wrong.map((lesson) => lesson.id),
+        [],
+      );
     });
 
     test('book pages never go back', () => {
       const wrong = classes.filter(
         (lesson, i) => i > 0 && lesson.bookPage < classes[i - 1].bookPage,
       );
-      assert.deepEqual(wrong.map((lesson) => lesson.id), []);
+      assert.deepEqual(
+        wrong.map((lesson) => lesson.id),
+        [],
+      );
     });
   });
 }

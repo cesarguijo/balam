@@ -8,6 +8,8 @@ import { countBusinessDays, isAfterDay } from './utils.js';
  * @property {number} unit - Unit of the Teacher's Guide, starting at 1.
  * @property {number} lesson - Lesson inside the unit, starting at 1.
  * @property {number} number - Class number inside the lesson, starting at 1.
+ * @property {string} [shortName] - Short name shown on the path, in Spanish,
+ *   for example `'Suma con igual signo'`. Not every grade has it yet.
  * @property {string} objective - What the student learns, in Spanish, as
  *   written in the guide.
  * @property {number} bookPage - Page of the student's book.

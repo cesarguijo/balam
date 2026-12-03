@@ -32,6 +32,12 @@ Split the catalog in two levels, matching the `lesson-block`:
   the illustration each one uses. Loaded when that lesson is shown: the current
   lesson right away, a done lesson only when the parent opens it.
 
+Help belongs to one class and walks through that class's exercises, in order,
+one exercise per screen. Each exercise carries its own help: the skill it
+trains, a worked example, the key idea and its practice questions. That way,
+when a child gets one exercise wrong, the family sees only the help for that
+exercise.
+
 The "8 of 8 classes mastered" label needs no lesson file. The total comes from
 the catalog and the mastered count from the child's progress.
 
