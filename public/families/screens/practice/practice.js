@@ -19,6 +19,7 @@ import { findChild, LESSON_NUMBER } from '../../js/child-task.js';
 import { drawMarkDone, listenMarkDone } from '../task/mark-done.js';
 import {
   answerPractice,
+  firstRoundDone,
   startPractice,
 } from '../../../progress/js/practice.js';
 
@@ -112,8 +113,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
     template,
     template.cases.map(() => randomNumber()),
   );
-  // Questions already finished, for "2 de 3" and the step bar
-  let answered = 0;
+  // The total never changes: a retry does not add a question to the count
+  const total = template.cases.length;
 
   /**
    * Draws the first question of the practice and, once answered, its
@@ -122,7 +123,11 @@ export async function showPractice(app, params = new URLSearchParams()) {
    */
   function drawQuestion(chosen = '') {
     const [{ question, isRetry }] = practice;
-    const total = answered + practice.length;
+    const done = firstRoundDone(practice, total);
+    // "2 de 3", or "Repaso" for a question that came back after a mistake
+    const count = isRetry
+      ? t('practice.review')
+      : `${done + 1} ${t('practice.of')} ${total}`;
     const isRight = chosen === question.answer;
     // A wrong retry is not sent to the end again: the child corrects it now
     const canTryAgain = Boolean(chosen) && !isRight && Boolean(isRetry);
@@ -137,12 +142,12 @@ export async function showPractice(app, params = new URLSearchParams()) {
     app.innerHTML = /* HTML */ `
       ${drawAppBar(
         drawBack(helpRoute),
-        `<p class="practice__count">${answered + 1} ${t('practice.of')} ${total}</p>`,
+        `<p class="practice__count">${count}</p>`,
       )}
       <main class="practice">
         <balam-progress-bar
           type="steps"
-          value="${answered}"
+          value="${done}"
           max="${total}"
           label="${t('practice.steps')}"
         ></balam-progress-bar>
@@ -167,7 +172,6 @@ export async function showPractice(app, params = new URLSearchParams()) {
 
     app.querySelector('.practice__next')?.addEventListener('click', () => {
       practice = answerPractice(template, practice, chosen, randomNumber());
-      answered += 1;
       if (practice.length === 0) {
         drawEnd();
         return;

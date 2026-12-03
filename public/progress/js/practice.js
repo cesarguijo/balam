@@ -99,3 +99,16 @@ export function answerPractice(template, practice, choice, newNumber) {
   };
   return [...rest, retry];
 }
+
+/**
+ * Counts the first-round questions already finished, right or wrong. A
+ * retry after a mistake is not counted, so the total never grows: "2 de 2"
+ * stays "de 2" even if the child has questions to review.
+ * @param {PracticeItem[]} practice - The practice now, first question first.
+ * @param {number} total - Questions the practice started with, one per case.
+ * @returns {number} How many of them are done, from 0 to total.
+ */
+export function firstRoundDone(practice, total) {
+  const left = practice.filter((item) => !item.isRetry).length;
+  return total - left;
+}

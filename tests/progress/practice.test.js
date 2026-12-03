@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   answerPractice,
   fillSignTemplate,
+  firstRoundDone,
   startPractice,
 } from '../../public/progress/js/practice.js';
 
@@ -108,4 +109,31 @@ test('a question keeps the hint and the feedback of its case', () => {
   assert.equal(question.hint, 'Antes de ahora → signo negativo');
   assert.equal(question.ifRight, '¡Correcto!');
   assert.equal(question.ifWrong, 'Inténtalo otra vez.');
+});
+
+describe('firstRoundDone', () => {
+  test('is 0 when the practice starts', () => {
+    const practice = startPractice(TIME, [25, 40]);
+    assert.equal(firstRoundDone(practice, 2), 0);
+  });
+
+  test('counts a right answer', () => {
+    const practice = startPractice(TIME, [25, 40]);
+    const next = answerPractice(TIME, practice, '-25', 15);
+    assert.equal(firstRoundDone(next, 2), 1);
+  });
+
+  test('counts a wrong answer too: its retry does not add a question', () => {
+    const practice = startPractice(TIME, [25, 40]);
+    const next = answerPractice(TIME, practice, '+25', 15);
+    // Now: [40 después, 15 antes (retry)]
+    assert.equal(firstRoundDone(next, 2), 1);
+  });
+
+  test('is the total when only retries are left', () => {
+    const practice = startPractice(TIME, [25, 40]);
+    const afterMistake = answerPractice(TIME, practice, '+25', 15);
+    const onlyRetry = answerPractice(TIME, afterMistake, '+40', 30);
+    assert.equal(firstRoundDone(onlyRetry, 2), 2);
+  });
 });

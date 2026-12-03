@@ -218,6 +218,7 @@ export const messages = {
   'help.not-found': 'No encontramos esta ayuda.',
   'practice.of': 'de',
   'practice.steps': 'Preguntas de la práctica',
+  'practice.review': 'Repaso',
   'practice.next': 'Siguiente',
   'practice.ready': 'ya puede hacer el ejercicio',
   'practice.reminder-title': 'Recordatorio',
