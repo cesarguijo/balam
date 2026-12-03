@@ -11,14 +11,17 @@ import { markClassDone } from '../../js/child-task.js';
 /**
  * Draws the button and the place for its error message.
  * @param {string} student - The child's first name, e.g. "Ana".
+ * @param {string} [variant] - `secondary` on the task screen, where help
+ *   comes first; `default-primary` at the end of the practice, where it is
+ *   the only thing left to do.
  * @returns {string} HTML of the button.
  */
-export function drawMarkDone(student) {
+export function drawMarkDone(student, variant = 'secondary') {
   return /* HTML */ `
     <div class="mark-done">
       <balam-button
         text="${student} ${t('mark-done.button')}"
-        variant="secondary"
+        variant="${variant}"
         icon="clipboard-check"
         loading-text="${t('mark-done.saving')}"
       ></balam-button>

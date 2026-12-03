@@ -124,6 +124,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
   function drawQuestion(chosen = '') {
     const [{ question, isRetry }] = practice;
     const done = firstRoundDone(practice, total);
+    // The bar counts the question on screen too, as in Figma; full on a retry
+    const step = isRetry ? total : done + 1;
     // "2 de 3", or "Repaso" for a question that came back after a mistake
     const count = isRetry
       ? t('practice.review')
@@ -147,7 +149,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
       <main class="practice">
         <balam-progress-bar
           type="steps"
-          value="${done}"
+          value="${step}"
           max="${total}"
           label="${t('practice.steps')}"
         ></balam-progress-bar>
@@ -195,7 +197,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
           ${student} ${t('practice.ready')} ${number}.
         </h1>
         ${callout(t('practice.reminder'), 'neutral', t('practice.reminder-title'))}
-        ${exerciseBlock({ ...exercise, number })} ${drawMarkDone(student)}
+        ${exerciseBlock({ ...exercise, number })}
+        ${drawMarkDone(student, 'default-primary')}
         <balam-button
           class="practice__back"
           text="${t('practice.back')}"
