@@ -36,7 +36,7 @@ Ordered from small to large: each one can use the ones above it.
 | 10 | `task-card` | Not needed: "What to do now" is a list of `path-row` (connector none) inside the existing `card`. The logic picks which classes enter the list. | — | — | Dropped |
 | 11 | `lesson-block` | A lesson on the path with its classes and goal pyramid. Done uses a purple background instead of a symbol. | open, done, coming-soon | New | Done |
 | 12 | `icon` | One line icon, 24 × 24, stroke 2, round caps, no fill. One variant per icon, named like the keys in `public/js/icons.js`. Other components use it with instance swap and set its color. | name: clock, check, lock, edit, refresh, pyramid, alert, bulb, chevron-right, chevron-down… | Partly (icons.js) | To do |
-| 13 | `illustration` | A small drawing that explains an idea in a practice question, not a line icon. Uses palette colors only, no text inside. | name: clock-before, clock-now, clock-after… | New | To do |
+| 13 | `illustration` | A small drawing that explains an idea in a practice question, not a line icon. Uses palette colors only, no text inside. | name: clock-before, clock-now, clock-after… | Partly (clocks) | Partly |
 
 ## Notes
 

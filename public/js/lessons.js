@@ -27,6 +27,8 @@ import { countBusinessDays, isAfterDay } from './utils.js';
  * @property {{ text: string, illustration?: string }} [workedExample] -
  *   Solved example for the parent; `text` may have `<b>` tags.
  * @property {string} [keyIdea] - The idea to remember, in one or two lines.
+ * @property {import('../progress/js/practice.js').SignTemplate} [practiceTemplate] -
+ *   Template the practice questions are made from (ADR 0022).
  */
 
 /**

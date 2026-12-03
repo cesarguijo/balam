@@ -5,6 +5,9 @@
  * @typedef {object} SignCase
  * @property {string} phrase - Phrase for the {phrase} blank, e.g. "antes", "más baja", "al Sur".
  * @property {'+' | '-'} sign - Sign of the answer, e.g. "-".
+ * @property {string} [hint] - Tip shown above the options, e.g. "Antes de ahora → signo negativo".
+ * @property {string} [ifRight] - Feedback after a right answer.
+ * @property {string} [ifWrong] - Feedback after a wrong answer, about the task.
  */
 
 /**
@@ -20,6 +23,9 @@
  * @property {string} prompt - e.g. "Expresa 25 minutos antes de ahora."
  * @property {string} answer - The right option, e.g. "-25".
  * @property {string[]} options - What the child can choose, e.g. ["+25", "-25", "25"].
+ * @property {string} [hint] - Tip from the case, shown above the options.
+ * @property {string} [ifRight] - Feedback from the case after a right answer.
+ * @property {string} [ifWrong] - Feedback from the case after a wrong answer.
  */
 
 /**
@@ -40,7 +46,7 @@
  * @returns {PracticeQuestion} The question.
  */
 export function fillSignTemplate(template, number, caseIndex) {
-  const { phrase, sign } = template.cases[caseIndex];
+  const { phrase, sign, hint, ifRight, ifWrong } = template.cases[caseIndex];
   const baseCase = [`+${number}`, `-${number}`];
   // A positive number is the same with or without "+", so "n" would also be right
   const options = sign === '+' ? baseCase : [...baseCase, `${number}`];
@@ -50,6 +56,9 @@ export function fillSignTemplate(template, number, caseIndex) {
       .replace('{phrase}', phrase),
     answer: `${sign}${number}`,
     options,
+    hint,
+    ifRight,
+    ifWrong,
   };
 }
 

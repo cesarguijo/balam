@@ -75,6 +75,8 @@ const icons = {
       d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"
     />
   `,
+  // A plain check mark, with no box around it
+  checkmark: /* HTML */ `<path d="M5 12l5 5l10 -10" />`,
   'brand-chrome': /* HTML */ `
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
     <path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />

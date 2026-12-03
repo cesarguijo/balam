@@ -216,6 +216,13 @@ export const messages = {
   'help.key-idea': 'La idea clave',
   'help.practice-with': 'Practicar con',
   'help.not-found': 'No encontramos esta ayuda.',
+  'practice.of': 'de',
+  'practice.steps': 'Preguntas de la práctica',
+  'practice.next': 'Siguiente',
+  'practice.ready': 'ya puede hacer el ejercicio',
+  'practice.reminder-title': 'Recordatorio',
+  'practice.reminder': 'Deje que escriba la respuesta en su cuaderno.',
+  'practice.back': 'Volver al camino',
   'illustration.now': 'Ahora',
   'illustration.minutes': 'minutos',
 

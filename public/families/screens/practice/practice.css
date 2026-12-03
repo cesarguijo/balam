@@ -1,0 +1,55 @@
+/* The practice: the question, its hint, the options and the feedback. */
+.practice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-groups);
+  padding: var(--space-16) var(--margin-screen) var(--spacing-groups);
+}
+
+/* "2 de 3", at the end of the app bar */
+.practice__count {
+  margin: 0;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.practice__prompt {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.practice__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.practice__detail {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+/* The check at the end: the same green as a right answer */
+.practice__done {
+  display: grid;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border: 2px solid var(--callout-success-accent);
+  border-radius: var(--radius-12);
+  background-color: var(--alert-success-background);
+  color: var(--callout-success-accent);
+}
+
+/* Takes the green of the box. The global .icon rule in text-field.css would
+   paint it brown. */
+.practice__done-icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: inherit;
+}

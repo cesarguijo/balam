@@ -89,3 +89,23 @@ describe('answerPractice', () => {
     assert.deepEqual(next, onlyRetry);
   });
 });
+
+test('a question keeps the hint and the feedback of its case', () => {
+  /** @type {SignTemplate} */
+  const template = {
+    template: 'Expresa {n} minutos {phrase} de ahora.',
+    cases: [
+      {
+        phrase: 'antes',
+        sign: '-',
+        hint: 'Antes de ahora → signo negativo',
+        ifRight: '¡Correcto!',
+        ifWrong: 'Inténtalo otra vez.',
+      },
+    ],
+  };
+  const question = fillSignTemplate(template, 25, 0);
+  assert.equal(question.hint, 'Antes de ahora → signo negativo');
+  assert.equal(question.ifRight, '¡Correcto!');
+  assert.equal(question.ifWrong, 'Inténtalo otra vez.');
+});

@@ -296,6 +296,28 @@ export const CLASSES = [
         },
         keyIdea:
           'Después de ahora es positivo (+). Antes de ahora es negativo (-).',
+        // Practice from a template (ADR 0022): one question per case
+        practiceTemplate: {
+          template: 'Expresa {n} minutos {phrase} de ahora.',
+          cases: [
+            {
+              phrase: 'antes',
+              sign: '-',
+              hint: 'Antes de ahora → signo negativo',
+              ifRight: '¡Correcto! Antes de ahora va con signo negativo.',
+              ifWrong:
+                'Antes de ahora va con signo negativo (-). Inténtalo otra vez.',
+            },
+            {
+              phrase: 'después',
+              sign: '+',
+              hint: 'Después de ahora → signo positivo',
+              ifRight: '¡Correcto! Después de ahora va con signo positivo.',
+              ifWrong:
+                'Después de ahora va con signo positivo (+). Inténtalo otra vez.',
+            },
+          ],
+        },
         practice: [
           {
             prompt: 'Expresa 25 minutos antes de ahora.',
