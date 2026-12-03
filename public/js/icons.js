@@ -104,7 +104,7 @@ const icons = {
       d="M6 21V19C6 17.9391 6.42143 16.9217 7.17157 16.1716C7.92172 15.4214 8.93913 15 10 15H14C15.0609 15 16.0783 15.4214 16.8284 16.1716C17.5786 16.9217 18 17.9391 18 19V21"
     />
   `,
-  'alert-circle': /* HTML */ `
+  'alert-triangle': /* HTML */ `
     <path d="M12 9V13" />
     <path
       d="M10.363 3.59095L2.257 17.1249C2.0899 17.4143 2.00147 17.7424 2.00051 18.0766C1.99955 18.4108 2.0861 18.7393 2.25155 19.0297C2.41699 19.32 2.65557 19.562 2.94354 19.7315C3.23152 19.901 3.55886 19.9922 3.893 19.9959H20.107C20.441 19.9921 20.7682 19.9009 21.056 19.7314C21.3438 19.562 21.5823 19.3201 21.7477 19.0299C21.9132 18.7397 21.9998 18.4113 21.9989 18.0773C21.9981 17.7433 21.9099 17.4153 21.743 17.1259L13.637 3.58994C13.4665 3.30845 13.2262 3.07569 12.9395 2.91414C12.6527 2.7526 12.3291 2.66772 12 2.66772C11.6709 2.66772 11.3473 2.7526 11.0606 2.91414C10.7738 3.07569 10.5335 3.30845 10.363 3.58994"
@@ -294,6 +294,22 @@ const icons = {
     <path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" />
     <path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4" />
   `,
+  'ek-star': html`
+    <path
+      d="M12 3c1.2 4.2 4.8 7.8 9 9c-4.2 1.2 -7.8 4.8 -9 9c-1.2 -4.2 -4.8 -7.8 -9 -9c4.2 -1.2 7.8 -4.8 9 -9z"
+    />
+    <path d="M12 12h.01" />
+  `,
+  'pop-weave': html`
+    <path
+      d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12"
+    />
+    <path d="M7 7l10 10" />
+    <path d="M17 7l-10 10" />
+    <path d="M12 12h.01" />
+  `,
+  'chevron-right': html` <path d="M9 6l6 6l-6 6" /> `,
+  'chevron-down': html` <path d="M6 9l6 6l6 -6" /> `,
 };
 
 /**
@@ -303,21 +319,31 @@ const icons = {
  */
 
 /**
- * Returns the SVG of the given icon, ready to be inserted in a template.
- * @param {IconName} name - The icon name.
- * @returns {string} The icon's SVG markup.
- * @throws {RangeError} If there is no icon with that name.
+- @typedef {Object} IconOptions
+- @property {number|string} [strokeWidth] - Custom stroke width for detailed glyphs.
+- @property {string} [className] - Extra CSS classes for the SVG element.
  */
-export function icon(name) {
+
+/**
+- Returns the SVG of the given icon, ready to be inserted in a template.
+- @param {IconName} name - The icon name.
+- @param {IconOptions} [options] - Optional overrides for stroke or classes.
+- @returns {string} The icon's SVG markup.
+- @throws {RangeError} If there is no icon with that name.
+ */
+export function icon(name, options = {}) {
   checkIconName(name);
 
+  const strokeWidth = options.strokeWidth ?? 2;
+  const classes = ['icon', options.className].filter(Boolean).join(' ');
+
   return /* HTML */ `<svg
-    class="icon"
+    class="${classes}"
     aria-hidden="true"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="2"
+    stroke-width="${strokeWidth}"
     stroke-linecap="round"
     stroke-linejoin="round"
   >

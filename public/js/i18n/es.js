@@ -198,6 +198,24 @@ export const messages = {
   'teachers.navbar.attendance': 'Asistencia',
   'teachers.navbar.notices': 'Avisos',
   'teachers.navbar.finals': 'Finales',
+
+  'status-label.mastered': 'Dominada',
+  'status-label.reviewed': 'Revisada',
+  'status-label.needs-fixing': 'Por corregir',
+  'status-label.not-reviewed': 'Por revisar',
+  'status-label.pending': 'Pendiente',
+  'status-label.future': 'Futura',
+  'status-label.current': 'En curso',
+  'path-row.class': 'Clase',
+
+  'path-row.here': 'va aquí',
+  'lesson-block.unit': 'Unidad',
+  'lesson-block.lesson': 'Lección',
+  'lesson-block.of': 'de',
+  'lesson-block.classes-mastered': 'clases dominadas',
+  'lesson-block.coming-soon': 'Próximamente',
+  'lesson-block.goal': 'Meta:',
+  'lesson-block.completed': 'completada',
 };
 
 /**

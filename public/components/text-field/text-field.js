@@ -74,7 +74,7 @@ export class BalamTextField extends HTMLElement {
       </label>
       ${this.#type === 'password' ? this.#toggleButton : ''}
       <div class="text-field__error" data-input-error hidden>
-        ${icon('alert-circle')}
+        ${icon('alert-triangle')}
         <p data-error-text></p>
       </div>
     `;

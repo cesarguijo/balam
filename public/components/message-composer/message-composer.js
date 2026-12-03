@@ -137,7 +137,7 @@ export class BalamMessageComposer extends HTMLElement {
       status === 'sending'
         ? t('composer.sending')
         : status === 'offline'
-          ? `${icon('alert-circle')} ${t('composer.offline')}`
+          ? `${icon('alert-triangle')} ${t('composer.offline')}`
           : '';
   }
 }

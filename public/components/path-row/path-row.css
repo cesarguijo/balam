@@ -1,0 +1,113 @@
+/* The whole row is one link, at least as tall as any control */
+.path-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-text-icon);
+  min-height: var(--size-control);
+  padding-inline: var(--space-4);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.path-row__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.path-row__title {
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.path-row .icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: inherit;
+}
+
+/* Future: not open yet, so gray text. The title stays bold and bigger
+   than the label, the same reading order as the other rows. */
+.path-row--future .path-row__title {
+  color: var(--text-secondary);
+}
+
+/* Current: the card around the class the student is on */
+.path-row--current {
+  padding: var(--space-4);
+  background-color: var(--path-row-current-background);
+  border: 1px solid var(--path-row-current-border);
+  border-radius: var(--radius-12);
+}
+
+/* The "Ana va aquí" tag */
+.path-row__tag {
+  align-self: flex-start;
+  margin-bottom: var(--space-4); /* air between the tag and the title */
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-full);
+  background-color: var(--path-row-here-background);
+  color: var(--text-on-selection);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.path-row__tag .icon {
+  width: 1em;
+  height: 1em;
+}
+
+/* ---------- The path: each row draws its own piece of ladder ---------- */
+balam-path-row {
+  display: block;
+  position: relative;
+  isolation: isolate; /* the ladder stays behind the stone */
+  padding-bottom: var(--spacing-elements); /* the ladder shows in this gap */
+
+  /* Walked colors by default */
+  --_ladder: var(--path-row-connector-done);
+  --_ladder-rung: var(--path-row-connector-done-rung);
+}
+
+/* Not walked yet: gray ladder */
+balam-path-row[state='pending'],
+balam-path-row[state='future'] {
+  --_ladder: var(--path-row-connector-future);
+  --_ladder-rung: var(--path-row-connector-future-rung);
+}
+
+balam-path-row::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  /* centered under the stone */
+  left: calc(
+    var(--space-4) + var(--class-marker-size) / 2 -
+      var(--path-row-connector-width) / 2
+  );
+  width: var(--path-row-connector-width);
+  box-sizing: border-box;
+  border-inline: var(--path-row-connector-rail) solid var(--_ladder-rung);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--_ladder-rung) 0 var(--path-row-connector-rung),
+    var(--_ladder) var(--path-row-connector-rung) var(--path-row-connector-step)
+  );
+}
+
+/* The path starts at the first stone and ends at the last one. The stone
+   sits in the middle of the row without its bottom gap. */
+balam-path-row:first-of-type::before {
+  top: calc((100% - var(--spacing-elements)) / 2);
+}
+
+balam-path-row:last-of-type::before {
+  bottom: calc((100% + var(--spacing-elements)) / 2);
+}

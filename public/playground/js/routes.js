@@ -22,6 +22,11 @@ import { showNavBar } from '../screens/nav-bar.js';
 import { showNoticeDay } from '../screens/notice-day.js';
 import { showActionSheet } from '../screens/action-sheet.js';
 import { showInstallFooter } from '../screens/install-footer.js';
+import { showStatusLabel } from '../screens/status-label.js';
+import { showClassMarker } from '../screens/class-marker.js';
+import { showPathRow } from '../screens/path-row.js';
+import { showLessonBlock } from '../screens/lesson-block.js';
+import { showProgressBar } from '../screens/progress-bar.js';
 
 /** @typedef {import('./catalog.js').CatalogScreen} CatalogScreen */
 /** @typedef {import('../../js/router.js').Screen} Screen */
@@ -56,6 +61,11 @@ const screens = [
     title: 'Install footer',
     show: showInstallFooter,
   },
+  { route: '#/status-label', title: 'Status label', show: showStatusLabel },
+  { route: '#/class-marker', title: 'Class marker', show: showClassMarker },
+  { route: '#/path-row', title: 'Path row', show: showPathRow },
+  { route: '#/lesson-block', title: 'Lesson block', show: showLessonBlock },
+  { route: '#/progress-bar', title: 'Progress bar', show: showProgressBar },
 ];
 
 /**

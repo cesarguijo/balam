@@ -75,6 +75,17 @@
   --button-padding-inline: 28px; /** Side padding between the ends and the label */
   --button-facet-width: 7px; /** Width of the side facets */
   --control-switch-track-width: 44px; /** Width of the switch track */
+  --class-marker-size: 48px; /** Width and height of the class marker stone */
+  --class-marker-facet-width: 7px; /** Width of the slanted facets around the stone */
+  --class-marker-lip-height: 4px; /** Height of the solid lip under the stone */
+  --class-marker-chamfer: 6px; /** Size of the cut corners of the stone */
+  --progress-bar-height-course: 8px; /** Height of the course bar */
+  --progress-bar-height-steps: 6px; /** Height of each segment of the steps bar */
+  --progress-bar-step-gap: 4px; /** Space between two segments of the steps bar */
+  --path-row-connector-width: 12px; /** Width of the stone ladder that joins the rows */
+  --path-row-connector-rail: 2px; /** Width of each side rail of the ladder */
+  --path-row-connector-step: 8px; /** Distance from one rung to the next */
+  --path-row-connector-rung: 2px; /** Thickness of each rung */
   --space-4: 4px; /** Base spacing step · 4 px */
   --space-8: 8px; /** Spacing step · 8 px */
   --space-12: 12px; /** Spacing step · 12 px */
@@ -201,6 +212,7 @@
   --control-switch-thumb-size: var(--space-16); /** Diameter of the switch thumb */
   --banner-icon-background: var(--amber-100); /** Circle behind the banner icon */
   --banner-icon-color: var(--amber-800); /** Banner icon. Contrast 4.7:1 on amber.100 */
+  --class-marker-icon: var(--cream-50); /** Icon on a colored stone. Contrast 4.5:1 or more on every state fill */
   --class-marker-facet-light-strong: rgba(255, 255, 255, 0.25); /** Top facet of the stone, white at 25% */
   --class-marker-facet-light-soft: rgba(255, 255, 255, 0.1); /** Left facet of the stone, white at 10% */
   --class-marker-facet-shade-soft: rgba(27, 58, 107, 0.1); /** Right facet of the stone, blue-800 at 10% */

@@ -1,0 +1,32 @@
+.status-label {
+  font-weight: var(--font-weight-bold);
+}
+
+.status-label--mastered {
+  color: var(--status-mastered);
+}
+
+.status-label--pending {
+  color: var(--status-pending);
+}
+
+.status-label--future {
+  color: var(--status-future);
+}
+
+.status-label--not-reviewed {
+  color: var(--status-not-reviewed);
+}
+
+.status-label--needs-fixing {
+  color: var(--status-needs-fixing);
+}
+
+.status-label--reviewed {
+  color: var(--status-reviewed);
+}
+
+/* The class the student is on now: same amber as pending, its own words */
+.status-label--current {
+  color: var(--status-pending);
+}

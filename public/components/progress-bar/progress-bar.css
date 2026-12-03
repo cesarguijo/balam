@@ -1,0 +1,43 @@
+/* ---------- Course: the native <progress> bar ---------- */
+.progress-bar--course {
+  appearance: none; /* drop the browser's own look */
+  display: block;
+  width: 100%;
+  height: var(--progress-bar-height-course);
+  border: none;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background-color: var(--progress-bar-track);
+}
+
+/* Each browser names the parts of <progress> its own way */
+.progress-bar--course::-webkit-progress-bar {
+  background-color: var(--progress-bar-track);
+}
+
+.progress-bar--course::-webkit-progress-value {
+  background-color: var(--progress-bar-fill);
+  border-radius: var(--radius-full);
+}
+
+.progress-bar--course::-moz-progress-bar {
+  background-color: var(--progress-bar-fill);
+  border-radius: var(--radius-full);
+}
+
+/* ---------- Steps: equal segments in a row ---------- */
+.progress-bar--steps {
+  display: flex;
+  gap: var(--progress-bar-step-gap);
+}
+
+.progress-bar__step {
+  flex: 1; /* every segment the same width */
+  height: var(--progress-bar-height-steps);
+  border-radius: var(--radius-full);
+  background-color: var(--progress-bar-track);
+}
+
+.progress-bar__step--done {
+  background-color: var(--progress-bar-fill);
+}

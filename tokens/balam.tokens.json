@@ -1760,6 +1760,58 @@
     }
   },
   "class-marker": {
+    "size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Width and height of the class marker stone",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "facet-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 7,
+        "unit": "px"
+      },
+      "$description": "Width of the slanted facets around the stone",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "lip-height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Height of the solid lip under the stone",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "chamfer": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Size of the cut corners of the stone",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "icon": {
+      "$type": "color",
+      "$value": "{cream.50}",
+      "$description": "Icon on a colored stone. Contrast 4.5:1 or more on every state fill",
+      "$extensions": {
+        "mode": {}
+      }
+    },
     "facet": {
       "light-strong": {
         "$type": "color",
@@ -1928,6 +1980,39 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "height-course": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Height of the course bar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "height-steps": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Height of each segment of the steps bar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "step-gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Space between two segments of the steps bar",
+      "$extensions": {
+        "mode": {}
+      }
     }
   },
   "path-row": {
@@ -1986,6 +2071,50 @@
       "$type": "color",
       "$value": "{gray.300}",
       "$description": "Steps and rails of a segment still to walk",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Width of the stone ladder that joins the rows",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-rail": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Width of each side rail of the ladder",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-step": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Distance from one rung to the next",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-rung": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Thickness of each rung",
       "$extensions": {
         "mode": {}
       }
@@ -2120,7 +2249,7 @@
         "Components",
         "Measures"
       ],
-      "createdAt": "2026-12-02T21:35:38.623Z"
+      "createdAt": "2026-12-03T07:27:49.969Z"
     }
   }
 }

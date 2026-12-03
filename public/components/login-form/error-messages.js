@@ -78,13 +78,13 @@ const errorIcon = {
   offline: 'wifi-off',
   'account-disabled': 'user-off',
   'too-many-attempts': 'clock',
-  unknown: 'alert-circle',
+  unknown: 'alert-triangle',
 };
 
 /**
  * Returns the icon the login banner shows for an error type. Uses
  * `Object.hasOwn` so inherited keys such as `toString` do not return a
- * function; any type without its own icon gets `alert-circle`.
+ * function; any type without its own icon gets `alert-triangle`.
  * @param {string | undefined} type - The error type, e.g. `offline`.
  * @returns {IconName} The icon name for `icon()`, e.g. `wifi-off`.
  */
@@ -92,6 +92,6 @@ export function getErrorIcon(type) {
   if (type) {
     return Object.hasOwn(errorIcon, type)
       ? errorIcon[/** @type {SessionErrorType} */ (type)]
-      : 'alert-circle';
-  } else return 'alert-circle';
+      : 'alert-triangle';
+  } else return 'alert-triangle';
 }

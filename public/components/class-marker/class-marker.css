@@ -1,0 +1,75 @@
+/* The lip: a shadow outside the stone, so the clip does not cut it */
+balam-class-marker {
+  display: block;
+  width: var(--class-marker-size);
+  margin-bottom: var(--class-marker-lip-height);
+  filter: drop-shadow(
+    0 var(--class-marker-lip-height) 0 var(--class-marker-facet-lip)
+  );
+  color: var(--class-marker-icon);
+}
+
+/* The icon takes the stone's color and the standard icon size */
+.class-marker .icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: inherit;
+}
+
+/* The jaguar fits inside the facets, so it never touches the stone's edge */
+.class-marker img {
+  width: 100%;
+  height: auto;
+}
+
+/* The stone: a box whose thick borders are the four facets */
+.class-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--class-marker-size);
+  height: var(--class-marker-size);
+  background-color: var(--_fill);
+  color: var(--cream-50);
+  border: var(--class-marker-facet-width) solid;
+  border-color: var(--class-marker-facet-light-strong) /* top */
+    var(--class-marker-facet-shade-soft) /* right */
+    var(--class-marker-facet-shade-strong) /* bottom */
+    var(--class-marker-facet-light-soft); /* left */
+  clip-path: polygon(
+    var(--class-marker-chamfer) 0,
+    calc(100% - var(--class-marker-chamfer)) 0,
+    100% var(--class-marker-chamfer),
+    100% calc(100% - var(--class-marker-chamfer)),
+    calc(100% - var(--class-marker-chamfer)) 100%,
+    var(--class-marker-chamfer) 100%,
+    0 calc(100% - var(--class-marker-chamfer)),
+    0 var(--class-marker-chamfer)
+  );
+}
+
+/* One fill per state */
+.class-marker--mastered {
+  --_fill: var(--status-mastered);
+}
+.class-marker--reviewed {
+  --_fill: var(--status-reviewed);
+}
+.class-marker--needs-fixing {
+  --_fill: var(--status-needs-fixing);
+}
+.class-marker--not-reviewed {
+  --_fill: var(--status-not-reviewed);
+}
+.class-marker--pending {
+  --_fill: var(--status-pending);
+}
+.class-marker--current {
+  --_fill: var(--amber-500);
+}
+
+.class-marker--future {
+  --_fill: var(--action-disabled-background);
+  color: var(--icon-inactive);
+}

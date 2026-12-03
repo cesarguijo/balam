@@ -322,7 +322,7 @@ export async function showGroupMessage(app, params) {
    */
   function showError(title, type) {
     sheet.open({
-      iconName: 'alert-circle',
+      iconName: 'alert-triangle',
       title,
       subtitle:
         type === 'offline'
