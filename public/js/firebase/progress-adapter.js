@@ -3,27 +3,53 @@
  * Firestore. It only talks to the server; checking the data is the job of
  * `toProgress`.
  *
- * Each student has one document, `progress/{childId}` (ADR 0024):
+ * Each student has one document, `progress/{childId}` (ADR 0028):
  * - `groupId` (string): the student's group, e.g. `'7-1'`; the rules let the
  *   teachers of that group read it.
  * - `familyUids` (string[]): the families that can read it.
- * - `markedUpTo` (number), `notReviewed` (string[]), `needsFixing`
- *   (string[]): the progress itself.
- * - `wrongExercises` (string[]): the exercises that went wrong, e.g.
- *   `'g7-c002-e1'` (ADR 0026). Only the teacher writes it, so
- *   `saveProgressData` leaves it out.
+ * - `name` (string): a copy of the child's name, for the teacher's group
+ *   list (ADR 0029). Only the scripts write it.
+ * - `createdAt`, `updatedAt` (Timestamp) and `deletedAt` (Timestamp | null):
+ *   set by the server (ADR 0030). Every write sets `updatedAt`, so the
+ *   teacher's phone downloads only what changed; `deletedAt` takes a student
+ *   out of the group lists. Only the scripts set `createdAt` and `deletedAt`.
+ * - `markedUpTo` (number): the family marked classes 1 to this one. Only the
+ *   family writes it.
+ * - `reviewedUpTo` (string | null) and `wrongExercises` (string[]): the
+ *   teacher's review, e.g. `'g7-c005-e3-b'` and `['g7-c002-e1-a']`. Only the
+ *   teacher writes them.
  *
- * It is created empty when the child is enrolled (`scripts/create-family.js`).
- * Families only update the progress itself; the rules check that they mark
- * one task at a time.
+ * Each app writes only its own fields, so a late write never overwrites the
+ * other's. It is created empty when the child is enrolled
+ * (`scripts/create-family.js`).
  */
 
-import { getConnection, doc, getDoc, updateDoc } from './connection.js';
+import {
+  getConnection,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  startAfter,
+  updateDoc,
+  where,
+} from './connection.js';
 
 // Circular import on purpose, like notices-adapter.js: ProgressError is only
 // used inside the function, when both modules have finished loading.
 import { ProgressError } from '../progress.js';
 import { translateProgressError } from './errors.js';
+
+/**
+ * Most documents one page of a group query reads. A class in Honduras has
+ * around 35 students, so the first download of a group is one page; a
+ * bigger download continues in more pages.
+ */
+const PAGE_SIZE = 60;
 
 /**
  * Reads one student's progress document. One read per child.
@@ -46,20 +72,100 @@ export async function getProgressData(childId) {
 }
 
 /**
- * Saves one student's progress: one write. Only the progress fields change;
- * `groupId` and `familyUids` stay as they are.
+ * Saves the family's mark: one write, only `markedUpTo` and the server's
+ * `updatedAt`, so the teacher's next download brings it (ADR 0030).
  * @param {string} childId - The child's id, e.g. `'ana-123'`.
- * @param {import('../../progress/js/task-state.js').TaskProgress} progress - The new progress, from `markDone`.
+ * @param {number} markedUpTo - The new mark, from `markDone`.
  * @returns {Promise<void>} Fulfills when the server saved it.
  * @throws {ProgressError} If the rules refuse it or something else fails.
  */
-export async function saveProgressData(childId, progress) {
+export async function saveMarkedUpTo(childId, markedUpTo) {
   const { db } = getConnection();
   try {
     await updateDoc(doc(db, 'progress', childId), {
-      markedUpTo: progress.markedUpTo,
-      notReviewed: progress.notReviewed,
-      needsFixing: progress.needsFixing,
+      markedUpTo,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    throw new ProgressError(translateProgressError(error.code), {
+      cause: error,
+    });
+  }
+}
+
+/**
+ * Turns a Firestore date into milliseconds, which the copy on the phone
+ * keeps as they are.
+ * @param {{ toMillis: () => number } | null | undefined} value
+ * @returns {number | null}
+ */
+function toMillis(value) {
+  return value ? value.toMillis() : null;
+}
+
+/**
+ * Reads the progress documents of a group changed after a moment (ADR
+ * 0030): one read per document, plus one per page even when nothing
+ * changed. Deleted students come too, so the phone can take them out. The
+ * rules allow it only for a teacher of that group.
+ * @param {string} groupId - E.g. `'7-1'`.
+ * @param {number} since - The newest `updatedAt` the phone has, in milliseconds; 0 for the whole group.
+ * @returns {Promise<{ id: string, data: unknown }[]>} Each document's id (the child's id) and data with its dates in milliseconds, checked later by `toStudent`.
+ * @throws {ProgressError} If there is no internet or the rules refuse it.
+ */
+export async function getGroupChanges(groupId, since) {
+  const { db } = getConnection();
+  const results = [];
+  let last = null;
+  try {
+    do {
+      const page = query(
+        collection(db, 'progress'),
+        where('groupId', '==', groupId),
+        where('updatedAt', '>', new Date(since)),
+        orderBy('updatedAt'),
+        ...(last ? [startAfter(last)] : []),
+        limit(PAGE_SIZE),
+      );
+      const snapshot = await getDocs(page);
+      for (const item of snapshot.docs) {
+        const data = item.data();
+        results.push({
+          id: item.id,
+          data: {
+            ...data,
+            createdAt: toMillis(data.createdAt),
+            updatedAt: toMillis(data.updatedAt),
+            deletedAt: toMillis(data.deletedAt),
+          },
+        });
+      }
+      last = snapshot.docs.length === PAGE_SIZE ? snapshot.docs.at(-1) : null;
+    } while (last);
+  } catch (error) {
+    throw new ProgressError(translateProgressError(error.code), {
+      cause: error,
+    });
+  }
+  return results;
+}
+
+/**
+ * Saves the teacher's review of one student: one write, only
+ * `reviewedUpTo` and `wrongExercises` (ADR 0028). Saving the same review
+ * twice leaves the same document, so the outbox can retry safely.
+ * @param {string} childId - The child's id, e.g. `'child-1'`.
+ * @param {import('../../progress/js/review-state.js').Review} review - The marks to save.
+ * @returns {Promise<void>} Fulfills when the server saved it.
+ * @throws {ProgressError} If there is no internet or the rules refuse it.
+ */
+export async function saveReviewData(childId, review) {
+  const { db } = getConnection();
+  try {
+    await updateDoc(doc(db, 'progress', childId), {
+      reviewedUpTo: review.reviewedUpTo,
+      wrongExercises: review.wrongExercises,
+      updatedAt: serverTimestamp(),
     });
   } catch (error) {
     throw new ProgressError(translateProgressError(error.code), {

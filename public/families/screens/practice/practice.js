@@ -205,7 +205,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
         </h1>
         ${callout(t('practice.reminder'), 'neutral', t('practice.reminder-title'))}
         ${exerciseBlock({ ...exercise, number })}
-        ${drawMarkDone(student, { variant: 'default-primary', isFix })}
+        ${isFix
+          ? `<p class="practice__detail">${t('task.fix-note')}</p>`
+          : drawMarkDone(student, { variant: 'default-primary' })}
         <balam-button
           class="practice__back"
           text="${t('practice.back')}"

@@ -1,40 +1,16 @@
-// The state of each class task and which task the family sees (ADR 0019, ADR 0020).
+// The state of each class task and which task the family sees (ADR 0019,
+// ADR 0028). Shared by the families' and the teacher's app.
+
+import { classOfPoint, classPoints, reviewedCount } from './review-state.js';
 
 /** Item letters in book order: position 0 is a), 1 is b)… */
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 
 /**
- * State of a class task (ADR 0019 and ADR 0020).
- * @typedef {'pending' | 'notReviewed' | 'reviewed' | 'needsFixing' | 'mastered'} TaskState
+ * State of a class task (ADR 0028). `mastered` comes from the weekly quiz
+ * (ADR 0020), which is not built yet.
+ * @typedef {'pending' | 'inProgress' | 'notReviewed' | 'reviewed' | 'needsFixing' | 'mastered'} TaskState
  */
-
-/**
- * Something that happens to a task. Each event is an arrow in the diagram of ADR 0020:
- * - familyMarkedDone: the family taps "<Child> did this task".
- * - teacherApproved: the teacher reviewed it and it is right.
- * - teacherAskedFix: the teacher reviewed it and it is wrong.
- * - quizPassed: the student got it right in the weekly quiz.
- * @typedef {'familyMarkedDone' | 'teacherApproved' | 'teacherAskedFix' | 'quizPassed'} TaskEvent
- */
-
-/**
- * Gives the state of a task after something happens to it.
- * @param {TaskState} state - The state now, e.g. "pending".
- * @param {TaskEvent} event - What happened, e.g. "familyMarkedDone".
- * @returns {TaskState} The new state, e.g. "notReviewed".
- */
-export function nextState(state, event) {
-  if (
-    (state === 'pending' || state === 'needsFixing') &&
-    event === 'familyMarkedDone'
-  )
-    return 'notReviewed';
-  if (state === 'notReviewed' && event === 'teacherApproved') return 'reviewed';
-  if (state === 'notReviewed' && event === 'teacherAskedFix')
-    return 'needsFixing';
-  if (state === 'reviewed' && event === 'quizPassed') return 'mastered';
-  return state;
-}
 
 /**
  * One class of a student and the state of its task.
@@ -44,60 +20,99 @@ export function nextState(state, event) {
  */
 
 /**
+ * What Firebase saves per student (ADR 0028).
+ * @typedef {object} TaskProgress
+ * @property {number} markedUpTo - The family marked classes 1 to this one, e.g. 4. Only helps the family find the next task.
+ * @property {string | null} reviewedUpTo - The teacher reviewed every point up to this one, e.g. "g7-c005-e3-b"; `null` if none.
+ * @property {string[]} wrongExercises - Wrong points, written only by the teacher (ADR 0027), e.g. ["g7-c002-e1-b"].
+ */
+
+/**
+ * @typedef {import('./review-state.js').ReviewClass} ReviewClass
+ */
+
+/**
+ * Gives the state of one class (ADR 0028), in this order:
+ * 1. `needsFixing`: some of its points are wrong.
+ * 2. `reviewed`: all its points are up to the teacher's marker.
+ * 3. `notReviewed`: the family marked it; the teacher did not finish it.
+ * 4. `inProgress`: the teacher reviewed part of it; the family did not mark it.
+ * 5. `pending`: nothing yet.
+ * @param {object} input
+ * @param {string} input.classId - e.g. "g7-c003".
+ * @param {number} input.classNumber - Its place in the grade, from 1.
+ * @param {string[]} input.points - Its points, from `classPoints`.
+ * @param {Set<string>} input.reviewed - Every reviewed point of the student.
+ * @param {TaskProgress} input.progress - The student's marks.
+ * @returns {TaskState}
+ */
+function stateOfClass({ classId, classNumber, points, reviewed, progress }) {
+  const isWrong = progress.wrongExercises.some(
+    (id) => classOfPoint(id) === classId,
+  );
+  if (isWrong) return 'needsFixing';
+  const done = points.filter((id) => reviewed.has(id)).length;
+  if (done === points.length) return 'reviewed';
+  if (classNumber <= progress.markedUpTo) return 'notReviewed';
+  if (done > 0) return 'inProgress';
+  return 'pending';
+}
+
+/**
+ * Builds the student's tasks from the saved progress and the calendar: one
+ * per class up to the class due today, the last class the family marked or
+ * the last class reviewed, whichever is further. Future classes are left out.
+ * @param {object} input - The classes, the progress and the calendar.
+ * @param {ReviewClass[]} input.classes - The grade's classes, in class order.
+ * @param {TaskProgress} input.progress - The student's saved progress.
+ * @param {number} input.expected - Classes the group should have finished by today, from `expectedLesson`.
+ * @returns {ClassTask[]} The tasks, in class order, e.g. [{ classId: "g7-c001", state: "pending" }].
+ */
+export function classTasks({ classes, progress, expected }) {
+  const pointsByClass = classes.map(classPoints);
+  const allPoints = pointsByClass.flat();
+  const reviewed = new Set(
+    allPoints.slice(0, reviewedCount(allPoints, progress.reviewedUpTo)),
+  );
+  const lastReviewed = pointsByClass.findLastIndex((points) =>
+    points.some((id) => reviewed.has(id)),
+  );
+  const shown = Math.max(expected, progress.markedUpTo, lastReviewed + 1);
+
+  return classes.slice(0, shown).map((lessonClass, index) => ({
+    classId: lessonClass.id,
+    state: stateOfClass({
+      classId: lessonClass.id,
+      classNumber: index + 1,
+      points: pointsByClass[index],
+      reviewed,
+      progress,
+    }),
+  }));
+}
+
+/**
  * Gives the task the family should do now: the first class that is pending
- * or needs fixing. Both need the family to act.
- * @param {ClassTask[]} classes - The student's classes, in class order.
+ * or half reviewed. A class to fix is not one: the family sees what to fix,
+ * and the teacher checks it in class (ADR 0028).
+ * @param {ClassTask[]} tasks - The student's tasks, in class order.
  * @returns {ClassTask | null} The oldest pending task, or null when the child is up to date.
  */
-export function oldestPendingTask(classes) {
+export function oldestPendingTask(tasks) {
   return (
-    classes.find(
-      (value) => value.state === 'pending' || value.state === 'needsFixing',
+    tasks.find(
+      (task) => task.state === 'pending' || task.state === 'inProgress',
     ) ?? null
   );
 }
 
 /**
- * What Firebase saves per student (ADR 0024).
- * @typedef {object} TaskProgress
- * @property {number} markedUpTo - The family marked classes 1 to this one, e.g. 4.
- * @property {string[]} notReviewed - Classes marked and waiting for the teacher, e.g. ["g7-c004"].
- * @property {string[]} needsFixing - Classes the teacher asked to fix, e.g. ["g7-c002"].
- * @property {string[]} wrongExercises - Exercises that went wrong, written only by the teacher (ADR 0026), e.g. ["g7-c002-e1"].
+ * Gives the classes the teacher asked to fix, in class order.
+ * @param {ClassTask[]} tasks - The student's tasks.
+ * @returns {ClassTask[]}
  */
-
-/**
- * Gives the state of a class the family already marked (ADR 0024).
- * @param {string} classId - e.g. "g7-c001".
- * @param {TaskProgress} progress - The student's saved progress.
- * @returns {TaskState} "needsFixing", "notReviewed" or "reviewed".
- */
-function markedState(classId, progress) {
-  if (progress.needsFixing.includes(classId)) return 'needsFixing';
-  if (progress.notReviewed.includes(classId)) return 'notReviewed';
-  return 'reviewed';
-}
-
-/**
- * Builds the student's tasks from the saved progress and the calendar
- * (ADR 0024). Classes with no task yet (future) are left out.
- * @param {object} input - The classes, the progress and the calendar.
- * @param {string[]} input.classIds - Ids of the grade's classes, in class order.
- * @param {TaskProgress} input.progress - The student's saved progress.
- * @param {number} input.expected - Classes the group should have finished by today, from `expectedLesson`.
- * @returns {ClassTask[]} The tasks, in class order, e.g. [{ classId: "g7-c001", state: "pending" }].
- */
-export function classTasks({ classIds, progress, expected }) {
-  /** @type {ClassTask[]} */
-  const marked = classIds.slice(0, progress.markedUpTo).map((classId) => ({
-    classId,
-    state: markedState(classId, progress),
-  }));
-  /** @type {ClassTask[]} */
-  const pending = classIds
-    .slice(progress.markedUpTo, expected)
-    .map((classId) => ({ classId, state: 'pending' }));
-  return [...marked, ...pending];
+export function tasksToFix(tasks) {
+  return tasks.filter((task) => task.state === 'needsFixing');
 }
 
 /**
@@ -115,32 +130,17 @@ export function currentClassNumber(tasks) {
 }
 
 /**
- * Gives the progress after the family marks a task as done (ADR 0024). It
- * does not change the progress it gets: it returns a new one.
- * - A pending task: `markedUpTo` goes up by one and the class waits for the
- *   teacher in `notReviewed`.
- * - A task to fix: it leaves `needsFixing` and waits for the teacher again.
- * Any other task is already done, so the progress stays the same.
+ * Gives the progress after the family marks a class as done: `markedUpTo`
+ * moves to that class. It may jump, when the teacher already reviewed the
+ * classes in between. A class at or before the mark leaves it the same.
+ * It does not change the progress it gets: it returns a new one.
  * @param {TaskProgress} progress - The student's saved progress.
- * @param {ClassTask} task - The task the family marked, e.g. { classId: "g7-c003", state: "pending" }.
+ * @param {number} classNumber - The class the family marked, from 1.
  * @returns {TaskProgress} The new progress, ready to save.
  */
-export function markDone(progress, task) {
-  if (task.state === 'pending') {
-    return {
-      ...progress,
-      markedUpTo: progress.markedUpTo + 1,
-      notReviewed: [...progress.notReviewed, task.classId],
-    };
-  }
-  if (task.state === 'needsFixing') {
-    return {
-      ...progress,
-      notReviewed: [...progress.notReviewed, task.classId],
-      needsFixing: progress.needsFixing.filter((id) => id !== task.classId),
-    };
-  }
-  return progress;
+export function markDone(progress, classNumber) {
+  if (classNumber <= progress.markedUpTo) return progress;
+  return { ...progress, markedUpTo: classNumber };
 }
 
 /**

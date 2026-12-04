@@ -33,8 +33,8 @@ service cloud.firestore {
       allow read: if (request.auth != null && request.auth.uid==uid);
     }
 
-    // One document per student (ADR 0024). Each family reads only its
-    // children; each teacher, the students of their groups. A missing
+    // One document per student (ADR 0024, ADR 0028). Each family reads only
+    // its children; each teacher, the students of their groups. A missing
     // document is refused: there is no familyUids to check.
     match /progress/{childId} {
       allow read: if (
@@ -44,32 +44,51 @@ service cloud.firestore {
       resource.data.groupId in teacherGroupIds()
       )
       );
-      allow update: if familyMarksDone();
-      // The teacher's review is decided with its screen.
+      allow update: if familyMarksDone() || teacherReviews();
       allow create, delete: if false;
     }
 
-    // A family marks one task as done (markDone, ADR 0024): one class more
-    // waits for the teacher, and either markedUpTo goes up by one (a pending
-    // task) or one class leaves needsFixing (a task to fix). Nothing else
-    // changes, so a family cannot jump classes or move a child to a group.
+    // Every write from the apps sets updatedAt to the server's time, so the
+    // teacher's phone downloads only what changed (ADR 0030). A student
+    // taken out (deletedAt) is not written any more.
+    function stampsUpdate() {
+      return (
+      request.resource.data.updatedAt == request.time &&
+      resource.data.get('deletedAt', null) == null
+      );
+    }
+
+    // A family marks a class as done (markDone, ADR 0028): only markedUpTo
+    // changes, and only forward. It may jump classes the teacher already
+    // reviewed. It is only the family's own mark: the teacher's review is in
+    // other fields the family cannot touch.
     function familyMarksDone() {
       let before = resource.data;
       let after = request.resource.data;
       return (
       request.auth != null &&
       request.auth.uid in before.familyUids &&
-      after.diff(before).affectedKeys().hasOnly(['markedUpTo', 'notReviewed', 'needsFixing']) &&
-      after.notReviewed.size() == before.notReviewed.size() + 1 &&
-      after.notReviewed.hasAll(before.notReviewed) &&
-      (
-      (after.markedUpTo == before.markedUpTo + 1 && after.needsFixing == before.needsFixing) ||
-      (
-      after.markedUpTo == before.markedUpTo &&
-      after.needsFixing.size() == before.needsFixing.size() - 1 &&
-      before.needsFixing.hasAll(after.needsFixing)
-      )
-      )
+      after.diff(before).affectedKeys().hasOnly(['markedUpTo', 'updatedAt']) &&
+      after.markedUpTo is int &&
+      after.markedUpTo > before.markedUpTo &&
+      stampsUpdate()
+      );
+    }
+
+    // A teacher of the student's group saves a review (ADR 0028): only the
+    // marker and the wrong items change. The marker is a text or null, the
+    // wrong items a list.
+    function teacherReviews() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let marker = after.get('reviewedUpTo', null);
+      return (
+      request.auth != null &&
+      before.groupId in teacherGroupIds() &&
+      after.diff(before).affectedKeys().hasOnly(['reviewedUpTo', 'wrongExercises', 'updatedAt']) &&
+      (marker == null || marker is string) &&
+      after.get('wrongExercises', []) is list &&
+      stampsUpdate()
       );
     }
 

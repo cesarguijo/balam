@@ -37,12 +37,14 @@ function showInstallMessage(app) {
 
 /**
  * @typedef {object} TeacherScreens
- *  * @property {(container: HTMLElement) => void | Promise<void>} primary - Main screen: left
+ * @property {(container: HTMLElement) => void | Promise<void>} primary - Main screen: left
  * on desktop, e.g. `showGroups`.
  * @property {(container: HTMLElement) => void} [secondary] - Screen opened
  * from the main one: right on desktop, full screen on a phone.
  * @property {string} [section] - Nav bar item to mark when the address is
  * not the item's own, e.g. `#/groups` while a group's messages are open.
+ * @property {import('../../../components/menu/menu.js').BalamMenuItem[]} [menu] -
+ * Options this section adds at the top of the ⋮ menu, e.g. "Actualizar lista".
  */
 
 /**
@@ -52,7 +54,10 @@ function showInstallMessage(app) {
  * @param {HTMLElement} app - Container where the screen is drawn.
  * @param {TeacherScreens} screens - What to draw in each side.
  */
-export async function showTeacher(app, { primary, secondary, section }) {
+export async function showTeacher(
+  app,
+  { primary, secondary, section, menu: sectionMenu = [] },
+) {
   let teacher = await teacherSession.getSession();
 
   if (!teacher) {
@@ -102,6 +107,7 @@ export async function showTeacher(app, { primary, secondary, section }) {
 
   /** @type {import('../../../components/menu/menu.js').BalamMenuItem[]} */
   const menuItems = [
+    ...sectionMenu,
     {
       icon: 'books',
       text: t('family.menu.books'),

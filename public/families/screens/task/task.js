@@ -96,7 +96,8 @@ function drawExercises(lessonClass, wrongItems) {
 /**
  * Draws the task: its book exercises, what the child learns, the guide
  * button (only when an exercise has a worked example) and "Ana terminó esta
- * tarea".
+ * tarea". A task to fix has no button: the teacher checks the fix in class
+ * (ADR 0028), so it says so instead.
  * @param {Lesson} lessonClass - The class of the task.
  * @param {Child} child - The selected child.
  * @param {string[] | null} wrongItems - The wrong entries when the teacher
@@ -125,7 +126,10 @@ function drawTask(lessonClass, child, wrongItems) {
         <p class="task__goal-text">${lessonClass.objective}</p>
       </section>
       <div class="task__actions">
-        ${help} ${drawMarkDone(child.name, { isFix: wrongItems !== null })}
+        ${help}
+        ${wrongItems === null
+          ? drawMarkDone(child.name)
+          : `<p class="task__message">${t('task.fix-note')}</p>`}
       </div>
     </main>
   `;

@@ -1,0 +1,50 @@
+/**
+ * @file Student converter for the teacher's group list (ADR 0028, ADR 0029,
+ * ADR 0030): turns one progress document into a Student with its name, its
+ * progress and the dates the sync needs. It is pure (it does not import
+ * Firebase or use the browser) so it can be tested in Node.
+ */
+
+import { assertInteger, assertObject, assertText } from '../../js/utils.js';
+import { toProgress } from '../../progress/js/to-progress.js';
+
+/** @typedef {import('../../progress/js/task-state.js').TaskProgress} TaskProgress */
+
+/**
+ * A student as the teacher's screens use it.
+ * @typedef {object} Student
+ * @property {string} id - The child's id, e.g. `'child-1'`.
+ * @property {string} name - E.g. `'Ana'`.
+ * @property {string} groupId - E.g. `'7-1'`.
+ * @property {TaskProgress} progress - The family's mark and the teacher's review.
+ * @property {number} updatedAt - Last change on the server, in milliseconds (ADR 0030).
+ * @property {number | null} deletedAt - When the student was taken out, in milliseconds; `null` while they are in the group.
+ */
+
+/**
+ * Turns a progress document of unknown shape into a Student, or fails. The
+ * adapter gives the dates as milliseconds, which the copy on the phone keeps
+ * as they are.
+ * @param {string} id - The document id, which is the child's id.
+ * @param {unknown} data - The document's data, with its dates in milliseconds.
+ * @returns {Student}
+ * @throws {TypeError} If the data has no name, no groupId, no updatedAt, a bad deletedAt or a bad progress.
+ */
+export function toStudent(id, data) {
+  assertObject(data, `The progress of ${id} is not an object`);
+  assertText(data.name, `The progress of ${id} has no text name`);
+  assertText(data.groupId, `The progress of ${id} has no text groupId`);
+  assertInteger(data.updatedAt, `The progress of ${id} has no updatedAt`);
+  const deletedAt = data.deletedAt ?? null;
+  if (deletedAt !== null) {
+    assertInteger(deletedAt, `The progress of ${id} has a bad deletedAt`);
+  }
+  return {
+    id,
+    name: data.name,
+    groupId: data.groupId,
+    progress: toProgress(data),
+    updatedAt: data.updatedAt,
+    deletedAt,
+  };
+}

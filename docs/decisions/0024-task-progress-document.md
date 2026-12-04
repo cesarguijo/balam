@@ -1,7 +1,8 @@
 # 0024. Task progress: one small document per student
 
 - **Date:** 2026-12-03
-- **Status:** accepted
+- **Status:** accepted; the progress fields were replaced by 0028 (one
+  document per student and its rules for reading stay)
 
 ## Context
 

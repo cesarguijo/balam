@@ -20,6 +20,13 @@ export const CLASSES = [
           '8 °C más baja que 0 °C',
           '28 °C más alta que 0 °C',
         ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+5 °C',
+          '-15 °C',
+          '-8 °C',
+          '+28 °C',
+        ],
         skill: 'Usar signos para la temperatura',
         // Source: Ejemplo 1.3
         workedExample: {
@@ -77,6 +84,11 @@ export const CLASSES = [
           '¿Cómo se expresa la altura del Monte Everest si está a 8848 m sobre el nivel del mar?',
           'Una fosa abisal tiene una posición de -3122 m. ¿Está sobre o bajo el nivel del mar? ¿cuál es su profundidad?',
         ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+8848 m',
+          'Bajo el nivel del mar, 3122 m de profundidad',
+        ],
         skill: 'Usar signos para la altura y la profundidad',
         // Source: Ejemplo 1.4
         workedExample: {
@@ -128,6 +140,11 @@ export const CLASSES = [
           'Un auto recorre 50 km desde el punto O al punto P con dirección al Este. ¿Cómo se expresa la posición del punto P?',
           'Si los recorre con dirección al Oeste, ¿cuál es la posición del punto P?',
         ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+50 km',
+          '-50 km',
+        ],
         skill: 'Usar signos para la posición al Este y al Oeste',
         // Source: Ejemplo 1.5
         workedExample: {
@@ -174,6 +191,11 @@ export const CLASSES = [
         items: [
           'Si el punto de referencia es O, ¿cómo se expresa la posición del punto A que está a 5 km al Norte de O?',
           'Si decimos que B está a -8 km, ¿en qué dirección está ubicado B respecto de O y a qué distancia?',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+5 km',
+          'Al Sur, a 8 km',
         ],
         skill: 'Usar signos para la posición al Norte y al Sur',
         // Source: Ejemplo 1.5, changed to North and South
@@ -237,6 +259,11 @@ export const CLASSES = [
           '¿Hacia dónde se dirige un vehículo cuyo movimiento es de +2 km?',
           '¿Cómo se expresa 1 km de movimiento hacia el Sur?',
         ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          'Hacia el Norte',
+          '-1 km',
+        ],
         skill: 'Usar signos para el movimiento',
         // Source: Ejemplo 1.6
         workedExample: {
@@ -287,6 +314,13 @@ export const CLASSES = [
           '10 minutos después de ahora',
           '45 minutos después de ahora',
           '55 minutos antes de ahora',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '-30 min',
+          '+10 min',
+          '+45 min',
+          '-55 min',
         ],
         skill: 'Usar signos para el tiempo (antes y después)',
         // Source: Ejemplo 1.7
@@ -369,6 +403,13 @@ export const CLASSES = [
           'El número 8 mayor que cero',
           'El número 2 menor que cero',
         ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '-4',
+          '+7',
+          '+8',
+          '-2',
+        ],
         skill: 'Usar signos para números mayores o menores que cero',
         // Source: Ejemplo 1.9
         workedExample: {
@@ -412,6 +453,8 @@ export const CLASSES = [
         prompt:
           'Diga ¿cuáles de los siguientes números son enteros? +1.3, 0.4, -7, -9, -0.8, 4, <math><mfrac><mn>2</mn><mn>4</mn></mfrac></math>, 0, -<math><mfrac><mn>3</mn><mn>5</mn></mfrac></math>',
         items: [],
+        // Answer key from the Guía del Docente (no items)
+        answer: '-7, -9, 4 y 0',
         skill: 'Reconocer los números enteros',
         // Source: Ejemplo 1.11
         workedExample: {
@@ -464,6 +507,8 @@ export const CLASSES = [
         prompt:
           'Los números <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>, -<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>, -<math><mfrac><mn>4</mn><mn>4</mn></mfrac></math> y <math><mfrac><mn>6</mn><mn>3</mn></mfrac></math> ¿son enteros o racionales?',
         items: [],
+        // Answer key from the Guía del Docente (no items)
+        answer: 'Los 4 son racionales. -<math><mfrac><mn>4</mn><mn>4</mn></mfrac></math> = -1 y <math><mfrac><mn>6</mn><mn>3</mn></mfrac></math> = 2 también son enteros',
         skill: 'Reconocer los números racionales',
         // Source: Ejemplo 1.12
         workedExample: {
@@ -507,6 +552,11 @@ export const CLASSES = [
         page: 7,
         prompt: 'Escriba como fracción.',
         items: ['0.6', '-0.16'],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '<math><mfrac><mn>3</mn><mn>5</mn></mfrac></math>',
+          '-<math><mfrac><mn>4</mn><mn>25</mn></mfrac></math>',
+        ],
         skill: 'Escribir decimales como fracción',
         // Source: Ejemplo 1.13
         workedExample: {
@@ -566,6 +616,8 @@ export const CLASSES = [
         prompt:
           'Ubique los siguientes números en el conjunto al cual pertenecen: Números Racionales, Números Enteros o Números Naturales. 0.2, -8, -1.4, 0, -5, 9, 13, <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>, -<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>, -7, 10, 5',
         items: [],
+        // Answer key from the Guía del Docente (no items)
+        answer: 'Naturales: 9, 13, 10, 5. Enteros: -8, 0, -5, -7. Racionales: 0.2, -1.4, <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>, -<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>',
         skill: 'Ubicar números en naturales, enteros y racionales',
         // Source: Ejemplo 1.14
         workedExample: {
@@ -631,6 +683,8 @@ export const CLASSES = [
             { label: 'D', at: 5 },
           ],
         },
+        // Answer key from the Guía del Docente (no items)
+        answer: 'A: -5, B: -3, C: +1, D: +5',
         skill: 'Leer números en la recta numérica',
         // Source: Ejemplo 1.16
         workedExample: {
@@ -697,6 +751,13 @@ export const CLASSES = [
           'B: +3',
           'C: +3.5',
           'D: -<math><mfrac><mn>3</mn><mn>2</mn></mfrac></math>',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          'En -2',
+          'En +3',
+          'Entre +3 y +4 (a la mitad)',
+          'Entre -2 y -1 (a la mitad)',
         ],
         skill: 'Ubicar números en la recta numérica',
         // Source: Ejemplo 1.17
@@ -791,6 +852,18 @@ export const CLASSES = [
           '-5 ___ +2',
           '+10 ___ -8',
         ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '<',
+          '>',
+          '<',
+          '>',
+          '>',
+          '>',
+          '>',
+          '<',
+          '>',
+        ],
         skill: 'Comparar números positivos y negativos',
         // Source: Ejemplo 1.19
         workedExample: {
@@ -855,6 +928,17 @@ export const CLASSES = [
           '|-19|',
           '|+7|',
         ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '8',
+          '5',
+          '0',
+          '11',
+          '12',
+          '15',
+          '19',
+          '7',
+        ],
         skill: 'Encontrar el valor absoluto',
         // Source: Ejemplo 1.20
         workedExample: {
@@ -910,6 +994,17 @@ export const CLASSES = [
           '|-3| ___ |0|',
           '0 ___ +1',
           '|-10| ___ |-3|',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '>',
+          '<',
+          '>',
+          '<',
+          '>',
+          '>',
+          '<',
+          '>',
         ],
         skill: 'Comparar números usando el valor absoluto',
         // Source: Ejemplo 1.21

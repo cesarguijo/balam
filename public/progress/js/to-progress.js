@@ -1,6 +1,6 @@
 /**
  * @file Progress converter: turns unknown data into a clean TaskProgress
- * (ADR 0024). It works for any source: the server (Firestore today, PHP
+ * (ADR 0028). It works for any source: the server (Firestore today, PHP
  * tomorrow) and the copy stored on the phone. It is pure (it does not import
  * Firebase or use the browser) so it can be tested in Node.
  */
@@ -10,14 +10,14 @@ import { assertInteger, assertObject } from '../../js/utils.js';
 /** @typedef {import('./task-state.js').TaskProgress} TaskProgress */
 
 /**
- * Checks that a value is a list of texts. Unlike `assertTextItems`, an empty
- * list is valid: most of the time nothing waits for the teacher.
+ * Checks that a value is a list of texts. An empty list is valid: most of
+ * the time nothing is wrong.
  * @param {unknown} value - The list as it came.
  * @param {string} message - The error message if it is not valid.
  * @returns {asserts value is string[]}
  * @throws {TypeError} If it is not a list, or an item is not a text.
  */
-function assertClassIds(value, message) {
+function assertTexts(value, message) {
   if (!Array.isArray(value) || !value.every((id) => typeof id === 'string')) {
     throw new TypeError(message);
   }
@@ -25,9 +25,11 @@ function assertClassIds(value, message) {
 
 /**
  * Turns data of unknown origin into a TaskProgress, or fails if it does not
- * have its shape.
+ * have its shape. A missing `reviewedUpTo` means nothing reviewed, and a
+ * missing `wrongExercises` means nothing wrong: a new student's document
+ * may not have them.
  * @param {unknown} data - E.g. `snapshot.data()` from Firestore or what the phone stored.
- * @returns {TaskProgress} Only `markedUpTo`, `notReviewed`, `needsFixing` and `wrongExercises`; the fields for the rules (`groupId`, `familyUids`) are left out.
+ * @returns {TaskProgress} Only `markedUpTo`, `reviewedUpTo` and `wrongExercises`; the fields for the rules (`groupId`, `familyUids`) are left out.
  * @throws {TypeError} If the data does not have the shape of a TaskProgress.
  */
 export function toProgress(data) {
@@ -36,16 +38,16 @@ export function toProgress(data) {
   if (data.markedUpTo < 0) {
     throw new TypeError('The progress has a negative markedUpTo');
   }
-  assertClassIds(data.notReviewed, 'The progress has no notReviewed list');
-  assertClassIds(data.needsFixing, 'The progress has no needsFixing list');
-  // Older documents have no wrongExercises (ADR 0026): it means none
+  const reviewedUpTo = data.reviewedUpTo ?? null;
+  if (reviewedUpTo !== null && typeof reviewedUpTo !== 'string') {
+    throw new TypeError('The progress has a reviewedUpTo that is not a text');
+  }
   const wrongExercises = data.wrongExercises ?? [];
-  assertClassIds(wrongExercises, 'The progress has a bad wrongExercises list');
+  assertTexts(wrongExercises, 'The progress has a bad wrongExercises list');
 
   return {
     markedUpTo: data.markedUpTo,
-    notReviewed: [...data.notReviewed],
-    needsFixing: [...data.needsFixing],
+    reviewedUpTo,
     wrongExercises: [...wrongExercises],
   };
 }

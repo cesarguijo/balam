@@ -1,8 +1,16 @@
+/* Screens use it to keep their own bottom buttons above the bar */
+:root {
+  --nav-bar-height: 70px;
+}
+
 .nav-bar {
+  /* In front of the list rows: their ripple makes them positioned, and the
+     teacher layout draws the bar before them */
+  z-index: 1;
   position: fixed;
   inset-inline: 0;
   bottom: 0;
-  height: 70px;
+  height: var(--nav-bar-height);
   display: flex;
   flex-direction: row;
   justify-content: space-around;

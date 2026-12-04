@@ -22,6 +22,9 @@ export function rowState({ task, currentId }) {
   const rowStates = {
     notReviewed: 'not-reviewed',
     pending: 'pending',
+    // Half reviewed in class: always the current task (it sits right after
+    // the reviewed classes), so this is only a fallback
+    inProgress: 'pending',
     reviewed: 'reviewed',
     needsFixing: 'needs-fixing',
     mastered: 'mastered',

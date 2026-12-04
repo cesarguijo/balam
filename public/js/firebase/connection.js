@@ -35,6 +35,7 @@ import {
   setDoc,
   addDoc,
   serverTimestamp,
+  startAfter,
   updateDoc,
   connectFirestoreEmulator,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
@@ -117,6 +118,7 @@ export {
   setDoc,
   addDoc,
   serverTimestamp,
+  startAfter,
   updateDoc,
   getMessaging,
   register,

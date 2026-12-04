@@ -1,7 +1,7 @@
 /**
  * @file The "Ana terminó esta tarea" button (ADR 0019). It is shown wherever the
- * task or its correction is shown: the task screen and the end of the
- * practice.
+ * task is shown: the task screen and the end of the practice. A correction
+ * has no button: the teacher checks it in class (ADR 0028).
  */
 
 import { BalamButton } from '../../../components/button/button.js';
@@ -15,15 +15,10 @@ import { markClassDone } from '../../js/child-task.js';
  * @param {string} [options.variant] - `secondary` on the task screen, where
  *   help comes first; `default-primary` at the end of the practice, where it
  *   is the only thing left to do.
- * @param {boolean} [options.isFix] - True when the task needs fixing: the
- *   button says "Ana corrigió la tarea".
  * @returns {string} HTML of the button.
  */
-export function drawMarkDone(
-  student,
-  { variant = 'secondary', isFix = false } = {},
-) {
-  const text = t(isFix ? 'mark-done.button-fix' : 'mark-done.button');
+export function drawMarkDone(student, { variant = 'secondary' } = {}) {
+  const text = t('mark-done.button');
   return /* HTML */ `
     <div class="mark-done">
       <balam-button

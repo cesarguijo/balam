@@ -1,5 +1,5 @@
 /**
- * @file The child's tasks for the family screens (ADR 0019, ADR 0024): builds
+ * @file The child's tasks for the family screens (ADR 0019, ADR 0028): builds
  * them from the saved progress and today's date, and marks the current one
  * as done. The path, task and practice screens use it.
  */
@@ -40,7 +40,7 @@ export const LESSON_NUMBER = UNITS_7[0].lessons[0].lesson;
  */
 export function buildTasks(progress) {
   return classTasks({
-    classIds: CLASSES.map((lessonClass) => lessonClass.id),
+    classes: CLASSES,
     progress,
     expected: expectedLesson({
       ...SCHOOL_CALENDAR,
@@ -67,7 +67,8 @@ export function findSavedTask(childId, classId) {
  * Marks a class as done, if it is still the child's current task. It reads
  * the progress again first (one read, then one write): the teacher may have
  * reviewed something since the screen was drawn. If the class is no longer
- * the current task (it was marked on another phone), there is nothing to save.
+ * the current task (it was marked on another phone, or the teacher reviewed
+ * it in class), there is nothing to save.
  * @param {string} childId - The child's id, e.g. `'ana-123'`.
  * @param {string} classId - The class the screen shows, e.g. `'g7-c003'`.
  * @returns {Promise<void>} Fulfills when it is saved.
@@ -76,9 +77,11 @@ export function findSavedTask(childId, classId) {
 export async function markClassDone(childId, classId) {
   const { progress, offline } = await getChildProgress(childId);
   if (offline) throw new ProgressError('offline');
-  const task = oldestPendingTask(buildTasks(progress));
-  if (task?.classId !== classId) return;
-  await markTaskDone(childId, progress, task);
+  const tasks = buildTasks(progress);
+  const task = oldestPendingTask(tasks);
+  if (!task || task.classId !== classId) return;
+  // Tasks start at class 1, so the position plus one is the class number
+  await markTaskDone(childId, progress, tasks.indexOf(task) + 1);
 }
 
 /**

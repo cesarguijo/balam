@@ -1,6 +1,6 @@
 /**
- * @file Progress: reads each child's task progress (ADR 0024), saves the
- * tasks the family marks as done, and keeps a copy on the phone, so the path can be seen without internet. It does not
+ * @file Progress: reads each child's task progress (ADR 0028), saves the
+ * classes the family marks as done, and keeps a copy on the phone, so the path can be seen without internet. It does not
  * know which server is behind it (Firebase today, PHP tomorrow). It is the
  * only thing the screens import for progress.
  */
@@ -11,7 +11,6 @@ import { markDone } from '../progress/js/task-state.js';
 
 /**
  * @typedef {import('../progress/js/task-state.js').TaskProgress} TaskProgress
- * @typedef {import('../progress/js/task-state.js').ClassTask} ClassTask
  */
 
 /**
@@ -78,19 +77,21 @@ export async function getChildProgress(childId) {
 }
 
 /**
- * Marks one task as done and saves it: on the server and in the copy on the
- * phone. Without internet it fails right away, so the family is not left
- * waiting: Firestore would keep the write until the internet comes back.
+ * Marks one class as done by the family and saves it: on the server and in
+ * the copy on the phone. Without internet it fails right away, so the family
+ * is not left waiting: Firestore would keep the write until the internet
+ * comes back.
  * @param {string} childId - The child's id, e.g. `'ana-123'`.
  * @param {TaskProgress} progress - The progress the screen shows now.
- * @param {ClassTask} task - The task the family marked, e.g. { classId: "g7-c003", state: "pending" }.
+ * @param {number} classNumber - The class the family marked, from 1, e.g. 3.
  * @returns {Promise<TaskProgress>} The new progress, to draw the path again.
  * @throws {ProgressError} If there is no internet or the server refuses it.
  */
-export async function markTaskDone(childId, progress, task) {
+export async function markTaskDone(childId, progress, classNumber) {
   if (!navigator.onLine) throw new ProgressError('offline');
-  const next = markDone(progress, task);
-  await adapter.saveProgressData(childId, next);
+  const next = markDone(progress, classNumber);
+  if (next === progress) return progress;
+  await adapter.saveMarkedUpTo(childId, next.markedUpTo);
   localStorage.setItem(
     PROGRESS_KEY,
     JSON.stringify({ ...readSaved(), [childId]: next }),

@@ -8,16 +8,14 @@ describe('toProgress', () => {
       groupId: '7-1',
       familyUids: ['abc123'],
       markedUpTo: 4,
-      notReviewed: ['g7-c004'],
-      needsFixing: ['g7-c002'],
-      wrongExercises: ['g7-c002-e1'],
+      reviewedUpTo: 'g7-c003-e1-b',
+      wrongExercises: ['g7-c002-e1-a'],
     };
 
     assert.deepEqual(toProgress(data), {
       markedUpTo: 4,
-      notReviewed: ['g7-c004'],
-      needsFixing: ['g7-c002'],
-      wrongExercises: ['g7-c002-e1'],
+      reviewedUpTo: 'g7-c003-e1-b',
+      wrongExercises: ['g7-c002-e1-a'],
     });
   });
 
@@ -27,33 +25,37 @@ describe('toProgress', () => {
     }
   });
 
-  test('accepts empty lists', () => {
-    const data = {
-      markedUpTo: 2,
-      notReviewed: [],
-      needsFixing: [],
+  test('a new student with only markedUpTo has nothing reviewed or wrong', () => {
+    assert.deepEqual(toProgress({ markedUpTo: 0 }), {
+      markedUpTo: 0,
+      reviewedUpTo: null,
       wrongExercises: [],
-    };
-
-    assert.deepEqual(toProgress(data), data);
+    });
   });
 
-  test('reads a missing wrongExercises as an empty list', () => {
-    const data = { markedUpTo: 2, notReviewed: [], needsFixing: [] };
+  test('drops the lists of the old document (ADR 0024)', () => {
+    const data = {
+      markedUpTo: 2,
+      notReviewed: ['g7-c002'],
+      needsFixing: ['g7-c001'],
+    };
+    assert.deepEqual(Object.keys(toProgress(data)), [
+      'markedUpTo',
+      'reviewedUpTo',
+      'wrongExercises',
+    ]);
+  });
 
-    assert.deepEqual(toProgress(data).wrongExercises, []);
+  test('fails if reviewedUpTo is not a text or null', () => {
+    for (const reviewedUpTo of [4, ['g7-c001'], {}]) {
+      assert.throws(() => toProgress({ markedUpTo: 1, reviewedUpTo }), TypeError);
+    }
   });
 
   test('fails if wrongExercises has something that is not a text', () => {
     for (const wrongExercises of ['g7-c001-e1', [1]]) {
       assert.throws(
-        () =>
-          toProgress({
-            markedUpTo: 1,
-            notReviewed: [],
-            needsFixing: [],
-            wrongExercises,
-          }),
+        () => toProgress({ markedUpTo: 1, wrongExercises }),
         TypeError,
       );
     }
@@ -61,23 +63,7 @@ describe('toProgress', () => {
 
   test('fails if markedUpTo is not a whole number from 0 up', () => {
     for (const markedUpTo of [undefined, '4', 2.5, -1]) {
-      assert.throws(
-        () => toProgress({ markedUpTo, notReviewed: [], needsFixing: [] }),
-        TypeError,
-      );
-    }
-  });
-
-  test('fails if a list is missing or has something that is not a text', () => {
-    for (const list of [undefined, 'g7-c001', [1]]) {
-      assert.throws(
-        () => toProgress({ markedUpTo: 1, notReviewed: list, needsFixing: [] }),
-        TypeError,
-      );
-      assert.throws(
-        () => toProgress({ markedUpTo: 1, notReviewed: [], needsFixing: list }),
-        TypeError,
-      );
+      assert.throws(() => toProgress({ markedUpTo }), TypeError);
     }
   });
 });

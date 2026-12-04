@@ -255,9 +255,8 @@ describe('getSavedProgress (progress.js)', () => {
   test("returns the child's copy saved on the phone", () => {
     const progress = {
       markedUpTo: 2,
-      notReviewed: [],
-      needsFixing: [],
-      wrongExercises: [],
+      reviewedUpTo: 'g7-c001-e1-b',
+      wrongExercises: ['g7-c001-e1-a'],
     };
     globalThis.localStorage.setItem(
       PROGRESS_KEY,

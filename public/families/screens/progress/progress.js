@@ -1,7 +1,8 @@
 /**
  * @file Progress tab: a short summary of the child's progress. The lesson the
- * child is learning, the one task to do now (ADR 0019) with what the child
- * needs help with (ADR 0026), the newest class and a button to the full path.
+ * child is learning, what the teacher asked to fix with what the child needs
+ * help with (ADR 0026, ADR 0028), the one task to do now (ADR 0019), the
+ * newest class and a button to the full path.
  */
 
 import '../../../components/path-row/path-row.js';
@@ -15,6 +16,7 @@ import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import {
   oldestPendingTask,
   summaryTasks,
+  tasksToFix,
   findToFix,
 } from '../../../progress/js/task-state.js';
 import { rowState } from '../../../progress/js/row-state.js';
@@ -62,8 +64,8 @@ function drawHelp(lessonClass, wrongExercises, child) {
 }
 
 /**
- * Draws one task as a path row inside a card. The task to do now opens the
- * task screen; the newest class opens the path.
+ * Draws one task as a path row inside a card. The task to do now and a task
+ * to fix open the task screen; the newest class opens the path.
  * @param {ClassTask} task - The task to draw.
  * @param {boolean} isNow - True for the task to do now.
  * @param {TaskProgress} progress - The child's progress, for the wrong exercises.
@@ -85,10 +87,34 @@ function drawCard(task, isNow, progress, child) {
         state="${rowState({ task, currentId: null })}"
         number="${lessonClass.number}"
         name="${lessonClass.shortName}"
-        href="${isNow || task.state === 'pending' ? `#/task?child=${child.id}&class=${lessonClass.id}` : `#/path?child=${child.id}`}"
+        href="${isNow || task.state === 'pending' || task.state === 'needsFixing' ? `#/task?child=${child.id}&class=${lessonClass.id}` : `#/path?child=${child.id}`}"
       ></balam-path-row>
       ${help}
     </div>
+  `;
+}
+
+/**
+ * Draws "What to fix": the classes the teacher asked to fix, each with what
+ * the child needs help with. Nothing when there is nothing to fix. It goes
+ * first: the teacher asks to fix before moving on (ADR 0028).
+ * @param {ClassTask[]} tasks - The child's tasks.
+ * @param {TaskProgress} progress - The child's progress.
+ * @param {Child} child - The selected child.
+ * @returns {string} HTML of the section, or an empty text.
+ */
+function drawToFix(tasks, progress, child) {
+  const toFix = tasksToFix(tasks);
+  if (toFix.length === 0) return '';
+  const cards = toFix
+    .map((task) => drawCard(task, false, progress, child))
+    .join('');
+
+  return /* HTML */ `
+    <section class="progress__now">
+      <h3 class="progress__heading">${t('help.fix-title')}</h3>
+      ${cards}
+    </section>
   `;
 }
 
@@ -105,7 +131,9 @@ function drawNow(tasks, progress, child) {
   const upToDate = now
     ? ''
     : `<p class="progress__message">${child.name} ${t('task.up-to-date')}</p>`;
+  // A class to fix is already in "What to fix"
   const cards = summaryTasks(tasks)
+    .filter((task) => task.state !== 'needsFixing')
     .map((task) => drawCard(task, task === now, progress, child))
     .join('');
 
@@ -150,7 +178,7 @@ function drawSummary(progress, offline, child) {
           ${t('progress.class')} ${number} ${t('progress.of')} ${TOTAL_CLASSES}
         </p>
       </header>
-      ${drawNow(tasks, progress, child)}
+      ${drawToFix(tasks, progress, child)} ${drawNow(tasks, progress, child)}
       <balam-button
         class="progress__path"
         text="${t('summary.see-path')}"

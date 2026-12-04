@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "todos": "leasot \"public/**/*.{js,css}\" --reporter markdown > docs/todos.md",
-    "coverage": "c8 node --test --experimental-test-module-mocks \"tests/*.test.js\" \"tests/families/*.test.js\" \"tests/progress/*.test.js\"",
-    "test": "node --test --experimental-test-module-mocks \"tests/*.test.js\"  \"tests/families/*.test.js\" \"tests/progress/*.test.js\"",
+    "coverage": "c8 node --test --experimental-test-module-mocks \"tests/*.test.js\" \"tests/families/*.test.js\" \"tests/progress/*.test.js\" \"tests/teachers/*.test.js\"",
+    "test": "node --test --experimental-test-module-mocks \"tests/*.test.js\"  \"tests/families/*.test.js\" \"tests/progress/*.test.js\" \"tests/teachers/*.test.js\"",
     "lint": "eslint public tests",
     "tokens": "style-dictionary build --config sd.config.mjs",
     "phone": "adb reverse tcp:5500 tcp:5500 && adb reverse tcp:9099 tcp:9099 && adb reverse tcp:8080 tcp:8080",

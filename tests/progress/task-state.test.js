@@ -1,8 +1,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  nextState,
   oldestPendingTask,
+  tasksToFix,
   classTasks,
   currentClassNumber,
   markDone,
@@ -11,105 +11,177 @@ import {
 } from '../../public/progress/js/task-state.js';
 
 /** @typedef {import('../../public/progress/js/task-state.js').ClassTask} ClassTask */
+/** @typedef {import('../../public/progress/js/task-state.js').TaskProgress} TaskProgress */
+/** @typedef {import('../../public/progress/js/review-state.js').ReviewClass} ReviewClass */
+
+/**
+ * Three classes: one exercise with two items; one exercise with items and
+ * one without; and one class with no exercises loaded yet.
+ * @type {ReviewClass[]}
+ */
+const CLASSES = [
+  { id: 'g7-c001', exercises: [{ number: 1, items: ['x', 'y'] }] },
+  {
+    id: 'g7-c002',
+    exercises: [{ number: 2, items: ['x', 'y', 'z'] }, { number: 3 }],
+  },
+  { id: 'g7-c003' },
+];
+
+/**
+ * A progress with nothing done, plus the given fields.
+ * @param {Partial<TaskProgress>} fields
+ * @returns {TaskProgress}
+ */
+function progressWith(fields) {
+  return { markedUpTo: 0, reviewedUpTo: null, wrongExercises: [], ...fields };
+}
+
+/**
+ * The states of the tasks, to compare them in one line.
+ * @param {Partial<TaskProgress>} fields - The progress fields.
+ * @param {number} expected - Classes due by today.
+ * @returns {string[]}
+ */
+function states(fields, expected) {
+  return classTasks({
+    classes: CLASSES,
+    progress: progressWith(fields),
+    expected,
+  }).map((task) => task.state);
+}
+
+describe('classTasks', () => {
+  test('nothing reviewed or marked: the due classes are pending', () => {
+    assert.deepEqual(
+      classTasks({ classes: CLASSES, progress: progressWith({}), expected: 2 }),
+      [
+        { classId: 'g7-c001', state: 'pending' },
+        { classId: 'g7-c002', state: 'pending' },
+      ],
+    );
+  });
+
+  test('a class the family marked and the teacher did not is notReviewed', () => {
+    assert.deepEqual(states({ markedUpTo: 1 }, 2), ['notReviewed', 'pending']);
+  });
+
+  test('a class half reviewed and not marked by the family is inProgress', () => {
+    assert.deepEqual(states({ reviewedUpTo: 'g7-c002-e2-b' }, 2), [
+      'reviewed',
+      'inProgress',
+    ]);
+  });
+
+  test('a class half reviewed that the family marked is notReviewed', () => {
+    assert.deepEqual(
+      states({ markedUpTo: 2, reviewedUpTo: 'g7-c002-e2-b' }, 2),
+      ['reviewed', 'notReviewed'],
+    );
+  });
+
+  test('the teacher can review a class the family never marked', () => {
+    assert.deepEqual(states({ reviewedUpTo: 'g7-c002-e3' }, 2), [
+      'reviewed',
+      'reviewed',
+    ]);
+  });
+
+  test('a class to fix can sit behind the class the student is on', () => {
+    assert.deepEqual(
+      states(
+        { reviewedUpTo: 'g7-c002-e3', wrongExercises: ['g7-c001-e1-a'] },
+        3,
+      ),
+      ['needsFixing', 'reviewed', 'pending'],
+    );
+  });
+
+  test('a student ahead shows the classes reviewed after the due date', () => {
+    assert.deepEqual(states({ reviewedUpTo: 'g7-c003' }, 1), [
+      'reviewed',
+      'reviewed',
+      'reviewed',
+    ]);
+  });
+
+  test('a mark in a lesson the app does not have yet reviews every class', () => {
+    assert.deepEqual(states({ reviewedUpTo: 'g7-c042-e1-a' }, 3), [
+      'reviewed',
+      'reviewed',
+      'reviewed',
+    ]);
+  });
+
+  test('shows the classes the family marked ahead of the date', () => {
+    assert.equal(states({ markedUpTo: 3 }, 1).length, 3);
+  });
+});
 
 describe('oldestPendingTask', () => {
   test('gives the first pending class', () => {
     /** @type {ClassTask[]} */
-    const classes = [
+    const tasks = [
       { classId: 'g7-c001', state: 'reviewed' },
       { classId: 'g7-c002', state: 'pending' },
       { classId: 'g7-c003', state: 'pending' },
     ];
-    assert.equal(oldestPendingTask(classes)?.classId, 'g7-c002');
+    assert.equal(oldestPendingTask(tasks)?.classId, 'g7-c002');
   });
 
-  test('a class that needs fixing counts as pending', () => {
+  test('a class half reviewed in class counts as pending', () => {
     /** @type {ClassTask[]} */
-    const classes = [
+    const tasks = [
       { classId: 'g7-c001', state: 'reviewed' },
-      { classId: 'g7-c002', state: 'needsFixing' },
-      { classId: 'g7-c003', state: 'pending' },
+      { classId: 'g7-c002', state: 'inProgress' },
     ];
-    assert.equal(oldestPendingTask(classes)?.classId, 'g7-c002');
+    assert.equal(oldestPendingTask(tasks)?.classId, 'g7-c002');
+  });
+
+  test('a class to fix does not stop the family', () => {
+    /** @type {ClassTask[]} */
+    const tasks = [
+      { classId: 'g7-c001', state: 'needsFixing' },
+      { classId: 'g7-c002', state: 'pending' },
+    ];
+    assert.equal(oldestPendingTask(tasks)?.classId, 'g7-c002');
   });
 
   test('gives null when the child is up to date', () => {
     /** @type {ClassTask[]} */
-    const classes = [
-      { classId: 'g7-c001', state: 'mastered' },
+    const tasks = [
+      { classId: 'g7-c001', state: 'needsFixing' },
       { classId: 'g7-c002', state: 'reviewed' },
       { classId: 'g7-c003', state: 'notReviewed' },
     ];
-    assert.equal(oldestPendingTask(classes), null);
+    assert.equal(oldestPendingTask(tasks), null);
   });
 });
 
-describe('nextState', () => {
-  test('a pending task becomes not reviewed when the family marks it done', () => {
-    assert.equal(nextState('pending', 'familyMarkedDone'), 'notReviewed');
-  });
-
-  test('a not reviewed task becomes reviewed when the teacher approves it', () => {
-    assert.equal(nextState('notReviewed', 'teacherApproved'), 'reviewed');
-  });
-
-  test('a not reviewed task needs fixing when the teacher asks for a fix', () => {
-    assert.equal(nextState('notReviewed', 'teacherAskedFix'), 'needsFixing');
-  });
-
-  test('a task that needs fixing is not reviewed again when the family marks it done', () => {
-    assert.equal(nextState('needsFixing', 'familyMarkedDone'), 'notReviewed');
-  });
-
-  test('a reviewed task becomes mastered when the quiz is passed', () => {
-    assert.equal(nextState('reviewed', 'quizPassed'), 'mastered');
-  });
-
-  test('a mastered task stays mastered when nothing applies', () => {
-    assert.equal(nextState('mastered', 'teacherAskedFix'), 'mastered');
-  });
-});
-
-describe('classTasks', () => {
-  test('a class after markedUpTo and up to expected is pending', () => {
-    const progress = { markedUpTo: 0, notReviewed: [], needsFixing: [] };
-    const tasks = classTasks({ classIds: ['g7-c001'], progress, expected: 1 });
-    assert.deepEqual(tasks, [{ classId: 'g7-c001', state: 'pending' }]);
-  });
-  test('a marked class waiting for the teacher is notReviewed', () => {
-    const progress = {
-      markedUpTo: 1,
-      notReviewed: ['g7-c001'],
-      needsFixing: [],
-    };
-    const tasks = classTasks({ classIds: ['g7-c001'], progress, expected: 1 });
-    assert.deepEqual(tasks, [{ classId: 'g7-c001', state: 'notReviewed' }]);
-  });
-  test('a marked class in no list is reviewed', () => {
-    const progress = { markedUpTo: 1, notReviewed: [], needsFixing: [] };
-    const tasks = classTasks({ classIds: ['g7-c001'], progress, expected: 1 });
-    assert.deepEqual(tasks, [{ classId: 'g7-c001', state: 'reviewed' }]);
-  });
-  test('a marked class the teacher asked to fix is needsFixing', () => {
-    const progress = {
-      markedUpTo: 1,
-      notReviewed: [],
-      needsFixing: ['g7-c001'],
-    };
-    const tasks = classTasks({ classIds: ['g7-c001'], progress, expected: 1 });
-    assert.deepEqual(tasks, [{ classId: 'g7-c001', state: 'needsFixing' }]);
+describe('tasksToFix', () => {
+  test('gives the classes to fix, in order', () => {
+    /** @type {ClassTask[]} */
+    const tasks = [
+      { classId: 'g7-c001', state: 'needsFixing' },
+      { classId: 'g7-c002', state: 'reviewed' },
+      { classId: 'g7-c003', state: 'needsFixing' },
+    ];
+    assert.deepEqual(tasksToFix(tasks), [tasks[0], tasks[2]]);
   });
 });
 
 describe('currentClassNumber', () => {
   test('is the number of the oldest pending task', () => {
+    /** @type {ClassTask[]} */
     const tasks = [
       { classId: 'g7-c001', state: 'reviewed' },
       { classId: 'g7-c002', state: 'pending' },
     ];
     assert.equal(currentClassNumber(tasks), 2);
   });
+
   test('is the last task when the student is up to date', () => {
+    /** @type {ClassTask[]} */
     const tasks = [
       { classId: 'g7-c001', state: 'reviewed' },
       { classId: 'g7-c002', state: 'notReviewed' },
@@ -119,64 +191,39 @@ describe('currentClassNumber', () => {
 });
 
 describe('markDone', () => {
-  test('a pending task moves markedUpTo and waits for the teacher', () => {
-    const progress = { markedUpTo: 2, notReviewed: [], needsFixing: [] };
-    const result = markDone(progress, { classId: 'g7-c003', state: 'pending' });
-    assert.deepEqual(result, {
+  test('moves markedUpTo to the class the family marked', () => {
+    assert.deepEqual(markDone(progressWith({ markedUpTo: 2 }), 3), {
       markedUpTo: 3,
-      notReviewed: ['g7-c003'],
-      needsFixing: [],
+      reviewedUpTo: null,
+      wrongExercises: [],
     });
   });
 
-  test('a task to fix leaves needsFixing and waits for the teacher', () => {
-    const progress = {
-      markedUpTo: 3,
-      notReviewed: ['g7-c003'],
-      needsFixing: ['g7-c002'],
-    };
-    const result = markDone(progress, {
-      classId: 'g7-c002',
-      state: 'needsFixing',
-    });
-    assert.deepEqual(result, {
-      markedUpTo: 3,
-      notReviewed: ['g7-c003', 'g7-c002'],
-      needsFixing: [],
-    });
+  test('may jump over classes the teacher already reviewed', () => {
+    const progress = progressWith({ markedUpTo: 1, reviewedUpTo: 'g7-c003' });
+    assert.equal(markDone(progress, 4).markedUpTo, 4);
   });
 
-  test('keeps the wrong exercises: only the teacher changes them', () => {
-    const progress = {
-      markedUpTo: 3,
-      notReviewed: [],
-      needsFixing: ['g7-c002'],
-      wrongExercises: ['g7-c002-e1'],
-    };
-    const result = markDone(progress, {
-      classId: 'g7-c002',
-      state: 'needsFixing',
+  test("keeps the teacher's marks", () => {
+    const progress = progressWith({
+      reviewedUpTo: 'g7-c001-e1-b',
+      wrongExercises: ['g7-c001-e1-a'],
     });
-    assert.deepEqual(result.wrongExercises, ['g7-c002-e1']);
+    const result = markDone(progress, 2);
+    assert.equal(result.reviewedUpTo, 'g7-c001-e1-b');
+    assert.deepEqual(result.wrongExercises, ['g7-c001-e1-a']);
   });
 
-  test('a task already done leaves the progress the same', () => {
-    const progress = { markedUpTo: 1, notReviewed: [], needsFixing: [] };
-    const result = markDone(progress, {
-      classId: 'g7-c001',
-      state: 'reviewed',
-    });
-    assert.deepEqual(result, progress);
+  test('a class at or before the mark leaves the progress the same', () => {
+    const progress = progressWith({ markedUpTo: 3 });
+    assert.equal(markDone(progress, 2), progress);
+    assert.equal(markDone(progress, 3), progress);
   });
 
   test('does not change the progress it gets', () => {
-    const progress = { markedUpTo: 0, notReviewed: [], needsFixing: [] };
-    markDone(progress, { classId: 'g7-c001', state: 'pending' });
-    assert.deepEqual(progress, {
-      markedUpTo: 0,
-      notReviewed: [],
-      needsFixing: [],
-    });
+    const progress = progressWith({});
+    markDone(progress, 1);
+    assert.deepEqual(progress, progressWith({}));
   });
 });
 
@@ -185,11 +232,10 @@ describe('summaryTasks', () => {
     /** @type {ClassTask[]} */
     const tasks = [
       { classId: 'g7-c001', state: 'reviewed' },
-      { classId: 'g7-c002', state: 'needsFixing' },
-      { classId: 'g7-c003', state: 'notReviewed' },
-      { classId: 'g7-c004', state: 'pending' },
+      { classId: 'g7-c002', state: 'inProgress' },
+      { classId: 'g7-c003', state: 'pending' },
     ];
-    assert.deepEqual(summaryTasks(tasks), [tasks[1], tasks[3]]);
+    assert.deepEqual(summaryTasks(tasks), [tasks[1], tasks[2]]);
   });
 
   test('gives one task when the task to do now is the newest', () => {
@@ -225,11 +271,13 @@ describe('findToFix', () => {
       { exercise: first, items: [1, 3] },
     ]);
   });
+
   test('gives a whole exercise when it has no items', () => {
     assert.deepEqual(findToFix(lessonClass, ['g7-c003-e2']), [
       { exercise: second, items: [] },
     ]);
   });
+
   test('ignores the entries of other classes', () => {
     assert.deepEqual(
       findToFix(lessonClass, ['g7-c002-e1-b', 'g7-c013-e2']),

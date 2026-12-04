@@ -76,25 +76,72 @@ flowchart TD
   Screen[families/screens/progress/progress.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
   Path[families/screens/path/path.js] -- "getSavedProgress(childId)" --> Progress
   Screen -. "classTasks()" .-> Tasks[progress/js/task-state.js]
+  Tasks -. "classPoints(), reviewedCount()" .-> Review[progress/js/review-state.js]
   Progress -. "markDone()" .-> Tasks
-  Progress -- "getProgressData(childId)<br/>saveProgressData(childId, progress)" --> Adapter[js/firebase/progress-adapter.js]
+  Progress -- "getProgressData(childId)<br/>saveMarkedUpTo(childId, n)" --> Adapter[js/firebase/progress-adapter.js]
   Progress -. "toProgress()" .-> Convert[progress/js/to-progress.js]
   Adapter --> Firestore[(Firestore<br/>progress/childId)]
 ```
 
-Each child has one document (ADR 0024), so the progress tab costs one read
-per child. The tab shows a summary (`#/progress`): the current class, the one
+Each child has one document (ADR 0024) with two marks (ADR 0028): the
+family's `markedUpTo` (a class number, only to find the next task) and the
+teacher's `reviewedUpTo` (the last item reviewed in class) with the wrong
+items in `wrongExercises`. `classTasks` turns them into a state per class:
+to fix, reviewed, not reviewed, in progress or pending. Each app writes only
+its own fields.
+
+The progress tab costs one read per child. The tab shows a summary
+(`#/progress`): the current class, what the teacher asked to fix, the one
 task to do now and "Ver camino". The path (`#/path?child=<id>`) and the help
 screen use the copy with `getSavedProgress`, so they cost no read; the path
-goes back to the summary if there is no copy. `getChildProgress` saves a copy on the phone; with no internet it
-returns the copy with `offline: true`. The document is created empty by
-`scripts/create-family.js`: the rules refuse a missing document, because
-there is no `familyUids` to check. Logging out erases the copy.
+goes back to the summary if there is no copy. `getChildProgress` saves a copy
+on the phone; with no internet it returns the copy with `offline: true`. The
+document is created empty by `scripts/create-family.js`: the rules refuse a
+missing document, because there is no `familyUids` to check. Logging out
+erases the copy.
 
 The task in the summary and the current class on the path open the task screen
 (`#/task?child=<id>`), which shows the oldest pending task. "Ana terminó
-esta tarea" (`families/screens/task/mark-done.js`) is shown wherever the task or
-its correction is shown: the task screen and the end of the practice. It
-reads the progress again, `markDone` gives the new one, and the adapter saves
-it (one read, one write); then the path shows the next task. Without
-internet it fails right away with a message.
+esta tarea" (`families/screens/task/mark-done.js`) is shown wherever the task
+is shown: the task screen and the end of the practice. It reads the progress
+again, `markDone` moves `markedUpTo` to that class, and the adapter saves it
+(one read, one write); then the path shows the next task. Without internet
+it fails right away with a message. A class to fix shows what to fix and no
+button: the teacher checks it in class.
+
+## Teacher's progress (review in class)
+
+```mermaid
+flowchart TD
+  Screen[teachers/screens/progress/] -- "getGroup(groupId)<br/>saveReview(childId, review)" --> Logic[teachers/js/teacher-progress.js]
+  Screen -. "classTasks(), callOrder(), reviewUpTo()…" .-> Pure[progress/js/task-state.js<br/>progress/js/review-state.js]
+  Logic -. "toStudent()" .-> Student[teachers/js/to-student.js]
+  Logic -. "addToOutbox(), removeSent(), applyOutbox()" .-> Outbox[teachers/js/outbox.js]
+  Logic -- "saves the copy and the outbox" --> LS[(localStorage<br/>teacher-groups, teacher-outbox)]
+  Logic -- "getGroupProgressData(groupId)<br/>saveReviewData(childId, review)" --> Adapter[js/firebase/progress-adapter.js]
+  Adapter --> Firestore[(Firestore<br/>progress/childId)]
+```
+
+`getGroup` gives a group from the copy on the phone, like the notices. It
+reads the server (one read per student, with the copied `name`, ADR 0029)
+only when there is no copy yet. "Actualizar lista" in the ⋮ menu
+(`refreshGroups`) downloads only the documents whose `updatedAt` is newer
+than the copy's `syncedUpTo`, and `mergeChanges` replaces them or takes out
+the ones with `deletedAt` (ADR 0030). `saveReview` never waits for the
+internet: it puts the review in the outbox and in the copy, then tries
+`sendOutbox`. Each review leaves the outbox only when the server saves it; a
+newer review of the same student replaces the older one. `teachers/app.js`
+sends the outbox when the app opens and on the `online` event. Logging out
+erases the copies but keeps the outbox, so no review is lost (ADR 0028).
+
+The list (`teachers/screens/progress/`) shows one tab per group and a
+carousel with one panel per group (CSS scroll snap: the browser does the
+swipe; `panelIndex` marks the tab in view). Each panel has the students
+sorted by `callOrder`. A row opens the review
+(`#/progress/student?group=7-1&child=<id>`, `teachers/screens/review/`),
+drawn from the same copy, so it costs no read. The review keeps the saved
+marks (which decide the exercises on screen) and a draft the taps change
+(`tapPoint` in `teachers/js/review-view.js`); "Guardar" calls `saveReview`
+once and goes back to the list. `review-draw.js` only builds HTML, so the
+playground page `playground/teacher-review.html` draws it with sample data.
+

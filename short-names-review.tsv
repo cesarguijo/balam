@@ -1,0 +1,317 @@
+id	shortName	objective
+g7-c001	Temperatura con signos	Expresar la temperatura con números positivos y negativos.
+g7-c002	Altura y direcciones	Expresar cantidades con números positivos o negativos, referente a la altura y profundidad; o la posición o movimiento hacia el Este y el Oeste o hacia el Norte y el Sur.
+g7-c003	Altura y direcciones (2)	Expresar cantidades con números positivos o negativos, referente a la altura y profundidad; o la posición o movimiento hacia el Este y el Oeste o hacia el Norte y el Sur.
+g7-c004	Naturales y enteros	Definir el conjunto de los números naturales (ℕ) y el conjunto de los números enteros (ℤ).
+g7-c005	Números racionales	Definir el conjunto de los números racionales.
+g7-c006	Recta numérica	Representar números positivos y negativos en la recta numérica.
+g7-c007	Comparar números	Comparar dos números y establecer la relación de orden entre ellos.
+g7-c008	Valor absoluto	Encontrar el valor absoluto de un número y asociarlo a la relación de orden.
+g7-c009	Suma con igual signo	Comprender el sentido de la suma de dos números con igual signo en la recta numérica. Sumar dos números con igual signo.
+g7-c010	Suma con distinto signo	Comprender el sentido de la suma de dos números con diferente signo en la recta numérica. Sumar dos números enteros con diferente signo.
+g7-c011	Propiedades de la suma	Sumar números positivos y negativos aplicando la propiedad conmutativa y asociativa.
+g7-c012	Resta en la recta	Comprender el sentido de la sustracción en la recta numérica. Restar dos números convirtiendo la sustracción en una adición.
+g7-c013	Resta en la recta (2)	Comprender el sentido de la sustracción en la recta numérica. Restar dos números convirtiendo la sustracción en una adición.
+g7-c014	PO solo con sumas	Convertir un PO con adiciones y sustracciones en un PO solo con adición y calcularlo.
+g7-c015	Quitar paréntesis	Eliminar los paréntesis en adición y sustracción combinadas y calcularlo.
+g7-c016	Sentido de multiplicar	Interpretar el sentido de la multiplicación de dos números en términos de la velocidad, el tiempo y la posición.
+g7-c017	Multiplicar con signos	Multiplicar dos números según el signo.
+g7-c018	Multiplicar por 1, −1 y 0	Multiplicar un número por +1, -1 y 0.
+g7-c019	Multiplicar tres números	Multiplicar tres números en el orden más conveniente aplicando la propiedad conmutativa y asociativa.
+g7-c020	De multiplicar a dividir	Escribir un PO de multiplicación como un PO de división.
+g7-c021	Dividir con signos	Dividir dos números según el signo.
+g7-c022	Fracción a decimal	Convertir una fracción a su equivalente decimal.
+g7-c023	Recíproco	Encontrar el recíproco de una fracción.
+g7-c024	Potencias	Calcular potencias de 2 y 3.
+g7-c025	Operaciones combinadas	Calcular las operaciones combinadas siguiendo la jerarquía de las operaciones.
+g7-c026	Propiedad distributiva	Aplicar la propiedad distributiva.
+g7-c027	Problemas con negativos	Resolver problemas de la vida real utilizando el concepto de número negativo.
+g7-c030	Variables	Definir el concepto de variable y expresión algebraica.
+g7-c031	Problemas con variables	Expresar con variables problemas verbales sobre situaciones de la vida real.
+g7-c032	Expresión algebraica	Identificar una expresión algebraica y una variable.
+g7-c033	Escribir productos	Aplicar las reglas convencionales para la escritura de multiplicación de expresiones algebraicas.
+g7-c034	División como fracción	Expresar la división de expresiones algebraicas como una fracción.
+g7-c035	Cantidades con variables	Expresar cantidades con variables.
+g7-c036	Varias operaciones	Expresar con variables problemas verbales con más de dos operaciones.
+g7-c037	Varias variables	Expresar problemas verbales con más de dos variables.
+g7-c038	Valor numérico	Encontrar el valor numérico de expresiones algebraicas con una variable.
+g7-c039	Valor numérico: potencias	Encontrar el valor numérico de un cociente y una potencia con expresiones algebraicas con una variable.
+g7-c040	Valor con dos variables	Encontrar el valor numérico de expresiones algebraicas con dos variables.
+g7-c041	Términos y coeficientes	Identificar los términos y los coeficientes en las expresiones algebraicas.
+g7-c042	Términos semejantes	Reducir dos o más términos semejantes en una expresión algebraica.
+g7-c043	Sumar expresiones	Sumar expresiones algebraicas.
+g7-c044	Sumar y restar expresiones	Sumar y restar expresiones algebraicas.
+g7-c045	Expresión por un número	Calcular el producto de expresiones algebraicas por un número.
+g7-c046	Expresión entre un número	Calcular la división de una expresión algebraica entre un número.
+g7-c047	Binomio por un número	Calcular la multiplicación de una expresión algebraica de dos términos por un número.
+g7-c048	Binomio y un número	Calcular la multiplicación de un número por una expresión algebraica de dos términos. Calcular la división de una expresión algebraica de dos términos entre un número.
+g7-c049	Binomios con denominador	Calcular la multiplicación de un número por una expresión algebraica de dos términos con denominador. Sumar y restar expresiones algebraicas que implican multiplicación.
+g7-c052	Ecuación de primer grado	Definir una ecuación de primer grado.
+g7-c053	Ecuaciones con balanzas	Resolver ecuaciones de primer grado utilizando balanzas.
+g7-c054	Ecuaciones con balanzas (2)	Resolver ecuaciones de primer grado utilizando balanzas.
+g7-c055	Propiedades 1 y 2	Resolver ecuaciones de primer grado utilizando las propiedades 1 y 2 de la igualdad.
+g7-c056	Propiedades 3 y 4	Resolver ecuaciones de primer grado utilizando las propiedades 3 y 4 de la igualdad.
+g7-c057	Propiedades de la igualdad	Aplicar propiedades de la igualdad para encontrar la solución de ecuaciones de primer grado.
+g7-c058	Transponer términos	Encontrar la solución de una ecuación usando transposición de términos.
+g7-c059	Transponer términos (2)	Encontrar la solución de una ecuación usando transposición de términos.
+g7-c060	Ecuaciones con paréntesis	Encontrar la solución de una ecuación de primer grado con signo de agrupación.
+g7-c061	Ecuaciones con decimales	Encontrar la solución de una ecuación de primer grado con coeficientes decimales.
+g7-c062	Ecuaciones con fracciones	Encontrar la solución de una ecuación de primer grado con coeficientes fraccionarios.
+g7-c063	Ecuaciones fraccionarias	Encontrar la solución de una ecuación de primer grado expresada en forma fraccionaria.
+g7-c064	Problemas de dinero	Resolver problemas de dinero utilizando ecuaciones de primer grado.
+g7-c065	Problemas de reparto	Resolver problemas de distribución utilizando ecuaciones de primer grado.
+g7-c066	Distancia y tiempo	Resolver problemas de distancias o tiempo utilizando ecuaciones de primer grado.
+g7-c067	Problemas de dinero (2)	Resolver problemas que involucren dinero utilizando ecuaciones de primer grado.
+g7-c070	Punto, recta y plano	Explorar la noción de punto, recta y plano. Designar y trazar puntos, rectas y planos. Dar ejemplos de objetos que sugieren la idea de punto, recta y plano.
+g7-c071	Segmentos y rayos	Definir y designar segmentos y rayos. Encontrar la longitud de un segmento.
+g7-c072	Punto medio	Definir la congruencia de segmentos. Definir el punto medio de un segmento. Definir y trazar el bisector de un segmento.
+g7-c073	Puntos colineales	Definir puntos colineales.
+g7-c075	Ángulos	Definir y designar ángulos. Medir y construir ángulos usando el transportador.
+g7-c076	Clasificar ángulos	Clasificar ángulos según su medida. Encontrar la medida de los ángulos formados por dos rectas que se cortan en un punto, dada la medida de uno de ellos.
+g7-c077	Bisectriz	Construir la bisectriz de un ángulo.
+g7-c078	Rectas perpendiculares	Definir y designar dos rectas perpendiculares. Construir rectas perpendiculares.
+g7-c079	Mediatriz	Definir la mediatriz de un segmento. Construir la mediatriz de un segmento. Construir el punto que dista lo mismo de tres puntos no alineados.
+g7-c080	Distancia punto-recta	Construir la recta que pasa por un punto exterior a una recta dada y es perpendicular a esta, usando la mediatriz. Encontrar la distancia entre un punto exterior a una recta y esta.
+g7-c083	Términos de una razón	Conocer los términos de una razón. Encontrar la razón inversa de una razón.
+g7-c084	Razón entre cantidades	Encontrar la razón entre dos cantidades. Encontrar la razón inversa de una razón.
+g7-c085	Valor de una razón	Encontrar el valor de una razón.
+g7-c086	Razones equivalentes	Encontrar razones equivalentes simplificando y amplificando. Aplicar la propiedad a : b = an : bn (multiplicar ambos términos de una razón por un mismo número).
+g7-c087	Simplificar razones	Encontrar la mínima expresión de una razón.
+g7-c088	Proporciones	Identificar proporciones. Conocer los términos de una proporción. Encontrar el valor de una cuarta proporcional aplicando la propiedad fundamental de las proporciones.
+g7-c089	Problemas con proporción	Resolver problemas utilizando proporciones.
+g7-c090	Problemas con proporción (2)	Resolver problemas utilizando proporciones.
+g7-c091	Proporcionalidad directa	Identificar situaciones de proporcionalidad directa. Expresar la relación de proporcionalidad directa mediante la fórmula y = ax.
+g7-c092	Constante directa	Encontrar la constante de proporcionalidad a = y/x.
+g7-c093	Proporcionalidad inversa	Identificar situaciones de proporcionalidad inversa. Expresar la relación de proporcionalidad inversa mediante la fórmula y = a/x.
+g7-c094	Constante inversa	Encontrar la constante de proporcionalidad a = xy.
+g7-c095	Problemas directos	Resolver problemas aplicando la proporcionalidad directa.
+g7-c096	Problemas directos (2)	Resolver problemas aplicando la proporcionalidad directa.
+g7-c097	Problemas inversos	Resolver problemas aplicando la proporcionalidad inversa.
+g7-c098	Razón a porcentaje	Escribir una razón como tanto por ciento.
+g7-c099	Porcentaje de un número	Resolver problemas calculando el tanto por ciento de un número.
+g7-c100	Porcentaje de un número (2)	Resolver problemas calculando el tanto por ciento de un número.
+g7-c101	Qué porcentaje es	Resolver problemas calculando el porcentaje que representa un número de otro.
+g7-c102	Qué porcentaje es (2)	Resolver problemas calculando el porcentaje que representa un número de otro.
+g7-c103	Total dado un porcentaje	Resolver problemas calculando el total dado un porcentaje del total.
+g7-c106	Gráficas de faja	Conocer las gráficas de faja.
+g7-c107	Porcentaje del total	Encontrar el porcentaje de un dato respecto al total.
+g7-c108	Construir gráficas de faja	Construir gráficas de faja con porcentaje.
+g7-c109	Comparar gráficas de faja	Interpretar la información de dos gráficas de faja.
+g7-c110	Gráficas circulares	Conocer las gráficas circulares.
+g7-c111	Ángulo central	Determinar la medida del ángulo central usando proporciones.
+g7-c112	Ángulo desde porcentaje	Determinar la medida del ángulo central cuando se conoce el porcentaje del dato.
+g7-c113	Dato desde porcentaje	Encontrar el dato de un problema conociendo el porcentaje de su categoría.
+g7-c114	Repaso de ángulo central	Confirmar la manera de escribir la medida de ángulo central conociendo sus datos.
+g8-c001	Monomios y polinomios	Definir monomios y polinomios. Clasificar los polinomios como monomios, binomios y trinomios.
+g8-c002	Grado de un polinomio	Definir el grado de un monomio y un polinomio. Encontrar el grado de un monomio y un polinomio.
+g8-c003	Sumar polinomios	Sumar polinomios.
+g8-c004	Restar polinomios	Restar polinomios.
+g8-c005	Polinomio y un número	Multiplicar un polinomio por un número. Dividir un polinomio entre un número.
+g8-c006	Sumas con productos	Sumar y restar productos de un número por polinomio.
+g8-c007	Monomio por monomio	Multiplicar un monomio por un monomio.
+g8-c008	Monomio entre monomio	Multiplicar un monomio por un monomio. Dividir un monomio entre un monomio.
+g8-c011	Despejar variables	Despejar una variable aplicando las propiedades de la igualdad.
+g8-c012	Ecuación con dos variables	Definir una ecuación de primer grado en dos variables. Resolver ecuaciones de primer grado en dos variables sustituyendo valores.
+g8-c013	Sistemas de ecuaciones	Definir un sistema de dos ecuaciones de primer grado en dos variables. Resolver sistemas de dos ecuaciones de primer grado en dos variables sustituyendo valores.
+g8-c014	Método de eliminación	Comprender el método de eliminación para resolver sistemas de dos ecuaciones de primer grado en dos variables.
+g8-c015	Eliminación: opuestos	Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son opuestos o los de y).
+g8-c016	Eliminación: iguales	Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son iguales o los de y).
+g8-c017	Eliminación: distintos	Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son distintos o los de y).
+g8-c018	Eliminación: distintos (2)	Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son distintos o los de y).
+g8-c019	Eliminación: distintos (3)	Resolver sistemas de dos ecuaciones de primer grado utilizando el método de eliminación (los coeficientes de x son distintos o los de y).
+g8-c020	Sustitución	Resolver sistemas de dos ecuaciones de primer grado utilizando el método de sustitución (Con coeficiente igual a 1 en la variable a sustituir).
+g8-c021	Sustitución (2)	Resolver sistemas de dos ecuaciones de primer grado utilizando el método de sustitución (Con coeficiente distinto de 1 en la variable a sustituir).
+g8-c022	Sistemas con paréntesis	Resolver sistemas de dos ecuaciones de primer grado donde una de las ecuaciones tiene paréntesis.
+g8-c023	Sistemas con paréntesis (2)	Resolver sistemas de dos ecuaciones de primer grado donde las dos ecuaciones tienen paréntesis.
+g8-c024	Sistemas con fracciones	Resolver sistemas de dos ecuaciones de primer grado convirtiendo los coeficientes fraccionarios en números enteros.
+g8-c025	Sistemas con decimales	Resolver sistemas de dos ecuaciones de primer grado convirtiendo los coeficientes decimales en números enteros.
+g8-c026	Problemas con sistemas	Resolver problemas utilizando los sistemas de dos ecuaciones de primer grado.
+g8-c027	Problemas con sistemas (2)	Resolver problemas utilizando los sistemas de dos ecuaciones de primer grado.
+g8-c028	Problemas con sistemas (3)	Resolver problemas utilizando los sistemas de dos ecuaciones de primer grado.
+g8-c031	Rectas paralelas	Definir y designar rectas paralelas. Definir y reconocer rectas transversales.
+g8-c032	Ángulos y transversal	Identificar y clasificar los ángulos formados por dos rectas y una transversal. Reconocer las rectas que son paralelas dadas las medidas de los ángulos correspondientes y viceversa.
+g8-c033	Ángulos internos	Encontrar la medida de los ángulos internos de dos rectas paralelas y una transversal dado un ángulo externo.
+g8-c034	Ángulos entre paralelas	Indicar que si dos rectas son paralelas entonces: a) Los ángulos correspondientes son congruentes b) Los ángulos alternos internos son congruentes c) Los ángulos alternos externos son congruentes d) Dos ángulos internos consecutivos son suplementarios.
+g8-c035	Ángulos entre paralelas (2)	Indicar que si dos rectas son paralelas entonces: a) Los ángulos correspondientes son congruentes b) Los ángulos alternos internos son congruentes c) Los ángulos alternos externos son congruentes d) Dos ángulos internos consecutivos son suplementarios.
+g8-c036	Distancia entre paralelas	Construir una recta perpendicular en un punto cualquiera P de una de las rectas paralelas y calcular su distancia a la otra recta. Definir distancia entre rectas paralelas.
+g8-c037	Trazar paralelas	Construir la recta que pasa por un punto exterior a una recta dada y es paralela a esta, utilizando el concepto de a) ángulos correspondientes b) ángulos alternos internos.
+g8-c039	Ángulos del triángulo	Verificar que la suma de las medidas de los ángulos internos de un triángulo es 180°.
+g8-c040	Ángulos externos	Definir e identificar los ángulos externos de un triángulo. Encontrar la medida de un ángulo externo de un triángulo.
+g8-c041	Polígonos	Repasar la definición y elementos de un polígono.
+g8-c042	Suma de ángulos internos	Encontrar la suma de las medidas de los ángulos internos de un polígono.
+g8-c043	Suma de ángulos externos	Encontrar la suma de las medidas de los ángulos externos de un polígono.
+g8-c044	Figuras congruentes	Definir figuras congruentes. Establecer la relación entre las partes correspondientes de triángulos congruentes.
+g8-c045	Trazar triángulos	Trazar triángulos congruentes dadas sus medidas.
+g8-c046	Criterios de congruencia	Establecer los criterios de congruencia de triángulos.
+g8-c047	LLA no es criterio	Identificar construcciones de 2 triángulos diferentes con las mismas condiciones dadas. Concluir que LLA por lo general, no es un criterio de congruencia de triángulos.
+g8-c048	Hipótesis y demostración	Definir los términos: hipótesis, conclusión y demostración o prueba. Definir el método directo (Si…entonces) para la demostración en geometría.
+g8-c049	Razonamiento deductivo	Emplear el razonamiento lógico y el deductivo al completar esquemas de demostración por el método directo (Si… entonces).
+g8-c050	Demostrar congruencias	Demostrar aplicando los criterios de congruencia de triángulos.
+g8-c051	Triángulo isósceles	Hacer demostraciones sobre propiedades de triángulos isósceles aplicando los criterios de congruencia de triángulos.
+g8-c052	Triángulo isósceles (2)	Hacer demostraciones sobre propiedades de triángulos isósceles aplicando los criterios de congruencia de triángulos.
+g8-c053	Triángulo isósceles (3)	Hacer demostraciones sobre propiedades de triángulos isósceles aplicando los criterios de congruencia de triángulos.
+g8-c054	Triángulo equilátero	Indicar que en un triángulo equilátero los tres ángulos son congruentes y cada uno mide 60°.
+g8-c055	Triángulos rectángulos	Establecer los criterios de congruencia de triángulos rectángulos.
+g8-c056	Triángulos rectángulos (2)	Establecer los criterios de congruencia de triángulos rectángulos.
+g8-c057	Triángulos rectángulos (3)	Establecer los criterios de congruencia de triángulos rectángulos.
+g8-c060	Cuadriláteros	Identificar elementos de un cuadrilátero. Clasificar los cuadriláteros.
+g8-c061	Paralelogramos	Indicar que la diagonal de un paralelogramo determina dos triángulos congruentes. Determinar la medida de lados y ángulos opuestos en un paralelogramo.
+g8-c062	Diagonales	Indicar que las diagonales de un paralelogramo se cortan en el punto medio. Determinar la longitud de las diagonales de un paralelogramo.
+g8-c063	Lados opuestos	Indicar que un cuadrilátero es un paralelogramo si tiene dos pares de lados opuestos congruentes.
+g8-c064	Ángulos opuestos	Indicar que un cuadrilátero es un paralelogramo si tiene dos pares de ángulos opuestos congruentes.
+g8-c065	¿Es paralelogramo?	Verificar las condiciones para que un cuadrilátero sea un paralelogramo.
+g8-c066	Diagonales del rectángulo	Indicar que las diagonales del rectángulo son congruentes.
+g8-c067	Trapecio isósceles	Determinar la medida de ángulos basales en trapecios isósceles.
+g8-c070	Relación entre variables	Determinar la relación entre dos variables.
+g8-c071	Función y = ax + b	Definir una función de primer grado de la forma y = ax + b.
+g8-c072	Razón de cambio	Encontrar la razón de cambio en una función de primer grado.
+g8-c073	Plano cartesiano	Encontrar las coordenadas de un punto en el sistema de coordenadas. Ubicar un punto en el sistema de coordenadas dadas sus coordenadas.
+g8-c074	Puntos de una función	Ubicar los puntos correspondientes a una función de primer grado.
+g8-c075	Graficar funciones	Trazar la gráfica de una función de primer grado.
+g8-c076	Traslación de gráficas	Trazar la gráfica de una función de primer grado de la forma y = ax + b mediante la traslación de la gráfica y = ax.
+g8-c077	Significado de a y b	Conocer el significado de a y b en la función y = ax + b.
+g8-c078	Tabla, expresión y gráfica	Conocer el significado de a y b en la función y = ax + b y establecer la relación entre la tabla, la expresión y la gráfica.
+g8-c079	Pendiente y ordenada	Graficar una función de primer grado en dos variables utilizando la ordenada al origen y la pendiente.
+g8-c080	Función desde su gráfica	Encontrar la función de primer grado dada su gráfica utilizando la pendiente y ordenada al origen. Encontrar la función de primer grado dada la pendiente de su gráfica y un punto de la misma.
+g8-c081	Recta por dos puntos	Encontrar la ecuación de la recta dados dos puntos de esta.
+g8-c082	Ecuación de paralelas	Encontrar la ecuación de una recta paralela a otra.
+g8-c083	Rectas perpendiculares	Determinar si dos rectas son perpendiculares usando el criterio de perpendicularidad.
+g8-c084	Ecuación perpendicular	Encontrar la función de primer grado que su gráfica pasa por un punto y es perpendicular a una recta.
+g8-c085	Gráfica de una ecuación	Trazar la gráfica de una ecuación de primer grado en dos variables.
+g8-c086	Rectas x = a, y = b	Trazar la gráfica de una ecuación de primer grado de la forma x = a, y = b.
+g8-c087	Interceptos	Encontrar los interceptos en los ejes x y y de la recta de una ecuación de primer grado en dos variables.
+g8-c088	Graficar con interceptos	Trazar la gráfica de una ecuación de primer grado en dos variables usando los interceptos.
+g8-c089	Sistemas por gráfica	Encontrar de forma gráfica la solución de un sistema de dos ecuaciones de primer grado en dos variables.
+g8-c090	Punto de intersección	Encontrar las coordenadas del punto de intersección de dos rectas.
+g8-c091	Infinitas o ninguna	Determinar si un sistema de ecuaciones tiene infinitas soluciones o no tiene solución.
+g8-c092	¿Tiene solución?	Determinar si un sistema de ecuaciones tiene solución o no.
+g8-c093	Datos experimentales	Resolver problemas sobre datos experimentales utilizando las funciones de primer grado.
+g8-c094	Problemas de geometría	Resolver problemas de geometría utilizando la función de primer grado.
+g8-c095	Problemas con gráficas	Resolver problemas sobre ecuaciones de primer grado utilizando gráficas.
+g8-c098	Principio de la suma	Encontrar la cantidad de maneras de ocurrencia de 2 casos aplicando el principio de la suma.
+g8-c099	Conteo con tablas	Encontrar la cantidad de maneras de ocurrencia de 2 casos por medio de una tabla.
+g8-c100	Diagrama de árbol	Encontrar la cantidad de maneras de ocurrencia de 2 o más casos por medio de un diagrama de árbol.
+g8-c101	Principio del producto	Encontrar la cantidad de maneras de ocurrencia de 2 casos aplicando el principio del producto.
+g8-c102	Producto con 3 casos	Encontrar la cantidad de maneras de ocurrencia de 3 o más casos aplicando el principio del producto.
+g8-c103	Combinaciones	Encontrar las posibles combinaciones de 2 casos tomando en cuenta que el caso AB es el mismo que BA.
+g8-c106	Razón y probabilidad	Establecer la relación entre la razón y la probabilidad.
+g8-c107	Fórmula de probabilidad	Determinar la fórmula de la probabilidad de un evento.
+g8-c108	Usar la fórmula	Entender la fórmula de la probabilidad de un evento.
+g8-c109	Propiedades	Determinar las propiedades de la probabilidad.
+g8-c110	Tablas y árboles	Construir tablas y diagramas de árbol que representen todos los eventos involucrados en el cálculo de la probabilidad.
+g8-c111	Probabilidad con árbol	Encontrar la probabilidad utilizando un diagrama de árbol.
+g8-c112	Probabilidad contraria	Entender la relación entre la probabilidad de ocurrir un evento y la probabilidad de no ocurrir ese evento.
+g8-c113	Probabilidad contraria (2)	Entender la relación entre la probabilidad de ocurrir un evento y la probabilidad de no ocurrir ese evento.
+g8-c114	Probabilidad con tablas	Encontrar la probabilidad utilizando una tabla donde los casos AB y BA son los mismos.
+g8-c115	Problemas de probabilidad	Resolver problemas aplicando lo aprendido sobre probabilidad.
+g8-c116	Repaso de probabilidad	Resolver problemas aplicando lo aprendido sobre probabilidad.
+g9-c001	Polinomio por monomio	Multiplicar un polinomio por un monomio.
+g9-c002	Polinomio entre monomio	Dividir un polinomio entre un monomio.
+g9-c003	Multiplicar polinomios	Multiplicar polinomios con variables no comunes.
+g9-c004	Polinomios: variable común	Multiplicar polinomios con al menos una variable común.
+g9-c005	Valor numérico	Encontrar el valor numérico de un polinomio.
+g9-c006	(x + a)(x + b)	Desarrollar multiplicaciones de binomios con término común de la forma (x + a)(x + b).
+g9-c007	Binomio al cuadrado	Desarrollar el cuadrado de la suma (a + b)² y el cuadrado de la diferencia (a - b)².
+g9-c008	Suma por diferencia	Desarrollar multiplicaciones de la forma (x + a)(x - a).
+g9-c009	Coeficientes distintos de 1	Desarrollar multiplicaciones de binomios con coeficientes de la variable diferentes de 1.
+g9-c010	Productos notables	Desarrollar multiplicaciones de polinomios aplicando productos notables. Aplicar los productos notables al cálculo numérico.
+g9-c011	Factorización	Definir el proceso de factorización.
+g9-c012	Factor común	Factorizar un polinomio por factor común y/o por agrupación.
+g9-c013	Trinomios por tanteo	Factorizar trinomios por tanteo.
+g9-c014	Trinomio cuadrado perfecto	Factorizar trinomios cuadrados perfectos.
+g9-c015	Diferencia de cuadrados	Factorizar diferencia de cuadrados.
+g9-c016	Tanteo compuesto	Factorizar trinomios con coeficiente principal distinto de uno usando tanteo compuesto.
+g9-c017	Factorización combinada	Factorizar utilizando varios tipos de factorización.
+g9-c018	Aplicar factorización	Resolver ejercicios de aplicación usando la factorización.
+g9-c020	Aproximar raíces	Determinar la raíz cuadrada de un número utilizando la aproximación.
+g9-c021	Raíz cuadrada	Definir la raíz cuadrada de un número. Calcular la raíz cuadrada de un número.
+g9-c022	Comparar raíces	Establecer la relación de orden con raíces cuadradas.
+g9-c023	Números irracionales	Definir el conjunto de números irracionales. Representar números irracionales en la recta numérica.
+g9-c024	Números reales	Definir el conjunto de números reales.
+g9-c025	Multiplicar raíces	Comprobar la propiedad de la multiplicación de raíces cuadradas.
+g9-c026	Multiplicar y dividir raíces	Multiplicar y dividir raíces cuadradas.
+g9-c027	Forma a√b	Expresar una raíz en la forma a√b.
+g9-c028	a√b con factores primos	Expresar un número de la forma a√b utilizando la descomposición en factores primos.
+g9-c029	Operar con a√b	Multiplicar expresiones de la forma a√b. Dividir expresiones de la forma a√b.
+g9-c030	Simplificar raíces	Utilizar la simplificación para multiplicar o dividir raíces cuadradas.
+g9-c031	Práctica con raíces	Multiplicar y dividir raíces cuadradas.
+g9-c032	Racionalizar	Racionalizar expresiones que tengan raíz cuadrada en el denominador.
+g9-c033	Raíces semejantes	Sumar o restar raíces cuadradas semejantes.
+g9-c034	Identificar semejantes	Identificar raíces cuadradas semejantes para sumar o restar.
+g9-c035	Sumar raíces simplificando	Sumar o restar raíces cuadradas utilizando la simplificación.
+g9-c036	Sumar y restar raíces	Sumar y restar raíces cuadradas utilizando la simplificación.
+g9-c037	Sumar racionalizando	Sumar o restar raíces cuadradas utilizando la racionalización.
+g9-c038	Distributiva con raíces	Usar la propiedad distributiva cuando hay un paréntesis en una expresión con raíces cuadradas.
+g9-c039	Distributiva con raíces (2)	Usar la propiedad distributiva cuando hay un paréntesis en una expresión con raíces cuadradas.
+g9-c040	Productos notables con √	Realizar cálculos con raíces cuadradas empleando la fórmula de los productos notables.
+g9-c041	Raíces por sustitución	Realizar cálculos con raíces cuadradas utilizando sustitución.
+g9-c044	Ecuación de segundo grado	Definir una ecuación de segundo grado.
+g9-c045	Sustituir valores	Resolver ecuaciones de segundo grado sustituyendo valores.
+g9-c046	Resolver factorizando	Resolver ecuaciones de segundo grado de la forma ax² + bx + c = 0 mediante la factorización.
+g9-c047	Resolver factorizando (2)	Resolver ecuaciones de segundo grado de la forma ax² + bx + c = 0 mediante la factorización.
+g9-c048	Usar la raíz cuadrada	Resolver ecuaciones de segundo grado usando la raíz cuadrada.
+g9-c049	Completar cuadrados	Resolver ecuaciones de segundo grado usando completación de cuadrados.
+g9-c050	Fórmula cuadrática	Deducir la fórmula cuadrática.
+g9-c051	Usar la fórmula	Resolver ecuaciones de segundo grado usando la fórmula cuadrática.
+g9-c052	Problemas cuadráticos	Resolver problemas aplicando las ecuaciones de segundo grado.
+g9-c053	Problemas cuadráticos (2)	Resolver problemas aplicando las ecuaciones de segundo grado.
+g9-c054	Problemas cuadráticos (3)	Resolver problemas aplicando las ecuaciones de segundo grado.
+g9-c057	Figuras semejantes	Ampliar y reducir figuras en cuadrícula. Definir figuras semejantes.
+g9-c058	Triángulos semejantes	Determinar las condiciones que cumplen dos triángulos semejantes. Designar y leer dos triángulos semejantes. Encontrar la longitud de un lado de un triángulo semejante a otro.
+g9-c059	Lados semejantes	Encontrar la longitud de un lado de un triángulo semejante a otro.
+g9-c060	Criterios de semejanza	Establecer los criterios de semejanza de triángulos.
+g9-c061	Demostrar semejanza	Demostrar proposiciones aplicando los criterios de semejanza de triángulos.
+g9-c062	Demostrar semejanza (2)	Demostrar proposiciones aplicando los criterios de semejanza de triángulos.
+g9-c063	Demostrar semejanza (3)	Demostrar proposiciones aplicando los criterios de semejanza de triángulos.
+g9-c064	Paralelas y proporciones	Demostrar proposiciones aplicando semejanza de triángulos formados con rectas paralelas y proporciones.
+g9-c065	Lados con paralelas	Encontrar la medida de un lado aplicando semejanza de triángulos formados con rectas paralelas y proporciones.
+g9-c066	Triángulo y proporciones	Establecer la relación entre el triángulo y las proporciones.
+g9-c067	Segmento medio	Establecer la relación entre el triángulo y las proporciones. Definir segmento medio de un triángulo.
+g9-c068	Teorema del segmento medio	Aplicar el teorema del segmento medio para triángulos.
+g9-c069	Paralelas y proporción	Establecer la relación entre paralelas y proporción.
+g9-c070	Teorema de Thales	Dividir un segmento en partes iguales aplicando el teorema de Thales.
+g9-c071	Problemas de semejanza	Resolver problemas aplicando la semejanza de triángulos.
+g9-c072	Problemas de semejanza (2)	Resolver problemas aplicando la semejanza de triángulos.
+g9-c075	Cuadrados en los lados	Establecer la relación entre las áreas de los cuadrados contiguos a los catetos de un triángulo rectángulo y el cuadrado de la hipotenusa.
+g9-c076	Teorema de Pitágoras	Definir el teorema de Pitágoras.
+g9-c077	Lado que falta	Encontrar la medida del lado que falta en un triángulo rectángulo aplicando el teorema de Pitágoras.
+g9-c078	Lado que falta (2)	Encontrar la medida del lado que falta en un triángulo rectángulo aplicando el teorema de Pitágoras.
+g9-c079	Recíproco de Pitágoras	Determinar cuándo un triángulo es rectángulo aplicando el recíproco del teorema de Pitágoras.
+g9-c080	Diagonal del rectángulo	Calcular la medida de la diagonal de un rectángulo y un cuadrado aplicando el teorema de Pitágoras.
+g9-c081	Altura del equilátero	Calcular la medida de la altura de un triángulo equilátero aplicando el teorema de Pitágoras.
+g9-c082	Demostrar con la altura	Demostrar que la altura de un triángulo equilátero lo divide en dos triángulos rectángulos congruentes.
+g9-c083	Diagonal de un prisma	Calcular la medida de la diagonal de un prisma aplicando el teorema de Pitágoras.
+g9-c084	Altura de una pirámide	Calcular la medida de la altura de una pirámide de base cuadrada y rectangular.
+g9-c085	Altura de un cono	Calcular la medida de la altura de un cono aplicando el teorema de Pitágoras.
+g9-c088	Polígonos regulares	Definir un polígono regular. Calcular la medida del ángulo interno de un polígono regular.
+g9-c089	Círculo circunscrito	Indicar que el centro de un polígono regular equidista de sus vértices. Definir y trazar un círculo circunscrito a un polígono regular. Calcular la medida de ángulos centrales de polígonos regulares inscritos en una circunferencia.
+g9-c090	Círculo inscrito	Definir y trazar un círculo inscrito en un polígono regular. Deducir la fórmula del área de un polígono regular en relación con su perímetro y su apotema.
+g9-c091	Inscribir polígonos	Inscribir un polígono regular en un círculo haciendo uso del transportador.
+g9-c092	Construir con compás	Construir con regla y compás polígonos regulares de 6, 4 y 3 lados inscritos en un círculo dado.
+g9-c093	Lados de polígonos	Calcular la longitud de los lados de un polígono regular de 6, 4 y 3 lados.
+g9-c094	Lados de polígonos (2)	Calcular la longitud de los lados de un polígono regular de 6, 4 y 3 lados.
+g9-c095	Elementos del círculo	Identificar los elementos de un círculo.
+g9-c096	Centro del círculo	Construir con regla y compás el centro de un círculo.
+g9-c097	Recta tangente	Indicar que la tangente a un círculo lo toca en un único punto. Indicar que el radio que llega al punto de tangencia es perpendicular a la tangente.
+g9-c098	Usar la tangente	Aplicar la propiedad de la tangente de un círculo en la resolución de ejercicios.
+g9-c099	Demostrar con tangentes	Demostrar proposiciones usando el concepto de tangencia.
+g9-c100	Trazar tangentes	Construir una tangente a un círculo dado que pase por un punto externo del círculo. Deducir el área del círculo a partir de un polígono regular circunscrito a un círculo.
+g9-c101	Círculo inscrito: área	Calcular el área de un círculo inscrito en un polígono no regular.
+g9-c104	Desarrollos de sólidos	Construir y manipular sólidos geométricos utilizando desarrollos.
+g9-c105	Área de prismas	Determinar la forma que tienen las superficies laterales de los prismas y de las pirámides. Calcular el área total (laterales y bases) de un prisma.
+g9-c106	Pirámides y cilindros	Encontrar el área total de las superficies laterales de las pirámides regulares y de los cilindros.
+g9-c107	Área del cono	Calcular el área de la superficie lateral del cono.
+g9-c108	Cono y esfera	Calcular el área de la superficie lateral del cono y de la esfera.
+g9-c109	Volumen del cilindro	Calcular el volumen de cilindros.
+g9-c110	Volumen de pirámides	Calcular el volumen de pirámides.
+g9-c111	Volumen del cono	Calcular el volumen de conos.
+g9-c112	Volumen cono y esfera	Calcular el volumen de conos y de esferas.
+g9-c115	Tablas de frecuencia	Elaborar tablas de frecuencias dadas las distribuciones de datos estadísticos.
+g9-c116	Agrupar datos	Elaborar tablas de frecuencias que muestren la distribución de frecuencias a través de la agrupación de datos. Conocer los términos: clase, frecuencia y tabla de distribución de frecuencia.
+g9-c117	Histogramas	Trazar histogramas y polígonos de frecuencia.
+g9-c118	Frecuencia relativa	Elaborar tablas de distribución de frecuencia relativa. Trazar polígonos de frecuencia relativa. Comparar dos distribuciones de frecuencia mediante polígonos de frecuencia relativa.
+g9-c119	Moda	Calcular la moda de un conjunto de datos.
+g9-c120	Media	Calcular la media de un conjunto de datos.
+g9-c121	Mediana	Calcular la mediana de un conjunto de datos.
+g9-c122	Media y mediana	Comparar la media y la mediana de un conjunto de datos.
+g9-c123	Moda, media y mediana	Encontrar la moda, la media y la mediana de un conjunto de datos.

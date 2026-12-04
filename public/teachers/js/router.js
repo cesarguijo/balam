@@ -5,13 +5,32 @@
 
 import { showAttendance } from '../screens/attendance/attendance.js';
 import { showFinals } from '../screens/finals/finals.js';
-import { showProgress } from '../screens/progress/progress.js';
+import {
+  refreshProgress,
+  showProgress,
+} from '../screens/progress/progress.js';
+import { t } from '../../js/i18n/es.js';
 import { showLogin } from '../screens/login/login.js';
 import { showGroups } from '../screens/groups/groups.js';
 import { showTeacher } from '../screens/teachers/teachers.js';
 import { showGroupMessage } from '../screens/group-messages/group-messages.js';
+import { showReview } from '../screens/review/review.js';
 
 /** @typedef {import('../../js/router.js').Screen} Screen */
+
+/**
+ * Menu options of the progress section.
+ * @type {import('../../components/menu/menu.js').BalamMenuItem[]}
+ */
+const progressMenu = [
+  {
+    icon: 'refresh',
+    text: t('teachers.progress.refresh'),
+    action: () => {
+      refreshProgress().catch((error) => console.warn('Refresh failed', error));
+    },
+  },
+];
 
 /**
  * The teachers' route table: maps each route to the function that shows its
@@ -20,7 +39,19 @@ import { showGroupMessage } from '../screens/group-messages/group-messages.js';
  */
 export const routes = {
   '#/login': showLogin,
-  '#/progress': (app) => showTeacher(app, { primary: showProgress }),
+  '#/progress': (app, params) =>
+    showTeacher(app, {
+      primary: (box) => showProgress(box, params),
+      section: '#/progress',
+      menu: progressMenu,
+    }),
+  '#/progress/student': (app, params) =>
+    showTeacher(app, {
+      primary: (box) => showProgress(box, params),
+      secondary: (box) => showReview(box, params),
+      section: '#/progress',
+      menu: progressMenu,
+    }),
   '#/groups': (app) => showTeacher(app, { primary: showGroups }),
   '#/finals': (app) => showTeacher(app, { primary: showFinals }),
   '#/attendance': (app) => showTeacher(app, { primary: showAttendance }),

@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { validateCredentials } from '../public/components/login-form/validation.js';
 
 /**
@@ -118,17 +118,23 @@ await getFirestore()
     // whether a notice's groupId is `in` this list.
     groupIds: [groupId],
   });
-// The child's progress starts empty (ADR 0024). It must exist before the
+// The child's progress starts empty (ADR 0028). It must exist before the
 // family opens the path: the rules cannot check a missing document.
 await getFirestore()
   .doc(`progress/${childId}`)
   .set({
     groupId,
     familyUids: [uid],
+    // A copy of the child's name, so the teacher reads the group in one
+    // query without reading the families (ADR 0029)
+    name: childName,
     markedUpTo: 0,
-    notReviewed: [],
-    needsFixing: [],
+    reviewedUpTo: null,
     wrongExercises: [],
+    // Set by the server, so the teacher's phone downloads it (ADR 0030)
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+    deletedAt: null,
   });
 console.log(
   `Family saved: ${username} / ${childName}, grade ${grade}, ${groupId}.`,

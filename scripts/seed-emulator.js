@@ -16,11 +16,15 @@
  * - familia1: one child (Ana, 7-1).
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
+ * - 20 more students in each group, with progress only, to see the
+ *   teacher's list full.
  */
 
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { CLASSES } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
+import { classPoints } from '../public/progress/js/review-state.js';
 
 // Ports from firebase.json. Set before initializeApp so the Admin SDK
 // talks to the emulator instead of the real project.
@@ -96,43 +100,113 @@ await db.doc('families/family-2').set({
   groupIds: ['7-1', '7-2'],
 });
 
-// Progress of each child (ADR 0024 and 0026), one case each:
-// - Ana: 4 classes marked, one waiting for the teacher and two to fix
-//   (class 2 has two wrong items). The oldest to fix is the current task;
-//   the next one shows the "needs fixing" row on the path.
-// - Luis: class 1 to fix, both exercises wrong (the help box lists two skills).
+// Progress of each child (ADR 0028), one case each. Lesson 1 of 7th grade:
+// class 1 has exercise 1 (items a–d); class 2 starts with exercise 2.
+// - Ana: the family marked up to class 2; the teacher reviewed class 1 with
+//   items b) and d) wrong, so class 1 is to fix and class 2 is not reviewed.
+// - Luis: the teacher reviewed item a) of class 2 in class; the family has
+//   not marked anything, so class 2 is in progress.
 // - Sofía: just starting.
 const progress = [
   {
     childId: 'child-1',
+    name: 'Ana',
     groupId: '7-1',
     familyUid: 'family-1',
-    markedUpTo: 4,
-    notReviewed: ['g7-c004'],
-    needsFixing: ['g7-c002', 'g7-c003'],
-    wrongExercises: ['g7-c002-e2-b', 'g7-c002-e3-a'],
-  },
-  {
-    childId: 'child-2',
-    groupId: '7-1',
-    familyUid: 'family-2',
-    markedUpTo: 1,
-    notReviewed: [],
-    needsFixing: ['g7-c001'],
+    markedUpTo: 2,
+    reviewedUpTo: 'g7-c001-e1-d',
     wrongExercises: ['g7-c001-e1-b', 'g7-c001-e1-d'],
   },
   {
+    childId: 'child-2',
+    name: 'Luis',
+    groupId: '7-1',
+    familyUid: 'family-2',
+    markedUpTo: 0,
+    reviewedUpTo: 'g7-c002-e2-a',
+    wrongExercises: [],
+  },
+  {
     childId: 'child-3',
+    name: 'Sofía',
     groupId: '7-2',
     familyUid: 'family-2',
     markedUpTo: 0,
-    notReviewed: [],
-    needsFixing: [],
+    reviewedUpTo: null,
     wrongExercises: [],
   },
 ];
+// 20 more students per group, to see a full list (ADR 0028). They belong to
+// a family with no account: only the teacher reads them. Each one stops at a
+// different item, so the list has students behind, up to date and ahead,
+// with and without items to fix. With the calendar's dates the group is on
+// class 4, which ends at item 21.
+const POINTS = CLASSES.flatMap(classPoints);
+const REACHED = [0, 2, 4, 7, 10, 13, 16, 18, 21, 21, 21, 25, 30, 4, 10, 16, 21, 8, 0, 39];
+const WRONG = [0, 1, 0, 2, 0, 0, 3, 1, 0, 0, 2, 0, 1, 1, 0, 4, 0, 1, 0, 0];
+const NAMES = {
+  '7-1': [
+    'Dani López', 'Beto Martínez', 'Carla Reyes', 'Álvaro Cruz',
+    'Mateo Flores', 'Valeria Castro', 'José Hernández', 'María Fernanda Díaz',
+    'Kevin Zelaya', 'Andrea Mejía', 'Carlos Rivera', 'Daniela Pineda',
+    'Fernando Ortiz', 'Gabriela Mendoza', 'Héctor Banegas', 'Isabel Aguilar',
+    'Jorge Funes', 'Karla Ramos', 'Luis Fernando Paz', 'Nicole Velásquez',
+  ],
+  '7-2': [
+    'Óscar Matute', 'Paola Euceda', 'Ricardo Turcios', 'Sara Midence',
+    'Tomás Lagos', 'Úrsula Bonilla', 'Víctor Maradiaga', 'Wendy Cáceres',
+    'Ximena Sierra', 'Yair Ordóñez', 'Zoe Medina', 'Adrián Cálix',
+    'Brenda Fúnez', 'César Andino', 'Diana Lobo', 'Eduardo Varela',
+    'Fátima Rosales', 'Gerson Amador', 'Helen Padilla', 'Iván Discua',
+  ],
+};
+
+/**
+ * How many classes are fully inside the first `reached` points.
+ * @param {number} reached
+ * @returns {number}
+ */
+function classesCovered(reached) {
+  let covered = 0;
+  let total = 0;
+  for (const lessonClass of CLASSES) {
+    total += classPoints(lessonClass).length;
+    if (total > reached) break;
+    covered += 1;
+  }
+  return covered;
+}
+
+for (const [groupId, names] of Object.entries(NAMES)) {
+  // The second group starts the patterns further along, so it looks different
+  const shift = groupId === '7-1' ? 0 : 5;
+  names.forEach((name, index) => {
+    const at = (index + shift) % REACHED.length;
+    const reached = REACHED[at];
+    const wrong = Math.min(WRONG[at], reached);
+    progress.push({
+      childId: `demo-${groupId}-${index + 1}`,
+      name,
+      groupId,
+      familyUid: 'family-demo',
+      // Some families marked one class more than the teacher reviewed
+      markedUpTo: classesCovered(reached) + (index % 4 === 0 ? 1 : 0),
+      reviewedUpTo: reached === 0 ? null : POINTS[reached - 1],
+      // The last items reviewed are the wrong ones
+      wrongExercises: POINTS.slice(reached - wrong, reached),
+    });
+  });
+}
+
 for (const { childId, familyUid, ...data } of progress) {
-  await db.doc(`progress/${childId}`).set({ ...data, familyUids: [familyUid] });
+  await db.doc(`progress/${childId}`).set({
+    ...data,
+    familyUids: [familyUid],
+    // Set by the server, so the teacher's phone downloads it (ADR 0030)
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+    deletedAt: null,
+  });
 }
 
 // Notices: one per group, one for everyone, and one deleted (ADR 0014).
@@ -177,4 +251,6 @@ for (const { id, days, ...data } of notices) {
   });
 }
 
-console.log('Emulator ready. Users: profe, familia1, familia2 / secret123');
+console.log(
+  `Emulator ready. Users: profe, familia1, familia2 / secret123. ${progress.length} students.`,
+);
