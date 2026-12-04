@@ -63,12 +63,43 @@
   gap: var(--spacing-elements);
 }
 
-/* Width close to a phone's, to see the button as it will look in the app */
+/*
+ * Starts close to a phone's width. Drag the bottom-right corner to make it
+ * narrower or wider and see how the components respond.
+ */
 .playground__sample {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-row);
-  max-width: 40ch;
+  width: 40ch;
+  max-width: 100%;
+  resize: horizontal;
+  overflow: auto;
+  outline: thin dashed var(--border-subtle);
+}
+
+/* Coded sample and Figma export side by side; each keeps its own width */
+.playground__compare {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-row);
+}
+
+.playground__compare > .playground__sample {
+  flex: none;
+}
+
+/* The Figma export keeps its own size, so only the coded sample resizes */
+.playground__sample--figma {
+  width: auto;
+  resize: none;
+  outline: none;
+}
+
+/* Figma export next to the coded sample to compare them */
+.playground__figma {
+  max-width: 100%;
+  height: auto;
 }
 
 /* Small samples side by side, like the avatars of one family */

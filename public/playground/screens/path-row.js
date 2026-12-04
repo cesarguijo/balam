@@ -60,9 +60,21 @@ export function showPathRow(app) {
   app.innerHTML = /* HTML */ `
     <section class="playground__section">
       <h2 class="text-title">Path row</h2>
-      <div class="playground__sample">
-        <h3>One row per class state</h3>
-        ${rows}
+      <div class="playground__compare">
+        <div class="playground__sample">
+          <h3>One row per class state</h3>
+          ${rows}
+        </div>
+        <div class="playground__sample playground__sample--figma">
+          <h3>Figma design</h3>
+          <img
+            class="playground__figma"
+            src="figma/path-row.png"
+            width="264"
+            height="793"
+            alt="Path rows as designed in Figma"
+          />
+        </div>
       </div>
       ${drawCode(code)}
     </section>
