@@ -15,6 +15,6 @@ we start a new piece.
 
 | #   | Piece      | Done when                                       |
 | --- | ---------- | ----------------------------------------------- |
-| 1   | **Header** | The Figma header and the code header match.     |
+| 1   | ✅ **Header** | The Figma header and the code header match.     |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
