@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { studentGrade } from '../../public/teachers/js/student-grade.js';
+import { studentGrade } from '../../public/progress/js/student-grade.js';
 
 /** @param {number} count @returns {string[]} */
 const classes = (count) =>

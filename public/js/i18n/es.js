@@ -307,6 +307,8 @@ export const messages = {
   'progress.class': 'Clase',
   'progress.of': 'de',
   'progress.course': 'Avance del curso',
+  'progress.grade': 'Nota del parcial',
+  'progress.grade-hint': 'Sube con cada clase que domina en los quizzes.',
   'progress.loading': 'Cargando el avance',
   'progress.cached': 'Sin internet. Puede haber cambios nuevos.',
   'progress.offline': 'Sin internet. Conéctate para ver el avance.',

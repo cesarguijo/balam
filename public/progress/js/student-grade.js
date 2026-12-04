@@ -1,5 +1,5 @@
-import { partialGrade } from '../../progress/js/partial-grade.js';
-import { yearPath } from '../../progress/js/year-path.js';
+import { partialGrade } from './partial-grade.js';
+import { yearPath } from './year-path.js';
 
 /**
  * Report-card grade of one student for one partial (ADR 0032). A student

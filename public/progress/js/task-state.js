@@ -25,6 +25,8 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
  * @property {number} markedUpTo - The family marked classes 1 to this one, e.g. 4. Only helps the family find the next task.
  * @property {string | null} reviewedUpTo - The teacher reviewed every point up to this one, e.g. "g7-c005-e3-b"; `null` if none.
  * @property {string[]} wrongExercises - Wrong points, written only by the teacher (ADR 0027), e.g. ["g7-c002-e1-b"].
+ * @property {string[]} [masteredClasses] - Classes remembered in a weekly quiz (ADR 0032), e.g. ["g7-c001"]. Missing in a copy saved before the grade existed.
+ * @property {number} [yearStartMastered] - Classes mastered at enrollment (ADR 0032). Missing in a copy saved before the grade existed.
  */
 
 /**

@@ -14,7 +14,7 @@ import { currentPartial } from '../../../progress/js/current-partial.js';
 import { teacherSession } from '../../js/teacher-session.js';
 import { getGroup } from '../../js/teacher-progress.js';
 import { classesForGroup } from '../../js/grade-classes.js';
-import { studentGrade } from '../../js/student-grade.js';
+import { studentGrade } from '../../../progress/js/student-grade.js';
 import { drawTabs, listenCarousel } from '../progress/progress.js';
 import { idToText } from '../groups/groups.js';
 

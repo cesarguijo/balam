@@ -26,10 +26,11 @@ function assertTexts(value, message) {
 /**
  * Turns data of unknown origin into a TaskProgress, or fails if it does not
  * have its shape. A missing `reviewedUpTo` means nothing reviewed, and a
- * missing `wrongExercises` means nothing wrong: a new student's document
- * may not have them.
+ * missing `wrongExercises` means nothing wrong, and missing
+ * `masteredClasses` or `yearStartMastered` mean nothing mastered yet (no
+ * weekly quiz): a new student's document may not have them.
  * @param {unknown} data - E.g. `snapshot.data()` from Firestore or what the phone stored.
- * @returns {TaskProgress} Only `markedUpTo`, `reviewedUpTo` and `wrongExercises`; the fields for the rules (`groupId`, `familyUids`) are left out.
+ * @returns {TaskProgress} Only the student's marks and the fields of the grade (ADR 0032); the fields for the rules (`groupId`, `familyUids`) are left out.
  * @throws {TypeError} If the data does not have the shape of a TaskProgress.
  */
 export function toProgress(data) {
@@ -44,10 +45,22 @@ export function toProgress(data) {
   }
   const wrongExercises = data.wrongExercises ?? [];
   assertTexts(wrongExercises, 'The progress has a bad wrongExercises list');
+  const masteredClasses = data.masteredClasses ?? [];
+  assertTexts(masteredClasses, 'The progress has a bad masteredClasses list');
+  const yearStartMastered = data.yearStartMastered ?? 0;
+  assertInteger(
+    yearStartMastered,
+    'The progress has no whole-number yearStartMastered',
+  );
+  if (yearStartMastered < 0) {
+    throw new TypeError('The progress has a negative yearStartMastered');
+  }
 
   return {
     markedUpTo: data.markedUpTo,
     reviewedUpTo,
     wrongExercises: [...wrongExercises],
+    masteredClasses: [...masteredClasses],
+    yearStartMastered,
   };
 }

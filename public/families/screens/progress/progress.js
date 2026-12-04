@@ -1,6 +1,6 @@
 /**
  * @file Progress tab: a short summary of the child's progress. The lesson the
- * child is learning, what the teacher asked to fix with what the child needs
+ * child is learning, the grade of the current partial (ADR 0032), what the teacher asked to fix with what the child needs
  * help with (ADR 0026, ADR 0028), the one task to do now (ADR 0019), the
  * newest class and a button to the full path.
  */
@@ -20,6 +20,10 @@ import {
   findToFix,
 } from '../../../progress/js/task-state.js';
 import { rowState } from '../../../progress/js/row-state.js';
+import { studentGrade } from '../../../progress/js/student-grade.js';
+import { currentPartial } from '../../../progress/js/current-partial.js';
+import { today } from '../../../js/today.js';
+import { SCHOOL_YEAR } from '../../../js/school-calendar.js';
 import { buildTasks, TOTAL_CLASSES } from '../../js/child-task.js';
 
 /**
@@ -146,6 +150,30 @@ function drawNow(tasks, progress, child) {
 }
 
 /**
+ * Draws the grade of the current partial, under the course bar (ADR 0032,
+ * point 6). Only the current one: the app does not store grades, and the
+ * grade of a closed partial would be recalculated with today's classes, so
+ * it would not match the report card. Without weekly quizzes yet it is 0;
+ * the hint says how it goes up.
+ * @param {TaskProgress} progress - The child's progress.
+ * @returns {string} HTML of the grade.
+ */
+function drawGrade(progress) {
+  const partial = currentPartial(today(), SCHOOL_YEAR.offWeeks);
+  const grade = studentGrade(progress, {
+    yearEndPosition: TOTAL_CLASSES,
+    partial,
+  });
+
+  return /* HTML */ `
+    <p class="progress__detail">
+      ${t('progress.grade')} ${partial}: <strong>${grade}</strong>
+    </p>
+    <p class="progress__detail">${t('progress.grade-hint')}</p>
+  `;
+}
+
+/**
  * Draws the summary: the lesson the child is learning, the course bar, what
  * to do now and the button to the path.
  * @param {TaskProgress} progress - The child's progress.
@@ -177,6 +205,7 @@ function drawSummary(progress, offline, child) {
         <p class="progress__detail">
           ${t('progress.class')} ${number} ${t('progress.of')} ${TOTAL_CLASSES}
         </p>
+        ${drawGrade(progress)}
       </header>
       ${drawToFix(tasks, progress, child)} ${drawNow(tasks, progress, child)}
       <balam-button

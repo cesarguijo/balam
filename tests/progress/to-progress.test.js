@@ -10,12 +10,16 @@ describe('toProgress', () => {
       markedUpTo: 4,
       reviewedUpTo: 'g7-c003-e1-b',
       wrongExercises: ['g7-c002-e1-a'],
+      masteredClasses: ['g7-c001'],
+      yearStartMastered: 0,
     };
 
     assert.deepEqual(toProgress(data), {
       markedUpTo: 4,
       reviewedUpTo: 'g7-c003-e1-b',
       wrongExercises: ['g7-c002-e1-a'],
+      masteredClasses: ['g7-c001'],
+      yearStartMastered: 0,
     });
   });
 
@@ -25,11 +29,13 @@ describe('toProgress', () => {
     }
   });
 
-  test('a new student with only markedUpTo has nothing reviewed or wrong', () => {
+  test('a new student with only markedUpTo has nothing reviewed, wrong or mastered', () => {
     assert.deepEqual(toProgress({ markedUpTo: 0 }), {
       markedUpTo: 0,
       reviewedUpTo: null,
       wrongExercises: [],
+      masteredClasses: [],
+      yearStartMastered: 0,
     });
   });
 
@@ -43,6 +49,8 @@ describe('toProgress', () => {
       'markedUpTo',
       'reviewedUpTo',
       'wrongExercises',
+      'masteredClasses',
+      'yearStartMastered',
     ]);
   });
 
@@ -64,6 +72,24 @@ describe('toProgress', () => {
   test('fails if markedUpTo is not a whole number from 0 up', () => {
     for (const markedUpTo of [undefined, '4', 2.5, -1]) {
       assert.throws(() => toProgress({ markedUpTo }), TypeError);
+    }
+  });
+
+  test('fails if masteredClasses has something that is not a text', () => {
+    for (const masteredClasses of ['g7-c001', [1]]) {
+      assert.throws(
+        () => toProgress({ markedUpTo: 1, masteredClasses }),
+        TypeError,
+      );
+    }
+  });
+
+  test('fails if yearStartMastered is not a whole number from 0 up', () => {
+    for (const yearStartMastered of ['4', 2.5, -1]) {
+      assert.throws(
+        () => toProgress({ markedUpTo: 1, yearStartMastered }),
+        TypeError,
+      );
     }
   });
 });

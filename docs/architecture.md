@@ -182,7 +182,7 @@ before ADR 0031 has students without `absences`: they count as present.
 flowchart TD
   Screen[teachers/screens/finals/] -- "getGroup(groupId)" --> Logic[teachers/js/teacher-progress.js]
   Screen -. "currentPartial(today, offWeeks)" .-> Partial[progress/js/current-partial.js]
-  Screen -. "studentGrade(student, options)" .-> Grade[teachers/js/student-grade.js]
+  Screen -. "studentGrade(student, options)" .-> Grade[progress/js/student-grade.js]
   Grade -. "yearPath(), partialGrade()" .-> Pure[progress/js/year-path.js<br/>progress/js/partial-grade.js]
 ```
 
