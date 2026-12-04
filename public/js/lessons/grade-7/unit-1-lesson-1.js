@@ -89,6 +89,23 @@ export const CLASSES = [
           '+8848 m',
           'Bajo el nivel del mar, 3122 m de profundidad',
         ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: 'El Everest está 8848 m sobre el nivel del mar.',
+            steps: [
+              'Sobre el nivel del mar es positivo (+).',
+              'Entonces es <b>+8848 m</b>.',
+            ],
+          },
+          {
+            given: 'La fosa está en -3122 m.',
+            steps: [
+              'El signo (-) indica que está <b>bajo</b> el nivel del mar.',
+              'El 3122 indica la profundidad: <b>3122 m</b>.',
+            ],
+          },
+        ],
         skill: 'Usar signos para la altura y la profundidad',
         // Source: Ejemplo 1.4
         workedExample: {
@@ -145,6 +162,23 @@ export const CLASSES = [
           '+50 km',
           '-50 km',
         ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: 'El auto va 50 km al Este.',
+            steps: [
+              'Hacia el Este es positivo (+).',
+              'Entonces P está en <b>+50 km</b>.',
+            ],
+          },
+          {
+            given: 'El auto va 50 km al Oeste.',
+            steps: [
+              'Hacia el Oeste es negativo (-).',
+              'Entonces P está en <b>-50 km</b>.',
+            ],
+          },
+        ],
         skill: 'Usar signos para la posición al Este y al Oeste',
         // Source: Ejemplo 1.5
         workedExample: {
@@ -196,6 +230,23 @@ export const CLASSES = [
         answers: [
           '+5 km',
           'Al Sur, a 8 km',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: 'A está 5 km al Norte de O.',
+            steps: [
+              'Hacia el Norte es positivo (+).',
+              'Entonces A está en <b>+5 km</b>.',
+            ],
+          },
+          {
+            given: 'B está en -8 km.',
+            steps: [
+              'El signo (-) indica el <b>Sur</b>.',
+              'El 8 indica la distancia: <b>8 km</b>.',
+            ],
+          },
         ],
         skill: 'Usar signos para la posición al Norte y al Sur',
         // Source: Ejemplo 1.5, changed to North and South

@@ -27,6 +27,8 @@ import { countBusinessDays, isAfterDay } from './utils.js';
  * @property {string[]} [answers] - Answer key for the teacher, one per item,
  *   from the Guía del Docente (ADR 0028), e.g. `['+5 °C', '-15 °C']`.
  * @property {string} [answer] - Answer key of an exercise with no items.
+ * @property {{ given: string, steps: string[] }[]} [solutions] - Step by step
+ *   for the teacher's review, one per item; `steps` may have `<b>` tags.
  * @property {{ text: string, illustration?: string }} [workedExample] -
  *   Solved example for the parent; `text` may have `<b>` tags.
  * @property {string} [keyIdea] - The idea to remember, in one or two lines.

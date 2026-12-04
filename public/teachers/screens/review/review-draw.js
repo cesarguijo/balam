@@ -4,7 +4,6 @@
  * the playground can draw it with sample data.
  */
 
-import { workedExample } from '../../../components/worked-example/worked-example.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { exerciseNumber } from '../../js/grade-classes.js';
@@ -41,8 +40,10 @@ function counted(count, key) {
  * @returns {string}
  */
 export function progressLine(summary) {
-  if (summary.behind > 0) return counted(summary.behind, 'teachers.progress.behind');
-  if (summary.ahead > 0) return counted(summary.ahead, 'teachers.progress.ahead');
+  if (summary.behind > 0)
+    return counted(summary.behind, 'teachers.progress.behind');
+  if (summary.ahead > 0)
+    return counted(summary.ahead, 'teachers.progress.ahead');
   return t('teachers.progress.up-to-date');
 }
 
@@ -54,7 +55,9 @@ export function progressLine(summary) {
  */
 function pointContent(lessonClass, pointId) {
   const { exercise: number, item } = parsePoint(pointId);
-  const exercise = lessonClass.exercises?.find((value) => value.number === number);
+  const exercise = lessonClass.exercises?.find(
+    (value) => value.number === number,
+  );
   if (!exercise) {
     return { label: t('teachers.review.whole-class'), key: '' };
   }
@@ -81,7 +84,10 @@ function drawMark(state) {
     return `<span class="review-item__mark review-item__mark_empty" role="img" aria-label="${label}"></span>`;
   }
   const name = state === 'right' ? 'circle-check' : 'x';
-  return /* HTML */ `<span class="review-item__mark" role="img" aria-label="${label}"
+  return /* HTML */ `<span
+    class="review-item__mark"
+    role="img"
+    aria-label="${label}"
     >${icon(name)}</span
   >`;
 }
@@ -97,7 +103,11 @@ function drawNextItem(lessonClass, pointId, state) {
   const { label, key } = pointContent(lessonClass, pointId);
   return /* HTML */ `
     <li>
-      <button class="review-item review-item_${state} ripple" type="button" data-point="${pointId}">
+      <button
+        class="review-item review-item_${state} ripple"
+        type="button"
+        data-point="${pointId}"
+      >
         <span class="review-item__content">
           <span class="review-item__label">${label}</span>
           ${key ? `<span class="review-item__key">${key}</span>` : ''}
@@ -139,6 +149,47 @@ function drawFixItem(lessonClass, pointId, isFixed) {
 }
 
 /**
+ * Draws "Ver paso a paso": each item's solution, with its numbered steps
+ * under it. Nothing when the exercise has no solutions yet.
+ * @param {import('../../../js/lessons.js').Exercise} exercise
+ * @returns {string}
+ */
+function drawSolutions(exercise) {
+  if (!exercise.solutions) return '';
+  const items = exercise.solutions
+    .map(
+      ({ given, steps }, index) => /* HTML */ `
+        <li class="review-solution">
+          <p class="review-solution__given">
+            <b>${LETTERS[index]})</b> ${given}
+          </p>
+          <ol class="review-solution__steps">
+            ${steps.map((step) => `<li>${step}</li>`).join('')}
+          </ol>
+        </li>
+      `,
+    )
+    .join('');
+  // Both labels are drawn; CSS shows "Ocultar" only while it is open
+  return /* HTML */ `
+    <details class="review-exercise__steps">
+      <summary>
+        <span class="review-exercise__show"
+          >${t('teachers.review.show-steps')}</span
+        >
+        <span class="review-exercise__hide"
+          >${t('teachers.review.hide-steps')}</span
+        >
+        ${icon('chevron-down')}
+      </summary>
+      <ul class="review-exercise__solutions">
+        ${items}
+      </ul>
+    </details>
+  `;
+}
+
+/**
  * Draws the card of one exercise (or of a class with no exercises yet) with
  * its rows.
  * @param {string} groupId
@@ -148,7 +199,9 @@ function drawFixItem(lessonClass, pointId, isFixed) {
  * @returns {string}
  */
 function drawExercise(groupId, lessonClass, number, rows) {
-  const exercise = lessonClass.exercises?.find((value) => value.number === number);
+  const exercise = lessonClass.exercises?.find(
+    (value) => value.number === number,
+  );
   if (!exercise) {
     return /* HTML */ `
       <section class="review-exercise">
@@ -158,20 +211,16 @@ function drawExercise(groupId, lessonClass, number, rows) {
             ${t('teachers.review.page')} ${lessonClass.bookPage}
           </p>
           <h3 class="review-exercise__prompt">${lessonClass.shortName}</h3>
-          <p class="review-exercise__note">${t('teachers.review.check-book')}</p>
+          <p class="review-exercise__note">
+            ${t('teachers.review.check-book')}
+          </p>
         </header>
-        <ul class="review-exercise__items">${rows}</ul>
+        <ul class="review-exercise__items">
+          ${rows}
+        </ul>
       </section>
     `;
   }
-  const example = exercise.workedExample
-    ? /* HTML */ `
-        <details class="review-exercise__example">
-          <summary>${t('teachers.review.example')} ${icon('chevron-down')}</summary>
-          ${workedExample(exercise.workedExample.text, exercise.workedExample.illustration)}
-        </details>
-      `
-    : '';
   return /* HTML */ `
     <section class="review-exercise">
       <header class="review-exercise__header">
@@ -182,8 +231,10 @@ function drawExercise(groupId, lessonClass, number, rows) {
         </p>
         <h3 class="review-exercise__prompt">${exercise.prompt}</h3>
       </header>
-      <ul class="review-exercise__items">${rows}</ul>
-      ${example}
+      <ul class="review-exercise__items">
+        ${rows}
+      </ul>
+      ${drawSolutions(exercise)}
     </section>
   `;
 }
@@ -244,9 +295,11 @@ export function drawBody({ groupId, classes, points, saved, draft }) {
     .join('');
 
   return /* HTML */ `
-    ${toFix
-      ? `<p class="review__tag">${icon('alert-triangle')} ${t('teachers.review.to-fix')}</p>${toFix}`
-      : ''}
+    ${
+      toFix
+        ? `<p class="review__tag">${icon('alert-triangle')} ${t('teachers.review.to-fix')}</p>${toFix}`
+        : ''
+    }
     ${next || `<p class="review__message">${t('teachers.review.all-done')}</p>`}
   `;
 }
