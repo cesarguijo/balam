@@ -38,6 +38,8 @@ import {
   startAfter,
   updateDoc,
   connectFirestoreEmulator,
+  arrayRemove,
+  arrayUnion,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -106,6 +108,8 @@ export function getConnection() {
 // Re-exported with Firebase's own names, so the adapter reads like the
 // Firebase docs and only this file knows the CDN URLs.
 export {
+  arrayRemove,
+  arrayUnion,
   doc,
   getDoc,
   signInWithEmailAndPassword,

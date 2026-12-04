@@ -31,6 +31,8 @@ import { initials, summarize } from '../../js/student-summary.js';
 import { classesForGroup } from '../../js/grade-classes.js';
 import { panelIndex } from '../../js/group-carousel.js';
 import { idToText } from '../groups/groups.js';
+import { absentIds } from '../../js/attendance.js';
+import { dayKey } from '../../js/seen-today.js';
 
 /**
  * @typedef {import('../../js/student-summary.js').StudentSummary} StudentSummary
@@ -274,7 +276,7 @@ async function fillPanel(panel, groupId) {
     students.map((student) =>
       summarize(student, { classes, expected, seenIds }),
     ),
-    [], // Absences come with the attendance section
+    absentIds(students, dayKey(today())),
   );
   const count = sorted.length;
   const countText = `${count} ${t(count === 1 ? 'teachers.progress.student' : 'teachers.progress.students')}`;

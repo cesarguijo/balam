@@ -37,6 +37,8 @@ import {
   startAfter,
   updateDoc,
   where,
+  arrayRemove,
+  arrayUnion,
 } from './connection.js';
 
 // Circular import on purpose, like notices-adapter.js: ProgressError is only
@@ -165,6 +167,49 @@ export async function saveReviewData(childId, review) {
     await updateDoc(doc(db, 'progress', childId), {
       reviewedUpTo: review.reviewedUpTo,
       wrongExercises: review.wrongExercises,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    throw new ProgressError(translateProgressError(error.code), {
+      cause: error,
+    });
+  }
+}
+
+/**
+ * Marks a student absent on a day (ADR 0031): adds the date to `absences`
+ * without reading the document first.
+ * @param {string} childId - The child's id, e.g. `'ana-123'`.
+ * @param {string} day - The day, as `YYYY-MM-DD`.
+ * @returns {Promise<void>} Fulfills when the server saved it.
+ * @throws {ProgressError} If the rules refuse it or something else fails.
+ */
+export async function saveAbsent(childId, day) {
+  const { db } = getConnection();
+  try {
+    await updateDoc(doc(db, 'progress', childId), {
+      absences: arrayUnion(day),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    throw new ProgressError(translateProgressError(error.code), {
+      cause: error,
+    });
+  }
+}
+
+/**
+ * Undoes an absence marked by mistake: removes the date from `absences`.
+ * @param {string} childId - The child's id, e.g. `'ana-123'`.
+ * @param {string} day - The day, as `YYYY-MM-DD`.
+ * @returns {Promise<void>} Fulfills when the server saved it.
+ * @throws {ProgressError} If the rules refuse it or something else fails.
+ */
+export async function savePresent(childId, day) {
+  const { db } = getConnection();
+  try {
+    await updateDoc(doc(db, 'progress', childId), {
+      absences: arrayRemove(day),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

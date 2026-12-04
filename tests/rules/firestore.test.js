@@ -15,6 +15,7 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  arrayUnion,
   collection,
   deleteDoc,
   doc,
@@ -216,14 +217,20 @@ describe('progress', () => {
   test('A family marks a class as done', async () => {
     await seedProgress();
     await assertSucceeds(
-      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { updatedAt: serverTimestamp(), markedUpTo: 1 }),
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        markedUpTo: 1,
+      }),
     );
   });
 
   test('A family may jump classes the teacher already reviewed', async () => {
     await seedProgress();
     await assertSucceeds(
-      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { updatedAt: serverTimestamp(), markedUpTo: 4 }),
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        markedUpTo: 4,
+      }),
     );
   });
 
@@ -241,14 +248,18 @@ describe('progress', () => {
       },
     });
     await assertFails(
-      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { updatedAt: serverTimestamp(), markedUpTo: 2 }),
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        markedUpTo: 2,
+      }),
     );
   });
 
   test('A family cannot move its child to another group', async () => {
     await seedProgress();
     await assertFails(
-      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         groupId: '9-2',
         markedUpTo: 1,
       }),
@@ -258,13 +269,15 @@ describe('progress', () => {
   test("A family cannot change the teacher's review (ADR 0028)", async () => {
     await seedProgress();
     await assertFails(
-      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         markedUpTo: 1,
         reviewedUpTo: 'g7-c001',
       }),
     );
     await assertFails(
-      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         wrongExercises: [],
       }),
     );
@@ -273,14 +286,18 @@ describe('progress', () => {
   test("A family cannot mark another family's child", async () => {
     await seedProgress();
     await assertFails(
-      updateDoc(doc(signedIn('ana'), 'progress/luis-child'), { updatedAt: serverTimestamp(), markedUpTo: 1 }),
+      updateDoc(doc(signedIn('ana'), 'progress/luis-child'), {
+        updatedAt: serverTimestamp(),
+        markedUpTo: 1,
+      }),
     );
   });
 
   test('A teacher saves a review of their group', async () => {
     await seedProgress();
     await assertSucceeds(
-      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         reviewedUpTo: 'g7-c002-e2-b',
         wrongExercises: ['g7-c001-e1-a'],
       }),
@@ -290,7 +307,8 @@ describe('progress', () => {
   test('A teacher can take the marker back to nothing', async () => {
     await seedProgress();
     await assertSucceeds(
-      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         reviewedUpTo: null,
         wrongExercises: [],
       }),
@@ -300,7 +318,8 @@ describe('progress', () => {
   test('A teacher cannot review another group', async () => {
     await seedProgress();
     await assertFails(
-      updateDoc(doc(signedIn('teacher'), 'progress/luis-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('teacher'), 'progress/luis-child'), {
+        updatedAt: serverTimestamp(),
         reviewedUpTo: 'g7-c001',
       }),
     );
@@ -309,12 +328,14 @@ describe('progress', () => {
   test("A teacher cannot change the family's mark or the group", async () => {
     await seedProgress();
     await assertFails(
-      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         markedUpTo: 5,
       }),
     );
     await assertFails(
-      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         groupId: '9-2',
       }),
     );
@@ -323,14 +344,46 @@ describe('progress', () => {
   test("Nobody changes the student's name from the apps (ADR 0029)", async () => {
     await seedProgress();
     await assertFails(
-      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         markedUpTo: 1,
         name: 'Anita',
       }),
     );
     await assertFails(
-      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         name: 'Anita',
+      }),
+    );
+  });
+
+  test('A teacher marks a student of their group absent (ADR 0031)', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        absences: arrayUnion('2026-12-04'),
+      }),
+    );
+  });
+
+  test('A teacher cannot mark a student of another group absent', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/luis-child'), {
+        updatedAt: serverTimestamp(),
+        absences: arrayUnion('2026-12-04'),
+      }),
+    );
+  });
+
+  test('A teacher cannot save absences that are not a list', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        absences: '2026-12-04',
       }),
     );
   });
@@ -338,11 +391,23 @@ describe('progress', () => {
   test('A teacher cannot save a marker that is not a text', async () => {
     await seedProgress();
     await assertFails(
-      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), { updatedAt: serverTimestamp(),
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
         reviewedUpTo: 7,
       }),
     );
   });
+
+  test('A teacher marks a student of their group absent (ADR 0031)', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        absences: arrayUnion('2026-12-04'),
+      }),
+    );
+  });
+
   test('A write without the server time is refused (ADR 0030)', async () => {
     await seedProgress();
     await assertFails(

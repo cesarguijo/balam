@@ -22,3 +22,10 @@ we start a new piece.
 | 5   | ✅ **Review: class without exercises** | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
+
+## At the end of the project
+
+Not urgent. Do these only when the app is complete:
+
+- Build `status-badge` in Figma (it is already done in code).
+- Finish the `icon` and `illustration` components in Figma.
