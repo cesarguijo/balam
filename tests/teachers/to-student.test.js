@@ -25,6 +25,8 @@ describe('toStudent', () => {
         wrongExercises: ['g7-c001-e1-b'],
       },
       absences: [],
+      masteredClasses: [],
+      lastQuizReviewedUpTo: null,
       updatedAt: 2000,
       deletedAt: null,
     });
@@ -95,6 +97,38 @@ describe('toStudent', () => {
     assert.deepEqual(
       toStudent('child-1', { ...data, absences: ['2026-12-04'] }).absences,
       ['2026-12-04'],
+    );
+  });
+
+  test('keeps the quiz fields, or none without them (ADR 0033)', () => {
+    const data = {
+      name: 'Ana',
+      groupId: '7-1',
+      markedUpTo: 0,
+      updatedAt: 2000,
+    };
+    const empty = toStudent('child-1', data);
+    assert.deepEqual(empty.masteredClasses, []);
+    assert.equal(empty.lastQuizReviewedUpTo, null);
+
+    const quizzed = toStudent('child-1', {
+      ...data,
+      masteredClasses: ['g7-c001'],
+      lastQuizReviewedUpTo: 'g7-c002-e1',
+    });
+    assert.deepEqual(quizzed.masteredClasses, ['g7-c001']);
+    assert.equal(quizzed.lastQuizReviewedUpTo, 'g7-c002-e1');
+  });
+
+  test('fails with bad quiz fields', () => {
+    const data = { name: 'Ana', groupId: '7-1', markedUpTo: 0, updatedAt: 2000 };
+    assert.throws(
+      () => toStudent('child-1', { ...data, masteredClasses: 'g7-c001' }),
+      TypeError,
+    );
+    assert.throws(
+      () => toStudent('child-1', { ...data, lastQuizReviewedUpTo: 5 }),
+      TypeError,
     );
   });
 });

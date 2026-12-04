@@ -18,6 +18,12 @@
  * - `reviewedUpTo` (string | null) and `wrongExercises` (string[]): the
  *   teacher's review, e.g. `'g7-c005-e3-b'` and `['g7-c002-e1-a']`. Only the
  *   teacher writes them.
+ * - `masteredClasses` (string[]): classes the student remembered in a weekly
+ *   quiz (ADR 0020), e.g. `['g7-c001']`. Only the teacher writes it.
+ * - `yearStartMastered` (number): how many classes were mastered at
+ *   enrollment (ADR 0032). Only the scripts write it.
+ * - `lastQuizReviewedUpTo` (string | null): the `reviewedUpTo` on the day of
+ *   the last weekly quiz (ADR 0033). Only the teacher writes it.
  *
  * Each app writes only its own fields, so a late write never overwrites the
  * other's. It is created empty when the child is enrolled
@@ -169,6 +175,40 @@ export async function saveReviewData(childId, review) {
       wrongExercises: review.wrongExercises,
       updatedAt: serverTimestamp(),
     });
+  } catch (error) {
+    throw new ProgressError(translateProgressError(error.code), {
+      cause: error,
+    });
+  }
+}
+
+/**
+ * Saves a student's weekly quiz (ADR 0020, ADR 0032, ADR 0033) in one write,
+ * without reading the document first:
+ * - adds the classes answered right to `masteredClasses`. `arrayUnion` never
+ *   removes a class and never adds one twice, as the rules require;
+ * - keeps the student's `reviewedUpTo` of today as `lastQuizReviewedUpTo`,
+ *   so the next quiz takes the classes reviewed by now.
+ * Saving the same quiz twice leaves the same document, so the outbox can
+ * retry safely.
+ * @param {string} childId - The child's id, e.g. `'ana-123'`.
+ * @param {object} quiz - The result of the quiz.
+ * @param {string[]} quiz.masteredClasses - Classes answered right, e.g. `['g7-c001']`; may be empty.
+ * @param {string | null} quiz.reviewedUpTo - The student's `reviewedUpTo` on the day of the quiz.
+ * @returns {Promise<void>} Fulfills when the server saved it.
+ * @throws {ProgressError} If the rules refuse it or something else fails.
+ */
+export async function saveQuizResult(childId, quiz) {
+  const { db } = getConnection();
+  const changes = {
+    lastQuizReviewedUpTo: quiz.reviewedUpTo,
+    updatedAt: serverTimestamp(),
+  };
+  if (quiz.masteredClasses.length > 0) {
+    changes.masteredClasses = arrayUnion(...quiz.masteredClasses);
+  }
+  try {
+    await updateDoc(doc(db, 'progress', childId), changes);
   } catch (error) {
     throw new ProgressError(translateProgressError(error.code), {
       cause: error,

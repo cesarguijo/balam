@@ -23,6 +23,8 @@ import { toProgress } from '../../progress/js/to-progress.js';
  * @property {string} groupId - E.g. `'7-1'`.
  * @property {TaskProgress} progress - The family's mark and the teacher's review.
  * @property {string[]} absences - Days the student was absent, as `YYYY-MM-DD`.
+ * @property {string[]} [masteredClasses] - Classes passed in a weekly quiz, e.g. `['g7-c001']`. Missing in a copy saved before the quiz existed.
+ * @property {string | null} [lastQuizReviewedUpTo] - `reviewedUpTo` on the day of the last quiz (ADR 0033); `null` before the first one.
  * @property {number} updatedAt - Last change on the server, in milliseconds (ADR 0030).
  * @property {number | null} deletedAt - When the student was taken out, in milliseconds; `null` while they are in the group.
  */
@@ -51,12 +53,28 @@ export function toStudent(id, data) {
   if (!Array.isArray(absences) || absences.length > 0) {
     assertTextItems(absences, `The progress of ${id} has a bad absences`);
   }
+  const masteredClasses = data.masteredClasses ?? [];
+  if (!Array.isArray(masteredClasses) || masteredClasses.length > 0) {
+    assertTextItems(
+      masteredClasses,
+      `The progress of ${id} has a bad masteredClasses`,
+    );
+  }
+  const lastQuizReviewedUpTo = data.lastQuizReviewedUpTo ?? null;
+  if (lastQuizReviewedUpTo !== null) {
+    assertText(
+      lastQuizReviewedUpTo,
+      `The progress of ${id} has a bad lastQuizReviewedUpTo`,
+    );
+  }
   return {
     id,
     name: data.name,
     groupId: data.groupId,
     progress: toProgress(data),
     absences,
+    masteredClasses,
+    lastQuizReviewedUpTo,
     updatedAt: data.updatedAt,
     deletedAt,
   };

@@ -72,6 +72,19 @@ export function nextLesson({ catalog, lastId }) {
 }
 
 /**
+ * Finds the position of the last lesson of a grade in the whole catalog. It
+ * counts the lessons of that grade and of the grades before it: with 115
+ * lessons in 7.º and 118 in 8.º, 8.º ends at 233.
+ * @param {{ catalog: Lesson[], grade: number }} input
+ *   grade: the current grade, for example `8`.
+ * @returns {number} Position of the grade's last lesson, or `0` if no lesson
+ *   is from that grade or an earlier one.
+ */
+export function yearEndPosition({ catalog, grade }) {
+  return catalog.filter((lesson) => lesson.grade <= grade).length;
+}
+
+/**
  * The school calendar needed to know how far the class should be.
  * @typedef {object} ExpectedLesson
  * @property {Date} startDate - Monday of the first week of classes.

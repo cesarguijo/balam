@@ -6,6 +6,7 @@ import {
   findExercise,
   lessonNumber,
   nextLesson,
+  yearEndPosition,
 } from '../public/js/lessons.js';
 
 /** @typedef {import('../public/js/lessons.js').Progress} Progress */
@@ -225,5 +226,30 @@ describe('bookNumber', () => {
 
   test('works with numbers of two digits', () => {
     assert.equal(bookNumber(12, 10), '12.10');
+  });
+});
+
+describe('yearEndPosition', () => {
+  const cases = [
+    {
+      testName: 'is the number of lessons of the first grade',
+      input: { catalog, grade: 7 },
+      expectedOutput: 2,
+    },
+    {
+      testName: 'adds the lessons of the earlier grades',
+      input: { catalog, grade: 8 },
+      expectedOutput: 3,
+    },
+    {
+      testName: 'is 0 when no lesson is from that grade or an earlier one',
+      input: { catalog, grade: 6 },
+      expectedOutput: 0,
+    },
+  ];
+  cases.forEach(({ testName, input, expectedOutput }) => {
+    test(testName, () => {
+      assert.equal(yearEndPosition(input), expectedOutput);
+    });
   });
 });

@@ -166,6 +166,7 @@ describe('progress', () => {
         familyUids: ['ana'],
         name: 'Ana',
         ...empty,
+        masteredClasses: ['g7-c001'],
       },
       'progress/luis-child': {
         groupId: '9-2',
@@ -398,12 +399,133 @@ describe('progress', () => {
     );
   });
 
-  test('A teacher marks a student of their group absent (ADR 0031)', async () => {
+  test('A teacher saves a class a student mastered (ADR 0032)', async () => {
     await seedProgress();
     await assertSucceeds(
       updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
         updatedAt: serverTimestamp(),
-        absences: arrayUnion('2026-12-04'),
+        masteredClasses: arrayUnion('g7-c002'),
+      }),
+    );
+  });
+
+  test('A teacher saves the first mastered class of an older student', async () => {
+    await seedProgress();
+    await seed({
+      'progress/old-child': {
+        groupId: '7-1',
+        familyUids: ['ana'],
+        name: 'Old',
+        markedUpTo: 0,
+        updatedAt: new Date(),
+        deletedAt: null,
+      },
+    });
+    await assertSucceeds(
+      updateDoc(doc(signedIn('teacher'), 'progress/old-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: arrayUnion('g7-c001'),
+      }),
+    );
+  });
+
+  test('A teacher saves the quiz: mastered classes and marker (ADR 0033)', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: arrayUnion('g7-c002'),
+        lastQuizReviewedUpTo: 'g7-c005-e3-b',
+      }),
+    );
+  });
+
+  test('A teacher saves a quiz where the student got nothing right', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        lastQuizReviewedUpTo: 'g7-c005-e3-b',
+      }),
+    );
+  });
+
+  test('A teacher cannot save a quiz marker that is not a text', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        lastQuizReviewedUpTo: 5,
+      }),
+    );
+  });
+
+  test("A family cannot change its child's quiz marker", async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        lastQuizReviewedUpTo: 'g7-c005-e3-b',
+      }),
+    );
+  });
+
+  test('A teacher cannot save mastered classes in another group', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/luis-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: arrayUnion('g9-c001'),
+      }),
+    );
+  });
+
+  test('A mastered class is never taken away (ADR 0032)', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: ['g7-c002'],
+      }),
+    );
+  });
+
+  test('A mastered class is not counted twice (ADR 0032)', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: ['g7-c001', 'g7-c001'],
+      }),
+    );
+  });
+
+  test('A teacher cannot save mastered classes that are not a list', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: 'g7-c001',
+      }),
+    );
+  });
+
+  test("A family cannot change its child's mastered classes", async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: arrayUnion('g7-c002'),
+      }),
+    );
+  });
+
+  test('Nobody changes where the year starts from the apps (ADR 0032)', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        yearStartMastered: 5,
       }),
     );
   });

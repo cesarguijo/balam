@@ -44,7 +44,12 @@ service cloud.firestore {
       resource.data.groupId in teacherGroupIds()
       )
       );
-      allow update: if familyMarksDone() || teacherReviews() || teacherTakesAttendance();
+      allow update: if (
+      familyMarksDone() ||
+      teacherReviews() ||
+      teacherTakesAttendance() ||
+      teacherGradesQuiz()
+      );
       allow create, delete: if false;
     }
 
@@ -102,6 +107,27 @@ service cloud.firestore {
       before.groupId in teacherGroupIds() &&
       after.diff(before).affectedKeys().hasOnly(['absences', 'updatedAt']) &&
       after.absences is list &&
+      stampsUpdate()
+      );
+    }
+
+    // The teacher grades the weekly quiz (ADR 0020, ADR 0032, ADR 0033): the
+    // mastered classes and the marker of the quiz change. The partial grade
+    // counts the list, so a class is never taken away and never saved twice.
+    // Older students may not have the list yet: it counts as empty.
+    function teacherGradesQuiz() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let mastered = after.get('masteredClasses', []);
+      let marker = after.get('lastQuizReviewedUpTo', null);
+      return (
+      request.auth != null &&
+      before.groupId in teacherGroupIds() &&
+      after.diff(before).affectedKeys().hasOnly(['masteredClasses', 'lastQuizReviewedUpTo', 'updatedAt']) &&
+      mastered is list &&
+      mastered.hasAll(before.get('masteredClasses', [])) &&
+      mastered.toSet().size() == mastered.size() &&
+      (marker == null || marker is string) &&
       stampsUpdate()
       );
     }
