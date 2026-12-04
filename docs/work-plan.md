@@ -13,9 +13,12 @@ we start a new piece.
 
 ## Pieces
 
-| #   | Piece                            | Done when                                                                  |
-| --- | -------------------------------- | -------------------------------------------------------------------------- |
-| 1   | ✅ **Header**                    | The Figma header and the code header match.                                |
-| 2   | ✅ **Saved on the phone notice** | The unsent notice says "guardado en el celular", in Figma and in the code. |
+| #   | Piece                                  | Done when                                                                                          |
+| --- | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1   | ✅ **Header**                          | The Figma header and the code header match.                                                        |
+| 2   | ✅ **Saved on the phone notice**       | The unsent notice says "guardado en el celular", in Figma and in the code.                         |
+| 3   | ✅ **Group tabs**                      | Figma shows one tab per group, not the bottom sheet. The code already does this.                   |
+| 4   | ✅ **Review: step-by-step text**       | The example button says "Ver paso a paso", as in Figma.                                            |
+| 5   | ✅ **Review: class without exercises** | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
