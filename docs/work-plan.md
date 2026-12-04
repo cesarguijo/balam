@@ -13,15 +13,15 @@ we start a new piece.
 
 ## Pieces
 
-| #   | Piece                                     | Done when                                                                                          |
-| --- | ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 1   | ✅ **Header**                             | The Figma header and the code header match.                                                        |
-| 2   | ✅ **Saved on the phone notice**          | The unsent notice says "guardado en el celular", in Figma and in the code.                         |
-| 3   | ✅ **Group tabs**                         | Figma shows one tab per group, not the bottom sheet. The code already does this.                   |
-| 4   | ✅ **Review: step-by-step solutions**     | Each exercise shows its solution in numbered steps, as in Figma.                                   |
-| 5   | ✅ **Review: class without exercises**    | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons. |
-| 6   | **Partial grade** (ADR 0032)              | The teacher's grades screen shows each student's grade for the current partial, in Figma and code. |
-| 7   | **Partial grade for families** (ADR 0032) | The family's progress tab shows the child's grade for the current partial, in Figma and code.      |
+| #   | Piece                                        | Done when                                                                                          |
+| --- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1   | ✅ **Header**                                | The Figma header and the code header match.                                                        |
+| 2   | ✅ **Saved on the phone notice**             | The unsent notice says "guardado en el celular", in Figma and in the code.                         |
+| 3   | ✅ **Group tabs**                            | Figma shows one tab per group, not the bottom sheet. The code already does this.                   |
+| 4   | ✅ **Review: step-by-step solutions**        | Each exercise shows its solution in numbered steps, as in Figma.                                   |
+| 5   | ✅ **Review: class without exercises**       | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons. |
+| 6   | ✅ **Partial grade** (ADR 0032)              | The teacher's grades screen shows each student's grade for the current partial, in Figma and code. |
+| 7   | ✅ **Partial grade for families** (ADR 0032) | The family's progress tab shows the child's grade for the current partial, in Figma and code.      |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 
@@ -30,4 +30,5 @@ Mark a piece with ✅ when it is done. The next piece is the first one without i
 Not urgent. Do these only when the app is complete:
 
 - Build `status-badge` in Figma (it is already done in code).
+- Design the partial grade in Figma: the teacher's grades screen and the line in the family's progress tab (pieces 6 and 7, already done in code).
 - Finish the `icon` and `illustration` components in Figma.

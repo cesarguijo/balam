@@ -76,6 +76,7 @@ flowchart TD
   Screen[families/screens/progress/progress.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
   Path[families/screens/path/path.js] -- "getSavedProgress(childId)" --> Progress
   Screen -. "classTasks()" .-> Tasks[progress/js/task-state.js]
+  Screen -. "currentPartial(), studentGrade()" .-> Grade[progress/js/current-partial.js<br/>progress/js/student-grade.js]
   Tasks -. "classPoints(), reviewedCount()" .-> Review[progress/js/review-state.js]
   Progress -. "markDone()" .-> Tasks
   Progress -- "getProgressData(childId)<br/>saveMarkedUpTo(childId, n)" --> Adapter[js/firebase/progress-adapter.js]
@@ -91,7 +92,9 @@ to fix, reviewed, not reviewed, in progress or pending. Each app writes only
 its own fields.
 
 The progress tab costs one read per child. The tab shows a summary
-(`#/progress`): the current class, what the teacher asked to fix, the one
+(`#/progress`): the current class, the grade of the current partial (ADR
+0032; it comes from the same document, so it costs no extra read), what the
+teacher asked to fix, the one
 task to do now and "Ver camino". The path (`#/path?child=<id>`) and the help
 screen use the copy with `getSavedProgress`, so they cost no read; the path
 goes back to the summary if there is no copy. `getChildProgress` saves a copy
@@ -182,7 +185,7 @@ before ADR 0031 has students without `absences`: they count as present.
 flowchart TD
   Screen[teachers/screens/finals/] -- "getGroup(groupId)" --> Logic[teachers/js/teacher-progress.js]
   Screen -. "currentPartial(today, offWeeks)" .-> Partial[progress/js/current-partial.js]
-  Screen -. "studentGrade(student, options)" .-> Grade[progress/js/student-grade.js]
+  Screen -. "studentGrade(student.progress, options)" .-> Grade[progress/js/student-grade.js]
   Grade -. "yearPath(), partialGrade()" .-> Pure[progress/js/year-path.js<br/>progress/js/partial-grade.js]
 ```
 
@@ -190,8 +193,9 @@ The grades screen (`#/finals?group=7-1`) reuses the group tabs and the
 carousel of attendance. It reads the same copy of the group, so the grade
 costs no reads (ADR 0032). The partial is the one whose exam week has not
 ended yet; after the third exam week it is the 4th. Each student's grade
-comes from `masteredClasses` and `yearStartMastered`; a copy without them
-counts as 0. Students are sorted by name, like the report card.
+comes from `masteredClasses` and `yearStartMastered`, which live inside
+`student.progress` (`toProgress` reads them); a copy without them counts
+as 0. Students are sorted by name, like the report card.
 
 The list (`teachers/screens/progress/`) shows one tab per group and a
 carousel with one panel per group (CSS scroll snap: the browser does the
@@ -203,4 +207,3 @@ marks (which decide the exercises on screen) and a draft the taps change
 (`tapPoint` in `teachers/js/review-view.js`); "Guardar" calls `saveReview`
 once and goes back to the list. `review-draw.js` only builds HTML, so the
 playground page `playground/teacher-review.html` draws it with sample data.
-
