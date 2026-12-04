@@ -255,7 +255,6 @@ export const messages = {
   'summary.see-path': 'Ver camino',
   'task.title': 'Tarea de',
   'task.loading': 'Cargando la tarea',
-  'task.page': 'Libro, página',
   'task.learns': 'aprende a:',
   'task.up-to-date': 'está al día. No hay tareas pendientes.',
   'task.offline': 'Sin internet. Conéctate para ver la tarea.',

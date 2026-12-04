@@ -37,9 +37,8 @@ export class BalamPathRow extends HTMLElement {
     const text = /* HTML */ `
       <span class="path-row__text">
         ${tag}
-        <span class="path-row__title">
-          ${t('path-row.class')} ${number} · ${name}
-        </span>
+        <span class="path-row__label"> ${t('path-row.class')} ${number} </span>
+        <span class="path-row__title"> ${name} </span>
         <balam-status-label state="${state}"></balam-status-label>
       </span>
     `;

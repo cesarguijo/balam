@@ -1,7 +1,7 @@
 # 0026. Wrong exercises: a list the teacher writes in the progress document
 
 - **Date:** 2026-12-03
-- **Status:** accepted
+- **Status:** accepted; entry format changed by 0027 (items, not exercises)
 
 ## Context
 

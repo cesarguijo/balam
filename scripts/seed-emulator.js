@@ -97,8 +97,9 @@ await db.doc('families/family-2').set({
 });
 
 // Progress of each child (ADR 0024 and 0026), one case each:
-// - Ana: 3 classes marked, one waiting for the teacher and one to fix
-//   (its exercise 1 went wrong).
+// - Ana: 4 classes marked, one waiting for the teacher and two to fix
+//   (class 2 has two wrong items). The oldest to fix is the current task;
+//   the next one shows the "needs fixing" row on the path.
 // - Luis: class 1 to fix, both exercises wrong (the help box lists two skills).
 // - Sofía: just starting.
 const progress = [
@@ -106,10 +107,10 @@ const progress = [
     childId: 'child-1',
     groupId: '7-1',
     familyUid: 'family-1',
-    markedUpTo: 3,
-    notReviewed: ['g7-c003'],
-    needsFixing: ['g7-c002'],
-    wrongExercises: ['g7-c002-e1'],
+    markedUpTo: 4,
+    notReviewed: ['g7-c004'],
+    needsFixing: ['g7-c002', 'g7-c003'],
+    wrongExercises: ['g7-c002-e2-b', 'g7-c002-e3-a'],
   },
   {
     childId: 'child-2',
@@ -118,7 +119,7 @@ const progress = [
     markedUpTo: 1,
     notReviewed: [],
     needsFixing: ['g7-c001'],
-    wrongExercises: ['g7-c001-e1', 'g7-c001-e2'],
+    wrongExercises: ['g7-c001-e1-b', 'g7-c001-e1-d'],
   },
   {
     childId: 'child-3',
@@ -131,9 +132,7 @@ const progress = [
   },
 ];
 for (const { childId, familyUid, ...data } of progress) {
-  await db
-    .doc(`progress/${childId}`)
-    .set({ ...data, familyUids: [familyUid] });
+  await db.doc(`progress/${childId}`).set({ ...data, familyUids: [familyUid] });
 }
 
 // Notices: one per group, one for everyone, and one deleted (ADR 0014).

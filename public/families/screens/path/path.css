@@ -1,0 +1,7 @@
+/* The path screen: the course bar, then the lesson with its classes. */
+.path {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-elements);
+  padding: var(--space-16) var(--margin-screen) var(--spacing-groups);
+}

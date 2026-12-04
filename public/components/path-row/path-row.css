@@ -63,6 +63,11 @@
   height: 1em;
 }
 
+.path-row__label {
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-bold);
+  font-size: 12px;
+}
 /* ---------- The path: each row draws its own piece of ladder ---------- */
 balam-path-row {
   display: block;

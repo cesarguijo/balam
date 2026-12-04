@@ -1,5 +1,8 @@
 // The state of each class task and which task the family sees (ADR 0019, ADR 0020).
 
+/** Item letters in book order: position 0 is a), 1 is b)… */
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+
 /**
  * State of a class task (ADR 0019 and ADR 0020).
  * @typedef {'pending' | 'notReviewed' | 'reviewed' | 'needsFixing' | 'mastered'} TaskState
@@ -156,23 +159,39 @@ export function summaryTasks(tasks) {
 }
 
 /**
- * An exercise of a lesson class, with what `findWrongExercises` needs.
+ * An exercise of a lesson class, with what `findToFix` needs.
  * @typedef {object} ClassExercise
  * @property {number} number - Number in the class, e.g. 2.
- * @property {string} skill - What it practices, e.g. "Usar signos para el tiempo".
  */
 
 /**
- * Gives the exercises of a class that went wrong (ADR 0026), in the order of
- * the lesson. An entry of `wrongExercises` is the class id, "-e" and the
- * exercise number, e.g. "g7-c003-e2".
- * @template {ClassExercise} T
+ * Gives the exercises of a class to fix, and which items. Only wrong ones
+ * are written, so an exercise or item without an entry is right. An entry is
+ * the class id, "-e" and the exercise number, e.g. "g7-c003-e2" for a whole
+ * exercise (one with no items), plus "-" and the letter for one item, e.g.
+ * "g7-c003-e1-b".
+ * @template {{ number: number, items?: string[] }} T
  * @param {{ id: string, exercises: T[] }} lessonClass - The class from the lesson file.
- * @param {string[]} wrongExercises - Every wrong exercise of the student, e.g. ["g7-c003-e2"].
- * @returns {T[]} The exercises that went wrong; empty if none did.
+ * @param {string[]} wrongItems - Every wrong entry of the student, e.g. ["g7-c003-e1-b"].
+ * @returns {{ exercise: T, items: number[] }[]} Each exercise to fix with the
+ * positions of its wrong items, from 0; `items` is empty when the whole
+ * exercise is wrong. Empty if nothing went wrong.
  */
-export function findWrongExercises(lessonClass, wrongExercises) {
-  return lessonClass.exercises.filter((exercise) =>
-    wrongExercises.includes(`${lessonClass.id}-e${exercise.number}`),
-  );
+export function findToFix(lessonClass, wrongItems) {
+  const toFix = [];
+  for (const exercise of lessonClass.exercises) {
+    const id = `${lessonClass.id}-e${exercise.number}`;
+
+    // An exercise with no items is marked whole
+    if (wrongItems.includes(id)) {
+      toFix.push({ exercise, items: [] });
+      continue;
+    }
+
+    const items = (exercise.items ?? [])
+      .map((_text, index) => index)
+      .filter((index) => wrongItems.includes(`${id}-${LETTERS[index]}`));
+    if (items.length > 0) toFix.push({ exercise, items });
+  }
+  return toFix;
 }

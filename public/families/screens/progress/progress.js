@@ -1,115 +1,222 @@
 /**
- * @file Path screen: every class of the lesson and its state (ADR 0018,
- * ADR 0024). It opens from the summary in the progress tab.
+ * @file Progress tab: a short summary of the child's progress. The lesson the
+ * child is learning, the one task to do now (ADR 0019) with what the child
+ * needs help with (ADR 0026), the newest class and a button to the full path.
  */
 
 import '../../../components/path-row/path-row.js';
-import '../../../components/lesson-block/lesson-block.js';
 import '../../../components/progress-bar/progress-bar.js';
-import '../../../components/page-title/page-title.js';
-import { drawAppBar } from '../../../components/app-bar/app-bar.js';
+import '../../../components/button/button.js';
+import { loader } from '../../../components/loader/loader.js';
 import { t } from '../../../js/i18n/es.js';
-import { getSavedProgress } from '../../../js/progress.js';
+import { getChildProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import {
-  currentClassNumber,
   oldestPendingTask,
+  summaryTasks,
+  findToFix,
 } from '../../../progress/js/task-state.js';
-import { lessonState } from '../../../progress/js/lesson-state.js';
 import { rowState } from '../../../progress/js/row-state.js';
-import { buildTasks, findChild, TOTAL_CLASSES } from '../../js/child-task.js';
+import { buildTasks, TOTAL_CLASSES } from '../../js/child-task.js';
 
 /**
  * @typedef {import('../../../progress/js/task-state.js').ClassTask} ClassTask
  * @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress
+ * @typedef {import('../../js/family-session.js').Family} Family
  * @typedef {import('../../js/family-session.js').Child} Child
  */
 
 /**
- * Draws one path row per class of the lesson. The current class opens the
- * child's task screen.
- * @param {ClassTask[]} tasks - The child's tasks.
+ * Draws the box under a task to fix: the skills of the exercises that went
+ * wrong and a link to the help of the first one. Nothing if the teacher did
+ * not say which exercises went wrong.
+ * @param {(typeof CLASSES)[number]} lessonClass - The class of the task.
+ * @param {string[]} wrongExercises - From the progress, e.g. ["g7-c003-e2"].
  * @param {Child} child - The selected child.
- * @returns {string} HTML of the rows.
+ * @returns {string} HTML of the box, or an empty text.
  */
-function drawRows(tasks, child) {
-  const currentId = oldestPendingTask(tasks)?.classId ?? null;
-
-  return CLASSES.map((lessonClass) => {
-    const task =
-      tasks.find((value) => value.classId === lessonClass.id) ?? null;
-    return /* HTML */ `
-      <balam-path-row
-        state="${rowState({ task, currentId })}"
-        number="${lessonClass.number}"
-        name="${lessonClass.shortName}"
-        student="${child.name}"
-        href="${lessonClass.id === currentId ? `#/task?child=${child.id}` : ''}"
-      ></balam-path-row>
-    `;
-  }).join('');
-}
-
-/**
- * Draws the lesson block with its path rows inside.
- * @param {ClassTask[]} tasks - The child's tasks.
- * @param {Child} child - The selected child.
- * @returns {string} HTML of the lesson block.
- */
-function drawLesson(tasks, child) {
-  const states = tasks.map((task) => task.state);
-  const unit = UNITS_7[0];
-  const lesson = unit.lessons[0];
+function drawHelp(lessonClass, wrongExercises, child) {
+  const wrong = findToFix(lessonClass, wrongExercises).map(
+    (toFix) => toFix.exercise,
+  );
+  if (wrong.length === 0) return '';
 
   return /* HTML */ `
-    <balam-lesson-block
-      state="${lessonState(states)}"
-      unit="${unit.unit}"
-      lesson="${lesson.lesson}"
-      name="${lesson.title}"
-      mastered="${states.filter((state) => state === 'mastered').length}"
-      total="${CLASSES.length}"
-    >
-      ${drawRows(tasks, child)}
-    </balam-lesson-block>
+    <div class="progress__help">
+      <p class="progress__help-title">
+        ${child.name} ${t('summary.needs-help')}
+      </p>
+      <ul class="progress__skills">
+        ${wrong.map((exercise) => `<li>${exercise.skill}</li>`).join('')}
+      </ul>
+      <a
+        class="progress__help-link ripple"
+        href="#/help?child=${child.id}&class=${lessonClass.id}&exercise=${wrong[0].number}"
+      >
+        ${t('summary.how-to-help')} ${child.name}
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
   `;
 }
 
 /**
- * Shows the child's path: the course bar and the lesson with its classes.
- * It uses the copy the summary just saved, so it costs no read. Without a
- * copy (the route was opened directly), it goes back to the summary, which
- * reads it.
- * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {URLSearchParams} [params] - `child` from the route, e.g. `#/path?child=ana-123`.
+ * Draws one task as a path row inside a card. The task to do now opens the
+ * task screen; the newest class opens the path.
+ * @param {ClassTask} task - The task to draw.
+ * @param {boolean} isNow - True for the task to do now.
+ * @param {TaskProgress} progress - The child's progress, for the wrong exercises.
+ * @param {Child} child - The selected child.
+ * @returns {string} HTML of the card.
  */
-export async function showPath(app, params = new URLSearchParams()) {
-  const child = await findChild(params);
-  const progress = child ? getSavedProgress(child.id) : null;
-  if (!child || !progress) {
-    location.replace('#/progress');
-    return;
+function drawCard(task, isNow, progress, child) {
+  const lessonClass = CLASSES.find((value) => value.id === task.classId);
+  if (!lessonClass) return '';
+  const help =
+    task.state === 'needsFixing'
+      ? drawHelp(lessonClass, progress.wrongExercises, child)
+      : '';
+
+  // No currentId: the summary shows the real state, without the "Ana va aquí" tag
+  return /* HTML */ `
+    <div class="progress__card">
+      <balam-path-row
+        state="${rowState({ task, currentId: null })}"
+        number="${lessonClass.number}"
+        name="${lessonClass.shortName}"
+        href="${isNow || task.state === 'pending' ? `#/task?child=${child.id}&class=${lessonClass.id}` : `#/path?child=${child.id}`}"
+      ></balam-path-row>
+      ${help}
+    </div>
+  `;
+}
+
+/**
+ * Draws "What to do now": the task to do now and the newest class, or a
+ * message when the child is up to date.
+ * @param {ClassTask[]} tasks - The child's tasks.
+ * @param {TaskProgress} progress - The child's progress.
+ * @param {Child} child - The selected child.
+ * @returns {string} HTML of the section.
+ */
+function drawNow(tasks, progress, child) {
+  const now = oldestPendingTask(tasks);
+  const upToDate = now
+    ? ''
+    : `<p class="progress__message">${child.name} ${t('task.up-to-date')}</p>`;
+  const cards = summaryTasks(tasks)
+    .map((task) => drawCard(task, task === now, progress, child))
+    .join('');
+
+  return /* HTML */ `
+    <section class="progress__now">
+      <h3 class="progress__heading">${t('summary.now')}</h3>
+      ${upToDate} ${cards}
+    </section>
+  `;
+}
+
+/**
+ * Draws the summary: the lesson the child is learning, the course bar, what
+ * to do now and the button to the path.
+ * @param {TaskProgress} progress - The child's progress.
+ * @param {boolean} offline - `true` if it is the copy on the phone; a warning says it may be out of date.
+ * @param {Child} child - The selected child.
+ * @returns {string} HTML of the summary.
+ */
+function drawSummary(progress, offline, child) {
+  const tasks = buildTasks(progress);
+  // The newest class: the one the group is on today
+  const number = tasks.length;
+  const lesson = UNITS_7[0].lessons[0];
+  const warning = offline
+    ? `<p class="progress__warning" role="status">${t('progress.cached')}</p>`
+    : '';
+
+  return /* HTML */ `
+    <div class="progress">
+      ${warning}
+      <header class="progress__header">
+        <p class="progress__detail">${child.name} ${t('summary.learning')}</p>
+        <h2 class="progress__title">${lesson.title}</h2>
+        <balam-progress-bar
+          type="course"
+          value="${number}"
+          max="${TOTAL_CLASSES}"
+          label="${t('progress.course')}"
+        ></balam-progress-bar>
+        <p class="progress__detail">
+          ${t('progress.class')} ${number} ${t('progress.of')} ${TOTAL_CLASSES}
+        </p>
+      </header>
+      ${drawNow(tasks, progress, child)}
+      <balam-button
+        class="progress__path"
+        text="${t('summary.see-path')}"
+        icon="map"
+        variant="secondary"
+        data-route="#/path?child=${child.id}"
+      ></balam-button>
+    </div>
+  `;
+}
+
+/**
+ * Draws a short message in the middle, with the retry button.
+ * @param {string} text - The message, already translated.
+ * @returns {string} HTML of the message.
+ */
+function drawMessage(text) {
+  return /* HTML */ `
+    <div class="progress progress_centered">
+      <p class="progress__message">${text}</p>
+      <balam-button
+        text="${t('progress.retry')}"
+        variant="secondary"
+        data-progress-retry
+      ></balam-button>
+    </div>
+  `;
+}
+
+/**
+ * Shows the selected child's summary inside the content area of the family
+ * layout. It reads the child's progress (one read, ADR 0024) and saves the
+ * copy the path screen uses.
+ * @param {HTMLElement} container - The layout's `<main>`, where the summary is drawn.
+ * @param {Family} _family - Not used: the summary needs only the selected child.
+ * @param {Child} child - The selected child.
+ */
+export async function showProgress(container, _family, child) {
+  container.dataset.childId = child.id;
+  container.innerHTML = /* HTML */ `
+    <div class="progress progress_centered" role="status">
+      ${loader()}
+      <p class="progress__message">${t('progress.loading')}</p>
+    </div>
+  `;
+
+  let html;
+  try {
+    const { progress, offline } = await getChildProgress(child.id);
+    html = drawSummary(progress, offline, child);
+  } catch (error) {
+    // The screen only says "it failed"; the console keeps the real cause
+    console.warn(error.cause ?? error);
+    html = drawMessage(
+      t(error.type === 'offline' ? 'progress.offline' : 'progress.error'),
+    );
   }
 
-  const tasks = buildTasks(progress);
-  const number = currentClassNumber(tasks);
-  app.innerHTML = /* HTML */ `
-    ${drawAppBar(/* HTML */ `
-      <balam-page-title
-        text="${t('progress.path-of')} ${child.name}"
-        detail="${t('progress.class')} ${number} ${t('progress.of')} ${TOTAL_CLASSES}"
-        back="#/progress"
-      ></balam-page-title>
-    `)}
-    <main class="progress">
-      <balam-progress-bar
-        type="course"
-        value="${number}"
-        max="${TOTAL_CLASSES}"
-        label="${t('progress.course')}"
-      ></balam-progress-bar>
-      ${drawLesson(tasks, child)}
-    </main>
-  `;
+  // The family may have picked another child while waiting
+  if (container.dataset.childId !== child.id) return;
+  container.innerHTML = html;
+  container
+    .querySelector('[data-progress-retry]')
+    ?.addEventListener('click', () => showProgress(container, _family, child));
+  const path = container.querySelector('.progress__path');
+  path?.addEventListener('click', () => {
+    location.hash = path.getAttribute('data-route') ?? '#/progress';
+  });
 }

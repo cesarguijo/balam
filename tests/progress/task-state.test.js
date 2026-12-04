@@ -7,7 +7,7 @@ import {
   currentClassNumber,
   markDone,
   summaryTasks,
-  findWrongExercises,
+  findToFix,
 } from '../../public/progress/js/task-state.js';
 
 /** @typedef {import('../../public/progress/js/task-state.js').ClassTask} ClassTask */
@@ -215,33 +215,29 @@ describe('summaryTasks', () => {
   });
 });
 
-describe('findWrongExercises', () => {
-  const first = { number: 1, skill: 'Usar signos para el desplazamiento' };
-  const second = {
-    number: 2,
-    skill: 'Usar signos para el tiempo (antes y después)',
-  };
+describe('findToFix', () => {
+  const first = { number: 1, items: ['a', 'b', 'c', 'd'] };
+  const second = { number: 2 };
   const lessonClass = { id: 'g7-c003', exercises: [first, second] };
 
-  test('gives the exercise that went wrong', () => {
-    assert.deepEqual(findWrongExercises(lessonClass, ['g7-c003-e2']), [second]);
+  test('gives the wrong items of an exercise', () => {
+    assert.deepEqual(findToFix(lessonClass, ['g7-c003-e1-b', 'g7-c003-e1-d']), [
+      { exercise: first, items: [1, 3] },
+    ]);
   });
-
-  test('gives every wrong exercise in the order of the lesson', () => {
-    assert.deepEqual(
-      findWrongExercises(lessonClass, ['g7-c003-e2', 'g7-c003-e1']),
-      [first, second],
-    );
+  test('gives a whole exercise when it has no items', () => {
+    assert.deepEqual(findToFix(lessonClass, ['g7-c003-e2']), [
+      { exercise: second, items: [] },
+    ]);
   });
-
-  test('ignores the exercises of other classes', () => {
+  test('ignores the entries of other classes', () => {
     assert.deepEqual(
-      findWrongExercises(lessonClass, ['g7-c002-e2', 'g7-c013-e1']),
+      findToFix(lessonClass, ['g7-c002-e1-b', 'g7-c013-e2']),
       [],
     );
   });
 
   test('gives an empty list when nothing went wrong', () => {
-    assert.deepEqual(findWrongExercises(lessonClass, []), []);
+    assert.deepEqual(findToFix(lessonClass, []), []);
   });
 });

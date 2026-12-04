@@ -73,8 +73,8 @@ server, Firestore refuses the whole query (`not-allowed`), so the screens use
 
 ```mermaid
 flowchart TD
-  Screen[families/screens/summary/summary.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
-  Path[families/screens/progress/progress.js] -- "getSavedProgress(childId)" --> Progress
+  Screen[families/screens/progress/progress.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
+  Path[families/screens/path/path.js] -- "getSavedProgress(childId)" --> Progress
   Screen -. "classTasks()" .-> Tasks[progress/js/task-state.js]
   Progress -. "markDone()" .-> Tasks
   Progress -- "getProgressData(childId)<br/>saveProgressData(childId, progress)" --> Adapter[js/firebase/progress-adapter.js]
