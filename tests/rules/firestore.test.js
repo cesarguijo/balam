@@ -1,0 +1,526 @@
+/**
+ * @file Firestore rules tests: check who can read and write families and
+ * notices, against the Firestore emulator.
+ *
+ * They do not run with `npm test`, because they need the emulator on. Run
+ * them with `npm run test:rules`, which starts the emulator, runs this
+ * folder and stops it.
+ */
+
+import { readFileSync } from 'node:fs';
+import { after, afterEach, before, describe, test } from 'node:test';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+
+/** @type {import('@firebase/rules-unit-testing').RulesTestEnvironment} */
+let testEnv;
+
+before(async () => {
+  testEnv = await initializeTestEnvironment({
+    // A project id starting with `demo-` tells Firebase it is not a real
+    // project, so a mistake can never touch the real data.
+    projectId: 'demo-balam',
+    // Loads the rules from the file, not from the console, so the tests
+    // check exactly what `firebase deploy` would publish.
+    firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+  });
+});
+
+// Each test starts with an empty database, so one test's data cannot make
+// another pass by accident.
+afterEach(async () => {
+  await testEnv.clearFirestore();
+});
+
+after(async () => {
+  await testEnv.cleanup();
+});
+
+/**
+ * Saves documents skipping the rules, the way the Admin SDK script does.
+ * The tests use it to prepare the data before checking the rules.
+ * @param {Record<string, object>} documents - Path → data, e.g. `{ 'families/ana': { ... } }`.
+ * @returns {Promise<void>} Fulfills when every document is saved.
+ */
+async function seed(documents) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    for (const [path, data] of Object.entries(documents)) {
+      await setDoc(doc(db, path), data);
+    }
+  });
+}
+
+/**
+ * A server with two families, one teacher, one notice per group and one
+ * notice for both groups: 'ana' is in 7-1, 'luis' in 9-2 and the teacher
+ * 'teacher' only teaches 7-1.
+ * @returns {Promise<void>} Fulfills when everything is saved.
+ */
+async function seedSchool() {
+  await seed({
+    'families/ana': { username: 'ana', children: [], groupIds: ['7-1'] },
+    'families/luis': { username: 'luis', children: [], groupIds: ['9-2'] },
+    'teachers/teacher': { groupIds: ['7-1'] },
+    'notices/notice71': notice(['7-1']),
+    'notices/notice92': notice(['9-2']),
+    'notices/shared': notice(['7-1', '9-2']),
+  });
+}
+
+/**
+ * Builds a notice with the shape the notices adapter saves.
+ * @param {string[]} groupIds - The groups it is for, e.g. `['7-1', '8-2']`.
+ * @returns {object} The notice data.
+ */
+function notice(groupIds) {
+  return {
+    text: 'Classes suspended',
+    groupIds,
+    authorUid: 'teacher',
+    createdAt: new Date(),
+    updatedAt: null,
+  };
+}
+
+/**
+ * Returns the Firestore of a fake user signed in with that uid.
+ * @param {string} uid - E.g. 'ana' or 'teacher'.
+ * @returns {ReturnType<ReturnType<RulesTestEnvironment['authenticatedContext']>['firestore']>} Their Firestore.
+ */
+function signedIn(uid) {
+  return testEnv.authenticatedContext(uid).firestore();
+}
+
+/** @typedef {import('@firebase/rules-unit-testing').RulesTestEnvironment} RulesTestEnvironment */
+
+describe('families', () => {
+  // Complete example: read it, then follow the same pattern in the TODOs.
+  test('A family reads its own document', async () => {
+    // 1. Prepare: the data that already exists on the server.
+    await seed({
+      'families/ana': { username: 'ana', children: [], groupIds: ['7-1'] },
+    });
+    // 2. Act as someone: a fake user signed in with uid 'ana'.
+    const db = testEnv.authenticatedContext('ana').firestore();
+    // 3. Check: the rules must allow it (assertSucceeds) or refuse it
+    //    (assertFails).
+    await assertSucceeds(getDoc(doc(db, 'families/ana')));
+  });
+
+  test("A family cannot read another family's document", async () => {
+    await seedSchool();
+    await assertFails(getDoc(doc(signedIn('ana'), 'families/luis')));
+  });
+
+  test('Without a session nobody reads a family', async () => {
+    await seedSchool();
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'families/ana')));
+  });
+
+  test('A family cannot write its own document', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'families/ana'), { groupIds: ['9-2'] }),
+    );
+  });
+});
+
+describe('progress', () => {
+  /**
+   * Saves one student of 'ana' in 7-1 and one of 'luis' in 9-2.
+   * @returns {Promise<void>} Fulfills when everything is saved.
+   */
+  async function seedProgress() {
+    await seedSchool();
+    const empty = { markedUpTo: 0, notReviewed: [], needsFixing: [] };
+    await seed({
+      'progress/ana-child': { groupId: '7-1', familyUids: ['ana'], ...empty },
+      'progress/luis-child': { groupId: '9-2', familyUids: ['luis'], ...empty },
+    });
+  }
+
+  test("A family reads its child's progress", async () => {
+    await seedProgress();
+    await assertSucceeds(getDoc(doc(signedIn('ana'), 'progress/ana-child')));
+  });
+
+  test("A family cannot read another family's child", async () => {
+    await seedProgress();
+    await assertFails(getDoc(doc(signedIn('ana'), 'progress/luis-child')));
+  });
+
+  test('A teacher reads the progress of their group', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      getDoc(doc(signedIn('teacher'), 'progress/ana-child')),
+    );
+  });
+
+  test('A teacher reads a whole group with one query', async () => {
+    await seedProgress();
+    const progressQuery = query(
+      collection(signedIn('teacher'), 'progress'),
+      where('groupId', '==', '7-1'),
+      limit(50),
+    );
+    await assertSucceeds(getDocs(progressQuery));
+  });
+
+  test('A teacher cannot read another group', async () => {
+    await seedProgress();
+    await assertFails(getDoc(doc(signedIn('teacher'), 'progress/luis-child')));
+  });
+
+  test('Without a session nobody reads progress', async () => {
+    await seedProgress();
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'progress/ana-child')));
+  });
+
+  test('A family marks a pending task as done', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        markedUpTo: 1,
+        notReviewed: ['g7-c001'],
+      }),
+    );
+  });
+
+  test('A family marks a task to fix as done', async () => {
+    await seedProgress();
+    await seed({
+      'progress/ana-child': {
+        groupId: '7-1',
+        familyUids: ['ana'],
+        markedUpTo: 2,
+        notReviewed: [],
+        needsFixing: ['g7-c002'],
+      },
+    });
+    await assertSucceeds(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        notReviewed: ['g7-c002'],
+        needsFixing: [],
+      }),
+    );
+  });
+
+  test('A family cannot jump several classes', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        markedUpTo: 9,
+        notReviewed: ['g7-c001'],
+      }),
+    );
+  });
+
+  test('A family cannot move its child to another group', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        groupId: '9-2',
+        markedUpTo: 1,
+        notReviewed: ['g7-c001'],
+      }),
+    );
+  });
+
+  test('A family cannot change the wrong exercises (ADR 0026)', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        markedUpTo: 1,
+        notReviewed: ['g7-c001'],
+        wrongExercises: [],
+      }),
+    );
+  });
+
+  test("A family cannot mark another family's child", async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/luis-child'), {
+        markedUpTo: 1,
+        notReviewed: ['g7-c001'],
+      }),
+    );
+  });
+
+  test('A teacher cannot write progress yet', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        notReviewed: [],
+      }),
+    );
+  });
+});
+
+describe('notices: read', () => {
+  test('A family reads a notice of its group', async () => {
+    await seedSchool();
+    await assertSucceeds(getDoc(doc(signedIn('ana'), 'notices/notice71')));
+  });
+
+  test('A family cannot read a notice of another group', async () => {
+    await seedSchool();
+    await assertFails(getDoc(doc(signedIn('ana'), 'notices/notice92')));
+  });
+
+  test('Both families read a notice for both of their groups', async () => {
+    await seedSchool();
+    await assertSucceeds(getDoc(doc(signedIn('ana'), 'notices/shared')));
+    await assertSucceeds(getDoc(doc(signedIn('luis'), 'notices/shared')));
+  });
+
+  // The rules use `hasAny` and the screen asks with `array-contains`:
+  // Firestore must accept that the query only returns allowed notices.
+  // The same query getNoticesUpdatedSince sends for a family with two children
+  test('A family with two children asks for what changed in both groups', async () => {
+    await seedSchool();
+    await seed({
+      'families/reyes': {
+        username: 'reyes',
+        children: [],
+        groupIds: ['7-1', '9-2'],
+      },
+    });
+    const notices = collection(signedIn('reyes'), 'notices');
+    await assertSucceeds(
+      getDocs(
+        query(
+          notices,
+          where('groupIds', 'array-contains-any', ['7-1', '9-2']),
+          where('updatedAt', '>', new Date(2026, 0, 1)),
+          orderBy('updatedAt'),
+          limit(50),
+        ),
+      ),
+    );
+  });
+
+  test("A family asks for its group's notices", async () => {
+    await seedSchool();
+    const notices = collection(signedIn('ana'), 'notices');
+    await assertSucceeds(
+      getDocs(query(notices, where('groupIds', 'array-contains', '7-1'))),
+    );
+  });
+
+  test("A family cannot ask for another group's notices", async () => {
+    await seedSchool();
+    const notices = collection(signedIn('ana'), 'notices');
+    await assertFails(
+      getDocs(query(notices, where('groupIds', 'array-contains', '9-2'))),
+    );
+  });
+
+  test('A teacher reads a notice of one of their groups', async () => {
+    await seedSchool();
+    await assertSucceeds(getDoc(doc(signedIn('teacher'), 'notices/notice71')));
+  });
+
+  test('A teacher cannot read a notice of another group', async () => {
+    await seedSchool();
+    await assertFails(getDoc(doc(signedIn('teacher'), 'notices/notice92')));
+  });
+
+  test('Without a session nobody reads a notice', async () => {
+    await seedSchool();
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'notices/notice71')));
+  });
+
+  test('A user with no family and no teacher document reads nothing', async () => {
+    await seedSchool();
+    await assertFails(getDoc(doc(signedIn('stranger'), 'notices/notice71')));
+  });
+});
+
+describe('notices: write', () => {
+  test('A teacher creates a notice in one of their groups', async () => {
+    await seedSchool();
+    await assertSucceeds(
+      setDoc(doc(signedIn('teacher'), 'notices/new'), notice(['7-1'])),
+    );
+  });
+
+  test('A teacher cannot create a notice in another group', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('teacher'), 'notices/new'), notice(['9-2'])),
+    );
+  });
+
+  test('A teacher cannot create a notice with one group that is not theirs', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('teacher'), 'notices/new'), notice(['7-1', '9-2'])),
+    );
+  });
+
+  test('A teacher cannot create a notice without groups', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('teacher'), 'notices/new'), notice([])),
+    );
+  });
+
+  test('A family cannot create a notice', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'notices/new'), notice(['7-1'])),
+    );
+  });
+
+  test('A teacher updates a notice of their group', async () => {
+    await seedSchool();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('teacher'), 'notices/notice71'), {
+        text: 'Classes resume on Monday',
+      }),
+    );
+  });
+
+  test('A teacher cannot move a notice to a group that is not theirs', async () => {
+    await seedSchool();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'notices/notice71'), {
+        groupIds: ['9-2'],
+      }),
+    );
+  });
+
+  test('A teacher cannot update a notice of another group', async () => {
+    await seedSchool();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'notices/notice92'), {
+        text: 'Changed',
+      }),
+    );
+  });
+
+  test('A teacher cannot leave a notice without groups', async () => {
+    await seedSchool();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'notices/notice71'), {
+        groupIds: [],
+      }),
+    );
+  });
+
+  test('A teacher cannot update a notice that also goes to another group', async () => {
+    await seedSchool();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'notices/shared'), {
+        text: 'Changed',
+      }),
+    );
+  });
+
+  test('A family cannot update a notice of its group', async () => {
+    await seedSchool();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'notices/notice71'), { text: 'Changed' }),
+    );
+  });
+
+  test('A teacher marks a notice of their group as deleted', async () => {
+    await seedSchool();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('teacher'), 'notices/notice71'), {
+        deleted: true,
+        updatedAt: new Date(),
+      }),
+    );
+  });
+
+  test('A teacher cannot mark a notice of another group as deleted', async () => {
+    await seedSchool();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'notices/notice92'), {
+        deleted: true,
+      }),
+    );
+  });
+
+  test('A family cannot mark a notice of its group as deleted', async () => {
+    await seedSchool();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'notices/notice71'), { deleted: true }),
+    );
+  });
+
+  test('Nobody erases a notice, not even the teacher of its group', async () => {
+    await seedSchool();
+    await assertFails(deleteDoc(doc(signedIn('teacher'), 'notices/notice71')));
+  });
+});
+
+describe('pushIds', () => {
+  test('A family saves its phone with its own groups', async () => {
+    await seedSchool(); // 'ana' is in 7-1
+    await assertSucceeds(
+      setDoc(doc(signedIn('ana'), 'pushIds/ana-phone'), {
+        groupIds: ['7-1'],
+        updatedAt: new Date(),
+      }),
+    );
+  });
+
+  test('A family cannot subscribe to another group', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'pushIds/ana-phone'), {
+        groupIds: ['9-2'],
+        updatedAt: new Date(),
+      }),
+    );
+  });
+
+  test('A family cannot sneak another group next to its own', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'pushIds/ana-phone'), {
+        groupIds: ['7-1', '9-2'],
+        updatedAt: new Date(),
+      }),
+    );
+  });
+
+  test('A family cannot save extra fields', async () => {
+    await seedSchool();
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'pushIds/ana-phone'), {
+        groupIds: ['7-1'],
+        updatedAt: new Date(),
+        extraField: 'text',
+      }),
+    );
+  });
+
+  test('Nobody reads the saved phones, not even their family', async () => {
+    await seed({ 'pushIds/ana-phone': { groupIds: ['7-1'] } });
+    await assertFails(getDoc(doc(signedIn('ana'), 'pushIds/ana-phone')));
+  });
+});

@@ -1,5 +1,39 @@
 {
+  "blue": {
+    "100": {
+      "$type": "color",
+      "$value": "#d5e1f0",
+      "$description": "Pale blue · background of the 1st child avatar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "200": {
+      "$type": "color",
+      "$value": "#b9cce6",
+      "$description": "Light blue · progress track and selection indicator",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "800": {
+      "$type": "color",
+      "$value": "#1b3a6b",
+      "$description": "Deep blue · obsidian and night",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
   "amber": {
+    "100": {
+      "$type": "color",
+      "$value": "#fbe4c6",
+      "$description": "Pale amber · background of the 4th child avatar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
     "200": {
       "$type": "color",
       "$value": "#f7c27e",
@@ -57,16 +91,6 @@
       }
     }
   },
-  "blue": {
-    "800": {
-      "$type": "color",
-      "$value": "#1b3a6b",
-      "$description": "Deep blue · obsidian and night",
-      "$extensions": {
-        "mode": {}
-      }
-    }
-  },
   "cream": {
     "50": {
       "$type": "color",
@@ -75,9 +99,33 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "100": {
+      "$type": "color",
+      "$value": "#efe8d4",
+      "$description": "Dark cream · background of the secondary pane",
+      "$extensions": {
+        "mode": {}
+      }
     }
   },
   "maya": {
+    "100": {
+      "$type": "color",
+      "$value": "#d1e7ed",
+      "$description": "Pale maya blue · background of the 2nd child avatar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "200": {
+      "$type": "color",
+      "$value": "#a8d3de",
+      "$description": "Light maya blue · background of the 7th child avatar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
     "500": {
       "$type": "color",
       "$value": "#1a7088",
@@ -85,9 +133,25 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "700": {
+      "$type": "color",
+      "$value": "#11505f",
+      "$description": "Deep maya blue · letter of the 2nd child avatar. Contrast 7.0:1 on maya.100",
+      "$extensions": {
+        "mode": {}
+      }
     }
   },
   "brown": {
+    "100": {
+      "$type": "color",
+      "$value": "#f1e6dc",
+      "$description": "Pale deer brown · background of the 8th child avatar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
     "500": {
       "$type": "color",
       "$value": "#9c7458",
@@ -100,6 +164,14 @@
       "$type": "color",
       "$value": "#7a4e32",
       "$description": "Deer brown · white-tailed deer, national animal",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "800": {
+      "$type": "color",
+      "$value": "#5a3822",
+      "$description": "Dark deer brown · letter of the 9th child avatar",
       "$extensions": {
         "mode": {}
       }
@@ -129,6 +201,14 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "800": {
+      "$type": "color",
+      "$value": "#3d3c38",
+      "$description": "Dark stone · long reading text. Contrast 10.9:1 on white",
+      "$extensions": {
+        "mode": {}
+      }
     }
   },
   "white": {
@@ -148,10 +228,58 @@
         "mode": {}
       }
     },
+    "200": {
+      "$type": "color",
+      "$value": "#e8a6c1",
+      "$description": "Light macuelizo pink · lit facet of the danger button",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "300": {
+      "$type": "color",
+      "$value": "#db8aac",
+      "$description": "Bright macuelizo pink · highlight strip of the danger button",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "400": {
+      "$type": "color",
+      "$value": "#c4628c",
+      "$description": "Medium macuelizo pink · lower-left facet of the danger button",
+      "$extensions": {
+        "mode": {}
+      }
+    },
     "600": {
       "$type": "color",
       "$value": "#a8406b",
       "$description": "Macuelizo pink · Tabebuia rosea flower",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "700": {
+      "$type": "color",
+      "$value": "#943660",
+      "$description": "Shadow macuelizo pink · upper-right facet of the danger button",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "800": {
+      "$type": "color",
+      "$value": "#812f53",
+      "$description": "Toasted macuelizo pink · bottom-right facet and bottom strip of the danger button",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "900": {
+      "$type": "color",
+      "$value": "#6e2845",
+      "$description": "Solid lip under the danger button",
       "$extensions": {
         "mode": {}
       }
@@ -161,11 +289,73 @@
     "focus": {
       "border": {
         "$type": "color",
-        "$value": "#ffffff",
-        "$description": "",
+        "$value": "{maya.500}",
+        "$description": "Field border while typing. Contrast 5.6:1 on white",
         "$extensions": {
           "mode": {}
         }
+      }
+    }
+  },
+  "sand": {
+    "100": {
+      "$type": "color",
+      "$value": "#efe6d2",
+      "$description": "Pale sand · ground in illustrations",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "200": {
+      "$type": "color",
+      "$value": "#e2d1ac",
+      "$description": "Sand · lit stone in illustrations, background of the 3rd child avatar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "300": {
+      "$type": "color",
+      "$value": "#dcc9a3",
+      "$description": "Dark sand · stone in shade in illustrations",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "green": {
+    "50": {
+      "$type": "color",
+      "$value": "#e3f0e9",
+      "$description": "Pale jade · success background",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "600": {
+      "$type": "color",
+      "$value": "#2a7556",
+      "$description": "Jade · correct answer and reviewed class. Contrast 5.0:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "purple": {
+    "50": {
+      "$type": "color",
+      "$value": "#ede5f5",
+      "$description": "Pale purple · background of a mastered lesson",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "700": {
+      "$type": "color",
+      "$value": "#6b3fa0",
+      "$description": "Royal purple · mastered class. Contrast 6.7:1 on cream",
+      "$extensions": {
+        "mode": {}
       }
     }
   },
@@ -185,13 +375,45 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "body": {
+      "$type": "color",
+      "$value": "{gray.800}",
+      "$description": "Long text to read, such as a notice body",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "on-selection": {
+      "$type": "color",
+      "$value": "{cream.50}",
+      "$description": "Text on a selected item, such as the selected chip. Contrast 10.2:1 on blue",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "on-header": {
+      "$type": "color",
+      "$value": "{cream.50}",
+      "$description": "Text and icons on the header. Contrast 10.2:1 on blue",
+      "$extensions": {
+        "mode": {}
+      }
     }
   },
   "surface": {
-    "background": {
+    "primary": {
       "$type": "color",
       "$value": "{cream.50}",
-      "$description": "Main screen background",
+      "$description": "Primary pane background: lists and single-pane screens",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "{cream.100}",
+      "$description": "Secondary pane background, such as the notices of a group. Makes white cards stand out",
       "$extensions": {
         "mode": {}
       }
@@ -203,68 +425,86 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "placeholder": {
+      "$type": "color",
+      "$value": "{gray.200}",
+      "$description": "Skeleton blocks while content loads",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "header": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "Header background",
+      "$extensions": {
+        "mode": {}
+      }
     }
   },
   "action": {
-    "primary": {
-      "background": {
-        "$type": "color",
-        "$value": "{amber.500}",
-        "$description": "Primary button background. One per screen",
-        "$extensions": {
-          "mode": {}
+    "default": {
+      "primary": {
+        "background": {
+          "$type": "color",
+          "$value": "{amber.500}",
+          "$description": "Primary button background. One per screen",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{amber.800}",
+          "$description": "Primary button ring",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{blue.800}",
+          "$description": "Primary button text. Contrast 4.5:1, always bold",
+          "$extensions": {
+            "mode": {}
+          }
         }
       },
-      "border": {
-        "$type": "color",
-        "$value": "{amber.800}",
-        "$description": "Primary button ring",
-        "$extensions": {
-          "mode": {}
+      "secondary": {
+        "background": {
+          "$type": "color",
+          "$value": "{cream.50}",
+          "$description": "Secondary (outline) button background",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{blue.800}",
+          "$description": "Secondary (outline) button ring",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{blue.800}",
+          "$description": "Secondary (outline) button text",
+          "$extensions": {
+            "mode": {}
+          }
         }
       },
-      "text": {
-        "$type": "color",
-        "$value": "{blue.800}",
-        "$description": "Primary button text. Contrast 4.5:1, always bold",
-        "$extensions": {
-          "mode": {}
-        }
-      }
-    },
-    "secondary": {
-      "background": {
-        "$type": "color",
-        "$value": "{cream.50}",
-        "$description": "Secondary (outline) button background",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "border": {
-        "$type": "color",
-        "$value": "{blue.800}",
-        "$description": "Secondary (outline) button ring",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "text": {
-        "$type": "color",
-        "$value": "{blue.800}",
-        "$description": "Secondary (outline) button text",
-        "$extensions": {
-          "mode": {}
-        }
-      }
-    },
-    "tertiary": {
-      "text": {
-        "$type": "color",
-        "$value": "{maya.500}",
-        "$description": "Text-only button, for minor actions",
-        "$extensions": {
-          "mode": {}
+      "tertiary": {
+        "text": {
+          "$type": "color",
+          "$value": "{maya.500}",
+          "$description": "Text-only button, for minor actions",
+          "$extensions": {
+            "mode": {}
+          }
         }
       }
     },
@@ -293,6 +533,88 @@
           "mode": {}
         }
       }
+    },
+    "danger": {
+      "secondary": {
+        "background": {
+          "$type": "color",
+          "$value": "{cream.50}",
+          "$description": "Danger (outline) button background. Only for destructive actions",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{pink.600}",
+          "$description": "Danger (outline) button ring. Never red",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{pink.600}",
+          "$description": "Danger (outline) button text and icon. Contrast 5.2:1 on cream, always bold",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "primary": {
+        "background": {
+          "$type": "color",
+          "$value": "{pink.600}",
+          "$description": "Danger (filled) button background. Only to confirm a destructive action",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{pink.900}",
+          "$description": "Danger (filled) button ring",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{cream.50}",
+          "$description": "Danger (filled) button text and icon. Contrast 5.2:1 on pink, always bold",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      }
+    },
+    "send": {
+      "background": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Send button background",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "icon": {
+        "$type": "color",
+        "$value": "{cream.50}",
+        "$description": "Send button icon. Contrast 10.1:1",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "dismiss": {
+      "text": {
+        "$type": "color",
+        "$value": "{gray.600}",
+        "$description": "Text of a dismiss action, such as \"Not now\"",
+        "$extensions": {
+          "mode": {}
+        }
+      }
     }
   },
   "focus": {
@@ -313,6 +635,38 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "on-selection": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "Icon on a selected item, such as the active nav item. Contrast 6.9:1 on selection",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "inactive": {
+      "$type": "color",
+      "$value": "{gray.600}",
+      "$description": "Icon of an inactive nav item. Contrast 6.5:1 on white",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "Icons next to text in rows and menus. Contrast 10.2:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "{pink.600}",
+      "$description": "Icon of a destructive action, such as Delete. Contrast 5.8:1 on white",
+      "$extensions": {
+        "mode": {}
+      }
     }
   },
   "decoration": {
@@ -323,13 +677,34 @@
       "$extensions": {
         "mode": {}
       }
+    },
+    "maya-fret-on-dark": {
+      "$type": "color",
+      "$value": {
+        "components": "{cream.50}",
+        "alpha": 0.08
+      },
+      "$description": "Background frets on dark surfaces such as the header, at 8% opacity",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "header": {
+      "strip": {
+        "$type": "color",
+        "$value": "{amber.500}",
+        "$description": "Amber strip under the header wave",
+        "$extensions": {
+          "mode": {}
+        }
+      }
     }
   },
   "spacing": {
     "groups": {
       "$type": "dimension",
       "$value": "{space.24}",
-      "$description": "",
+      "$description": "Space between groups, such as two cards or sections",
       "$extensions": {
         "mode": {}
       }
@@ -337,7 +712,7 @@
     "elements": {
       "$type": "dimension",
       "$value": "{space.16}",
-      "$description": "",
+      "$description": "Space between elements inside a group",
       "$extensions": {
         "mode": {}
       }
@@ -345,7 +720,7 @@
     "row": {
       "$type": "dimension",
       "$value": "{space.12}",
-      "$description": "",
+      "$description": "Vertical padding inside a list row",
       "$extensions": {
         "mode": {}
       }
@@ -353,7 +728,7 @@
     "text-icon": {
       "$type": "dimension",
       "$value": "{space.12}",
-      "$description": "",
+      "$description": "Gap between an icon and its text",
       "$extensions": {
         "mode": {}
       }
@@ -363,7 +738,7 @@
     "screen": {
       "$type": "dimension",
       "$value": "{space.24}",
-      "$description": "",
+      "$description": "Side margin of every screen",
       "$extensions": {
         "mode": {}
       }
@@ -376,9 +751,81 @@
         "value": 52,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Minimum height of tappable controls: buttons, fields, rows",
       "$extensions": {
         "mode": {}
+      }
+    },
+    "chip": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Height of the child chips",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "primary-pane": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 320,
+          "unit": "px"
+        },
+        "$description": "Width of the primary pane on desktop: the list beside the secondary pane",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "reading": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 600,
+          "unit": "px"
+        },
+        "$description": "Maximum width of text to read, such as notice cards. About 65 characters",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "icon": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Size of line icons",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "avatar": {
+      "small": {
+        "$type": "dimension",
+        "$value": {
+          "value": 26,
+          "unit": "px"
+        },
+        "$description": "Diameter of the child avatar",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "large": {
+        "$type": "dimension",
+        "$value": {
+          "value": 46,
+          "unit": "px"
+        },
+        "$description": "Diameter of the group avatar in lists",
+        "$extensions": {
+          "mode": {}
+        }
       }
     }
   },
@@ -386,7 +833,15 @@
     "to-correct": {
       "$type": "color",
       "$value": "{pink.600}",
-      "$description": "Error border, icon and message. Never red. Contrast 5.2:1",
+      "$description": "Error border, icon and message. Never red. Contrast 5.8:1 on white",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "correct": {
+      "$type": "color",
+      "$value": "{green.600}",
+      "$description": "Correct answer border, icon and message. Contrast 5.6:1 on white",
       "$extensions": {
         "mode": {}
       }
@@ -398,6 +853,16 @@
         "$type": "color",
         "$value": "{pink.50}",
         "$description": "Server error message background",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "success": {
+      "background": {
+        "$type": "color",
+        "$value": "{green.50}",
+        "$description": "Success message background",
         "$extensions": {
           "mode": {}
         }
@@ -416,7 +881,7 @@
     "radius": {
       "$type": "dimension",
       "$value": "{radius.12}",
-      "$description": "",
+      "$description": "Corner radius of fields and cards",
       "$extensions": {
         "mode": {}
       }
@@ -430,7 +895,7 @@
           "value": 400,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Regular weight for body text",
         "$extensions": {
           "mode": {}
         }
@@ -441,7 +906,7 @@
           "value": 700,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Bold weight for titles, labels and buttons",
         "$extensions": {
           "mode": {}
         }
@@ -454,7 +919,7 @@
           "value": 40,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Display size · big numbers and hero titles",
         "$extensions": {
           "mode": {}
         }
@@ -465,7 +930,7 @@
           "value": 22,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Screen and card titles",
         "$extensions": {
           "mode": {}
         }
@@ -476,7 +941,7 @@
           "value": 18,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Large labels, such as empty-state titles",
         "$extensions": {
           "mode": {}
         }
@@ -487,7 +952,7 @@
           "value": 16,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Body text",
         "$extensions": {
           "mode": {}
         }
@@ -498,7 +963,7 @@
           "value": 14,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Small labels, helper text and nav items",
         "$extensions": {
           "mode": {}
         }
@@ -511,7 +976,7 @@
           "value": 48,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Line height for display text",
         "$extensions": {
           "mode": {}
         }
@@ -522,7 +987,7 @@
           "value": 28,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Line height for titles",
         "$extensions": {
           "mode": {}
         }
@@ -533,7 +998,7 @@
           "value": 24,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Line height for large labels",
         "$extensions": {
           "mode": {}
         }
@@ -544,7 +1009,7 @@
           "value": 24,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Line height for body text",
         "$extensions": {
           "mode": {}
         }
@@ -555,99 +1020,590 @@
           "value": 20,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Line height for labels",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "family": {
+      "$type": "string",
+      "$value": "Atkinson Hyperlegible Next",
+      "$description": "Typeface for all text, chosen for legibility. Self-hosted woff2",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "selection": {
+    "indicator": {
+      "$type": "color",
+      "$value": "{blue.200}",
+      "$description": "Selected chip, selected row and active nav item",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "border": {
+    "subtle": {
+      "$type": "color",
+      "$value": "{gray.200}",
+      "$description": "Dividers between areas, such as under the header",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "avatar": {
+    "background": {
+      "$type": "color",
+      "$value": "{cream.50}",
+      "$description": "Neutral avatar of the family tabs",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "all": {
+      "background": {
+        "$type": "color",
+        "$value": "{maya.500}",
+        "$description": "Avatar of \"All my groups\"",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{white}",
+        "$description": "Icon of \"All my groups\". Contrast 11.3:1",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
+    "variant": {
+      "1": {
+        "background": {
+          "$type": "color",
+          "$value": "{blue.100}",
+          "$description": "Avatar color 1 of 10; the 11th starts over at 1",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{blue.800}",
+          "$description": "Letter of avatar 1. Contrast 8.6:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "2": {
+        "background": {
+          "$type": "color",
+          "$value": "{maya.100}",
+          "$description": "Avatar color 2 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{maya.700}",
+          "$description": "Letter of avatar 2. Contrast 7.0:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "3": {
+        "background": {
+          "$type": "color",
+          "$value": "{sand.200}",
+          "$description": "Avatar color 3 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{brown.700}",
+          "$description": "Letter of avatar 3. Contrast 4.7:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "4": {
+        "background": {
+          "$type": "color",
+          "$value": "{amber.100}",
+          "$description": "Avatar color 4 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{amber.800}",
+          "$description": "Letter of avatar 4. Contrast 4.7:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "5": {
+        "background": {
+          "$type": "color",
+          "$value": "{pink.50}",
+          "$description": "Avatar color 5 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{pink.800}",
+          "$description": "Letter of avatar 5. Contrast 7.4:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "6": {
+        "background": {
+          "$type": "color",
+          "$value": "{blue.200}",
+          "$description": "Avatar color 6 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{blue.800}",
+          "$description": "Letter of avatar 6. Contrast 6.9:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "7": {
+        "background": {
+          "$type": "color",
+          "$value": "{maya.200}",
+          "$description": "Avatar color 7 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{maya.700}",
+          "$description": "Letter of avatar 7. Contrast 5.6:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "8": {
+        "background": {
+          "$type": "color",
+          "$value": "{brown.100}",
+          "$description": "Avatar color 8 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{brown.700}",
+          "$description": "Letter of avatar 8. Contrast 5.8:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "9": {
+        "background": {
+          "$type": "color",
+          "$value": "{sand.100}",
+          "$description": "Avatar color 9 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{brown.800}",
+          "$description": "Letter of avatar 9. Contrast 8.4:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "10": {
+        "background": {
+          "$type": "color",
+          "$value": "{pink.200}",
+          "$description": "Avatar color 10 of 10",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{pink.900}",
+          "$description": "Letter of avatar 10. Contrast 5.2:1",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      }
+    },
+    "user": {
+      "background": {
+        "$type": "color",
+        "$value": "{amber.500}",
+        "$description": "Avatar of the signed-in parent",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Letter of the parent avatar. Contrast 4.6:1 on amber",
         "$extensions": {
           "mode": {}
         }
       }
     }
   },
-  "button": {
-    "facet": {
-      "top-left": {
-        "$type": "color",
-        "$value": "{amber.200}",
-        "$description": "",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "bottom-left": {
-        "$type": "color",
-        "$value": "{amber.400}",
-        "$description": "",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "top-right": {
-        "$type": "color",
-        "$value": "{amber.600}",
-        "$description": "",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "bottom-right": {
-        "$type": "color",
-        "$value": "{amber.700}",
-        "$description": "",
-        "$extensions": {
-          "mode": {}
-        }
+  "illustration": {
+    "ground": {
+      "$type": "color",
+      "$value": "{sand.100}",
+      "$description": "Ground and clouds in illustrations",
+      "$extensions": {
+        "mode": {}
       }
     },
-    "strip": {
-      "top": {
-        "$type": "color",
-        "$value": "{amber.300}",
-        "$description": "",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "bottom": {
-        "$type": "color",
-        "$value": "{amber.700}",
-        "$description": "",
-        "$extensions": {
-          "mode": {}
-        }
+    "stone": {
+      "$type": "color",
+      "$value": "{sand.200}",
+      "$description": "Lit faces of the pyramid",
+      "$extensions": {
+        "mode": {}
       }
     },
-    "lip": {
-      "primary": {
+    "stone-shade": {
+      "$type": "color",
+      "$value": "{sand.300}",
+      "$description": "Shaded faces of the pyramid",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "shadow": {
+      "$type": "color",
+      "$value": "{brown.500}",
+      "$description": "Doorways and shadows in illustrations",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "plant": {
+      "$type": "color",
+      "$value": {
+        "components": "{maya.500}",
+        "alpha": 0.35
+      },
+      "$description": "Plants in illustrations, at 35% opacity",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "clock": {
+      "face": {
         "$type": "color",
-        "$value": "{brown.700}",
-        "$description": "Solid 5 px shadow under the button",
+        "$value": "{cream.50}",
+        "$description": "Clock face",
         "$extensions": {
           "mode": {}
         }
       },
-      "secondary": {
+      "rim": {
         "$type": "color",
         "$value": "{blue.800}",
-        "$description": "Solid 5 px shadow under the button",
+        "$description": "Clock rim",
         "$extensions": {
           "mode": {}
+        }
+      },
+      "tick": {
+        "$type": "color",
+        "$value": "{gray.600}",
+        "$description": "Hour marks on the clock. Contrast 5.8:1 on the face",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "now": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Hand and center dot of the \"now\" clock",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "before": {
+        "$type": "color",
+        "$value": "{pink.600}",
+        "$description": "Arrow and hand of the \"before\" clock: negative sign",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "after": {
+        "$type": "color",
+        "$value": "{maya.500}",
+        "$description": "Arrow and hand of the \"after\" clock: positive sign",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    }
+  },
+  "scrollbar": {
+    "thumb": {
+      "$type": "color",
+      "$value": "{gray.300}",
+      "$description": "Scrollbar handle",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "status": {
+    "mastered": {
+      "$type": "color",
+      "$value": "{purple.700}",
+      "$description": "Mastered class: passed the weekly quiz. Contrast 6.7:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "reviewed": {
+      "$type": "color",
+      "$value": "{green.600}",
+      "$description": "Reviewed class: the teacher checked the task. Contrast 5.0:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "needs-fixing": {
+      "$type": "color",
+      "$value": "{pink.600}",
+      "$description": "Class whose task must be fixed. Never red. Contrast 5.2:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "not-reviewed": {
+      "$type": "color",
+      "$value": "{maya.500}",
+      "$description": "Task handed in, waiting for the teacher. Contrast 5.1:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "pending": {
+      "$type": "color",
+      "$value": "{amber.800}",
+      "$description": "Task not done yet. Contrast 5.2:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "future": {
+      "$type": "color",
+      "$value": "{gray.600}",
+      "$description": "Class not started yet. Contrast 5.8:1 on cream",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "pending-background": {
+      "$type": "color",
+      "$value": "{amber.100}",
+      "$description": "Background of the pending status badge. Text status/pending on it: contrast 4.7:1",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "needs-fixing-background": {
+      "$type": "color",
+      "$value": "{pink.50}",
+      "$description": "Background of the needs-fixing status badge. Text status/needs-fixing on it: contrast 5.0:1",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "button": {
+    "default": {
+      "facet": {
+        "top-left": {
+          "$type": "color",
+          "$value": "{amber.200}",
+          "$description": "Primary button · upper-left facet, the most lit",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "bottom-left": {
+          "$type": "color",
+          "$value": "{amber.400}",
+          "$description": "Primary button · lower-left facet",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "top-right": {
+          "$type": "color",
+          "$value": "{amber.600}",
+          "$description": "Primary button · upper-right facet, in shade",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "bottom-right": {
+          "$type": "color",
+          "$value": "{amber.700}",
+          "$description": "Primary button · lower-right facet, the darkest",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "strip": {
+        "top": {
+          "$type": "color",
+          "$value": "{amber.300}",
+          "$description": "Primary button · highlight strip along the top edge",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "bottom": {
+          "$type": "color",
+          "$value": "{amber.700}",
+          "$description": "Primary button · shadow strip along the bottom edge",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "lip": {
+        "primary": {
+          "$type": "color",
+          "$value": "{brown.700}",
+          "$description": "Solid 4 px shadow under the button",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "{blue.800}",
+          "$description": "Solid 4 px shadow under the button",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      }
+    },
+    "danger": {
+      "lip": {
+        "$type": "color",
+        "$value": "{pink.900}",
+        "$description": "Solid 4 px shadow under both danger buttons",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "facet": {
+        "top-left": {
+          "$type": "color",
+          "$value": "{pink.200}",
+          "$description": "Danger button · upper-left facet, the most lit",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "bottom-left": {
+          "$type": "color",
+          "$value": "{pink.400}",
+          "$description": "Danger button · lower-left facet",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "top-right": {
+          "$type": "color",
+          "$value": "{pink.700}",
+          "$description": "Danger button · upper-right facet, in shade",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "bottom-right": {
+          "$type": "color",
+          "$value": "{pink.800}",
+          "$description": "Danger button · lower-right facet, the darkest",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "strip": {
+        "top": {
+          "$type": "color",
+          "$value": "{pink.300}",
+          "$description": "Danger button · highlight strip along the top edge",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "bottom": {
+          "$type": "color",
+          "$value": "{pink.800}",
+          "$description": "Danger button · shadow strip along the bottom edge",
+          "$extensions": {
+            "mode": {}
+          }
         }
       }
     },
     "height": {
       "$type": "dimension",
       "$value": "{size.control}",
-      "$description": "",
+      "$description": "Button height, same as any control",
       "$extensions": {
         "mode": {}
       }
     },
-    "end": {
+    "chamfer": {
       "$type": "dimension",
       "$value": {
-        "value": 14,
+        "value": 8,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Size of the cut corners",
       "$extensions": {
         "mode": {}
       }
@@ -658,18 +1614,7 @@
         "value": 3,
         "unit": "px"
       },
-      "$description": "",
-      "$extensions": {
-        "mode": {}
-      }
-    },
-    "chamfer": {
-      "$type": "dimension",
-      "$value": {
-        "value": 10,
-        "unit": "px"
-      },
-      "$description": "",
+      "$description": "Width of the button ring",
       "$extensions": {
         "mode": {}
       }
@@ -677,10 +1622,10 @@
     "lip-height": {
       "$type": "dimension",
       "$value": {
-        "value": 5,
+        "value": 4,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Height of the solid shadow; the button sinks this much when pressed",
       "$extensions": {
         "mode": {}
       }
@@ -692,7 +1637,7 @@
           "value": 6,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Height of each step in the pyramid loader",
         "$extensions": {
           "mode": {}
         }
@@ -703,7 +1648,7 @@
           "value": 8,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Width each step grows in the pyramid loader",
         "$extensions": {
           "mode": {}
         }
@@ -714,7 +1659,7 @@
           "value": 3,
           "unit": "px"
         },
-        "$description": "",
+        "$description": "Gap between steps in the pyramid loader",
         "$extensions": {
           "mode": {}
         }
@@ -726,7 +1671,7 @@
         "value": 28,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Side padding between the ends and the label",
       "$extensions": {
         "mode": {}
       }
@@ -734,10 +1679,484 @@
     "facet-width": {
       "$type": "dimension",
       "$value": {
-        "value": 11,
+        "value": 7,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Width of the side facets",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "control": {
+    "switch": {
+      "track": {
+        "off": {
+          "$type": "color",
+          "$value": "{brown.500}",
+          "$description": "Switch track when off",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "on": {
+          "$type": "color",
+          "$value": "{selection.indicator}",
+          "$description": "Switch track when on",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{action.disabled.background}",
+          "$description": "Switch track when disabled",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 44,
+            "unit": "px"
+          },
+          "$description": "Width of the switch track",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "height": {
+          "$type": "dimension",
+          "$value": "{space.24}",
+          "$description": "Height of the switch track",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      },
+      "thumb": {
+        "$root": {
+          "$type": "color",
+          "$value": "{cream.50}",
+          "$description": "Switch thumb",
+          "$extensions": {
+            "mode": {}
+          }
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "{space.16}",
+          "$description": "Diameter of the switch thumb",
+          "$extensions": {
+            "mode": {}
+          }
+        }
+      }
+    }
+  },
+  "banner": {
+    "icon": {
+      "background": {
+        "$type": "color",
+        "$value": "{amber.100}",
+        "$description": "Circle behind the banner icon",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{amber.800}",
+        "$description": "Banner icon. Contrast 4.7:1 on amber.100",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    }
+  },
+  "class-marker": {
+    "size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Width and height of the class marker stone",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "facet-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 7,
+        "unit": "px"
+      },
+      "$description": "Width of the slanted facets around the stone",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "lip-height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Height of the solid lip under the stone",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "chamfer": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Size of the cut corners of the stone",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "icon": {
+      "$type": "color",
+      "$value": "{cream.50}",
+      "$description": "Icon on a colored stone. Contrast 4.5:1 or more on every state fill",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "facet": {
+      "light-strong": {
+        "$type": "color",
+        "$value": {
+          "components": "{white}",
+          "alpha": 0.25
+        },
+        "$description": "Top facet of the stone, white at 25%",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "light-soft": {
+        "$type": "color",
+        "$value": {
+          "components": "{white}",
+          "alpha": 0.1
+        },
+        "$description": "Left facet of the stone, white at 10%",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "shade-soft": {
+        "$type": "color",
+        "$value": {
+          "components": "{blue.800}",
+          "alpha": 0.1
+        },
+        "$description": "Right facet of the stone, blue-800 at 10%",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "shade-strong": {
+        "$type": "color",
+        "$value": {
+          "components": "{blue.800}",
+          "alpha": 0.25
+        },
+        "$description": "Bottom facet of the stone, blue-800 at 25%",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "lip": {
+        "$type": "color",
+        "$value": {
+          "components": "{blue.800}",
+          "alpha": 0.35
+        },
+        "$description": "Solid 4 px lip under the stone, blue-800 at 35%",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    }
+  },
+  "callout": {
+    "accent": {
+      "$type": "color",
+      "$value": "{brown.700}",
+      "$description": "Icon and title of a neutral callout. Contrast 4.7:1 on sand",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "retry-background": {
+      "$type": "color",
+      "$value": "{sand.200}",
+      "$description": "Background of a callout after a wrong answer. Not red",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "success-accent": {
+      "$type": "color",
+      "$value": "{green.600}",
+      "$description": "Icon and text of a callout after a right answer. Contrast 4.7:1 on green-50",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "answer-option": {
+    "border": {
+      "$type": "color",
+      "$value": "{brown.500}",
+      "$description": "Border of an answer at rest. Contrast 4.2:1 on white",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "correct-border": {
+      "$type": "color",
+      "$value": "{green.600}",
+      "$description": "Border of the right answer",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "disabled-border": {
+      "$type": "color",
+      "$value": "{gray.300}",
+      "$description": "Border of an answer that can no longer be picked",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "wrong-background": {
+      "$type": "color",
+      "$value": "{sand.100}",
+      "$description": "Background of a wrong answer. Not red",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "wrong-accent": {
+      "$type": "color",
+      "$value": "{brown.700}",
+      "$description": "Border, icon and text of a wrong answer. Contrast 5.7:1 on sand",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "exercise-block": {
+    "tag-background": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "\"Ejercicio\" part of the slanted tag",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "tag-text": {
+      "$type": "color",
+      "$value": "{white}",
+      "$description": "Text of the tag. Contrast 11.3:1 on blue",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "number-background": {
+      "$type": "color",
+      "$value": "{amber.200}",
+      "$description": "Number part of the tag. Blue text on it: 7.0:1",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "progress-bar": {
+    "fill": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "Done part of the bar. Contrast 6.9:1 on the track",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "track": {
+      "$type": "color",
+      "$value": "{blue.200}",
+      "$description": "Part of the bar still to go",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "height-course": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Height of the course bar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "height-steps": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Height of each segment of the steps bar",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "step-gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Space between two segments of the steps bar",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "path-row": {
+    "current-background": {
+      "$type": "color",
+      "$value": "{amber.100}",
+      "$description": "Card around the class the student is on",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "current-border": {
+      "$type": "color",
+      "$value": "{amber.500}",
+      "$description": "Border of the current class card",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "here-background": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "\"Ana va aquí\" tag. White text: 11.3:1",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-done": {
+      "$type": "color",
+      "$value": "{sand.300}",
+      "$description": "Path segment already walked",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-done-rung": {
+      "$type": "color",
+      "$value": "{brown.500}",
+      "$description": "Steps and rails of a walked segment",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-future": {
+      "$type": "color",
+      "$value": {
+        "components": "{gray.200}",
+        "alpha": 0.7
+      },
+      "$description": "Path segment still to walk, at 70%",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-future-rung": {
+      "$type": "color",
+      "$value": "{gray.300}",
+      "$description": "Steps and rails of a segment still to walk",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Width of the stone ladder that joins the rows",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-rail": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Width of each side rail of the ladder",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-step": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Distance from one rung to the next",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "connector-rung": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Thickness of each rung",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
+  "lesson-block": {
+    "done-background": {
+      "$type": "color",
+      "$value": "{purple.50}",
+      "$description": "Background of a mastered lesson. Title 9.2:1, label 6.0:1",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{gray.200}",
+      "$description": "Border of the lesson card",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "goal-pending": {
+      "$type": "color",
+      "$value": "{gray.300}",
+      "$description": "Goal pyramid not reached yet",
       "$extensions": {
         "mode": {}
       }
@@ -750,7 +2169,7 @@
         "value": 4,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Base spacing step · 4 px",
       "$extensions": {
         "mode": {}
       }
@@ -761,7 +2180,7 @@
         "value": 8,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Spacing step · 8 px",
       "$extensions": {
         "mode": {}
       }
@@ -772,7 +2191,7 @@
         "value": 12,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Spacing step · 12 px",
       "$extensions": {
         "mode": {}
       }
@@ -783,7 +2202,7 @@
         "value": 16,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Spacing step · 16 px",
       "$extensions": {
         "mode": {}
       }
@@ -794,7 +2213,7 @@
         "value": 24,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Spacing step · 24 px",
       "$extensions": {
         "mode": {}
       }
@@ -805,7 +2224,7 @@
         "value": 32,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Spacing step · 32 px",
       "$extensions": {
         "mode": {}
       }
@@ -818,7 +2237,18 @@
         "value": 12,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Corner radius of fields and cards",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Fully round corners: chips, avatars, toggles",
       "$extensions": {
         "mode": {}
       }
@@ -835,7 +2265,7 @@
         "Components",
         "Measures"
       ],
-      "createdAt": "2026-11-16T09:10:15.528Z"
+      "createdAt": "2026-12-03T13:00:30.308Z"
     }
   }
 }

@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Open Responsively",
+      "type": "shell",
+      "command": "./tools/responsively/AppRun",
+      "presentation": { "reveal": "always" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

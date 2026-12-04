@@ -1,0 +1,271 @@
+/* Calendar review: the school year month by month. */
+.calendar {
+  --calendar-class: var(--green-50);
+  --calendar-holiday: var(--pink-200);
+  --calendar-exam: var(--amber-200);
+  --calendar-spare: var(--maya-100);
+
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-16);
+  color: var(--text-body);
+}
+
+.calendar__title {
+  margin: 0 0 var(--space-8);
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+}
+
+.calendar__summary {
+  margin: 0 0 var(--space-12);
+  color: var(--text-secondary);
+}
+
+/* The legend: one colored chip per kind of week. */
+.calendar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0 0 var(--space-16);
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-label);
+}
+
+.calendar__key {
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-12);
+}
+
+.calendar__key_class {
+  background: var(--calendar-class);
+}
+
+.calendar__key_holiday {
+  background: var(--calendar-holiday);
+}
+
+.calendar__key_exam {
+  background: var(--calendar-exam);
+}
+
+.calendar__key_spare {
+  background: var(--calendar-spare);
+}
+
+.calendar__key_edge {
+  outline: 2px solid var(--status-pending);
+}
+
+/* As many months per row as fit. */
+.calendar__months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--space-16);
+}
+
+.calendar__month {
+  padding: var(--space-12);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.calendar__month-title {
+  margin: 0 0 var(--space-8);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  text-transform: capitalize;
+}
+
+/* 7 days, then the classes of the week. */
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr) 4rem;
+  gap: var(--space-4);
+  text-align: center;
+  font-size: var(--font-size-label);
+}
+
+.calendar__weekday {
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-bold);
+}
+
+.calendar__day {
+  padding: var(--space-4) 0;
+  border: 0;
+  border-radius: var(--space-4);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+/* A day is a button: clicking it adds its week to the list. */
+button.calendar__day {
+  cursor: pointer;
+}
+
+button.calendar__day:hover {
+  outline: 2px solid var(--border-subtle);
+}
+
+.calendar__day_class {
+  background: var(--calendar-class);
+}
+
+.calendar__day_holiday {
+  background: var(--calendar-holiday);
+}
+
+.calendar__day_exam {
+  background: var(--calendar-exam);
+}
+
+.calendar__day_spare {
+  background: var(--calendar-spare);
+}
+
+.calendar__day_outside {
+  color: var(--text-secondary);
+}
+
+/* Weekends have no classes: lighter, so the school days stand out. */
+.calendar__day_weekend {
+  opacity: 0.5;
+}
+
+.calendar__day_edge {
+  outline: 2px solid var(--status-pending);
+  font-weight: var(--font-weight-bold);
+}
+
+.calendar__classes {
+  align-self: center;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The names of the weeks off of the month, under its grid. */
+.calendar__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-label);
+}
+
+.calendar__note {
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--space-4);
+}
+
+.calendar__note_holiday {
+  background: var(--calendar-holiday);
+}
+
+.calendar__note_exam {
+  background: var(--calendar-exam);
+}
+
+/* The editor: dates on top, then the list of weeks off. */
+.calendar__editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0 0 var(--space-24);
+  padding: var(--space-16);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.calendar__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+
+.calendar__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--font-size-label);
+}
+
+.calendar__subtitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+}
+
+.calendar__hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.calendar__weeks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Date, kind, name and remove, in one row. */
+.calendar__week {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.calendar__editor input,
+.calendar__editor select {
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--space-4);
+  font: inherit;
+}
+
+.calendar__button {
+  align-self: flex-start;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--space-4);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.calendar__button_save {
+  font-weight: var(--font-weight-bold);
+}
+
+.calendar__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.calendar__problems {
+  margin: 0;
+  padding-left: var(--space-16);
+  color: var(--status-needs-fixing);
+}
+
+.calendar__actions {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.calendar__status {
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+}

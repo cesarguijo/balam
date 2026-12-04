@@ -1,0 +1,51 @@
+/**
+ * @file Progress converter: turns unknown data into a clean TaskProgress
+ * (ADR 0024). It works for any source: the server (Firestore today, PHP
+ * tomorrow) and the copy stored on the phone. It is pure (it does not import
+ * Firebase or use the browser) so it can be tested in Node.
+ */
+
+import { assertInteger, assertObject } from '../../js/utils.js';
+
+/** @typedef {import('./task-state.js').TaskProgress} TaskProgress */
+
+/**
+ * Checks that a value is a list of texts. Unlike `assertTextItems`, an empty
+ * list is valid: most of the time nothing waits for the teacher.
+ * @param {unknown} value - The list as it came.
+ * @param {string} message - The error message if it is not valid.
+ * @returns {asserts value is string[]}
+ * @throws {TypeError} If it is not a list, or an item is not a text.
+ */
+function assertClassIds(value, message) {
+  if (!Array.isArray(value) || !value.every((id) => typeof id === 'string')) {
+    throw new TypeError(message);
+  }
+}
+
+/**
+ * Turns data of unknown origin into a TaskProgress, or fails if it does not
+ * have its shape.
+ * @param {unknown} data - E.g. `snapshot.data()` from Firestore or what the phone stored.
+ * @returns {TaskProgress} Only `markedUpTo`, `notReviewed`, `needsFixing` and `wrongExercises`; the fields for the rules (`groupId`, `familyUids`) are left out.
+ * @throws {TypeError} If the data does not have the shape of a TaskProgress.
+ */
+export function toProgress(data) {
+  assertObject(data, 'The progress is not an object');
+  assertInteger(data.markedUpTo, 'The progress has no whole-number markedUpTo');
+  if (data.markedUpTo < 0) {
+    throw new TypeError('The progress has a negative markedUpTo');
+  }
+  assertClassIds(data.notReviewed, 'The progress has no notReviewed list');
+  assertClassIds(data.needsFixing, 'The progress has no needsFixing list');
+  // Older documents have no wrongExercises (ADR 0026): it means none
+  const wrongExercises = data.wrongExercises ?? [];
+  assertClassIds(wrongExercises, 'The progress has a bad wrongExercises list');
+
+  return {
+    markedUpTo: data.markedUpTo,
+    notReviewed: [...data.notReviewed],
+    needsFixing: [...data.needsFixing],
+    wrongExercises: [...wrongExercises],
+  };
+}

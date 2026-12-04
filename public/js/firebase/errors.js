@@ -1,11 +1,13 @@
 /**
- * @file Firebase errors: translates Firebase error codes into SessionError
- * types. It is pure (it only compares strings, it does not import Firebase)
- * so it can be tested in Node. It is deleted together with the other
+ * @file Firebase errors: translates Firebase error codes into SessionError,
+ * NoticeError and ProgressError types. It is pure (it only compares strings, it does not
+ * import Firebase) so it can be tested in Node. It is deleted together with the other
  * Firebase files when moving to PHP (ADR 0008).
  */
 
-/** @typedef {import('../session.js').SessionErrorType} SessionErrorType */
+/** @typedef {import('../create-session.js').SessionErrorType} SessionErrorType */
+/** @typedef {import('../notices.js').NoticeErrorType} NoticeErrorType */
+/** @typedef {import('../progress.js').ProgressErrorType} ProgressErrorType */
 
 /**
  * Maps each Firebase error code to the type the app understands. Several
@@ -24,6 +26,20 @@ const errorTypes = {
   'auth/timeout': 'offline',
   'auth/user-disabled': 'account-disabled',
   'auth/too-many-requests': 'too-many-attempts',
+  // Firestore code (no `auth/` prefix): reading the family document can
+  // fail offline too, both on login and when refreshing it.
+  unavailable: 'offline',
+};
+
+/**
+ * Maps each Firestore error code to the notice error type. Firestore codes
+ * have no prefix, unlike the Auth ones (`auth/...`).
+ * @type {Record<string, NoticeErrorType>}
+ */
+const noticeErrorTypes = {
+  unavailable: 'offline',
+  'permission-denied': 'not-allowed',
+  'not-found': 'not-found',
 };
 
 /**
@@ -37,5 +53,33 @@ export function translateFirebaseError(code) {
   if (code !== undefined && Object.hasOwn(errorTypes, code)) {
     return errorTypes[code];
   }
+  return 'unknown';
+}
+
+/**
+ * Translates a Firestore error code into the notice error type. If it does
+ * not recognize the code, returns `unknown`. The errors that are not from
+ * Firebase (e.g. the `TypeError` from `toNotice` when a notice is damaged)
+ * have no code, so they also end up as `unknown`.
+ * @param {string | undefined} code - The Firestore error code (`error.code`), e.g. `permission-denied`; it can be `undefined` if the error is not from Firebase.
+ * @returns {NoticeErrorType} The error type the notice screens understand.
+ */
+export function translateNoticeError(code) {
+  if (code !== undefined && Object.hasOwn(noticeErrorTypes, code)) {
+    return noticeErrorTypes[code];
+  }
+  return 'unknown';
+}
+
+/**
+ * Translates a Firestore error code into the progress error type. Reading
+ * a missing document is not an error (it is a new student), so only
+ * `offline` and `not-allowed` are told apart.
+ * @param {string | undefined} code - The Firestore error code (`error.code`), e.g. `unavailable`; `undefined` if the error is not from Firebase.
+ * @returns {ProgressErrorType} The error type the progress screen understands.
+ */
+export function translateProgressError(code) {
+  if (code === 'unavailable') return 'offline';
+  if (code === 'permission-denied') return 'not-allowed';
   return 'unknown';
 }

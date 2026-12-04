@@ -21,7 +21,7 @@
 
 /* There is no token for such a light amber, so it is mixed with the background. */
 .decoration__amber-light {
-  fill: color-mix(in srgb, var(--amber-200) 50%, var(--surface-background));
+  fill: color-mix(in srgb, var(--amber-200) 50%, var(--surface-primary));
 }
 
 .decoration--wave-top {

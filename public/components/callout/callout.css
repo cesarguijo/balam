@@ -1,0 +1,54 @@
+.callout {
+  display: flex;
+  align-items: flex-start; /* the icon stays next to the first line */
+  gap: var(--spacing-text-icon);
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-12);
+  /* A transparent border keeps every tone the same size as retry */
+  border: 2px solid transparent;
+  background-color: var(--sand-100);
+  color: var(--callout-accent);
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Takes the tone's color. The global .icon rule in text-field.css would
+   paint it brown. */
+.callout__icon {
+  width: var(--space-24);
+  height: var(--space-24);
+  color: inherit;
+}
+
+.callout__text {
+  margin: 0;
+}
+
+/* With a title: icon and title on top, the text below in the main color */
+.callout--titled {
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.callout__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-text-icon);
+  margin: 0;
+  font-size: var(--font-size-label);
+}
+
+.callout--titled .callout__text {
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+}
+
+.callout--success {
+  background-color: var(--alert-success-background);
+  color: var(--callout-success-accent);
+}
+
+.callout--retry {
+  background-color: var(--callout-retry-background);
+  border-color: var(--callout-accent);
+}

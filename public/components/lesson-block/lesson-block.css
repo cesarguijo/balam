@@ -1,0 +1,150 @@
+/* The card */
+.lesson-block {
+  border: 1px solid var(--lesson-block-border);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+  overflow: hidden;
+}
+
+.lesson-block--done {
+  background-color: var(--lesson-block-done-background);
+}
+
+.lesson-block--coming-soon {
+  background-color: var(--surface-secondary);
+}
+
+/* The header: the part you tap to open or close */
+.lesson-block__header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-text-icon);
+  min-height: var(--size-control);
+  padding: var(--spacing-row) var(--spacing-elements);
+  list-style: none; /* hides the browser's own triangle */
+  cursor: pointer;
+}
+
+.lesson-block__header::-webkit-details-marker {
+  display: none; /* the same, for older Android browsers */
+}
+
+.lesson-block--coming-soon .lesson-block__header {
+  cursor: default;
+}
+
+.lesson-block__heading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lesson-block__unit {
+  color: var(--action-default-tertiary-text);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.lesson-block__title {
+  color: var(--text-primary);
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.lesson-block__summary {
+  color: var(--status-mastered);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Coming soon: everything gray */
+.lesson-block--coming-soon .lesson-block__unit,
+.lesson-block--coming-soon .lesson-block__title,
+.lesson-block--coming-soon .lesson-block__summary {
+  color: var(--text-secondary);
+}
+
+.lesson-block--coming-soon .lesson-block__summary {
+  font-weight: var(--font-weight-regular);
+}
+
+/* The arrow points down when closed and up when open */
+.lesson-block__header .icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--text-primary);
+  transition: rotate var(--duration-fast);
+}
+
+.lesson-block[open] .lesson-block__header .icon {
+  rotate: 180deg;
+}
+
+/* ---------- The goal at the end: pyramid, title and count ---------- */
+.lesson-block__goal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding-top: var(--spacing-row);
+  border-top: 1px solid var(--lesson-block-border);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+
+  /* Open: a gray pyramid, not reached yet */
+  --_goal-line: var(--text-secondary);
+  --_goal-detail: var(--lesson-block-goal-pending);
+  --_goal-fill: var(--surface-secondary);
+  --_goal-stairs: var(--surface-primary);
+  --_goal-temple: var(--action-disabled-background);
+}
+
+/* Done: the pyramid turns purple and gets the ek-star on top */
+.lesson-block--done .lesson-block__goal {
+  color: var(--status-mastered);
+
+  --_goal-line: var(--status-mastered);
+  --_goal-detail: var(--status-mastered);
+  --_goal-fill: var(--surface-raised);
+  --_goal-stairs: var(--lesson-block-done-background);
+  --_goal-temple: var(--status-mastered);
+}
+
+.lesson-block__goal .icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--status-mastered);
+}
+
+.lesson-block__pyramid-body {
+  fill: var(--_goal-fill);
+  stroke: var(--_goal-line);
+}
+
+.lesson-block__pyramid-steps {
+  stroke: var(--_goal-detail);
+}
+
+.lesson-block__pyramid-stairs {
+  fill: var(--_goal-stairs);
+  stroke: var(--_goal-line);
+}
+
+.lesson-block__pyramid-temple {
+  fill: var(--_goal-temple);
+  stroke: var(--_goal-line);
+}
+
+.lesson-block__goal-title {
+  font-weight: var(--font-weight-bold);
+}
+
+/* The path rows */
+.lesson-block__classes {
+  padding: var(--spacing-elements) var(--spacing-elements) var(--spacing-groups);
+}

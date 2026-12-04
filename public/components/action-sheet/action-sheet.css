@@ -1,0 +1,171 @@
+.action-sheet {
+  inset: auto 0 0 0; /* pegado abajo, de lado a lado */
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--surface-raised);
+  border-top-left-radius: var(--radius-12);
+  border-top-right-radius: var(--radius-12);
+  border: 1px solid var(--border-subtle);
+  padding: 0;
+  user-select: none;
+}
+.action-sheet__handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.action-sheet__handle span {
+  display: block;
+  width: 50px;
+  height: 4px;
+  background-color: var(--gray-300);
+}
+
+.action-sheet__row {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+}
+
+.action-sheet__thumbnail {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface-primary);
+  border-radius: var(--radius-12);
+  color: var(--icon-primary);
+}
+
+.action-sheet__thumbnail .icon {
+  color: var(--icon-primary);
+}
+
+.action-sheet__header {
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: center;
+}
+
+/* Same background as the chat, so the bubble looks as it does there */
+.action-sheet__preview {
+  background-color: var(--surface-primary);
+}
+
+.action-sheet__header-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  align-items: center;
+}
+
+.action-sheet__title {
+  font-size: 16px;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.action-sheet__subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap; /* todo en una línea, sin saltos */
+  overflow: hidden; /* lo que no cabe, se oculta */
+  text-overflow: ellipsis;
+}
+
+.action-sheet__action {
+  background-color: transparent;
+  border: none;
+}
+
+.action-sheet__action-list:empty {
+  display: none;
+}
+
+.action-sheet__action--default .action-sheet__action-icon .icon {
+  color: var(--icon-primary);
+}
+
+.action-sheet__action-list {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.action-sheet__action-label {
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+}
+
+.action-sheet__action--default .action-sheet__action-label {
+  color: var(--icon-primary);
+}
+
+.action-sheet__action--danger .action-sheet__action-icon .icon {
+  color: var(--action-danger-primary-background);
+}
+
+.action-sheet__action--danger .action-sheet__action-label {
+  color: var(--action-danger-primary-background);
+}
+
+.action-sheet__action-text {
+  display: flex;
+  flex-direction: column;
+  align-items: baseline;
+}
+
+.action-sheet__action-description {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.action-sheet::backdrop {
+  background-color: color-mix(in srgb, var(--blue-800) 50%, transparent);
+}
+
+.action-sheet__handle {
+  touch-action: none; /* the browser does not scroll the page while dragging */
+  cursor: grab;
+}
+
+.action-sheet {
+  transition: transform var(--duration-fast);
+}
+
+/* A row with a switch: the whole row is the label, so tapping the text
+   also turns it on */
+.action-sheet__choice {
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--space-24) * 2); /* 48 px touch target */
+  cursor: pointer;
+}
+
+.action-sheet__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12);
+}
+
+/* Desktop: a centered dialog instead of a full-width bottom sheet, so each
+   label stays close to its switch and the buttons keep a normal length.
+   The drag handle is hidden: there are no swipe gestures with a mouse. */
+@media (min-width: 1025px) {
+  .action-sheet {
+    inset: 0;
+    margin: auto;
+    max-width: calc(var(--space-16) * 30); /* 480 px */
+    height: fit-content; /* without it, inset: 0 stretches it to full height */
+    border-radius: var(--radius-12);
+  }
+
+  .action-sheet__handle {
+    display: none;
+  }
+}

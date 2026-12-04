@@ -4,7 +4,7 @@ import {
   getErrorIcon,
   getErrorMessage,
   getErrorPlace,
-} from '../public/screens/login/error-messages.js';
+} from '../public/components/login-form/error-messages.js';
 
 describe('getErrorMessage (login/error-messages.js)', () => {
   const types = [
@@ -97,10 +97,10 @@ describe('getErrorIcon', () => {
   test('offline returns wifi-off', () => {
     assert.equal(getErrorIcon('offline'), 'wifi-off');
   });
-  test('password-empty returns alert-circle', () => {
-    assert.equal(getErrorIcon('password-empty'), 'alert-circle');
+  test('password-empty returns alert-triangle', () => {
+    assert.equal(getErrorIcon('password-empty'), 'alert-triangle');
   });
-  test('toString returns alert-circle', () => {
-    assert.equal(getErrorIcon('toString'), 'alert-circle');
+  test('toString returns alert-triangle', () => {
+    assert.equal(getErrorIcon('toString'), 'alert-triangle');
   });
 });

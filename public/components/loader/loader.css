@@ -1,0 +1,52 @@
+/* The pyramid: three steps that light up from the base */
+
+.loader {
+  display: flex;
+  flex-direction: column; /* steps stacked on top of each other */
+  align-items: center;
+  gap: var(--button-loader-gap);
+}
+
+/* Each step */
+.loader span {
+  height: var(--button-loader-step-height);
+  background-color: currentColor; /* same color as the button text, so it follows the variant */
+  animation: step var(--button-loader-duration) ease-in-out infinite;
+}
+
+/* Top */
+.loader span:nth-child(1) {
+  width: var(--button-loader-step-width);
+  animation-delay: calc(var(--button-loader-duration) / 5 * 2);
+}
+
+/* Middle */
+.loader span:nth-child(2) {
+  width: calc(var(--button-loader-step-width) * 2);
+  animation-delay: calc(var(--button-loader-duration) / 5);
+}
+
+/* Base: lights up first, so the wave climbs */
+.loader span:nth-child(3) {
+  width: calc(var(--button-loader-step-width) * 3);
+  animation-delay: 0s;
+}
+
+/* The animation: each step fades in and out */
+@keyframes step {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+/* Anyone who turns on "reduce motion" on their phone sees a still pyramid */
+@media (prefers-reduced-motion: reduce) {
+  .loader span {
+    animation: none;
+    opacity: 1;
+  }
+}

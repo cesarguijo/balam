@@ -1,9 +1,17 @@
 node_modules/
 .firebase/
 firebase-debug.log
+firestore-debug.log
 coverage/
 docs/todos.md
 docs/diseno
-
+CLAUDE.md
+docs/investigacion.md
 # Firebase Admin private key: full access to the project
 scripts/service-account.json
+tools/responsively/
+emulator-data/
+# Book screenshots used to transcribe exercises
+Exercises/
+# Teacher guides (PDF, copyrighted and too heavy for git)
+docs/teacher-guides/

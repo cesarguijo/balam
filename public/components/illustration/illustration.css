@@ -1,0 +1,76 @@
+.illustration {
+  --_accent: var(--illustration-clock-now);
+
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The sign sets the color of the hand and the arrow */
+.illustration--before {
+  --_accent: var(--illustration-clock-before);
+}
+
+.illustration--after {
+  --_accent: var(--illustration-clock-after);
+}
+
+.illustration__clock-face {
+  fill: var(--illustration-clock-face);
+  stroke: var(--illustration-clock-rim);
+  stroke-width: 6;
+}
+
+.illustration__clock-ticks {
+  stroke: var(--illustration-clock-tick);
+  stroke-width: 3;
+}
+
+.illustration__clock-hand {
+  stroke: var(--_accent);
+  stroke-width: 5;
+}
+
+.illustration__clock-arrow {
+  stroke: var(--_accent);
+  stroke-width: 4;
+}
+
+.illustration__clock-center {
+  fill: var(--illustration-clock-now);
+}
+
+/* Clocks side by side, each with its label below */
+.clock-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clock-row__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.clock-row__label {
+  color: var(--illustration-clock-now);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.clock-row__label--before {
+  color: var(--illustration-clock-before);
+}
+
+.clock-row__label--after {
+  color: var(--illustration-clock-after);
+}

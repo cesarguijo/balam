@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Balam - Lesson review</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/img/icon-192.png" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      @import url('review.css') layer(screens);
+    </style>
+  </head>
+  <body>
+    <!-- Dev tool, not deployed (firebase.json ignores it).
+         Left: one class of the lesson file. Right: the teacher guide pages of that class. -->
+    <header class="review__bar">
+      <label>
+        Grade
+        <select id="grade">
+          <option>7</option>
+          <option>8</option>
+          <option>9</option>
+        </select>
+      </label>
+      <label>
+        Lesson
+        <select id="lesson"></select>
+      </label>
+      <label>
+        Class
+        <select id="class"></select>
+      </label>
+      <button id="next" type="button" class="review__next">Next →</button>
+      <button id="summary" type="button" class="review__summary-button">
+        Summary
+      </button>
+    </header>
+    <main class="review">
+      <section id="data" class="review__data"></section>
+      <section id="pdf" class="review__pdf">
+        <nav class="review__pages">
+          <button type="button" data-step="-1" aria-label="Previous page">
+            ←
+          </button>
+          <output id="page-label"></output>
+          <button type="button" data-step="1" aria-label="Next page">→</button>
+        </nav>
+        <div id="page" class="review__page"><canvas></canvas></div>
+      </section>
+    </main>
+    <script type="module" src="review.js"></script>
+  </body>
+</html>

@@ -3,6 +3,7 @@
    .button                          → structure shared by all
    .button--primary                 → variant: filled colors (with facets)
    .button--secondary               → variant: outline colors
+   .button--tertiary                → variant: text only, for minor actions
    :disabled, :active, [aria-busy]  → native states (no class)
    ================================================== */
 /* ---------- 1. Structure: the same for every button ---------- */
@@ -115,34 +116,75 @@ balam-button {
 
   box-shadow:
     inset 0 var(--button-ring) 0 var(--_strip-top),
-    inset 0 calc((--button-ring) * -1) 0 var(--_strip-bottom);
+    inset 0 calc((var(--button-ring)) * -1) 0 var(--_strip-bottom);
 }
 
 /* ---------- 2. Primary variant ---------- */
-.button--primary {
-  --_ring: var(--action-primary-border);
-  --_background: var(--action-primary-background);
-  --_text: var(--action-primary-text);
-  --_lip: var(--button-lip-primary);
+.button--default-primary {
+  --_ring: var(--action-default-primary-border);
+  --_background: var(--action-default-primary-background);
+  --_text: var(--action-default-primary-text);
+  --_lip: var(--button-default-lip-primary);
 
-  --_strip-top: var(--button-strip-top);
-  --_strip-bottom: var(--button-strip-bottom);
-  --_facet-top-left: var(--button-facet-top-left);
-  --_facet-bottom-left: var(--button-facet-bottom-left);
-  --_facet-top-right: var(--button-facet-top-right);
-  --_facet-bottom-right: var(--button-facet-bottom-right);
+  --_strip-top: var(--button-default-strip-top);
+  --_strip-bottom: var(--button-default-strip-bottom);
+  --_facet-top-left: var(--button-default-facet-top-left);
+  --_facet-bottom-left: var(--button-default-facet-bottom-left);
+  --_facet-top-right: var(--button-default-facet-top-right);
+  --_facet-bottom-right: var(--button-default-facet-bottom-right);
+}
+
+.button--danger-primary {
+  --_ring: var(--action-danger-primary-border);
+  --_background: var(--action-danger-primary-background);
+  --_text: var(--action-danger-primary-text);
+  --_lip: var(--button-danger-lip);
+
+  --_strip-top: var(--button-danger-strip-top);
+  --_strip-bottom: var(--button-danger-strip-bottom);
+  --_facet-top-left: var(--button-danger-facet-top-left);
+  --_facet-bottom-left: var(--button-danger-facet-bottom-left);
+  --_facet-top-right: var(--button-danger-facet-top-right);
+  --_facet-bottom-right: var(--button-danger-facet-bottom-right);
 }
 
 /* ---------- 3. Secondary variant ---------- */
 .button--secondary {
-  --_ring: var(--action-secondary-border);
-  --_background: var(--action-secondary-background);
-  --_text: var(--action-secondary-text);
-  --_lip: var(--button-lip-secondary);
+  --_ring: var(--action-default-secondary-border);
+  --_background: var(--action-default-secondary-background);
+  --_text: var(--action-default-secondary-text);
+  --_lip: var(--button-default-lip-secondary);
   /* no facets or strips: uses the transparent ones from .button */
 }
 
-/* ---------- 4. Disabled (for any variant) ---------- */
+.button--danger-secondary {
+  --_ring: var(--action-danger-secondary-border);
+  --_background: var(--action-danger-secondary-background);
+  --_text: var(--action-danger-secondary-text);
+  --_lip: var(--button-danger-lip);
+}
+
+/* ---------- 4. Tertiary variant ---------- */
+/* Text only: no ring, no background and no lip, so it sits on any surface
+   (a sheet, a card, the screen) without looking like a carved stone. */
+.button--tertiary {
+  --_ring: transparent;
+  --_background: transparent;
+  --_text: var(--action-default-tertiary-text);
+  --_lip: transparent;
+  /* no facets or strips: uses the transparent ones from .button */
+
+  margin-bottom: 0; /* no lip, so no room for it */
+}
+
+/* Without a lip there is nothing to sink into: pressing tints the
+   background with the text color instead. */
+.button--tertiary:not(:disabled):active {
+  transform: none;
+  --_background: color-mix(in srgb, var(--_text) 12%, transparent);
+}
+
+/* ---------- 5. Disabled (for any variant) ---------- */
 .button:disabled {
   cursor: default;
   filter: none;
@@ -159,50 +201,10 @@ balam-button {
   --_facet-bottom-right: transparent;
 }
 
-/* ---------- 5. Loading ---------- */
-
-/* The pyramid: hidden while the button is not loading */
-.button__loader {
-  display: none;
-  flex-direction: column; /* steps stacked on top of each other */
-  align-items: center;
-  gap: var(--button-loader-gap);
-}
-
-/* Each step */
-.button__loader span {
-  height: var(--button-loader-step-height);
-  background-color: currentColor; /* same color as the button text, so it follows the variant */
-  animation: step var(--button-loader-duration) ease-in-out infinite;
-}
-
-/* Top */
-.button__loader span:nth-child(1) {
-  width: var(--button-loader-step-width);
-  animation-delay: calc(var(--button-loader-duration) / 5 * 2);
-}
-
-/* Middle */
-.button__loader span:nth-child(2) {
-  width: calc(var(--button-loader-step-width) * 2);
-  animation-delay: calc(var(--button-loader-duration) / 5);
-}
-
-/* Base: lights up first, so the wave climbs */
-.button__loader span:nth-child(3) {
-  width: calc(var(--button-loader-step-width) * 3);
-  animation-delay: 0s;
-}
-
-/* The animation: each step fades in and out */
-@keyframes step {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  35% {
-    opacity: 1;
-  }
+/* A disabled text button stays text only: just the gray text */
+.button--tertiary:disabled {
+  --_ring: transparent;
+  --_background: transparent;
 }
 
 /* The button while loading: sunk, no lip, and the pyramid visible */
@@ -212,14 +214,15 @@ balam-button {
   cursor: progress;
 }
 
-.button[aria-busy='true'] .button__loader {
+.button .loader {
+  display: none;
+}
+
+.button[aria-busy='true'] .loader {
   display: flex;
 }
 
-/* Anyone who turns on "reduce motion" on their phone sees a still pyramid */
-@media (prefers-reduced-motion: reduce) {
-  .button__loader span {
-    animation: none;
-    opacity: 1;
-  }
+/* While loading, the pyramid takes the icon's place */
+.button[aria-busy='true'] .button__icon {
+  display: none;
 }

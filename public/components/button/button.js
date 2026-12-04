@@ -4,6 +4,8 @@
  */
 
 import { t } from '../../js/i18n/es.js';
+import { loader } from '../loader/loader.js';
+import { icon } from '../../js/icons.js';
 
 /**
  * Balam button with a carved-stone style.
@@ -11,9 +13,14 @@ import { t } from '../../js/i18n/es.js';
  * Attributes:
  * - `text`: text shown on the button, already translated by the caller.
  *   Default: `t('button.default')`.
- * - `variant`: `primary` or `secondary`. Default: `primary`.
+ * - `variant`: `default-primary`, `secondary`, `tertiary`, `danger-primary`
+ *   or `danger-secondary`; it becomes the `button--{variant}` class. The
+ *   danger ones are only for destructive actions; `tertiary` is text only,
+ *   for minor actions like Cancel. Default: `default-primary`.
  * - `loading-text`: text shown while loading, so it can say what is
  *   happening ("Instalando…"). Default: `t('button.loading')`.
+ * - `icon` (optional): name of an icon shown before the text, e.g.
+ *   `clipboard-check`.
  *
  * @example
  * <balam-button text="Install" variant="secondary"></balam-button>
@@ -24,9 +31,8 @@ export class BalamButton extends HTMLElement {
     this.innerHTML = /* html */ `
             <button class="button button--${this.#variant}">
                 <span class="button__body">
-                    <span class="button__loader" aria-hidden="true">
-                        <span></span><span></span><span></span>
-                    </span>
+                    ${loader()}
+                    ${this.#icon}
                     <span class="button__label">${this.#text}</span>
                 </span>
             </button>
@@ -37,8 +43,12 @@ export class BalamButton extends HTMLElement {
     return this.getAttribute('text') ?? t('button.default');
   }
 
+  get #icon() {
+    const name = this.getAttribute('icon');
+    return name ? icon(name, { className: 'button__icon' }) : '';
+  }
   get #variant() {
-    return this.getAttribute('variant') ?? 'primary';
+    return this.getAttribute('variant') ?? 'default-primary';
   }
 
   get #loadingText() {
@@ -79,6 +89,23 @@ export class BalamButton extends HTMLElement {
       this.#button.removeAttribute('aria-busy');
       this.#label.textContent = this.#text;
     }
+  }
+
+  /**
+   * Changes the visible text after the button is drawn, e.g. to show a count.
+   * @param {string} value - The new text, already translated.
+   */
+  set text(value) {
+    this.setAttribute('text', value);
+    this.#label.textContent = value;
+  }
+
+  /**
+   * Turns the button off (gray, does not respond) or on again.
+   * @param {boolean} value - `true` to turn it off.
+   */
+  set disabled(value) {
+    this.#button.disabled = value;
   }
 }
 

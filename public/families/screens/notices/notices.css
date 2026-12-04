@@ -1,0 +1,31 @@
+/* The cards and the day labels come from components/notice-day. */
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* Loading and messages ("no notices", "no internet") sit in the middle. */
+.notices_centered {
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-16);
+  text-align: center;
+}
+
+.notices__message {
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* Shown above the list when it comes from the copy on the phone. */
+.notices__warning {
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-secondary);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}

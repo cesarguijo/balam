@@ -1,6 +1,6 @@
 /**
  * @file Firebase connection: initializes the project and exports what the
- * session adapter uses. Only the Firebase files import it; it is deleted
+ * adapters use. Only the Firebase files import it; it is deleted
  * when moving to PHP (ADR 0008).
  *
  * The config is public by design: security lives in the Firestore rules,
@@ -10,9 +10,15 @@
  * together: the CDN URLs in this file, `firebase` in package.json (for the
  * types) and `paths` in jsconfig.json.
  */
+import {
+  getMessaging,
+  register,
+  onRegistered,
+} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-messaging.js';
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import {
+  connectAuthEmulator,
   getAuth,
   signInWithEmailAndPassword,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
@@ -20,6 +26,17 @@ import {
   doc,
   getDoc,
   getFirestore,
+  collection,
+  where,
+  orderBy,
+  limit,
+  query,
+  getDocs,
+  setDoc,
+  addDoc,
+  serverTimestamp,
+  updateDoc,
+  connectFirestoreEmulator,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -31,10 +48,77 @@ const firebaseConfig = {
   appId: '1:1054293458563:web:4f16863b5a35a8e6ff25b6',
 };
 
-const app = initializeApp(firebaseConfig);
+/**
+ * Firebase services of one app (families or teachers) that the adapters use.
+ * @typedef {object} Connection
+ * @property {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js').Auth} auth - Login service; keeps the session of this connection.
+ * @property {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js').Firestore} db - Database the adapters read and write.
+ * @property {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js').FirebaseApp} app
+ */
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+/**
+ * The app's connection, saved by `connect` so the adapters can ask for it
+ * with `getConnection`. `null` until the app calls `connect`.
+ * @type {Connection | null}
+ */
+let connection = null;
+
+/**
+ * Connects to the Firebase project under its own name. Firebase saves the
+ * session per name, so each app keeps its session apart even in the same
+ * browser (ADR 0012). Each app calls it only once: a second call with the
+ * same name throws.
+ * @param {string} name - Name of the connection, e.g. `'families'` or
+ * `'teachers'`.
+ * @returns {Connection} The login service and the database of this connection.
+ */
+export function connect(name) {
+  const app = initializeApp(firebaseConfig, name);
+
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  connection = { app, auth, db };
+  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (isLocal) {
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', {
+      disableWarnings: true,
+    });
+    connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  }
+  return connection;
+}
+
+/**
+ * Returns the connection the app created with `connect`. The adapters ask
+ * for it on each call, so they work in both apps without knowing which one
+ * they are in.
+ * @returns {Connection} The login service and the database of this app.
+ * @throws {Error} If the app has not called `connect` yet.
+ */
+export function getConnection() {
+  if (connection === null) {
+    throw new Error('connect() was not called');
+  }
+  return connection;
+}
+
 // Re-exported with Firebase's own names, so the adapter reads like the
 // Firebase docs and only this file knows the CDN URLs.
-export { doc, getDoc, signInWithEmailAndPassword };
+export {
+  doc,
+  getDoc,
+  signInWithEmailAndPassword,
+  collection,
+  where,
+  orderBy,
+  query,
+  limit,
+  getDocs,
+  setDoc,
+  addDoc,
+  serverTimestamp,
+  updateDoc,
+  getMessaging,
+  register,
+  onRegistered,
+};

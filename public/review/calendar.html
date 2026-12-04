@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Balam - Calendar review</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/img/icon-192.png" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      @import url('calendar.css') layer(screens);
+    </style>
+  </head>
+  <body>
+    <!-- Dev tool, not deployed (firebase.json ignores review/). Open it with
+         `npm run review`: that server is the one that can save.
+         Edits public/js/school-year.js and draws it month by month, with the
+         classes that expectedLesson puts in each week. -->
+    <main class="calendar">
+      <h1 class="calendar__title">School calendar</h1>
+      <p class="calendar__summary" id="summary"></p>
+
+      <form class="calendar__editor" id="editor">
+        <div class="calendar__fields">
+          <label class="calendar__field">
+            Start (Monday)
+            <input type="date" id="start-date" required />
+          </label>
+          <label class="calendar__field">
+            Last day
+            <input type="date" id="last-day" required />
+          </label>
+        </div>
+
+        <h2 class="calendar__subtitle">Weeks without classes</h2>
+        <p class="calendar__hint">
+          Click a week in the calendar to add it. Any day works: it moves to its
+          Monday.
+        </p>
+        <ol class="calendar__weeks" id="weeks"></ol>
+        <button class="calendar__button" type="button" id="add-week">
+          + Add week
+        </button>
+
+        <ul class="calendar__problems" id="problems"></ul>
+        <div class="calendar__actions">
+          <button
+            class="calendar__button calendar__button_save"
+            type="submit"
+            id="save"
+          >
+            Save
+          </button>
+          <span class="calendar__status" id="status" role="status"></span>
+        </div>
+      </form>
+
+      <ul class="calendar__legend">
+        <li class="calendar__key calendar__key_class">Classes</li>
+        <li class="calendar__key calendar__key_holiday">Holiday</li>
+        <li class="calendar__key calendar__key_exam">Exam</li>
+        <li class="calendar__key calendar__key_spare">
+          Spare (after class 115)
+        </li>
+        <li class="calendar__key calendar__key_edge">First and last day</li>
+      </ul>
+      <div class="calendar__months" id="months"></div>
+    </main>
+    <script type="module" src="calendar.js"></script>
+  </body>
+</html>

@@ -1,0 +1,105 @@
+rules_version = '2';
+
+service cloud.firestore {
+
+
+  match /databases/{database}/documents {
+
+    match /pushIds/{fid} {
+      allow create, update: if (
+      request.auth != null &&
+      request.resource.data.groupIds.size() > 0 &&
+      request.resource.data.groupIds.hasOnly(familyGroupIds()) &&
+      request.resource.data.keys().hasOnly(['groupIds', 'updatedAt'])
+      );
+      // Only the Cloud Function reads them (it skips the rules).
+      allow read, delete: if false;
+    }
+
+    match /teachers/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid);
+    }
+
+    function teacherGroupIds(){
+      return get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.groupIds;
+    }
+
+    function familyGroupIds(){
+      return get(/databases/$(database)/documents/families/$(request.auth.uid)).data.groupIds;
+    }
+
+
+    match /families/{uid} {
+      allow read: if (request.auth != null && request.auth.uid==uid);
+    }
+
+    // One document per student (ADR 0024). Each family reads only its
+    // children; each teacher, the students of their groups. A missing
+    // document is refused: there is no familyUids to check.
+    match /progress/{childId} {
+      allow read: if (
+      request.auth != null &&
+      (
+      request.auth.uid in resource.data.familyUids ||
+      resource.data.groupId in teacherGroupIds()
+      )
+      );
+      allow update: if familyMarksDone();
+      // The teacher's review is decided with its screen.
+      allow create, delete: if false;
+    }
+
+    // A family marks one task as done (markDone, ADR 0024): one class more
+    // waits for the teacher, and either markedUpTo goes up by one (a pending
+    // task) or one class leaves needsFixing (a task to fix). Nothing else
+    // changes, so a family cannot jump classes or move a child to a group.
+    function familyMarksDone() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return (
+      request.auth != null &&
+      request.auth.uid in before.familyUids &&
+      after.diff(before).affectedKeys().hasOnly(['markedUpTo', 'notReviewed', 'needsFixing']) &&
+      after.notReviewed.size() == before.notReviewed.size() + 1 &&
+      after.notReviewed.hasAll(before.notReviewed) &&
+      (
+      (after.markedUpTo == before.markedUpTo + 1 && after.needsFixing == before.needsFixing) ||
+      (
+      after.markedUpTo == before.markedUpTo &&
+      after.needsFixing.size() == before.needsFixing.size() - 1 &&
+      before.needsFixing.hasAll(after.needsFixing)
+      )
+      )
+      );
+    }
+
+    match /notices/{noticeId} {
+      allow read: if(
+      request.auth != null &&
+      (
+      resource.data.groupIds.hasAny(familyGroupIds()) ||
+      resource.data.groupIds.hasAny(teacherGroupIds())
+      )
+      );
+
+      allow create: if(
+      request.auth != null &&
+      request.resource.data.groupIds.size() > 0 &&
+      request.resource.data.groupIds.hasOnly(teacherGroupIds())
+      );
+
+      allow update: if(
+      request.auth != null &&
+      request.resource.data.groupIds.size() > 0 &&
+      request.resource.data.groupIds.hasOnly(teacherGroupIds()) &&
+      resource.data.groupIds.hasOnly(teacherGroupIds())
+      );
+
+      // Never erased: the app marks it with deleted: true (an update) so the
+      // families' phones learn about it in their next sync (ADR 0014).
+      allow delete: if false;
+    }
+  }
+
+
+}

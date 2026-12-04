@@ -1,0 +1,26 @@
+.worked-example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-elements);
+}
+
+.worked-example__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.worked-example__text {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* The answer in the example, marked with <b> in the lesson file */
+.worked-example__text b {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}

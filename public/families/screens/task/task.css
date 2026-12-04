@@ -1,0 +1,71 @@
+/* The child's task: the book exercises, what the child learns, the guide
+   button and "Ana terminó esta tarea". */
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-groups);
+  padding: var(--space-16) var(--margin-screen) var(--spacing-groups);
+}
+
+/* Loading and messages ("no internet", "up to date") sit in the middle. */
+.task_centered {
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+}
+
+.task__message {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* "Ana aprende a:" and the class objective, after a divider */
+.task__goal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--spacing-groups);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.task__goal-title {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-body);
+}
+
+.task__goal-text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* "Ayuda con la tarea" and "Ana terminó esta tarea" */
+.task__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+/* The "Ana terminó esta tarea" button and its error message (mark-done.js). */
+.mark-done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.mark-done__error {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-primary);
+  background-color: var(--alert-error-background);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}

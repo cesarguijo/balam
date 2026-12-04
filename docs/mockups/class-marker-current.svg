@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" width="360" height="260" font-family="system-ui, sans-serif">
+  <!-- Proposal: class-marker "current" with a simple jaguar face.
+       Outline only, one color (blue-800), angular Maya style: stepped ears, forehead fret, scroll eyes, stepped cheeks.
+       Everything stays inside the 34 × 34 central face; the facets and lip stay visible. -->
+  <defs>
+    <g id="stone">
+      <polygon points="6,4 42,4 48,10 48,46 42,52 6,52 0,46 0,10" fill="#e89030"/>
+      <polygon points="6,4 42,4 48,10 48,46 42,52 6,52 0,46 0,10" fill="#1b3a6b" fill-opacity="0.35"/>
+      <polygon points="6,0 42,0 48,6 48,42 42,48 6,48 0,42 0,6" fill="#e89030"/>
+      <polygon points="6,0 42,0 48,6 41,10 38,7 10,7 7,10 0,6" fill="#fff" fill-opacity="0.25"/>
+      <polygon points="0,6 7,10 7,38 0,42" fill="#fff" fill-opacity="0.10"/>
+      <polygon points="48,6 48,42 41,38 41,10" fill="#1b3a6b" fill-opacity="0.10"/>
+      <polygon points="0,42 7,38 10,41 38,41 41,38 48,42 42,48 6,48" fill="#1b3a6b" fill-opacity="0.25"/>
+    </g>
+    <g id="jaguar" fill="none" stroke="#1b3a6b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Angular head with stepped ears, like Maya carving -->
+      <path d="M12 17V12L15 9.5L18 12H30L33 9.5L36 12V17L37 24L35 31L29 37L24 38.5L19 37L13 31L11 24Z"/>
+      <!-- Maya fret (greca) on the forehead -->
+      <path d="M21 19V14H27V18H24V16.5"/>
+      <!-- Eyes with a Maya scroll tail -->
+      <path d="M14 23L17 21L21 22.5L18 24.5Z M14 23L12.5 25"/>
+      <path d="M34 23L31 21L27 22.5L30 24.5Z M34 23L35.5 25"/>
+      <!-- Stepped cheek marks -->
+      <path d="M13 27.5H15.5V29.5H17"/>
+      <path d="M35 27.5H32.5V29.5H31"/>
+      <!-- Nose and mouth -->
+      <path d="M21 27H27L25.5 29.5H22.5Z"/>
+      <path d="M24 29.5V31.5M20.5 32.5L22.5 33.5L24 31.5L25.5 33.5L27.5 32.5"/>
+    </g>
+  </defs>
+
+  <rect width="360" height="260" fill="#f7f3e6"/>
+
+  <!-- 4× -->
+  <g transform="translate(24 24) scale(4)">
+    <use href="#stone"/>
+    <use href="#jaguar"/>
+  </g>
+  <text x="120" y="250" font-size="12" fill="#3d3c38" text-anchor="middle">4×</text>
+
+  <!-- Real size -->
+  <g transform="translate(260 96)">
+    <use href="#stone"/>
+    <use href="#jaguar"/>
+  </g>
+  <text x="284" y="170" font-size="12" fill="#3d3c38" text-anchor="middle">Tamaño real</text>
+</svg>

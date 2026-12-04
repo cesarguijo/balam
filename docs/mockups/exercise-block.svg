@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" font-family="system-ui, sans-serif">
+  <!-- Proposal: exercise-block. Left: full (Task screen). Right: only items to fix (Help screen). -->
+  <defs>
+    <!-- Slanted tag, like the book, in the app colors -->
+    <g id="tag">
+      <polygon points="8,0 92,0 84,28 0,28" fill="#1b3a6b"/>
+      <text x="44" y="19" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Ejercicio</text>
+      <polygon points="92,0 132,0 124,28 84,28" fill="#f7c27e"/>
+      <text x="108" y="19" font-size="14" font-weight="700" fill="#1b3a6b" text-anchor="middle">1.6</text>
+    </g>
+  </defs>
+
+  <rect width="720" height="420" fill="#f7f3e6"/>
+
+  <!-- ===== Full: Task screen (320 px wide) ===== -->
+  <text x="20" y="28" font-size="13" font-weight="700" fill="#5f5e5a">statement = true · Tarea de Ana</text>
+  <g transform="translate(20 44)">
+    <use href="#tag"/>
+    <g font-size="15" fill="#3d3c38">
+      <text y="52">Expresa usando el signo positivo o</text>
+      <text y="72">negativo el cambio del momento en</text>
+      <text y="92">el tiempo.</text>
+    </g>
+    <g font-size="15">
+      <text y="126" font-weight="700" fill="#5f5e5a">a)</text><text x="28" y="126" fill="#3d3c38">30 minutos antes de ahora</text>
+      <text y="152" font-weight="700" fill="#5f5e5a">b)</text><text x="28" y="152" fill="#3d3c38">10 minutos después de ahora</text>
+      <text y="178" font-weight="700" fill="#5f5e5a">c)</text><text x="28" y="178" fill="#3d3c38">45 minutos después de ahora</text>
+      <text y="204" font-weight="700" fill="#5f5e5a">d)</text><text x="28" y="204" fill="#3d3c38">55 minutos antes de ahora</text>
+    </g>
+  </g>
+
+  <!-- Spacing notes -->
+  <g font-size="11" fill="#1a7088">
+    <line x1="300" y1="72" x2="300" y2="84" stroke="#1a7088"/>
+    <text x="306" y="82">12</text>
+    <line x1="300" y1="140" x2="300" y2="152" stroke="#1a7088"/>
+    <text x="306" y="150">12</text>
+    <line x1="300" y1="174" x2="300" y2="182" stroke="#1a7088"/>
+    <text x="306" y="181">8</text>
+    <line x1="20" y1="262" x2="48" y2="262" stroke="#1a7088"/>
+    <text x="20" y="278">columna fija de la letra</text>
+  </g>
+
+  <!-- ===== To fix: Help screen ===== -->
+  <text x="380" y="28" font-size="13" font-weight="700" fill="#5f5e5a">statement = false · Cómo ayudar a Ana</text>
+  <rect x="380" y="44" width="320" height="168" rx="12" fill="#ffffff"/>
+  <text x="396" y="72" font-size="15" font-weight="700" fill="#1b3a6b">Lo que hay que corregir</text>
+  <g transform="translate(396 88)">
+    <use href="#tag"/>
+    <g font-size="15">
+      <text y="56" font-weight="700" fill="#5f5e5a">b)</text><text x="28" y="56" fill="#3d3c38">10 minutos después de ahora</text>
+      <text y="82" font-weight="700" fill="#5f5e5a">d)</text><text x="28" y="82" fill="#3d3c38">55 minutos antes de ahora</text>
+    </g>
+  </g>
+
+  <!-- Long item: text wraps aligned with the text, not under the letter -->
+  <text x="380" y="248" font-size="13" font-weight="700" fill="#5f5e5a">Inciso largo: baja de línea alineado con el texto</text>
+  <g transform="translate(380 276)" font-size="15">
+    <text font-weight="700" fill="#5f5e5a">a)</text>
+    <text x="28" fill="#3d3c38">¿Hacia dónde se dirige un vehículo</text>
+    <text x="28" y="20" fill="#3d3c38">cuyo movimiento es de +2 km?</text>
+    <line x1="28" y1="30" x2="28" y2="44" stroke="#1a7088" stroke-dasharray="3 3"/>
+  </g>
+
+  <!-- Legend -->
+  <g font-size="12" fill="#3d3c38">
+    <rect x="20" y="350" width="14" height="14" fill="#1b3a6b"/><text x="40" y="361">tag-background → blue-800</text>
+    <rect x="230" y="350" width="14" height="14" fill="#f7c27e"/><text x="250" y="361">number-background → amber-200</text>
+    <text x="20" y="390">Letra: text-secondary negritas · Texto: text-body · Una sola columna</text>
+  </g>
+</svg>

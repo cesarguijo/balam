@@ -1,70 +1,74 @@
 /**
- * @file Router: shows the screen that matches the current route. If the
- * route does not exist, shows home in the installed app or the welcome
- * screen in the browser; inside the installed app, it never shows the
- * welcome screen.
+ * @file Shared router: shows the screen that matches the current route. It
+ * knows no screens of its own: each app passes its route table and how to
+ * pick the default route to `startRouter`.
  */
-
-import { showWelcome } from '../screens/welcome/welcome.js';
-import { showHome } from '../screens/home/home.js';
-import { showPlayground } from '../screens/playground/playground.js';
-import { showLogin } from '../screens/login/login.js';
 
 /**
  * An app screen: receives the container and draws its content inside.
  * @callback Screen
  * @param {HTMLElement} app - Container where the screen is drawn.
+ * @param {URLSearchParams} [params] - Values after `?` in the route, such
+ * as `group` in `#/group-messages?group=7-1`.
  * @returns {void}
  */
 
 /**
- * The app's route table: maps each route to the function that shows its
- * screen. To add a new screen:
- * 1. Import the screen's function.
- * 2. Add a line of the form `'#/route': showScreen,`.
- * @type {Record<string, Screen>}
+ * Picks the route to show when the current one does not exist. Each app has
+ * its own rule.
+ * @callback PickDefault
+ * @returns {Promise<string>} The route, for example `'#/login'`.
  */
-const routes = {
-  '#/welcome': showWelcome,
-  '#/home': showHome,
-  '#/playground': showPlayground,
-  '#/login': showLogin,
-};
 
 /**
- * Tells whether the app was opened installed, in its own window, and not in
- * the browser.
- * @returns {boolean}
- */
-function isStandalone() {
-  return matchMedia('(display-mode: standalone)').matches;
-}
-
-/**
- * Shows the screen that matches the current route; if the route does not
- * exist, shows the default one.
+ * Shows the screen that matches the current route and passes it the values
+ * after `?`; if the route does not exist, asks `pickDefault` for the default
+ * one.
+ * @param {Record<string, Screen>} routes - The app's route table.
+ * @param {PickDefault} pickDefault - The app's rule for the default route.
  * @throws {Error} If the #app container does not exist in index.html.
  */
-function navigate() {
+async function navigate(routes, pickDefault) {
   const app = document.getElementById('app');
   if (!app) {
     throw new Error('#app container not found in index.html');
   }
 
-  // Inside the installed app the welcome screen is not shown: it already did its job.
-  if (isStandalone() && location.hash === '#/welcome') {
-    location.replace('#/home');
+  const [path, query = ''] = location.hash.split('?');
+  const screen = routes[path];
+
+  // TODO: when the route changes inside the same layout (family or
+  // teacher), redraw only its <main> instead of the whole screen. Do it
+  // once there is a real symptom (flicker, lost scroll, a cut animation);
+  // the nav bar would then need to update its active item on hashchange.
+
+  if (screen) {
+    screen(app, new URLSearchParams(query));
     return;
   }
 
-  // No route or an unknown one: the installed app goes home; the browser, to the welcome screen.
-  const fallback = isStandalone() ? showHome : showWelcome;
-  const screen = routes[location.hash] ?? fallback;
-  screen(app);
+  const route = await pickDefault();
+
+  // replace() changes the # so the routes table draws the screen (and the
+  // nav marks it as active). If the # is already that route, hashchange
+  // would not fire, so it is drawn here.
+  if (route === location.hash) {
+    routes[route](app);
+  } else {
+    location.replace(route);
+  }
 }
 
-// Every time the # changes
-window.addEventListener('hashchange', navigate);
-// When the tab becomes the installed app
-matchMedia('(display-mode: standalone)').addEventListener('change', navigate);
-navigate();
+/**
+ * Starts the router for one app: shows the first screen and shows it again
+ * every time the # changes or the tab becomes the installed app.
+ * @param {Record<string, Screen>} routes - The app's route table.
+ * @param {PickDefault} pickDefault - The app's rule for the default route.
+ */
+export function startRouter(routes, pickDefault) {
+  // navigate needs the app's data; the events only call it with an Event
+  const go = () => navigate(routes, pickDefault);
+  window.addEventListener('hashchange', go);
+  matchMedia('(display-mode: standalone)').addEventListener('change', go);
+  go();
+}

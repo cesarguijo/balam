@@ -1,0 +1,41 @@
+/*
+ * No background here: the bar paints its blue and the curve paints the blue
+ * above the wave, so below the wave the app bar shows whatever is behind it
+ * (the screen background, or the dark layer of a dialog).
+ */
+.app-bar {
+  color: var(--text-on-header);
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.app-bar .app-bar__start {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.app-bar .app-bar__start h1 {
+  color: var(--text-on-header);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.app-bar .icon {
+  color: var(--text-on-header);
+}
+
+.app-bar .app-bar__app-bar {
+  height: 80px;
+  background-color: var(--surface-header);
+  border-bottom: 6px solid var(--decoration-header-strip);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-16);
+  gap: var(--space-16);
+}

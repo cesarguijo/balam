@@ -13,11 +13,17 @@
   margin: 0;
 }
 
+* {
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
 body {
   margin: 0;
-  background-color: var(--surface-background);
+  background-color: var(--surface-primary);
   color: var(--text-primary);
-  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-family: var(--font-family), sans-serif;
 }
 
 button,

@@ -1,0 +1,19 @@
+.page-title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-text-icon);
+}
+
+/* Title with a detail line under it, e.g. "Libro, página 5" */
+.page-title__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-title__detail {
+  margin: 0;
+  color: var(--text-on-header);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}

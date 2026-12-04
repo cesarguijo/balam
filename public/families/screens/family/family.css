@@ -1,0 +1,94 @@
+/*
+ * min-height (not height) lets the screen grow with the list. The bottom
+ * padding leaves room for the fixed nav, so it never covers the last notice.
+ */
+.family {
+  min-height: 100svh;
+  padding-bottom: calc(70px + var(--space-16));
+}
+
+/*
+ * Install message. It uses the header's dark blue, not the cream of the
+ * notices, so it never looks like one more notice. It stays until the
+ * family closes it with the X.
+ * TODO: confirm the colors in Figma; there is no "info" token yet.
+ */
+.family .family__install-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--space-8) var(--space-12) 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+  background-color: var(--surface-header);
+  border-radius: var(--radius-12);
+  color: var(--text-on-selection);
+}
+
+/* display: flex above would beat the hidden attribute without this. */
+.family .family__install-status[hidden] {
+  display: none;
+}
+
+.family .family__install-text {
+  flex: 1;
+}
+
+.family .family__install-close {
+  flex-shrink: 0;
+  color: var(--icon-on-selection);
+}
+
+.family .family__logo {
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-12);
+}
+
+.family .family__menu {
+  background-color: transparent;
+  border: none;
+}
+
+/*
+ * The chips scroll sideways when the names do not fit, as in the design where
+ * the last chip is cut at the edge. The scrollbar is hidden because the cut
+ * chip already shows there is more.
+ */
+.family .family__tabs {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4) var(--space-12);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.family .family__tab {
+  display: flex;
+  flex-direction: row;
+  /* Without it the chips shrink to fit instead of scrolling. */
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-8);
+  height: 52px;
+  padding: 0 var(--space-16) 0 var(--space-8);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  cursor: pointer;
+}
+
+.family .family__tab_selected {
+  background-color: var(--selection-indicator);
+  border-color: var(--selection-indicator);
+  color: var(--text-on-selection);
+  font-weight: var(--font-weight-bold);
+}
+
+.family .family__menu {
+  color: inherit;
+}

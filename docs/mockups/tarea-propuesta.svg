@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="860" viewBox="0 0 360 860" font-family="Lexend, 'Atkinson Hyperlegible', sans-serif">
+  <!-- Proposal mockup for the student's task screen (not production code) -->
+  <rect width="360" height="860" fill="#F7F3E8"/>
+
+  <!-- Status: class number + pending classes -->
+  <text x="16" y="40" font-size="16" fill="#1E3A6B">Clase 3 de 115</text>
+  <text x="136" y="40" font-size="16" font-weight="700" fill="#8C4F0A">2 clases pendientes</text>
+  <rect x="16" y="56" width="328" height="8" rx="4" fill="#BCD0E8"/>
+  <rect x="16" y="56" width="14" height="8" rx="4" fill="#1E3A6B"/>
+
+  <!-- Title: left aligned, one heading only -->
+  <text x="16" y="108" font-size="24" font-weight="700" fill="#1E3A6B">Tarea de Ana</text>
+  <text x="16" y="134" font-size="16" fill="#1E3A6B">📖 Libro, página 5</text>
+
+  <!-- Exercise 1.5 -->
+  <polygon points="26,156 128,156 118,182 16,182" fill="#B03A6A"/>
+  <polygon points="128,156 176,156 166,182 118,182" fill="#E8912F"/>
+  <text x="30" y="175" font-size="15" font-weight="700" fill="#FFFFFF">Ejercicio</text>
+  <text x="134" y="175" font-size="15" font-weight="700" fill="#1E3A6B">1.5</text>
+
+  <g font-size="16" fill="#1E3A6B">
+    <text x="16" y="208">Si la carretera se prolonga hacia el</text>
+    <text x="16" y="230">Norte la dirección es positiva (+) y</text>
+    <text x="16" y="252">si es hacia el Sur la dirección es</text>
+    <text x="16" y="274">negativa (-).</text>
+
+    <text x="16" y="302">a)</text>
+    <text x="38" y="302">¿Hacia dónde se dirige un vehículo</text>
+    <text x="38" y="324">cuyo movimiento es de +2 km?</text>
+
+    <text x="16" y="352">b)</text>
+    <text x="38" y="352">¿Cómo se expresa 1 km de</text>
+    <text x="38" y="374">movimiento hacia el Sur?</text>
+  </g>
+
+  <!-- Exercise 1.6 -->
+  <polygon points="26,398 128,398 118,424 16,424" fill="#B03A6A"/>
+  <polygon points="128,398 176,398 166,424 118,424" fill="#E8912F"/>
+  <text x="30" y="417" font-size="15" font-weight="700" fill="#FFFFFF">Ejercicio</text>
+  <text x="134" y="417" font-size="15" font-weight="700" fill="#1E3A6B">1.6</text>
+
+  <g font-size="16" fill="#1E3A6B">
+    <text x="16" y="450">Exprese usando el signo positivo o</text>
+    <text x="16" y="472">negativo el cambio del momento en el</text>
+    <text x="16" y="494">tiempo.</text>
+
+    <text x="16" y="522">a)</text><text x="38" y="522">30 minutos antes de ahora</text>
+    <text x="16" y="550">b)</text><text x="38" y="550">10 minutos después de ahora</text>
+    <text x="16" y="578">c)</text><text x="38" y="578">45 minutos después de ahora</text>
+    <text x="16" y="606">d)</text><text x="38" y="606">55 minutos antes de ahora</text>
+  </g>
+
+  <!-- Objective: separated, smaller, secondary color -->
+  <line x1="16" y1="634" x2="344" y2="634" stroke="#BCD0E8" stroke-width="2"/>
+  <text x="16" y="662" font-size="14" font-weight="700" fill="#4A5A78">Ana aprende a:</text>
+  <g font-size="15" fill="#4A5A78">
+    <text x="16" y="686">expresar con números positivos o</text>
+    <text x="16" y="708">negativos el movimiento hacia el Norte o</text>
+    <text x="16" y="730">hacia el Sur y el cambio en el tiempo</text>
+    <text x="16" y="752">(antes o después de ahora).</text>
+  </g>
+
+  <!-- Help button at the end -->
+  <polygon points="26,786 334,786 344,796 344,832 334,842 26,842 16,832 16,796" fill="#8A5A2B"/>
+  <polygon points="26,780 334,780 344,790 344,826 334,836 26,836 16,826 16,790" fill="#E8912F" stroke="#9A5B10" stroke-width="2"/>
+  <text x="180" y="815" font-size="20" font-weight="700" fill="#1E3A6B" text-anchor="middle">Ayuda con la tarea</text>
+</svg>

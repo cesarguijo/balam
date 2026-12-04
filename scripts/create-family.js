@@ -8,9 +8,11 @@
  * `scripts/service-account.json`, which is ignored by Git.
  *
  * Usage:
- *   node scripts/create-family.js <username> <password> <childName> <grade>
+ *   node scripts/create-family.js <username> <password> <childName> <grade> <section>
  * Example:
- *   node scripts/create-family.js perez1985 secret123 Ana 3
+ *   node scripts/create-family.js perez1985 secret123 Ana 7 1
+ * The child's groupId is built from grade and section ('7-1'), so the two
+ * can never disagree (ADR 0010).
  *
  * If the user already exists, it keeps its uid and only changes the
  * password and the family document; that way it also works to reset a lost
@@ -22,7 +24,7 @@ import { randomUUID } from 'node:crypto';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import { validateCredentials } from '../public/screens/login/validation.js';
+import { validateCredentials } from '../public/components/login-form/validation.js';
 
 /**
  * Domain of the made-up emails. It must match the one in
@@ -30,8 +32,13 @@ import { validateCredentials } from '../public/screens/login/validation.js';
  */
 const EMAIL_DOMAIN = 'balam.local';
 
-const [rawUsername = '', password = '', childName = '', rawGrade = ''] =
-  process.argv.slice(2);
+const [
+  rawUsername = '',
+  password = '',
+  childName = '',
+  rawGrade = '',
+  rawSection = '',
+] = process.argv.slice(2);
 
 // The same check as the login screen: a username the app would reject is
 // not created, so no test account is born unusable.
@@ -46,9 +53,17 @@ if (password.length < 6) {
   process.exit(1);
 }
 const grade = Number(rawGrade);
-if (childName === '' || !Number.isInteger(grade)) {
+const section = Number(rawSection);
+if (
+  childName === '' ||
+  !Number.isInteger(grade) ||
+  grade < 1 ||
+  grade > 12 ||
+  !Number.isInteger(section) ||
+  section < 1
+) {
   console.error(
-    'Usage: node scripts/create-family.js <username> <password> <childName> <grade>',
+    'Usage: node scripts/create-family.js <username> <password> <childName> <grade> <section>',
   );
   process.exit(1);
 }
@@ -72,7 +87,9 @@ async function savePassword() {
     console.log(`User existed; password updated (${user.uid}).`);
     return user.uid;
   } catch (error) {
-    if (/** @type {{ code?: string }} */ (error).code !== 'auth/user-not-found') {
+    if (
+      /** @type {{ code?: string }} */ (error).code !== 'auth/user-not-found'
+    ) {
       throw error;
     }
     const user = await getAuth().createUser({ email, password });
@@ -82,10 +99,37 @@ async function savePassword() {
 }
 
 const uid = await savePassword();
+const groupId = `${grade}-${section}`;
+const childId = randomUUID();
 await getFirestore()
   .doc(`families/${uid}`)
   .set({
     username,
-    children: [{ id: randomUUID(), name: childName, grade }],
+    children: [
+      {
+        id: childId,
+        name: childName,
+        grade,
+        groupId,
+      },
+    ],
+    // Repeats each child's groupId as a plain list because the Firestore
+    // rules have no loops: they cannot search children[], but they can ask
+    // whether a notice's groupId is `in` this list.
+    groupIds: [groupId],
   });
-console.log(`Family saved: ${username} / ${childName}, grade ${grade}.`);
+// The child's progress starts empty (ADR 0024). It must exist before the
+// family opens the path: the rules cannot check a missing document.
+await getFirestore()
+  .doc(`progress/${childId}`)
+  .set({
+    groupId,
+    familyUids: [uid],
+    markedUpTo: 0,
+    notReviewed: [],
+    needsFixing: [],
+    wrongExercises: [],
+  });
+console.log(
+  `Family saved: ${username} / ${childName}, grade ${grade}, ${groupId}.`,
+);

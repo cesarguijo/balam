@@ -1,0 +1,32 @@
+// Which state each row of the path shows, from the state of its class task.
+
+/**
+ * @typedef {import('./task-state.js').ClassTask} ClassTask
+ * @typedef {import('./task-state.js').TaskState} TaskState
+ */
+
+/**
+ * State of a row on the path, as the `path-row` component expects it.
+ * @typedef {'mastered' | 'reviewed' | 'needs-fixing' | 'not-reviewed' | 'pending' | 'current' | 'future'} RowState
+ */
+
+/**
+ * Gives the state a path row shows for one class.
+ * @param {object} row - The class to draw.
+ * @param {ClassTask | null} row.task - The class task, or null when the class has no task yet.
+ * @param {string | null} row.currentId - Class id of the oldest pending task, e.g. "g7-c002", or null when the child is up to date.
+ * @returns {RowState} The row state, e.g. "future".
+ */
+export function rowState({ task, currentId }) {
+  /** @type {Record<TaskState,RowState>} */
+  const rowStates = {
+    notReviewed: 'not-reviewed',
+    pending: 'pending',
+    reviewed: 'reviewed',
+    needsFixing: 'needs-fixing',
+    mastered: 'mastered',
+  };
+  if (!task) return 'future';
+  if (task.classId === currentId) return 'current';
+  return rowStates[task.state];
+}

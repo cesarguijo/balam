@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 // The getSession tests need to replace two outside things: the adapter (so
 // Firebase is not loaded) and localStorage (it does not exist in Node).
-// session.js is imported AFTER registering the mock with `await import(...)`:
+// family-session.js is imported AFTER registering the mock with `await import(...)`:
 // if it were imported at the top, it would bring the real adapter.
 
 /** Data of the fake localStorage; it is cleared before each test. */
@@ -44,7 +44,7 @@ globalThis.localStorage = /** @type {Storage} */ ({
 /** A valid family to store as the copy on the phone. */
 const validFamily = {
   username: 'arguijo.reyes',
-  children: [{ id: 'test-ana', grade: 7, name: 'Ana Arguijo' }],
+  children: [{ id: 'test-ana', grade: 7, groupId: '7-1', name: 'Ana Arguijo' }],
 };
 
 const credentials = {
@@ -55,47 +55,56 @@ const credentials = {
 const adapterLogIn = mock.fn(() => Promise.resolve(validFamily));
 
 const hasSession = mock.fn(() => Promise.resolve(true));
-const logOut = mock.fn(() => Promise.resolve());
+const adapterLogOut = mock.fn(() => Promise.resolve());
 
-mock.module('../public/js/firebase/session-adapter.js', {
+mock.module('../public/js/firebase/auth-adapter.js', {
   namedExports: {
     hasSession,
-    logOut,
+    logOut: adapterLogOut,
     logIn: adapterLogIn,
   },
 });
-const { getSession, SessionError, logIn } =
-  await import('../public/js/session.js');
+
+mock.module('../public/js/firebase/notices-adapter.js');
+mock.module('../public/js/firebase/progress-adapter.js');
+
+const { SessionError } = await import('../public/js/create-session.js');
+const { familySession } =
+  await import('../public/families/js/family-session.js');
+
+const { NOTICES_KEY } = await import('../public/js/notices.js');
+const { PROGRESS_KEY, getSavedProgress } =
+  await import('../public/js/progress.js');
 
 describe('getSession (session.js)', () => {
   beforeEach(() => {
     storage.clear();
     hasSession.mock.resetCalls();
-    logOut.mock.resetCalls();
+    adapterLogOut.mock.resetCalls();
   });
 
   describe('returns null without logging out when', () => {
     test('there is no session', () => {
       hasSession.mock.mockImplementationOnce(() => Promise.resolve(false));
-      return getSession().then((result) => {
+      return familySession.getSession().then((result) => {
         assert.equal(result, null);
-        assert.equal(logOut.mock.callCount(), 0);
+        assert.equal(adapterLogOut.mock.callCount(), 0);
       });
     });
 
     test('there is a session but no stored family', () => {
-      return getSession().then((result) => {
+      return familySession.getSession().then((result) => {
         assert.equal(result, null);
-        assert.equal(logOut.mock.callCount(), 0);
+        assert.equal(adapterLogOut.mock.callCount(), 0);
       });
     });
   });
 
   test('returns the family when there is a session and the copy is valid', () => {
     globalThis.localStorage.setItem('family', JSON.stringify(validFamily));
-    return getSession().then((result) => {
+    return familySession.getSession().then((result) => {
       assert.deepEqual(result, validFamily);
-      assert.equal(logOut.mock.callCount(), 0);
+      assert.equal(adapterLogOut.mock.callCount(), 0);
     });
   });
 
@@ -104,9 +113,9 @@ describe('getSession (session.js)', () => {
       const warning = t.mock.method(console, 'warn', () => {});
       const input = '{broken';
       globalThis.localStorage.setItem('family', input);
-      return getSession().then((result) => {
+      return familySession.getSession().then((result) => {
         assert.equal(result, null);
-        assert.equal(logOut.mock.callCount(), 1);
+        assert.equal(adapterLogOut.mock.callCount(), 1);
         assert.equal(globalThis.localStorage.getItem('family'), null);
         assert.equal(warning.mock.callCount(), 1);
       });
@@ -116,9 +125,9 @@ describe('getSession (session.js)', () => {
       const warning = t.mock.method(console, 'warn', () => {});
       const input = '{"username":5}';
       globalThis.localStorage.setItem('family', input);
-      return getSession().then((result) => {
+      return familySession.getSession().then((result) => {
         assert.equal(result, null);
-        assert.equal(logOut.mock.callCount(), 1);
+        assert.equal(adapterLogOut.mock.callCount(), 1);
         assert.equal(globalThis.localStorage.getItem('family'), null);
         assert.equal(warning.mock.callCount(), 1);
       });
@@ -129,9 +138,9 @@ describe('getSession (session.js)', () => {
       hasSession.mock.mockImplementationOnce(() =>
         Promise.reject(new Error('test failure')),
       );
-      return getSession().then((result) => {
+      return familySession.getSession().then((result) => {
         assert.equal(result, null);
-        assert.equal(logOut.mock.callCount(), 1);
+        assert.equal(adapterLogOut.mock.callCount(), 1);
         assert.equal(warning.mock.callCount(), 1);
       });
     });
@@ -167,30 +176,35 @@ describe('logIn (session.js)', () => {
   });
 
   describe('when the adapter answers', () => {
-    test('passes the username and password to the adapter', () => {
-      return logIn(credentials.username, credentials.password).then(() => {
-        assert.deepEqual(adapterLogIn.mock.calls[0].arguments, [
-          credentials.username,
-          credentials.password,
-        ]);
-      });
+    test('passes the username, password and collection to the adapter', () => {
+      return familySession
+        .logIn(credentials.username, credentials.password)
+        .then(() => {
+          assert.deepEqual(adapterLogIn.mock.calls[0].arguments, [
+            credentials.username,
+            credentials.password,
+            'families',
+          ]);
+        });
     });
 
     test('returns the family', () => {
-      return logIn(credentials.username, credentials.password).then(
-        (result) => {
+      return familySession
+        .logIn(credentials.username, credentials.password)
+        .then((result) => {
           assert.deepEqual(result, validFamily);
-        },
-      );
+        });
     });
 
     test('stores the family on the phone', () => {
-      return logIn(credentials.username, credentials.password).then(() => {
-        const text = globalThis.localStorage.getItem('family');
-        assert.ok(text);
-        const storedFamily = JSON.parse(text);
-        assert.deepEqual(storedFamily, validFamily);
-      });
+      return familySession
+        .logIn(credentials.username, credentials.password)
+        .then(() => {
+          const text = globalThis.localStorage.getItem('family');
+          assert.ok(text);
+          const storedFamily = JSON.parse(text);
+          assert.deepEqual(storedFamily, validFamily);
+        });
     });
   });
 
@@ -199,7 +213,7 @@ describe('logIn (session.js)', () => {
       const error = new SessionError('wrong-credentials');
       adapterLogIn.mock.mockImplementationOnce(() => Promise.reject(error));
       return assert.rejects(
-        logIn(credentials.username, credentials.password),
+        familySession.logIn(credentials.username, credentials.password),
         error,
       );
     });
@@ -209,10 +223,56 @@ describe('logIn (session.js)', () => {
         Promise.reject(new SessionError('wrong-credentials')),
       );
       return assert
-        .rejects(logIn(credentials.username, credentials.password))
+        .rejects(
+          familySession.logIn(credentials.username, credentials.password),
+        )
         .then(() => {
           assert.equal(globalThis.localStorage.getItem('family'), null);
         });
     });
+  });
+});
+
+describe('logOut (session.js)', () => {
+  test('removes the copy of the notices', () => {
+    globalThis.localStorage.setItem(NOTICES_KEY, '[]');
+    return familySession.logOut().then(() => {
+      assert.equal(globalThis.localStorage.getItem(NOTICES_KEY), null);
+    });
+  });
+
+  test("removes the copy of the children's progress", () => {
+    globalThis.localStorage.setItem(PROGRESS_KEY, '{}');
+    return familySession.logOut().then(() => {
+      assert.equal(globalThis.localStorage.getItem(PROGRESS_KEY), null);
+    });
+  });
+});
+
+describe('getSavedProgress (progress.js)', () => {
+  beforeEach(() => storage.clear());
+
+  test("returns the child's copy saved on the phone", () => {
+    const progress = {
+      markedUpTo: 2,
+      notReviewed: [],
+      needsFixing: [],
+      wrongExercises: [],
+    };
+    globalThis.localStorage.setItem(
+      PROGRESS_KEY,
+      JSON.stringify({ 'test-ana': progress }),
+    );
+    assert.deepEqual(getSavedProgress('test-ana'), progress);
+  });
+
+  test('returns null if that child has no copy', () => {
+    globalThis.localStorage.setItem(PROGRESS_KEY, '{}');
+    assert.equal(getSavedProgress('test-ana'), null);
+  });
+
+  test('returns null if the copy is damaged', () => {
+    globalThis.localStorage.setItem(PROGRESS_KEY, 'not json');
+    assert.equal(getSavedProgress('test-ana'), null);
   });
 });

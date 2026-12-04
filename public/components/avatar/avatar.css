@@ -1,0 +1,74 @@
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+}
+
+.avatar--small {
+  width: var(--size-avatar-small);
+  height: var(--size-avatar-small);
+}
+
+.avatar--large {
+  width: var(--size-avatar-large);
+  height: var(--size-avatar-large);
+}
+
+.avatar--user {
+  background-color: var(--avatar-user-background);
+  color: var(--avatar-user-text);
+}
+
+.avatar--group {
+  background-color: var(--avatar-all-background);
+  color: var(--avatar-all-text);
+}
+
+.avatar--group .icon {
+  color: var(--avatar-all-text);
+}
+
+.avatar--1 {
+  background-color: var(--avatar-variant-1-background);
+  color: var(--avatar-variant-1-text);
+}
+
+.avatar--2 {
+  background-color: var(--avatar-variant-2-background);
+  color: var(--avatar-variant-2-text);
+}
+
+.avatar--3 {
+  background-color: var(--avatar-variant-3-background);
+  color: var(--avatar-variant-3-text);
+}
+
+.avatar--4 {
+  background-color: var(--avatar-variant-4-background);
+  color: var(--avatar-variant-4-text);
+}
+.avatar--5 {
+  background-color: var(--avatar-variant-5-background);
+  color: var(--avatar-variant-5-text);
+}
+.avatar--6 {
+  background-color: var(--avatar-variant-6-background);
+  color: var(--avatar-variant-6-text);
+}
+.avatar--7 {
+  background-color: var(--avatar-variant-7-background);
+  color: var(--avatar-variant-7-text);
+}
+.avatar--8 {
+  background-color: var(--avatar-variant-8-background);
+  color: var(--avatar-variant-8-text);
+}
+.avatar--9 {
+  background-color: var(--avatar-variant-9-background);
+  color: var(--avatar-variant-9-text);
+}
+.avatar--10 {
+  background-color: var(--avatar-variant-10-background);
+  color: var(--avatar-variant-10-text);
+}
