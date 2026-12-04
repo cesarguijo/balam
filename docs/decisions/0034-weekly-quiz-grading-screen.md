@@ -1,7 +1,7 @@
 # 0034. Weekly quiz grading screen
 
 - **Date:** 2026-12-04
-- **Status:** proposed
+- **Status:** accepted
 
 ## Context
 

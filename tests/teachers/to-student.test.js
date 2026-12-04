@@ -26,6 +26,7 @@ describe('toStudent', () => {
       },
       absences: [],
       masteredClasses: [],
+      yearStartMastered: 0,
       lastQuizReviewedUpTo: null,
       updatedAt: 2000,
       deletedAt: null,
@@ -128,6 +129,19 @@ describe('toStudent', () => {
     );
     assert.throws(
       () => toStudent('child-1', { ...data, lastQuizReviewedUpTo: 5 }),
+      TypeError,
+    );
+  });
+
+  test('keeps yearStartMastered, or 0 when it is missing', () => {
+    const data = { name: 'Ana', groupId: '7-1', markedUpTo: 0, updatedAt: 2000 };
+    assert.equal(toStudent('child-1', data).yearStartMastered, 0);
+    assert.equal(
+      toStudent('child-1', { ...data, yearStartMastered: 57 }).yearStartMastered,
+      57,
+    );
+    assert.throws(
+      () => toStudent('child-1', { ...data, yearStartMastered: '57' }),
       TypeError,
     );
   });

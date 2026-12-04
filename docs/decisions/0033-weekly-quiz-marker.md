@@ -1,7 +1,7 @@
 # 0033. Weekly quiz marker
 
 - **Date:** 2026-12-04
-- **Status:** proposed
+- **Status:** accepted
 
 ## Context
 

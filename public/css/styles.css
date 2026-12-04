@@ -75,3 +75,4 @@ layer(screens);
 @import url('../families/screens/help/help.css') layer(screens);
 @import url('../families/screens/practice/practice.css') layer(screens);
 @import url('../teachers/screens/attendance/attendance.css') layer(screens);
+@import url('../teachers/screens/finals/finals.css') layer(screens);

@@ -20,6 +20,7 @@ we start a new piece.
 | 3   | ✅ **Group tabs**                      | Figma shows one tab per group, not the bottom sheet. The code already does this.                   |
 | 4   | ✅ **Review: step-by-step solutions**  | Each exercise shows its solution in numbered steps, as in Figma.                                   |
 | 5   | ✅ **Review: class without exercises** | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons. |
+| 6   | **Partial grade** (ADR 0032)           | The teacher's grades screen shows each student's grade for the current partial, in Figma and code. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 

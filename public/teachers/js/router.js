@@ -71,7 +71,8 @@ export const routes = {
       menu: progressMenu,
     }),
   '#/groups': (app) => showTeacher(app, { primary: showGroups }),
-  '#/finals': (app) => showTeacher(app, { primary: showFinals }),
+  '#/finals': (app, params) =>
+    showTeacher(app, { primary: (box) => showFinals(box, params) }),
   '#/attendance': (app, params) =>
     showTeacher(app, { primary: (box) => showAttendance(box, params) }),
   '#/group-messages': (app, params) =>

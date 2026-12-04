@@ -176,6 +176,23 @@ no harm. `getGroup` lays the taps still in the outbox over the copy, so an
 before ADR 0031 has students without `absences`: they count as present.
 `pendingCount` counts reviews and taps. Logging out keeps this outbox too.
 
+### Partial grades
+
+```mermaid
+flowchart TD
+  Screen[teachers/screens/finals/] -- "getGroup(groupId)" --> Logic[teachers/js/teacher-progress.js]
+  Screen -. "currentPartial(today, offWeeks)" .-> Partial[progress/js/current-partial.js]
+  Screen -. "studentGrade(student, options)" .-> Grade[teachers/js/student-grade.js]
+  Grade -. "yearPath(), partialGrade()" .-> Pure[progress/js/year-path.js<br/>progress/js/partial-grade.js]
+```
+
+The grades screen (`#/finals?group=7-1`) reuses the group tabs and the
+carousel of attendance. It reads the same copy of the group, so the grade
+costs no reads (ADR 0032). The partial is the one whose exam week has not
+ended yet; after the third exam week it is the 4th. Each student's grade
+comes from `masteredClasses` and `yearStartMastered`; a copy without them
+counts as 0. Students are sorted by name, like the report card.
+
 The list (`teachers/screens/progress/`) shows one tab per group and a
 carousel with one panel per group (CSS scroll snap: the browser does the
 swipe; `panelIndex` marks the tab in view). Each panel has the students

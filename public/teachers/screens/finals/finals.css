@@ -1,0 +1,81 @@
+/*
+ * Teacher's grades (ADR 0032): a card with one row per student, the name
+ * on the left and the grade on the right, like the attendance card. Rows
+ * are not buttons: the teacher only reads them to fill the report card.
+ */
+
+.partial-grades__title {
+  margin: 0;
+  padding: var(--space-16) var(--space-16) 0;
+  color: var(--text-body);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+}
+
+.partial-grades__hint {
+  margin: 0;
+  padding: var(--space-4) var(--space-16) var(--space-16);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+.partial-grades__list {
+  margin: 0 var(--space-16);
+  /* Room so the last row is not hidden under the phone's nav bar */
+  margin-bottom: calc(var(--nav-bar-height) + var(--space-16));
+  padding: 0;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  list-style: none;
+}
+
+.partial-grades__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: var(--size-control);
+  padding: 0 var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.partial-grades__row:last-child {
+  border-bottom: none;
+}
+
+.partial-grades__name {
+  flex: 1;
+  min-width: 0; /* lets long names end in "…" */
+  overflow: hidden;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bold, and digits of the same width so the grades line up */
+.partial-grades__grade {
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.partial-grades__centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  text-align: center;
+}
+
+.partial-grades__message {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}

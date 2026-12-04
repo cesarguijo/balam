@@ -198,6 +198,8 @@ export const messages = {
   'teachers.navbar.attendance': 'Asistencia',
   'teachers.navbar.notices': 'Avisos',
   'teachers.navbar.finals': 'Finales',
+  'teachers.finals.partial': 'Nota del parcial',
+  'teachers.finals.hint': 'Nota hasta hoy. Cuenta las clases dominadas en los quizzes.',
   'teachers.progress.student': 'alumno',
   'teachers.progress.students': 'alumnos',
   'teachers.progress.behind-one': 'clase atrás',
