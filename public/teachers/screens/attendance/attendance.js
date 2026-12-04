@@ -7,6 +7,7 @@ import '../../../components/button/button.js';
 import { drawSwitch } from '../../../components/switch/switch.js';
 import { t } from '../../../js/i18n/es.js';
 import { today } from '../../../js/today.js';
+import { formatDayLongMonth } from '../../../js/dates.js';
 import { requireElement } from '../../../js/utils.js';
 import { teacherSession } from '../../js/teacher-session.js';
 import { getGroup, saveAttendance } from '../../js/teacher-progress.js';
@@ -40,8 +41,11 @@ export async function showAttendance(
   // One listener for every switch: the change bubbles up from the switch
   container.addEventListener('change', (event) => {
     const input = /** @type {HTMLInputElement} */ (event.target);
-    const childId = input.closest('[data-child]')?.getAttribute('data-child');
-    if (childId) saveAttendance(childId, input.checked);
+    const row = input.closest('[data-child]');
+    const childId = row?.getAttribute('data-child');
+    if (!row || !childId) return;
+    saveAttendance(childId, input.checked);
+    paintRow(row, input.checked);
   });
   await fillList(
     requireElement(container, '[data-attendance]', HTMLElement),
@@ -83,23 +87,55 @@ async function fillList(box, groupId) {
   }
   const absent = absentIds(students, dayKey(today()));
   const rows = students
-    .map(
-      (student) => /* HTML */ `
+    .map((student) => {
+      const isAbsent = absent.includes(student.id);
+      return /* HTML */ `
         <li>
-          <label class="attendance__label" data-child="${student.id}">
+          <label
+            class="attendance__label ${isAbsent ? 'attendance__label_absent' : ''}"
+            data-child="${student.id}"
+          >
             <span class="attendance__name">${student.name}</span>
-            ${drawSwitch(absent.includes(student.id), false)}
+            <span class="attendance__state" aria-hidden="true" data-state>
+              ${stateText(isAbsent)}
+            </span>
+            ${drawSwitch(isAbsent, false, true)}
           </label>
         </li>
-      `,
-    )
+      `;
+    })
     .join('');
   box.innerHTML = /* HTML */ `
     <h2 class="attendance__title">${t('teachers.attendance.title')}</h2>
+    <p class="attendance__date">
+      ${t('teachers.attendance.today')} · ${formatDayLongMonth(today())}
+    </p>
     <ul class="attendance__list">
       ${rows}
     </ul>
   `;
+}
+
+/**
+ * The word next to the switch, so the color is not the only clue.
+ * @param {boolean} isAbsent - Whether the switch is on.
+ * @returns {string} "Faltó" or "Vino".
+ */
+function stateText(isAbsent) {
+  return isAbsent
+    ? t('teachers.attendance.absent')
+    : t('teachers.attendance.present');
+}
+
+/**
+ * Updates a row after its switch changes: the word and the pink background.
+ * @param {Element} row - The row's `<label>`.
+ * @param {boolean} isAbsent - Whether the switch is now on.
+ */
+function paintRow(row, isAbsent) {
+  row.classList.toggle('attendance__label_absent', isAbsent);
+  const state = row.querySelector('[data-state]');
+  if (state) state.textContent = stateText(isAbsent);
 }
 
 /**

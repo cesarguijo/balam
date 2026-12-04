@@ -47,6 +47,19 @@ export function formatDayMonth(date) {
 }
 
 /**
+ * Formats a date as day and whole month, e.g. "4 de diciembre". Like
+ * `formatDayMonth`, the words come from `toLocaleDateString`.
+ * @param {Date} date - The date to format.
+ * @returns {string} The day and the month name.
+ */
+export function formatDayLongMonth(date) {
+  return date.toLocaleDateString('es', {
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+/**
  * Formats the time of a date as H:MM, e.g. "8:05".
  * @param {Date} date - The date to take the time from.
  * @returns {string} The hour and the minutes with two digits.

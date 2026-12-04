@@ -243,6 +243,9 @@ export const messages = {
   'teachers.review.state-right': 'Bien',
   'teachers.review.state-wrong': 'Incorrecto',
   'teachers.attendance.title': 'Marca quién faltó hoy',
+  'teachers.attendance.today': 'Hoy',
+  'teachers.attendance.absent': 'Faltó',
+  'teachers.attendance.present': 'Vino',
 
   'status-label.mastered': 'Dominada',
   'status-label.reviewed': 'Revisada',

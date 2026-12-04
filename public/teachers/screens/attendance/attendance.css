@@ -1,14 +1,27 @@
 .attendance__title {
   margin: 0;
-  padding: var(--space-16);
+  padding: var(--space-16) var(--space-16) 0;
   color: var(--text-body);
   font-size: var(--font-size-title);
   line-height: var(--font-line-height-title);
 }
 
-.attendance__list {
+.attendance__date {
   margin: 0;
+  padding: var(--space-4) var(--space-16) var(--space-16);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+/* A card, like the design: white on the cream background */
+.attendance__list {
+  margin: 0 var(--space-16);
   padding: 0;
+  overflow: hidden; /* the pink rows follow the round corners */
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
   list-style: none;
 }
 
@@ -36,6 +49,29 @@
   line-height: var(--font-line-height-body);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Absent: pink row and bold name, the same pink as the switch */
+.attendance__label_absent {
+  background-color: var(--status-needs-fixing-background);
+}
+
+.attendance__label_absent .attendance__name {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* "Faltó" or "Vino": the word says what the color shows */
+.attendance__state {
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+  white-space: nowrap;
+}
+
+.attendance__label_absent .attendance__state {
+  color: var(--status-needs-fixing);
+  font-weight: var(--font-weight-bold);
 }
 
 .attendance__centered {

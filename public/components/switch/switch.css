@@ -12,6 +12,11 @@
   position: relative;
 }
 
+/* Same pink as the other "needs attention" states, e.g. an absence */
+.switch_alert:checked {
+  background-color: var(--status-needs-fixing);
+}
+
 .switch:disabled {
   background-color: var(--control-switch-track-disabled);
 }
