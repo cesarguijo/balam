@@ -253,7 +253,12 @@ describe('getSavedProgress (progress.js)', () => {
   beforeEach(() => storage.clear());
 
   test("returns the child's copy saved on the phone", () => {
-    const progress = { markedUpTo: 2, notReviewed: [], needsFixing: [] };
+    const progress = {
+      markedUpTo: 2,
+      notReviewed: [],
+      needsFixing: [],
+      wrongExercises: [],
+    };
     globalThis.localStorage.setItem(
       PROGRESS_KEY,
       JSON.stringify({ 'test-ana': progress }),

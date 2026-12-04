@@ -96,26 +96,44 @@ await db.doc('families/family-2').set({
   groupIds: ['7-1', '7-2'],
 });
 
-// Progress of each child (ADR 0024): Ana has marked 3 classes, one waiting
-// for the teacher and one to fix; the others are just starting.
-await db.doc('progress/child-1').set({
-  groupId: '7-1',
-  familyUids: ['family-1'],
-  markedUpTo: 3,
-  notReviewed: ['g7-c003'],
-  needsFixing: ['g7-c002'],
-});
-for (const [childId, groupId] of [
-  ['child-2', '7-1'],
-  ['child-3', '7-2'],
-]) {
-  await db.doc(`progress/${childId}`).set({
-    groupId,
-    familyUids: ['family-2'],
+// Progress of each child (ADR 0024 and 0026), one case each:
+// - Ana: 3 classes marked, one waiting for the teacher and one to fix
+//   (its exercise 1 went wrong).
+// - Luis: class 1 to fix, both exercises wrong (the help box lists two skills).
+// - Sofía: just starting.
+const progress = [
+  {
+    childId: 'child-1',
+    groupId: '7-1',
+    familyUid: 'family-1',
+    markedUpTo: 3,
+    notReviewed: ['g7-c003'],
+    needsFixing: ['g7-c002'],
+    wrongExercises: ['g7-c002-e1'],
+  },
+  {
+    childId: 'child-2',
+    groupId: '7-1',
+    familyUid: 'family-2',
+    markedUpTo: 1,
+    notReviewed: [],
+    needsFixing: ['g7-c001'],
+    wrongExercises: ['g7-c001-e1', 'g7-c001-e2'],
+  },
+  {
+    childId: 'child-3',
+    groupId: '7-2',
+    familyUid: 'family-2',
     markedUpTo: 0,
     notReviewed: [],
     needsFixing: [],
-  });
+    wrongExercises: [],
+  },
+];
+for (const { childId, familyUid, ...data } of progress) {
+  await db
+    .doc(`progress/${childId}`)
+    .set({ ...data, familyUids: [familyUid] });
 }
 
 // Notices: one per group, one for everyone, and one deleted (ADR 0014).

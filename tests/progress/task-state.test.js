@@ -6,6 +6,8 @@ import {
   classTasks,
   currentClassNumber,
   markDone,
+  summaryTasks,
+  findWrongExercises,
 } from '../../public/progress/js/task-state.js';
 
 /** @typedef {import('../../public/progress/js/task-state.js').ClassTask} ClassTask */
@@ -144,6 +146,20 @@ describe('markDone', () => {
     });
   });
 
+  test('keeps the wrong exercises: only the teacher changes them', () => {
+    const progress = {
+      markedUpTo: 3,
+      notReviewed: [],
+      needsFixing: ['g7-c002'],
+      wrongExercises: ['g7-c002-e1'],
+    };
+    const result = markDone(progress, {
+      classId: 'g7-c002',
+      state: 'needsFixing',
+    });
+    assert.deepEqual(result.wrongExercises, ['g7-c002-e1']);
+  });
+
   test('a task already done leaves the progress the same', () => {
     const progress = { markedUpTo: 1, notReviewed: [], needsFixing: [] };
     const result = markDone(progress, {
@@ -161,5 +177,71 @@ describe('markDone', () => {
       notReviewed: [],
       needsFixing: [],
     });
+  });
+});
+
+describe('summaryTasks', () => {
+  test('gives the task to do now and the newest class', () => {
+    /** @type {ClassTask[]} */
+    const tasks = [
+      { classId: 'g7-c001', state: 'reviewed' },
+      { classId: 'g7-c002', state: 'needsFixing' },
+      { classId: 'g7-c003', state: 'notReviewed' },
+      { classId: 'g7-c004', state: 'pending' },
+    ];
+    assert.deepEqual(summaryTasks(tasks), [tasks[1], tasks[3]]);
+  });
+
+  test('gives one task when the task to do now is the newest', () => {
+    /** @type {ClassTask[]} */
+    const tasks = [
+      { classId: 'g7-c001', state: 'reviewed' },
+      { classId: 'g7-c002', state: 'pending' },
+    ];
+    assert.deepEqual(summaryTasks(tasks), [tasks[1]]);
+  });
+
+  test('gives the newest class when the child is up to date', () => {
+    /** @type {ClassTask[]} */
+    const tasks = [
+      { classId: 'g7-c001', state: 'reviewed' },
+      { classId: 'g7-c002', state: 'notReviewed' },
+    ];
+    assert.deepEqual(summaryTasks(tasks), [tasks[1]]);
+  });
+
+  test('gives nothing when there are no tasks yet', () => {
+    assert.deepEqual(summaryTasks([]), []);
+  });
+});
+
+describe('findWrongExercises', () => {
+  const first = { number: 1, skill: 'Usar signos para el desplazamiento' };
+  const second = {
+    number: 2,
+    skill: 'Usar signos para el tiempo (antes y después)',
+  };
+  const lessonClass = { id: 'g7-c003', exercises: [first, second] };
+
+  test('gives the exercise that went wrong', () => {
+    assert.deepEqual(findWrongExercises(lessonClass, ['g7-c003-e2']), [second]);
+  });
+
+  test('gives every wrong exercise in the order of the lesson', () => {
+    assert.deepEqual(
+      findWrongExercises(lessonClass, ['g7-c003-e2', 'g7-c003-e1']),
+      [first, second],
+    );
+  });
+
+  test('ignores the exercises of other classes', () => {
+    assert.deepEqual(
+      findWrongExercises(lessonClass, ['g7-c002-e2', 'g7-c013-e1']),
+      [],
+    );
+  });
+
+  test('gives an empty list when nothing went wrong', () => {
+    assert.deepEqual(findWrongExercises(lessonClass, []), []);
   });
 });

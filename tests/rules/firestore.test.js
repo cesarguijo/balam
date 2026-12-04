@@ -245,6 +245,17 @@ describe('progress', () => {
     );
   });
 
+  test('A family cannot change the wrong exercises (ADR 0026)', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        markedUpTo: 1,
+        notReviewed: ['g7-c001'],
+        wrongExercises: [],
+      }),
+    );
+  });
+
   test("A family cannot mark another family's child", async () => {
     await seedProgress();
     await assertFails(

@@ -30,6 +30,11 @@ const icons = {
     <path d="M12 17l0 .01" />
     <path d="M16 17l0 .01" />
   `,
+  map: /* HTML */ `
+    <path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" />
+    <path d="M9 4v13" />
+    <path d="M15 7v13" />
+  `,
   lock: /* HTML */ `
     <path
       d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"

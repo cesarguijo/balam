@@ -43,6 +43,57 @@
   line-height: var(--font-line-height-label-large);
 }
 
+/* Each task of "Qué hacer ahora" in a white card, as in Figma */
+.summary__card {
+  overflow: hidden; /* the help box keeps the round corners */
+  background-color: var(--surface-raised);
+  border: thin solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+/* Alone in its card: no ladder gap under the row */
+.summary__card balam-path-row {
+  padding: var(--space-8);
+}
+
+/* "Ana necesita apoyo en:" under a task to fix (ADR 0026) */
+.summary__help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-16) var(--space-8);
+  background-color: var(--surface-secondary);
+  border-top: thin solid var(--border-subtle);
+}
+
+.summary__help-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label);
+}
+
+.summary__skills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* A link as tall as any control, so it is easy to tap */
+.summary__help-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-control);
+  color: var(--action-default-tertiary-text); /* like a tertiary button */
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
 /* Loading and messages ("no internet") sit in the middle. */
 .summary_centered {
   align-items: center;

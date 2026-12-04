@@ -60,6 +60,7 @@ export function oldestPendingTask(classes) {
  * @property {number} markedUpTo - The family marked classes 1 to this one, e.g. 4.
  * @property {string[]} notReviewed - Classes marked and waiting for the teacher, e.g. ["g7-c004"].
  * @property {string[]} needsFixing - Classes the teacher asked to fix, e.g. ["g7-c002"].
+ * @property {string[]} wrongExercises - Exercises that went wrong, written only by the teacher (ADR 0026), e.g. ["g7-c002-e1"].
  */
 
 /**
@@ -124,17 +125,54 @@ export function currentClassNumber(tasks) {
 export function markDone(progress, task) {
   if (task.state === 'pending') {
     return {
+      ...progress,
       markedUpTo: progress.markedUpTo + 1,
       notReviewed: [...progress.notReviewed, task.classId],
-      needsFixing: progress.needsFixing,
     };
   }
   if (task.state === 'needsFixing') {
     return {
-      markedUpTo: progress.markedUpTo,
+      ...progress,
       notReviewed: [...progress.notReviewed, task.classId],
       needsFixing: progress.needsFixing.filter((id) => id !== task.classId),
     };
   }
   return progress;
+}
+
+/**
+ * Gives the tasks the progress summary shows, in class order: the oldest
+ * pending task ("what to do now") and the newest task, the class the group is
+ * on. When they are the same task, or the child is up to date, it is one.
+ * @param {ClassTask[]} tasks - The student's tasks, from `classTasks`.
+ * @returns {ClassTask[]} One or two tasks; empty when there are no tasks yet.
+ */
+export function summaryTasks(tasks) {
+  const now = oldestPendingTask(tasks);
+  const newest = tasks.at(-1);
+  if (newest === undefined) return [];
+  if (now === null || now === newest) return [newest];
+  return [now, newest];
+}
+
+/**
+ * An exercise of a lesson class, with what `findWrongExercises` needs.
+ * @typedef {object} ClassExercise
+ * @property {number} number - Number in the class, e.g. 2.
+ * @property {string} skill - What it practices, e.g. "Usar signos para el tiempo".
+ */
+
+/**
+ * Gives the exercises of a class that went wrong (ADR 0026), in the order of
+ * the lesson. An entry of `wrongExercises` is the class id, "-e" and the
+ * exercise number, e.g. "g7-c003-e2".
+ * @template {ClassExercise} T
+ * @param {{ id: string, exercises: T[] }} lessonClass - The class from the lesson file.
+ * @param {string[]} wrongExercises - Every wrong exercise of the student, e.g. ["g7-c003-e2"].
+ * @returns {T[]} The exercises that went wrong; empty if none did.
+ */
+export function findWrongExercises(lessonClass, wrongExercises) {
+  return lessonClass.exercises.filter((exercise) =>
+    wrongExercises.includes(`${lessonClass.id}-e${exercise.number}`),
+  );
 }

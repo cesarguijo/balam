@@ -27,7 +27,7 @@ function assertClassIds(value, message) {
  * Turns data of unknown origin into a TaskProgress, or fails if it does not
  * have its shape.
  * @param {unknown} data - E.g. `snapshot.data()` from Firestore or what the phone stored.
- * @returns {TaskProgress} Only `markedUpTo`, `notReviewed` and `needsFixing`; the fields for the rules (`groupId`, `familyUids`) are left out.
+ * @returns {TaskProgress} Only `markedUpTo`, `notReviewed`, `needsFixing` and `wrongExercises`; the fields for the rules (`groupId`, `familyUids`) are left out.
  * @throws {TypeError} If the data does not have the shape of a TaskProgress.
  */
 export function toProgress(data) {
@@ -38,10 +38,14 @@ export function toProgress(data) {
   }
   assertClassIds(data.notReviewed, 'The progress has no notReviewed list');
   assertClassIds(data.needsFixing, 'The progress has no needsFixing list');
+  // Older documents have no wrongExercises (ADR 0026): it means none
+  const wrongExercises = data.wrongExercises ?? [];
+  assertClassIds(wrongExercises, 'The progress has a bad wrongExercises list');
 
   return {
     markedUpTo: data.markedUpTo,
     notReviewed: [...data.notReviewed],
     needsFixing: [...data.needsFixing],
+    wrongExercises: [...wrongExercises],
   };
 }

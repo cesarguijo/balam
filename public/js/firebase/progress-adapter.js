@@ -9,6 +9,9 @@
  * - `familyUids` (string[]): the families that can read it.
  * - `markedUpTo` (number), `notReviewed` (string[]), `needsFixing`
  *   (string[]): the progress itself.
+ * - `wrongExercises` (string[]): the exercises that went wrong, e.g.
+ *   `'g7-c002-e1'` (ADR 0026). Only the teacher writes it, so
+ *   `saveProgressData` leaves it out.
  *
  * It is created empty when the child is enrolled (`scripts/create-family.js`).
  * Families only update the progress itself; the rules check that they mark

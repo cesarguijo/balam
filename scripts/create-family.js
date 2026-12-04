@@ -128,6 +128,7 @@ await getFirestore()
     markedUpTo: 0,
     notReviewed: [],
     needsFixing: [],
+    wrongExercises: [],
   });
 console.log(
   `Family saved: ${username} / ${childName}, grade ${grade}, ${groupId}.`,
