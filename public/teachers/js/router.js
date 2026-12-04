@@ -54,7 +54,8 @@ export const routes = {
     }),
   '#/groups': (app) => showTeacher(app, { primary: showGroups }),
   '#/finals': (app) => showTeacher(app, { primary: showFinals }),
-  '#/attendance': (app) => showTeacher(app, { primary: showAttendance }),
+  '#/attendance': (app, params) =>
+    showTeacher(app, { primary: (box) => showAttendance(box, params) }),
   '#/group-messages': (app, params) =>
     showTeacher(app, {
       primary: showGroups,

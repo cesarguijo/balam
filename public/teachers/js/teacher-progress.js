@@ -12,8 +12,13 @@ import { wait } from '../../js/utils.js';
 import { toStudent } from './to-student.js';
 import { addToOutbox, applyOutbox, removeSent } from './outbox.js';
 import { mergeChanges } from './group-sync.js';
-import { markSeen, seenIds } from './seen-today.js';
+import { dayKey, markSeen, seenIds } from './seen-today.js';
 import { today } from '../../js/today.js';
+import {
+  applyAttendance,
+  queueAttendance,
+  removeSentAttendance,
+} from './attendance.js';
 
 /**
  * @typedef {import('./to-student.js').Student} Student
@@ -32,6 +37,9 @@ export const OUTBOX_KEY = 'teacher-outbox';
 
 /** Where the students seen today are stored (see `seen-today.js`). */
 export const SEEN_KEY = 'teacher-seen';
+
+/** Where the attendance taps waiting to be sent are stored (see `attendance.js`). */
+export const ATTENDANCE_OUTBOX_KEY = 'teacher-attendance-outbox';
 
 /**
  * How the last "Actualizar lista" went, shown once by the list.
@@ -56,15 +64,18 @@ const SEND_TIMEOUT_MS = 15000;
  * Gives a group's students from the copy on the phone, like the notices. The
  * server is read only when there is no copy yet: the whole group, one read
  * per student. After that, "Actualizar lista" downloads only the changes
- * (`refreshGroups`). The reviews still in the outbox are shown over the
- * data, so the screen shows what the teacher marked.
+ * (`refreshGroups`). The reviews and attendance taps still in their
+ * outboxes are shown over the data, so the screen shows what the teacher
+ * marked.
  * @param {string} groupId - E.g. `'7-1'`.
  * @returns {Promise<Group>}
  * @throws {ProgressError} If there is no copy and the server cannot be read.
  */
 export async function getGroup(groupId) {
   const copy = readGroupCopy(groupId) ?? (await syncGroup(groupId));
-  return { students: applyOutbox(copy.students, readOutbox()) };
+  const students = applyOutbox(copy.students, readOutbox());
+  const taps = Object.values(readJson(ATTENDANCE_OUTBOX_KEY));
+  return { students: taps.reduce(applyAttendance, students) };
 }
 
 /**
@@ -155,14 +166,51 @@ export function saveReview(childId, review) {
   return pendingCount();
 }
 
+/**
+ * Saves a tap of the attendance list in the outbox on the phone.
+ * It never waits for the internet.
+ * @param {string} childId - E.g. `'child-1'`.
+ * @param {boolean} absent - `true` marks the absence, `false` undoes it.
+ */
+export function saveAttendance(childId, absent) {
+  const tap = { childId, day: dayKey(today()), absent };
+  const outbox = readJson(ATTENDANCE_OUTBOX_KEY);
+  writeJson(
+    ATTENDANCE_OUTBOX_KEY,
+    queueAttendance(outbox, childId, tap.day, absent),
+  );
+  updateAttendanceCopy(tap);
+  // Not awaited: the teacher keeps taking attendance meanwhile
+  sendOutbox().catch((error) => console.warn('Outbox failed:', error));
+}
+
+/**
+ * Applies a tap to every group copy on the phone, so the list shows it
+ * at once.
+ * @param {import('./attendance.js').AttendanceTap} tap
+ */
+function updateAttendanceCopy(tap) {
+  const groups = readJson(GROUPS_KEY);
+  for (const groupId of Object.keys(groups)) {
+    const copy = readGroupCopy(groupId);
+    if (!copy) continue;
+    groups[groupId] = {
+      ...copy,
+      students: applyAttendance(copy.students, tap),
+    };
+  }
+  writeJson(GROUPS_KEY, groups);
+}
+
 /** `true` while `sendOutbox` is running, so two calls do not send twice. */
 let sending = false;
 
 /**
- * Sends the reviews in the outbox, one by one. Each one leaves the outbox
- * only when the server saves it. It stops without internet, and drops a
- * review the server refuses (it would be refused again).
- * @returns {Promise<number>} How many students still wait to be sent.
+ * Sends the reviews and then the attendance taps in their outboxes, one by
+ * one. Each one leaves its outbox only when the server saves it. It stops
+ * without internet, and drops one the server refuses (it would be refused
+ * again).
+ * @returns {Promise<number>} How many changes still wait to be sent.
  */
 export async function sendOutbox() {
   if (sending || !navigator.onLine) return pendingCount();
@@ -170,7 +218,11 @@ export async function sendOutbox() {
   try {
     for (const [childId, review] of Object.entries(readOutbox())) {
       const result = await sendOne(childId, review);
-      if (result === 'stop') break;
+      if (result === 'stop') return pendingCount();
+    }
+    for (const tap of Object.values(readJson(ATTENDANCE_OUTBOX_KEY))) {
+      const result = await sendTap(tap);
+      if (result === 'stop') return pendingCount();
     }
   } finally {
     sending = false;
@@ -208,12 +260,52 @@ async function sendOne(childId, review) {
 }
 
 /**
- * How many students have a review waiting to be sent, for "3 cambios sin
- * enviar".
+ * Sends one attendance tap and updates its outbox.
+ * @param {import('./attendance.js').AttendanceTap} tap
+ * @returns {Promise<'sent' | 'dropped' | 'kept' | 'stop'>} `stop` when there is no internet.
+ */
+async function sendTap(tap) {
+  const save = tap.absent ? adapter.saveAbsent : adapter.savePresent;
+  try {
+    await Promise.race([
+      save(tap.childId, tap.day),
+      wait(SEND_TIMEOUT_MS).then(() => {
+        throw new ProgressError('offline');
+      }),
+    ]);
+  } catch (error) {
+    if (error.type === 'offline') return 'stop';
+    if (error.type === 'not-allowed') {
+      // E.g. the student left the teacher's group: retrying will not help
+      console.warn(`Attendance of ${tap.childId} refused; dropped`, error);
+      removeTap(tap);
+      return 'dropped';
+    }
+    console.warn(`Attendance of ${tap.childId} failed; kept to retry`, error);
+    return 'kept';
+  }
+  removeTap(tap);
+  return 'sent';
+}
+
+/**
+ * Takes a tap out of the attendance outbox on the phone.
+ * @param {import('./attendance.js').AttendanceTap} tap
+ */
+function removeTap(tap) {
+  const outbox = readJson(ATTENDANCE_OUTBOX_KEY);
+  writeJson(ATTENDANCE_OUTBOX_KEY, removeSentAttendance(outbox, tap));
+}
+
+/**
+ * How many reviews and attendance taps wait to be sent, for the list's
+ * "unsent" note (`teachers.progress.unsent-many`).
  * @returns {number}
  */
 export function pendingCount() {
-  return Object.keys(readOutbox()).length;
+  const reviews = Object.keys(readOutbox()).length;
+  const taps = Object.keys(readJson(ATTENDANCE_OUTBOX_KEY)).length;
+  return reviews + taps;
 }
 
 /**

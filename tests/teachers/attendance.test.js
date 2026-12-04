@@ -4,6 +4,7 @@ import {
   absentIds,
   queueAttendance,
   removeSentAttendance,
+  applyAttendance,
   toggleAbsent,
 } from '../../public/teachers/js/attendance.js';
 
@@ -75,5 +76,43 @@ describe('removeSentAttendance', () => {
     const newer = { childId: 'child-1', day: '2026-12-04', absent: false };
     const outbox = { 'child-1/2026-12-04': newer };
     assert.deepEqual(removeSentAttendance(outbox, sent), outbox);
+  });
+});
+
+describe('applyAttendance', () => {
+  test('marks the student absent on that day', () => {
+    const students = [
+      { id: 'child-1', absences: [] },
+      { id: 'child-2', absences: [] },
+    ];
+    const tap = { childId: 'child-1', day: '2026-12-04', absent: true };
+    assert.deepEqual(applyAttendance(students, tap), [
+      { id: 'child-1', absences: ['2026-12-04'] },
+      { id: 'child-2', absences: [] },
+    ]);
+  });
+  test('removes the absence of that day only', () => {
+    const students = [
+      { id: 'child-1', absences: ['2026-12-03', '2026-12-04'] },
+    ];
+    const tap = { childId: 'child-1', day: '2026-12-04', absent: false };
+    assert.deepEqual(applyAttendance(students, tap), [
+      { id: 'child-1', absences: ['2026-12-03'] },
+    ]);
+  });
+  test('does not repeat an absence that is already there', () => {
+    const students = [{ id: 'child-1', absences: ['2026-12-04'] }];
+    const tap = { childId: 'child-1', day: '2026-12-04', absent: true };
+    assert.deepEqual(applyAttendance(students, tap), [
+      { id: 'child-1', absences: ['2026-12-04'] },
+    ]);
+  });
+
+  test('works with a student saved before ADR 0031, without absences', () => {
+    const students = [{ id: 'child-1' }];
+    const tap = { childId: 'child-1', day: '2026-12-04', absent: true };
+    assert.deepEqual(applyAttendance(students, tap), [
+      { id: 'child-1', absences: ['2026-12-04'] },
+    ]);
   });
 });

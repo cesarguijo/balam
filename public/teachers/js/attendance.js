@@ -83,3 +83,27 @@ export function removeSentAttendance(outbox, sent) {
   delete newOutbox[key];
   return newOutbox;
 }
+
+/**
+ * Applies a tap to the group copy on the phone, so the list shows it
+ * before it is sent. A student without `absences` (a copy saved before
+ * ADR 0031) counts as having none.
+ * @template {{ id: string, absences?: string[] }} S
+ * @param {S[]} students - The group copy.
+ * @param {AttendanceTap} tap - The tap to apply.
+ * @returns {S[]} A new list: only the tapped student changes.
+ */
+export function applyAttendance(students, tap) {
+  return students.map((student) => {
+    if (student.id !== tap.childId) return student;
+    const absences = student.absences ?? [];
+    if (!tap.absent) {
+      return {
+        ...student,
+        absences: absences.filter((day) => day !== tap.day),
+      };
+    }
+    if (absences.includes(tap.day)) return student;
+    return { ...student, absences: [...absences, tap.day] };
+  });
+}

@@ -242,6 +242,7 @@ export const messages = {
   'teachers.review.state-unreviewed': 'Sin revisar',
   'teachers.review.state-right': 'Bien',
   'teachers.review.state-wrong': 'Incorrecto',
+  'teachers.attendance.title': 'Marca quién faltó hoy',
 
   'status-label.mastered': 'Dominada',
   'status-label.reviewed': 'Revisada',

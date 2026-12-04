@@ -138,14 +138,15 @@ function drawRefreshResult(result) {
 
 /**
  * Draws one tab per group, like the child tabs of the families' app but
- * with no avatar: the group's name already says it all. A tab scrolls the
- * carousel to its group. With one group there is nothing to choose: it
+ * with no avatar: the group's name already says it all. The attendance
+ * screen uses them too. With one group there is nothing to choose: it
  * shows the name, not a tab that does nothing.
  * @param {string[]} groupIds - The teacher's groups, e.g. `['7-1', '7-2']`.
  * @param {string} openId - The group shown, e.g. `'7-1'`.
+ * @param {string} route - Where each tab goes, e.g. `'#/progress'`.
  * @returns {string} HTML of the tabs.
  */
-function drawTabs(groupIds, openId) {
+export function drawTabs(groupIds, openId, route) {
   if (groupIds.length === 1) {
     return /* HTML */ `
       <div class="group-tabs">
@@ -155,17 +156,19 @@ function drawTabs(groupIds, openId) {
       </div>
     `;
   }
-  const tabs = groupIds.map(
-    (id) => /* HTML */ `
+  const tabs = groupIds.map((id) => {
+    const isOpen = id === openId;
+    return /* HTML */ `
       <a
-        class="group-tabs__tab ripple"
-        href="#/progress?group=${id}"
+        class="group-tabs__tab ripple ${isOpen ? 'group-tabs__tab_selected' : ''}"
+        href="${route}?group=${id}"
+        ${isOpen ? 'aria-current="page"' : ''}
         data-tab="${id}"
       >
         ${idToText(id)}
       </a>
-    `,
-  );
+    `;
+  });
   return `<nav class="group-tabs">${tabs.join('')}</nav>`;
 }
 
@@ -369,7 +372,7 @@ export async function showProgress(container, params = new URLSearchParams()) {
     )
     .join('');
   container.innerHTML = /* HTML */ `
-    ${drawTabs(groupIds, openId)}
+    ${drawTabs(groupIds, openId, '#/progress')}
     <div class="group-progress__notices">
       ${drawRefreshResult(takeRefreshResult())}
       <div data-unsent>${drawUnsent(pendingCount())}</div>

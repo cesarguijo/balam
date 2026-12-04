@@ -1,13 +1,118 @@
 /**
- * @file Teacher's grades section: the classes the teacher teaches, to
- * review each student's homework. For now it is a test version, to check
- * that the login reaches it.
+ * @file Teacher's attendance section: the students of a group, each one
+ * with a switch to mark who is absent today (ADR 0031).
  */
 
+import '../../../components/button/button.js';
+import { drawSwitch } from '../../../components/switch/switch.js';
+import { t } from '../../../js/i18n/es.js';
+import { today } from '../../../js/today.js';
+import { requireElement } from '../../../js/utils.js';
+import { teacherSession } from '../../js/teacher-session.js';
+import { getGroup, saveAttendance } from '../../js/teacher-progress.js';
+import { absentIds } from '../../js/attendance.js';
+import { dayKey } from '../../js/seen-today.js';
+import { drawTabs } from '../progress/progress.js';
+
 /**
- * Draws the grades section inside the teacher layout.
- * @param {HTMLElement} container - The layout's `<main>`, where the section is drawn.
+ * Draws today's attendance of the group named in the route, e.g.
+ * `#/attendance?group=7-2`, or of the first one.
+ * @param {HTMLElement} container - The layout's `<main>`.
+ * @param {URLSearchParams} [params] - `group` from the route.
  */
-export function showAttendance(container) {
-  container.innerHTML = /* HTML */ ` <h2>Testing show attendance</h2> `;
+export async function showAttendance(
+  container,
+  params = new URLSearchParams(),
+) {
+  const teacher = await teacherSession.getSession();
+  if (!teacher) {
+    location.replace('#/login');
+    return;
+  }
+  const { groupIds } = teacher;
+  const asked = params.get('group') ?? '';
+  const openId = groupIds.includes(asked) ? asked : groupIds[0];
+
+  container.innerHTML = /* HTML */ `
+    ${drawTabs(groupIds, openId, '#/attendance')}
+    <div data-attendance></div>
+  `;
+  // One listener for every switch: the change bubbles up from the switch
+  container.addEventListener('change', (event) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    const childId = input.closest('[data-child]')?.getAttribute('data-child');
+    if (childId) saveAttendance(childId, input.checked);
+  });
+  await fillList(
+    requireElement(container, '[data-attendance]', HTMLElement),
+    openId,
+  );
+}
+
+/**
+ * Fills the list with the group's students, or a message: no internet
+ * without a copy, another error (both with a retry button), or no students.
+ * @param {HTMLElement} box - Where the list is drawn.
+ * @param {string} groupId - E.g. `'7-1'`.
+ * @returns {Promise<void>}
+ */
+async function fillList(box, groupId) {
+  let students;
+  try {
+    ({ students } = await getGroup(groupId));
+  } catch (error) {
+    // The screen only says "it failed"; the console keeps the real cause
+    console.warn(error.cause ?? error);
+    const text =
+      error.type === 'offline'
+        ? t('teachers.progress.offline')
+        : t('teachers.progress.error');
+    box.innerHTML = drawMessage(
+      text,
+      `<balam-button text="${t('progress.retry')}" variant="secondary" data-retry></balam-button>`,
+    );
+    box
+      .querySelector('[data-retry]')
+      ?.addEventListener('click', () => fillList(box, groupId));
+    return;
+  }
+
+  if (students.length === 0) {
+    box.innerHTML = drawMessage(t('teachers.progress.empty'));
+    return;
+  }
+  const absent = absentIds(students, dayKey(today()));
+  const rows = students
+    .map(
+      (student) => /* HTML */ `
+        <li>
+          <label class="attendance__label" data-child="${student.id}">
+            <span class="attendance__name">${student.name}</span>
+            ${drawSwitch(absent.includes(student.id), false)}
+          </label>
+        </li>
+      `,
+    )
+    .join('');
+  box.innerHTML = /* HTML */ `
+    <h2 class="attendance__title">${t('teachers.attendance.title')}</h2>
+    <ul class="attendance__list">
+      ${rows}
+    </ul>
+  `;
+}
+
+/**
+ * Draws a message in place of the list, with an optional button.
+ * @param {string} text - What the message says.
+ * @param {string} [extra] - HTML under the text, e.g. a retry button.
+ * @returns {string} HTML of the message.
+ */
+function drawMessage(text, extra = '') {
+  return /* HTML */ `
+    <div class="attendance__centered" role="status">
+      <p class="attendance__message">${text}</p>
+      ${extra}
+    </div>
+  `;
 }

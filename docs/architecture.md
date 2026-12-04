@@ -134,6 +134,29 @@ newer review of the same student replaces the older one. `teachers/app.js`
 sends the outbox when the app opens and on the `online` event. Logging out
 erases the copies but keeps the outbox, so no review is lost (ADR 0028).
 
+### Attendance
+
+```mermaid
+flowchart TD
+  Screen[teachers/screens/attendance/] -- "getGroup(groupId)<br/>saveAttendance(childId, absent)" --> Logic[teachers/js/teacher-progress.js]
+  Screen -. "absentIds()" .-> Pure[teachers/js/attendance.js]
+  Logic -. "queueAttendance(), removeSentAttendance(), applyAttendance()" .-> Pure
+  Logic -- "saves the copy and the outbox" --> LS[(localStorage<br/>teacher-groups, teacher-attendance-outbox)]
+  Logic -- "saveAbsent(childId, day)<br/>savePresent(childId, day)" --> Adapter[js/firebase/progress-adapter.js]
+  Adapter --> Firestore[(Firestore<br/>progress/childId: absences)]
+```
+
+The attendance screen (`#/attendance?group=7-1`) reuses the group tabs of
+the progress list (`drawTabs`) and draws one switch per student: on means
+absent today (ADR 0031). It works like the reviews: `saveAttendance` puts
+the tap in its own outbox and in the copy, then tries `sendOutbox`, which
+sends the reviews first and then the taps. A tap says how the student must
+end up (`absent: true/false`), not "switch it", so applying it twice does
+no harm. `getGroup` lays the taps still in the outbox over the copy, so an
+"Actualizar lista" before they are sent does not hide them. A copy saved
+before ADR 0031 has students without `absences`: they count as present.
+`pendingCount` counts reviews and taps. Logging out keeps this outbox too.
+
 The list (`teachers/screens/progress/`) shows one tab per group and a
 carousel with one panel per group (CSS scroll snap: the browser does the
 swipe; `panelIndex` marks the tab in view). Each panel has the students

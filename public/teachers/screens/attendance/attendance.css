@@ -1,0 +1,55 @@
+.attendance__title {
+  margin: 0;
+  padding: var(--space-16);
+  color: var(--text-body);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+}
+
+.attendance__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The whole row is the tap area, not only the small switch */
+.attendance__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: var(--size-control);
+  padding: 0 var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+}
+
+.attendance__list li:last-child .attendance__label {
+  border-bottom: none;
+}
+
+.attendance__name {
+  flex: 1;
+  min-width: 0; /* lets long names end in "…" */
+  overflow: hidden;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attendance__centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  text-align: center;
+}
+
+.attendance__message {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}

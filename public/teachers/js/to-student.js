@@ -5,7 +5,12 @@
  * Firebase or use the browser) so it can be tested in Node.
  */
 
-import { assertInteger, assertObject, assertText } from '../../js/utils.js';
+import {
+  assertInteger,
+  assertObject,
+  assertText,
+  assertTextItems,
+} from '../../js/utils.js';
 import { toProgress } from '../../progress/js/to-progress.js';
 
 /** @typedef {import('../../progress/js/task-state.js').TaskProgress} TaskProgress */
@@ -17,6 +22,7 @@ import { toProgress } from '../../progress/js/to-progress.js';
  * @property {string} name - E.g. `'Ana'`.
  * @property {string} groupId - E.g. `'7-1'`.
  * @property {TaskProgress} progress - The family's mark and the teacher's review.
+ * @property {string[]} absences - Days the student was absent, as `YYYY-MM-DD`.
  * @property {number} updatedAt - Last change on the server, in milliseconds (ADR 0030).
  * @property {number | null} deletedAt - When the student was taken out, in milliseconds; `null` while they are in the group.
  */
@@ -35,15 +41,22 @@ export function toStudent(id, data) {
   assertText(data.name, `The progress of ${id} has no text name`);
   assertText(data.groupId, `The progress of ${id} has no text groupId`);
   assertInteger(data.updatedAt, `The progress of ${id} has no updatedAt`);
+
   const deletedAt = data.deletedAt ?? null;
   if (deletedAt !== null) {
     assertInteger(deletedAt, `The progress of ${id} has a bad deletedAt`);
+  }
+  const absences = data.absences ?? [];
+  // A non-list fails too: assertTextItems throws for it
+  if (!Array.isArray(absences) || absences.length > 0) {
+    assertTextItems(absences, `The progress of ${id} has a bad absences`);
   }
   return {
     id,
     name: data.name,
     groupId: data.groupId,
     progress: toProgress(data),
+    absences,
     updatedAt: data.updatedAt,
     deletedAt,
   };
