@@ -23,6 +23,7 @@ import {
   addQuizToOutbox,
   applyQuizOutbox,
   removeSentQuiz,
+  withoutMasteredClass,
 } from './quiz-grading.js';
 
 /**
@@ -221,6 +222,31 @@ function updateQuizCopy(childId, result) {
     groups[groupId] = {
       ...copy,
       students: applyQuizOutbox(copy.students, { [childId]: result }),
+    };
+  }
+  writeJson(GROUPS_KEY, groups);
+}
+
+/**
+ * Removes a class marked as mastered by mistake (ADR 0035). It needs the
+ * internet: a rare fix is not worth an outbox. The quizzes waiting are sent
+ * first, so a class still in the outbox is not added back after removing it.
+ * @param {string} childId - E.g. `'child-1'`.
+ * @param {string} classId - E.g. `'g7-c008'`.
+ * @returns {Promise<void>} Fulfills when the server removed it.
+ * @throws {ProgressError} `offline` if a quiz of this student is still waiting, or what the adapter throws.
+ */
+export async function removeMastered(childId, classId) {
+  await sendOutbox();
+  if (readQuizOutbox()[childId]) throw new ProgressError('offline');
+  await adapter.removeMasteredClass(childId, classId);
+  const groups = readJson(GROUPS_KEY);
+  for (const groupId of Object.keys(groups)) {
+    const copy = readGroupCopy(groupId);
+    if (!copy) continue;
+    groups[groupId] = {
+      ...copy,
+      students: withoutMasteredClass(copy.students, childId, classId),
     };
   }
   writeJson(GROUPS_KEY, groups);

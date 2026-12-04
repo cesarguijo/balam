@@ -217,6 +217,30 @@ export async function saveQuizResult(childId, quiz) {
 }
 
 /**
+ * Removes one class the teacher marked as mastered by mistake (ADR 0035),
+ * without reading the document first. The class comes back in the next
+ * quiz by itself, because it is not mastered any more. Check
+ * `canRemoveMasteredClass` first: the rules refuse the same cases.
+ * @param {string} childId - The child's id, e.g. `'ana-123'`.
+ * @param {string} classId - The class to remove, e.g. `'g7-c008'`.
+ * @returns {Promise<void>} Fulfills when the server saved it.
+ * @throws {ProgressError} If the rules refuse it or something else fails.
+ */
+export async function removeMasteredClass(childId, classId) {
+  const { db } = getConnection();
+  try {
+    await updateDoc(doc(db, 'progress', childId), {
+      masteredClasses: arrayRemove(classId),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    throw new ProgressError(translateProgressError(error.code), {
+      cause: error,
+    });
+  }
+}
+
+/**
  * Marks a student absent on a day (ADR 0031): adds the date to `absences`
  * without reading the document first.
  * @param {string} childId - The child's id, e.g. `'ana-123'`.

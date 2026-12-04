@@ -62,6 +62,39 @@
   line-height: var(--font-line-height-body);
 }
 
+/* Classes mastered in the quizzes (ADR 0035), folded under the review */
+.review__mastered {
+  padding: 0 var(--space-16);
+}
+
+.review__mastered summary {
+  min-height: var(--size-control);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.review__mastered-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review__mastered-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--size-control);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+.review__message:empty {
+  display: none;
+}
+
 /* Within thumb reach while the list scrolls */
 .review__footer {
   position: sticky;

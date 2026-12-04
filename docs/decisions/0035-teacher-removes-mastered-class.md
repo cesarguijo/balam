@@ -45,6 +45,12 @@ next quiz (ADR 0033).
 ## Consequences
 
 - No extra reads: the app already has the progress document.
+- Removing needs the internet: a rare fix is not worth an outbox. The quizzes
+  waiting in the outbox are sent first, so a class still waiting is not
+  added back after removing it.
+- The button is at the bottom of the student's review, under "Clases
+  dominadas", far from the review taps so it is not tapped by mistake. Only the
+  classes of the student's grade are listed.
 - A grade can go down after the fix. If that partial is already written on
   the paper report card, the teacher decides whether to correct it by hand.
 - The rule cannot tell a class mastered this year from one counted in

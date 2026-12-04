@@ -241,6 +241,13 @@ export const messages = {
   'teachers.review.save': 'Guardar',
   'teachers.review.all-done': 'Revisó todas las clases que hay en la app.',
   'teachers.review.not-found': 'No se encontró a este alumno.',
+  'teachers.review.mastered': 'Clases dominadas',
+  'teachers.review.remove': 'Quitar',
+  'teachers.review.remove-confirm':
+    '¿Quitar esta clase de las dominadas? Volverá en el siguiente quiz.',
+  'teachers.review.removed': 'Clase quitada. Volverá en el siguiente quiz.',
+  'teachers.review.remove-offline': 'Sin internet. Conéctate para quitarla.',
+  'teachers.review.remove-error': 'No se pudo quitar la clase.',
   'teachers.review.state-unreviewed': 'Sin revisar',
   'teachers.review.state-right': 'Bien',
   'teachers.review.state-wrong': 'Incorrecto',

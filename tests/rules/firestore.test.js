@@ -15,6 +15,7 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  arrayRemove,
   arrayUnion,
   collection,
   deleteDoc,
@@ -526,6 +527,69 @@ describe('progress', () => {
       updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
         updatedAt: serverTimestamp(),
         yearStartMastered: 5,
+      }),
+    );
+  });
+
+  test('A teacher removes a class marked by mistake (ADR 0035)', async () => {
+    await seedProgress();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: arrayRemove('g7-c001'),
+      }),
+    );
+  });
+
+  test('A teacher removes only one mastered class at a time', async () => {
+    await seedProgress();
+    await seed({
+      'progress/ana-child': {
+        groupId: '7-1',
+        familyUids: ['ana'],
+        name: 'Ana',
+        markedUpTo: 0,
+        masteredClasses: ['g7-c001', 'g7-c002'],
+        updatedAt: new Date(),
+        deletedAt: null,
+      },
+    });
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: [],
+      }),
+    );
+  });
+
+  test('Removing never goes below where the year started (ADR 0035)', async () => {
+    await seedProgress();
+    await seed({
+      'progress/ana-child': {
+        groupId: '7-1',
+        familyUids: ['ana'],
+        name: 'Ana',
+        markedUpTo: 0,
+        masteredClasses: ['g7-c001'],
+        yearStartMastered: 1,
+        updatedAt: new Date(),
+        deletedAt: null,
+      },
+    });
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: arrayRemove('g7-c001'),
+      }),
+    );
+  });
+
+  test("A family cannot remove its child's mastered classes", async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        masteredClasses: arrayRemove('g7-c001'),
       }),
     );
   });

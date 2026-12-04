@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   addQuizToOutbox,
   applyQuizOutbox,
+  canRemoveMasteredClass,
+  withoutMasteredClass,
   quizResult,
   removeSentQuiz,
   studentQuiz,
@@ -129,5 +131,44 @@ describe('applyQuizOutbox', () => {
   test('leaves the same object when nothing waits', () => {
     const ana = student();
     assert.equal(applyQuizOutbox([ana], {})[0], ana);
+  });
+});
+
+describe('canRemoveMasteredClass', () => {
+  test('a class that is not mastered cannot be removed', () => {
+    const progress = { masteredClasses: ['g7-c001'], yearStartMastered: 0 };
+    assert.equal(canRemoveMasteredClass(progress, 'g7-c002'), false);
+  });
+
+  test('a mastered class can be removed', () => {
+    const progress = { masteredClasses: ['g7-c001'], yearStartMastered: 0 };
+    assert.equal(canRemoveMasteredClass(progress, 'g7-c001'), true);
+  });
+
+  test('the list never gets shorter than where the year started', () => {
+    const progress = { masteredClasses: ['g7-c001'], yearStartMastered: 1 };
+    assert.equal(canRemoveMasteredClass(progress, 'g7-c001'), false);
+  });
+
+  test('an older progress without the fields has nothing to remove', () => {
+    assert.equal(canRemoveMasteredClass({}, 'g7-c001'), false);
+  });
+});
+
+describe('withoutMasteredClass', () => {
+  test("takes the class out of that student's mastered classes", () => {
+    const students = [student({ masteredClasses: ['g7-c001', 'g7-c002'] })];
+    const [changed] = withoutMasteredClass(students, 'child-1', 'g7-c001');
+    assert.deepEqual(changed.progress.masteredClasses, ['g7-c002']);
+  });
+
+  test('leaves the other students as they are', () => {
+    const other = student({ id: 'child-2', masteredClasses: ['g7-c001'] });
+    const [, same] = withoutMasteredClass(
+      [student(), other],
+      'child-1',
+      'g7-c001',
+    );
+    assert.equal(same, other);
   });
 });

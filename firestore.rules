@@ -48,7 +48,8 @@ service cloud.firestore {
       familyMarksDone() ||
       teacherReviews() ||
       teacherTakesAttendance() ||
-      teacherGradesQuiz()
+      teacherGradesQuiz() ||
+      teacherRemovesMasteredClass()
       );
       allow create, delete: if false;
     }
@@ -128,6 +129,27 @@ service cloud.firestore {
       mastered.hasAll(before.get('masteredClasses', [])) &&
       mastered.toSet().size() == mastered.size() &&
       (marker == null || marker is string) &&
+      stampsUpdate()
+      );
+    }
+
+    // The teacher removes one class marked as mastered by mistake (ADR 0035).
+    // The new list is the old one minus exactly one class, and never shorter
+    // than yearStartMastered, so this year's count never goes below zero.
+    function teacherRemovesMasteredClass() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let old = before.get('masteredClasses', []);
+      let mastered = after.get('masteredClasses', []);
+      return (
+      request.auth != null &&
+      before.groupId in teacherGroupIds() &&
+      after.diff(before).affectedKeys().hasOnly(['masteredClasses', 'updatedAt']) &&
+      mastered is list &&
+      mastered.size() == old.size() - 1 &&
+      old.hasAll(mastered) &&
+      mastered.toSet().size() == mastered.size() &&
+      mastered.size() >= before.get('yearStartMastered', 0) &&
       stampsUpdate()
       );
     }

@@ -13,16 +13,16 @@ we start a new piece.
 
 ## Pieces
 
-| #   | Piece                                        | Done when                                                                                          |
-| --- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 1   | ✅ **Header**                                | The Figma header and the code header match.                                                        |
-| 2   | ✅ **Saved on the phone notice**             | The unsent notice says "guardado en el celular", in Figma and in the code.                         |
-| 3   | ✅ **Group tabs**                            | Figma shows one tab per group, not the bottom sheet. The code already does this.                   |
-| 4   | ✅ **Review: step-by-step solutions**        | Each exercise shows its solution in numbered steps, as in Figma.                                   |
-| 5   | ✅ **Review: class without exercises**       | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons. |
-| 6   | ✅ **Partial grade** (ADR 0032)              | The teacher's grades screen shows each student's grade for the current partial, in Figma and code. |
-| 7   | ✅ **Partial grade for families** (ADR 0032) | The family's progress tab shows the child's grade for the current partial, in Figma and code.      |
-| 8   | **Remove a mastered class** (ADR 0035)       | The teacher can remove one class marked by mistake; the rules allow removing only one class, and only a teacher of the group can do it. |
+| #   | Piece                                        | Done when                                                                                                                               |
+| --- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | ✅ **Header**                                | The Figma header and the code header match.                                                                                             |
+| 2   | ✅ **Saved on the phone notice**             | The unsent notice says "guardado en el celular", in Figma and in the code.                                                              |
+| 3   | ✅ **Group tabs**                            | Figma shows one tab per group, not the bottom sheet. The code already does this.                                                        |
+| 4   | ✅ **Review: step-by-step solutions**        | Each exercise shows its solution in numbered steps, as in Figma.                                                                        |
+| 5   | ✅ **Review: class without exercises**       | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons.                                      |
+| 6   | ✅ **Partial grade** (ADR 0032)              | The teacher's grades screen shows each student's grade for the current partial, in Figma and code.                                      |
+| 7   | ✅ **Partial grade for families** (ADR 0032) | The family's progress tab shows the child's grade for the current partial, in Figma and code.                                           |
+| 8   | ✅ **Remove a mastered class** (ADR 0035)    | The teacher can remove one class marked by mistake; the rules allow removing only one class, and only a teacher of the group can do it. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 

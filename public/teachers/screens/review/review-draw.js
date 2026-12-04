@@ -7,6 +7,7 @@
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { exerciseNumber } from '../../js/grade-classes.js';
+import { canRemoveMasteredClass } from '../../js/quiz-grading.js';
 import {
   byExercise,
   classesToFix,
@@ -301,5 +302,38 @@ export function drawBody({ groupId, classes, points, saved, draft }) {
         : ''
     }
     ${next || `<p class="review__message">${t('teachers.review.all-done')}</p>`}
+  `;
+}
+
+/**
+ * Draws the classes the student mastered in the weekly quizzes, folded, each
+ * with "Quitar" for a class marked by mistake (ADR 0035). Only the classes of
+ * the student's grade are listed.
+ * @param {LessonClass[]} classes - The classes of the grade, in book order.
+ * @param {{ masteredClasses?: string[], yearStartMastered?: number }} progress
+ * @returns {string} Empty when nothing is mastered yet.
+ */
+export function drawMastered(classes, progress) {
+  const ids = progress.masteredClasses ?? [];
+  const mastered = classes.filter((lessonClass) => ids.includes(lessonClass.id));
+  if (mastered.length === 0) return '';
+  const rows = mastered
+    .map((lessonClass) => {
+      const remove = canRemoveMasteredClass(progress, lessonClass.id)
+        ? `<balam-button text="${t('teachers.review.remove')}" variant="danger-secondary" data-remove="${lessonClass.id}"></balam-button>`
+        : '';
+      return /* HTML */ `
+        <li class="review__mastered-row">
+          <span>${t('progress.class')} ${lessonClass.number}, ${t('teachers.review.page')} ${lessonClass.bookPage}</span>
+          ${remove}
+        </li>
+      `;
+    })
+    .join('');
+  return /* HTML */ `
+    <details class="review__mastered">
+      <summary class="review__heading">${t('teachers.review.mastered')} (${mastered.length})</summary>
+      <ul class="review__mastered-list">${rows}</ul>
+    </details>
   `;
 }

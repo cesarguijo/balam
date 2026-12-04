@@ -150,3 +150,40 @@ export function applyQuizOutbox(students, outbox) {
 function union(first, second) {
   return [...new Set([...first, ...second])];
 }
+
+/**
+ * Tells whether the teacher may remove a class marked as mastered by
+ * mistake (ADR 0035). The rules check the same: the class is in the list,
+ * and the list stays at least as long as `yearStartMastered`, so the
+ * classes finished this year never go below zero.
+ * @param {{ masteredClasses?: string[], yearStartMastered?: number }} progress - The student's progress.
+ * @param {string} classId - E.g. `'g7-c008'`.
+ * @returns {boolean}
+ */
+export function canRemoveMasteredClass(progress, classId) {
+  const mastered = progress.masteredClasses ?? [];
+  const yearStart = progress.yearStartMastered ?? 0;
+  return mastered.includes(classId) && mastered.length > yearStart;
+}
+
+/**
+ * Takes a class out of a student's mastered classes, for the group copy on
+ * the phone once the server removed it (ADR 0035).
+ * @param {Student[]} students - The group's students.
+ * @param {string} childId - E.g. `'child-1'`.
+ * @param {string} classId - E.g. `'g7-c008'`.
+ * @returns {Student[]} New students; the others are the same objects.
+ */
+export function withoutMasteredClass(students, childId, classId) {
+  return students.map((student) => {
+    if (student.id !== childId) return student;
+    const mastered = student.progress.masteredClasses ?? [];
+    return {
+      ...student,
+      progress: {
+        ...student.progress,
+        masteredClasses: mastered.filter((id) => id !== classId),
+      },
+    };
+  });
+}

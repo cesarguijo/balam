@@ -4,7 +4,9 @@
  * exercises, each item with its answer key. Tapping the last item the
  * student did marks everything up to it right; tapping it again makes it
  * wrong, and once more takes it back to not reviewed. "Guardar" saves once per student, through the outbox, and goes
- * back to the group list. Leaving without saving drops the taps.
+ * back to the group list. Leaving without saving drops the taps. Below,
+ * the classes mastered in the quizzes can be removed one by one, when one
+ * was marked by mistake (ADR 0035); that needs the internet.
  */
 
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
@@ -19,9 +21,13 @@ import { requireElement } from '../../../js/utils.js';
 import { classPoints } from '../../../progress/js/review-state.js';
 import { classesForGroup } from '../../js/grade-classes.js';
 import { summarize } from '../../js/student-summary.js';
-import { getGroup, saveReview } from '../../js/teacher-progress.js';
+import {
+  getGroup,
+  removeMastered,
+  saveReview,
+} from '../../js/teacher-progress.js';
 import { countChanges, tapPoint, toggleFix } from '../../js/review-view.js';
-import { drawBody, progressLine } from './review-draw.js';
+import { drawBody, drawMastered, progressLine } from './review-draw.js';
 
 /** @typedef {import('../../../progress/js/review-state.js').Review} Review */
 
@@ -74,6 +80,8 @@ export async function showReview(box, params = new URLSearchParams()) {
       <div class="review__body" data-review-body>
         ${drawBody({ groupId, classes, points, saved, draft })}
       </div>
+      <div data-mastered>${drawMastered(classes, student.progress)}</div>
+      <p class="review__message" role="status" data-mastered-status></p>
       <footer class="review__footer">
         <balam-button text="${t('teachers.review.save')}" data-save></balam-button>
       </footer>
@@ -82,6 +90,9 @@ export async function showReview(box, params = new URLSearchParams()) {
 
   const body = requireElement(box, '[data-review-body]', HTMLElement);
   const save = requireElement(box, '[data-save]', BalamButton);
+  const mastered = requireElement(box, '[data-mastered]', HTMLElement);
+  const status = requireElement(box, '[data-mastered-status]', HTMLElement);
+  let progress = student.progress;
 
   /** Draws the body again and updates "Guardar (n)". */
   function update() {
@@ -111,5 +122,31 @@ export async function showReview(box, params = new URLSearchParams()) {
     if (countChanges(saved, draft, points) === 0) return;
     saveReview(childId, draft);
     location.hash = back;
+  });
+
+  mastered.addEventListener('click', async (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest('[data-remove]');
+    if (!(button instanceof BalamButton)) return;
+    const classId = button.dataset.remove ?? '';
+    if (!confirm(t('teachers.review.remove-confirm'))) return;
+    button.loading = true;
+    try {
+      await removeMastered(childId, classId);
+      progress = {
+        ...progress,
+        masteredClasses: progress.masteredClasses.filter((id) => id !== classId),
+      };
+      mastered.innerHTML = drawMastered(classes, progress);
+      // Keeps the list open after drawing it again
+      mastered.querySelector('details')?.setAttribute('open', '');
+      status.textContent = t('teachers.review.removed');
+    } catch (error) {
+      button.loading = false;
+      status.textContent =
+        error.type === 'offline'
+          ? t('teachers.review.remove-offline')
+          : t('teachers.review.remove-error');
+    }
   });
 }
