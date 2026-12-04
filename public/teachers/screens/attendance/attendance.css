@@ -17,6 +17,7 @@
 /* A card, like the design: white on the cream background */
 .attendance__list {
   margin: 0 var(--space-16);
+  margin-bottom: 90px;
   padding: 0;
   overflow: hidden; /* the pink rows follow the round corners */
   background-color: var(--surface-raised);

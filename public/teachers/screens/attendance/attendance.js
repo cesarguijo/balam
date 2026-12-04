@@ -1,6 +1,7 @@
 /**
  * @file Teacher's attendance section: the students of a group, each one
- * with a switch to mark who is absent today (ADR 0031).
+ * with a switch to mark who is absent today (ADR 0031). Like progress, one
+ * tab and one carousel panel per group: swiping shows the next group.
  */
 
 import '../../../components/button/button.js';
@@ -13,7 +14,8 @@ import { teacherSession } from '../../js/teacher-session.js';
 import { getGroup, saveAttendance } from '../../js/teacher-progress.js';
 import { absentIds } from '../../js/attendance.js';
 import { dayKey } from '../../js/seen-today.js';
-import { drawTabs } from '../progress/progress.js';
+import { drawTabs, listenCarousel } from '../progress/progress.js';
+import { idToText } from '../groups/groups.js';
 
 /**
  * Draws today's attendance of the group named in the route, e.g.
@@ -34,10 +36,26 @@ export async function showAttendance(
   const asked = params.get('group') ?? '';
   const openId = groupIds.includes(asked) ? asked : groupIds[0];
 
+  container.dataset.groupId = openId;
+
+  const panels = groupIds
+    .map(
+      (id) => /* HTML */ `
+        <section
+          class="group-carousel__panel"
+          data-group="${id}"
+          aria-label="${idToText(id)}"
+        ></section>
+      `,
+    )
+    .join('');
   container.innerHTML = /* HTML */ `
     ${drawTabs(groupIds, openId, '#/attendance')}
-    <div data-attendance></div>
+    <div class="group-carousel" data-carousel>${panels}</div>
   `;
+  const carousel = requireElement(container, '[data-carousel]', HTMLElement);
+  listenCarousel(container, carousel, groupIds, '#/attendance');
+
   // One listener for every switch: the change bubbles up from the switch
   container.addEventListener('change', (event) => {
     const input = /** @type {HTMLInputElement} */ (event.target);
@@ -47,10 +65,15 @@ export async function showAttendance(
     saveAttendance(childId, input.checked);
     paintRow(row, input.checked);
   });
-  await fillList(
-    requireElement(container, '[data-attendance]', HTMLElement),
-    openId,
-  );
+
+  /** @param {string} id */
+  const panelOf = (id) =>
+    requireElement(carousel, `[data-group="${id}"]`, HTMLElement);
+  // The open group first; then the others, so swiping shows them filled
+  await fillList(panelOf(openId), openId);
+  for (const id of groupIds.filter((other) => other !== openId)) {
+    await fillList(panelOf(id), id);
+  }
 }
 
 /**

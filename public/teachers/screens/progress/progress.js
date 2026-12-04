@@ -299,11 +299,17 @@ async function fillPanel(panel, groupId) {
  * scrolls, the tab of the panel in view is marked; when it stops, the
  * address changes too (without drawing again), so coming back from a
  * student opens the same group. A tab scrolls the carousel to its group.
- * @param {HTMLElement} container
- * @param {HTMLElement} carousel
- * @param {string[]} groupIds
+ * It starts on the group in `container.dataset.groupId`, with no animation.
+ * @param {HTMLElement} container - Holds the tabs and the carousel.
+ * @param {HTMLElement} carousel - The `.group-carousel` element.
+ * @param {string[]} groupIds - One panel per group, in the same order.
+ * @param {string} route - The section's address, e.g. `'#/progress'`.
  */
-function listenCarousel(container, carousel, groupIds) {
+export function listenCarousel(container, carousel, groupIds, route) {
+  const openId = container.dataset.groupId ?? groupIds[0];
+  carousel.scrollLeft = groupIds.indexOf(openId) * carousel.clientWidth;
+  markTab(container, openId);
+
   const inView = () =>
     groupIds[
       panelIndex(carousel.scrollLeft, carousel.clientWidth, groupIds.length)
@@ -321,7 +327,7 @@ function listenCarousel(container, carousel, groupIds) {
     { passive: true },
   );
   carousel.addEventListener('scrollend', () => {
-    history.replaceState(null, '', `#/progress?group=${inView()}`);
+    history.replaceState(null, '', `${route}?group=${inView()}`);
   });
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -381,10 +387,7 @@ export async function showProgress(container, params = new URLSearchParams()) {
   `;
 
   const carousel = requireElement(container, '[data-carousel]', HTMLElement);
-  // Open on the asked group at once, with no scrolling animation
-  carousel.scrollLeft = groupIds.indexOf(openId) * carousel.clientWidth;
-  markTab(container, openId);
-  listenCarousel(container, carousel, groupIds);
+  listenCarousel(container, carousel, groupIds, '#/progress');
 
   /** @param {string} id */
   const panelOf = (id) =>
