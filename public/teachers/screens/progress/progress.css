@@ -233,3 +233,22 @@
     padding-bottom: var(--space-16);
   }
 }
+
+/* Skeleton: gray blocks shaped like a row while the list loads */
+.group-progress__placeholder {
+  display: block;
+  border-radius: var(--radius-full);
+  background: var(--surface-placeholder);
+}
+
+/* Each bar is as tall as the text it stands for, so the list
+   does not jump when the real rows arrive */
+.group-progress__placeholder_name {
+  width: 60%;
+  height: var(--font-line-height-body);
+}
+
+.group-progress__placeholder_detail {
+  width: 80%;
+  height: var(--font-line-height-label);
+}

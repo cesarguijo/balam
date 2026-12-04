@@ -186,6 +186,36 @@ function markTab(container, openId) {
 }
 
 /**
+ * Draws gray rows shaped like the student list, while it loads.
+ * Screen readers hear the loading text instead of the gray blocks.
+ * @returns {string} HTML of the skeleton.
+ */
+function drawSkeleton() {
+  const row = /* HTML */ `
+    <li class="group-progress__row">
+      <span class="avatar avatar--large group-progress__placeholder"></span>
+      <span class="group-progress__text">
+        <span
+          class="group-progress__placeholder group-progress__placeholder_name"
+        ></span>
+        <span
+          class="group-progress__placeholder group-progress__placeholder_detail"
+        ></span>
+      </span>
+    </li>
+  `;
+  return /* HTML */ `
+    <ul
+      class="group-progress__list"
+      role="status"
+      aria-label="${t('teachers.progress.loading')}"
+    >
+      ${row.repeat(7)}
+    </ul>
+  `;
+}
+
+/**
  * Draws a short message in the middle of a panel, e.g. while loading.
  * @param {string} text - Already translated.
  * @param {string} [extra] - HTML under the text, e.g. the loader or a button.
@@ -212,7 +242,7 @@ async function fillPanel(panel, groupId) {
     panel.innerHTML = drawMessage(t('teachers.progress.no-classes'));
     return;
   }
-  panel.innerHTML = drawMessage(t('teachers.progress.loading'), loader());
+  panel.innerHTML = drawSkeleton();
 
   let students;
   try {
@@ -241,7 +271,9 @@ async function fillPanel(panel, groupId) {
   });
   const seenIds = getSeenToday();
   const sorted = callOrder(
-    students.map((student) => summarize(student, { classes, expected, seenIds })),
+    students.map((student) =>
+      summarize(student, { classes, expected, seenIds }),
+    ),
     [], // Absences come with the attendance section
   );
   const count = sorted.length;
@@ -249,9 +281,11 @@ async function fillPanel(panel, groupId) {
   const rows = sorted.map((student) => drawRow(student, groupId)).join('');
   panel.innerHTML = /* HTML */ `
     <p class="group-progress__count">${countText}</p>
-    ${count > 0
-      ? `<ul class="group-progress__list">${rows}</ul>`
-      : `<p class="group-progress__message">${t('teachers.progress.empty')}</p>`}
+    ${
+      count > 0
+        ? `<ul class="group-progress__list">${rows}</ul>`
+        : `<p class="group-progress__message">${t('teachers.progress.empty')}</p>`
+    }
   `;
 }
 
@@ -266,7 +300,9 @@ async function fillPanel(panel, groupId) {
  */
 function listenCarousel(container, carousel, groupIds) {
   const inView = () =>
-    groupIds[panelIndex(carousel.scrollLeft, carousel.clientWidth, groupIds.length)];
+    groupIds[
+      panelIndex(carousel.scrollLeft, carousel.clientWidth, groupIds.length)
+    ];
 
   carousel.addEventListener(
     'scroll',
@@ -375,7 +411,10 @@ export async function refreshProgress() {
   if (!teacher) return;
   const notices = document.querySelector('.group-progress__notices');
   if (notices instanceof HTMLElement) {
-    notices.innerHTML = drawMessage(t('teachers.progress.refreshing'), loader());
+    notices.innerHTML = drawMessage(
+      t('teachers.progress.refreshing'),
+      loader(),
+    );
   }
   await refreshGroups(teacher.groupIds);
   // Draw the section again, with the new copies and the result

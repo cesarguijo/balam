@@ -13,8 +13,9 @@ we start a new piece.
 
 ## Pieces
 
-| #   | Piece      | Done when                                       |
-| --- | ---------- | ----------------------------------------------- |
-| 1   | ✅ **Header** | The Figma header and the code header match.     |
+| #   | Piece                            | Done when                                                                  |
+| --- | -------------------------------- | -------------------------------------------------------------------------- |
+| 1   | ✅ **Header**                    | The Figma header and the code header match.                                |
+| 2   | ✅ **Saved on the phone notice** | The unsent notice says "guardado en el celular", in Figma and in the code. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
