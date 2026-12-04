@@ -21,10 +21,8 @@ import { toProgress } from '../../progress/js/to-progress.js';
  * @property {string} id - The child's id, e.g. `'child-1'`.
  * @property {string} name - E.g. `'Ana'`.
  * @property {string} groupId - E.g. `'7-1'`.
- * @property {TaskProgress} progress - The family's mark and the teacher's review.
+ * @property {TaskProgress} progress - The family's mark, the teacher's review and the quiz results (ADR 0032, ADR 0033).
  * @property {string[]} absences - Days the student was absent, as `YYYY-MM-DD`.
- * @property {string[]} [masteredClasses] - Classes passed in a weekly quiz, e.g. `['g7-c001']`. Missing in a copy saved before the quiz existed.
- * @property {number} [yearStartMastered] - Classes mastered at enrollment this year (ADR 0032). Missing in a copy saved before the grade existed.
  * @property {string | null} [lastQuizReviewedUpTo] - `reviewedUpTo` on the day of the last quiz (ADR 0033); `null` before the first one.
  * @property {number} updatedAt - Last change on the server, in milliseconds (ADR 0030).
  * @property {number | null} deletedAt - When the student was taken out, in milliseconds; `null` while they are in the group.
@@ -37,7 +35,7 @@ import { toProgress } from '../../progress/js/to-progress.js';
  * @param {string} id - The document id, which is the child's id.
  * @param {unknown} data - The document's data, with its dates in milliseconds.
  * @returns {Student}
- * @throws {TypeError} If the data has no name, no groupId, no updatedAt, a bad deletedAt, a bad yearStartMastered or a bad progress.
+ * @throws {TypeError} If the data has no name, no groupId, no updatedAt, a bad deletedAt or a bad progress.
  */
 export function toStudent(id, data) {
   assertObject(data, `The progress of ${id} is not an object`);
@@ -54,18 +52,6 @@ export function toStudent(id, data) {
   if (!Array.isArray(absences) || absences.length > 0) {
     assertTextItems(absences, `The progress of ${id} has a bad absences`);
   }
-  const masteredClasses = data.masteredClasses ?? [];
-  if (!Array.isArray(masteredClasses) || masteredClasses.length > 0) {
-    assertTextItems(
-      masteredClasses,
-      `The progress of ${id} has a bad masteredClasses`,
-    );
-  }
-  const yearStartMastered = data.yearStartMastered ?? 0;
-  assertInteger(
-    yearStartMastered,
-    `The progress of ${id} has a bad yearStartMastered`,
-  );
   const lastQuizReviewedUpTo = data.lastQuizReviewedUpTo ?? null;
   if (lastQuizReviewedUpTo !== null) {
     assertText(
@@ -79,8 +65,6 @@ export function toStudent(id, data) {
     groupId: data.groupId,
     progress: toProgress(data),
     absences,
-    masteredClasses,
-    yearStartMastered,
     lastQuizReviewedUpTo,
     updatedAt: data.updatedAt,
     deletedAt,

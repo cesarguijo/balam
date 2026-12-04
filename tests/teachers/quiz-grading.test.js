@@ -20,11 +20,15 @@ const classes = [
  * @param {object} [fields] - Fields to change.
  * @returns {any}
  */
-function student(fields = {}) {
+function student({ masteredClasses = [], ...fields } = {}) {
   return {
     id: 'child-1',
-    progress: { markedUpTo: 2, reviewedUpTo: 'g7-c002-e1', wrongExercises: [] },
-    masteredClasses: [],
+    progress: {
+      markedUpTo: 2,
+      reviewedUpTo: 'g7-c002-e1',
+      wrongExercises: [],
+      masteredClasses,
+    },
     lastQuizReviewedUpTo: 'g7-c002-e1',
     ...fields,
   };
@@ -41,7 +45,7 @@ describe('studentQuiz', () => {
 
   test('a copy without the quiz fields takes every class reviewed', () => {
     const old = student();
-    delete old.masteredClasses;
+    delete old.progress.masteredClasses;
     delete old.lastQuizReviewedUpTo;
     assert.deepEqual(studentQuiz(old, classes), ['g7-c001', 'g7-c002']);
   });
@@ -118,7 +122,7 @@ describe('applyQuizOutbox', () => {
     const [ana] = applyQuizOutbox([student({ masteredClasses: ['g7-c003'] })], {
       'child-1': NEWER,
     });
-    assert.deepEqual(ana.masteredClasses, ['g7-c003', 'g7-c002']);
+    assert.deepEqual(ana.progress.masteredClasses, ['g7-c003', 'g7-c002']);
     assert.equal(ana.lastQuizReviewedUpTo, 'g7-c005-e1');
   });
 

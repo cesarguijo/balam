@@ -113,7 +113,7 @@ async function fillList(box, groupId, partial) {
         <li class="partial-grades__row">
           <span class="partial-grades__name">${student.name}</span>
           <span class="partial-grades__grade">
-            ${studentGrade(student, options)}
+            ${studentGrade(student.progress, options)}
           </span>
         </li>
       `,

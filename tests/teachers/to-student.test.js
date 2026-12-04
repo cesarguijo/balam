@@ -27,8 +27,6 @@ describe('toStudent', () => {
         yearStartMastered: 0,
       },
       absences: [],
-      masteredClasses: [],
-      yearStartMastered: 0,
       lastQuizReviewedUpTo: null,
       updatedAt: 2000,
       deletedAt: null,
@@ -111,7 +109,7 @@ describe('toStudent', () => {
       updatedAt: 2000,
     };
     const empty = toStudent('child-1', data);
-    assert.deepEqual(empty.masteredClasses, []);
+    assert.deepEqual(empty.progress.masteredClasses, []);
     assert.equal(empty.lastQuizReviewedUpTo, null);
 
     const quizzed = toStudent('child-1', {
@@ -119,7 +117,7 @@ describe('toStudent', () => {
       masteredClasses: ['g7-c001'],
       lastQuizReviewedUpTo: 'g7-c002-e1',
     });
-    assert.deepEqual(quizzed.masteredClasses, ['g7-c001']);
+    assert.deepEqual(quizzed.progress.masteredClasses, ['g7-c001']);
     assert.equal(quizzed.lastQuizReviewedUpTo, 'g7-c002-e1');
   });
 
@@ -137,9 +135,10 @@ describe('toStudent', () => {
 
   test('keeps yearStartMastered, or 0 when it is missing', () => {
     const data = { name: 'Ana', groupId: '7-1', markedUpTo: 0, updatedAt: 2000 };
-    assert.equal(toStudent('child-1', data).yearStartMastered, 0);
+    assert.equal(toStudent('child-1', data).progress.yearStartMastered, 0);
     assert.equal(
-      toStudent('child-1', { ...data, yearStartMastered: 57 }).yearStartMastered,
+      toStudent('child-1', { ...data, yearStartMastered: 57 }).progress
+        .yearStartMastered,
       57,
     );
     assert.throws(

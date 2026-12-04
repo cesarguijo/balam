@@ -47,7 +47,7 @@ export function studentQuiz(student, classes) {
     classes,
     lastQuizReviewedUpTo: student.lastQuizReviewedUpTo ?? null,
     reviewedUpTo: student.progress.reviewedUpTo,
-    masteredClasses: student.masteredClasses ?? [],
+    masteredClasses: student.progress.masteredClasses ?? [],
     wrongExercises: student.progress.wrongExercises,
   });
 }
@@ -129,10 +129,13 @@ export function applyQuizOutbox(students, outbox) {
     if (!result) return student;
     return {
       ...student,
-      masteredClasses: union(
-        student.masteredClasses ?? [],
-        result.masteredClasses,
-      ),
+      progress: {
+        ...student.progress,
+        masteredClasses: union(
+          student.progress.masteredClasses ?? [],
+          result.masteredClasses,
+        ),
+      },
       lastQuizReviewedUpTo: result.reviewedUpTo,
     };
   });
