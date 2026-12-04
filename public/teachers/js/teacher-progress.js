@@ -19,11 +19,18 @@ import {
   queueAttendance,
   removeSentAttendance,
 } from './attendance.js';
+import {
+  addQuizToOutbox,
+  applyQuizOutbox,
+  removeSentQuiz,
+} from './quiz-grading.js';
 
 /**
  * @typedef {import('./to-student.js').Student} Student
  * @typedef {import('./outbox.js').Outbox} Outbox
  * @typedef {import('../../progress/js/review-state.js').Review} Review
+ * @typedef {import('./quiz-grading.js').QuizResult} QuizResult
+ * @typedef {import('./quiz-grading.js').QuizOutbox} QuizOutbox
  */
 
 /**
@@ -40,6 +47,16 @@ export const SEEN_KEY = 'teacher-seen';
 
 /** Where the attendance taps waiting to be sent are stored (see `attendance.js`). */
 export const ATTENDANCE_OUTBOX_KEY = 'teacher-attendance-outbox';
+
+/** Where the quiz results waiting to be sent are stored (see `quiz-grading.js`). */
+export const QUIZ_OUTBOX_KEY = 'teacher-quiz-outbox';
+
+/**
+ * Where the students whose quiz was saved today are stored, with the same
+ * shape as the students seen (`seen-today.js`), so their quiz is not shown
+ * again the same day (ADR 0034).
+ */
+export const QUIZ_DONE_KEY = 'teacher-quiz-done';
 
 /**
  * How the last "Actualizar lista" went, shown once by the list.
@@ -65,15 +82,16 @@ const SEND_TIMEOUT_MS = 15000;
  * server is read only when there is no copy yet: the whole group, one read
  * per student. After that, "Actualizar lista" downloads only the changes
  * (`refreshGroups`). The reviews and attendance taps still in their
- * outboxes are shown over the data, so the screen shows what the teacher
- * marked.
+ * outboxes, and the quiz results, are shown over the data, so the screen
+ * shows what the teacher marked.
  * @param {string} groupId - E.g. `'7-1'`.
  * @returns {Promise<Group>}
  * @throws {ProgressError} If there is no copy and the server cannot be read.
  */
 export async function getGroup(groupId) {
   const copy = readGroupCopy(groupId) ?? (await syncGroup(groupId));
-  const students = applyOutbox(copy.students, readOutbox());
+  const reviewed = applyOutbox(copy.students, readOutbox());
+  const students = applyQuizOutbox(reviewed, readQuizOutbox());
   const taps = Object.values(readJson(ATTENDANCE_OUTBOX_KEY));
   return { students: taps.reduce(applyAttendance, students) };
 }
@@ -160,10 +178,52 @@ export function takeRefreshResult() {
 export function saveReview(childId, review) {
   writeJson(OUTBOX_KEY, addToOutbox(readOutbox(), childId, review));
   updateCopy(childId, review);
-  writeJson(SEEN_KEY, markSeen(readSeen(), childId, today()));
+  writeJson(SEEN_KEY, markSeen(readSeen(SEEN_KEY), childId, today()));
   // Not awaited: the teacher calls the next student meanwhile
   sendOutbox().catch((error) => console.warn('Outbox failed:', error));
   return pendingCount();
+}
+
+/**
+ * Saves a student's weekly quiz: first in its outbox and in the group copy
+ * on the phone, then it tries to send the outboxes. It never waits for the
+ * internet. The student is marked as quizzed today.
+ * @param {string} childId - E.g. `'child-1'`.
+ * @param {QuizResult} result - From `quizResult`.
+ */
+export function saveQuiz(childId, result) {
+  writeJson(QUIZ_OUTBOX_KEY, addQuizToOutbox(readQuizOutbox(), childId, result));
+  updateQuizCopy(childId, result);
+  writeJson(QUIZ_DONE_KEY, markSeen(readSeen(QUIZ_DONE_KEY), childId, today()));
+  // Not awaited: the teacher grades the next student meanwhile
+  sendOutbox().catch((error) => console.warn('Outbox failed:', error));
+}
+
+/**
+ * Gives the ids of the students whose quiz was saved today.
+ * @returns {string[]}
+ */
+export function getQuizzedToday() {
+  return seenIds(readSeen(QUIZ_DONE_KEY), today());
+}
+
+/**
+ * Puts a quiz result in every group copy on the phone, so the quiz and the
+ * list show it even after the outbox is sent.
+ * @param {string} childId
+ * @param {QuizResult} result
+ */
+function updateQuizCopy(childId, result) {
+  const groups = readJson(GROUPS_KEY);
+  for (const groupId of Object.keys(groups)) {
+    const copy = readGroupCopy(groupId);
+    if (!copy) continue;
+    groups[groupId] = {
+      ...copy,
+      students: applyQuizOutbox(copy.students, { [childId]: result }),
+    };
+  }
+  writeJson(GROUPS_KEY, groups);
 }
 
 /**
@@ -206,10 +266,10 @@ function updateAttendanceCopy(tap) {
 let sending = false;
 
 /**
- * Sends the reviews and then the attendance taps in their outboxes, one by
- * one. Each one leaves its outbox only when the server saves it. It stops
- * without internet, and drops one the server refuses (it would be refused
- * again).
+ * Sends the reviews, then the quiz results, then the attendance taps in
+ * their outboxes, one by one. Each one leaves its outbox only when the
+ * server saves it. It stops without internet, and drops one the server
+ * refuses (it would be refused again).
  * @returns {Promise<number>} How many changes still wait to be sent.
  */
 export async function sendOutbox() {
@@ -218,6 +278,10 @@ export async function sendOutbox() {
   try {
     for (const [childId, review] of Object.entries(readOutbox())) {
       const result = await sendOne(childId, review);
+      if (result === 'stop') return pendingCount();
+    }
+    for (const [childId, quiz] of Object.entries(readQuizOutbox())) {
+      const result = await sendQuiz(childId, quiz);
       if (result === 'stop') return pendingCount();
     }
     for (const tap of Object.values(readJson(ATTENDANCE_OUTBOX_KEY))) {
@@ -260,6 +324,35 @@ async function sendOne(childId, review) {
 }
 
 /**
+ * Sends one quiz result and updates its outbox.
+ * @param {string} childId
+ * @param {QuizResult} quiz
+ * @returns {Promise<'sent' | 'dropped' | 'kept' | 'stop'>} `stop` when there is no internet.
+ */
+async function sendQuiz(childId, quiz) {
+  try {
+    await Promise.race([
+      adapter.saveQuizResult(childId, quiz),
+      wait(SEND_TIMEOUT_MS).then(() => {
+        throw new ProgressError('offline');
+      }),
+    ]);
+  } catch (error) {
+    if (error.type === 'offline') return 'stop';
+    if (error.type === 'not-allowed') {
+      // E.g. the student left the teacher's group: retrying will not help
+      console.warn(`Quiz of ${childId} refused; dropped`, error);
+      writeJson(QUIZ_OUTBOX_KEY, removeSentQuiz(readQuizOutbox(), childId, quiz));
+      return 'dropped';
+    }
+    console.warn(`Quiz of ${childId} failed; kept to retry`, error);
+    return 'kept';
+  }
+  writeJson(QUIZ_OUTBOX_KEY, removeSentQuiz(readQuizOutbox(), childId, quiz));
+  return 'sent';
+}
+
+/**
  * Sends one attendance tap and updates its outbox.
  * @param {import('./attendance.js').AttendanceTap} tap
  * @returns {Promise<'sent' | 'dropped' | 'kept' | 'stop'>} `stop` when there is no internet.
@@ -298,14 +391,15 @@ function removeTap(tap) {
 }
 
 /**
- * How many reviews and attendance taps wait to be sent, for the list's
- * "unsent" note (`teachers.progress.unsent-many`).
+ * How many reviews, quiz results and attendance taps wait to be sent, for
+ * the list's "unsent" note (`teachers.progress.unsent-many`).
  * @returns {number}
  */
 export function pendingCount() {
   const reviews = Object.keys(readOutbox()).length;
+  const quizzes = Object.keys(readQuizOutbox()).length;
   const taps = Object.keys(readJson(ATTENDANCE_OUTBOX_KEY)).length;
-  return reviews + taps;
+  return reviews + quizzes + taps;
 }
 
 /**
@@ -334,15 +428,17 @@ function updateCopy(childId, review) {
  * @returns {string[]}
  */
 export function getSeenToday() {
-  return seenIds(readSeen(), today());
+  return seenIds(readSeen(SEEN_KEY), today());
 }
 
 /**
- * Reads the students seen, as stored.
+ * Reads a list of students of the day, as stored: the ones seen
+ * (`SEEN_KEY`) or the ones quizzed (`QUIZ_DONE_KEY`).
+ * @param {string} key
  * @returns {import('./seen-today.js').SeenToday | null}
  */
-function readSeen() {
-  const seen = readJson(SEEN_KEY);
+function readSeen(key) {
+  const seen = readJson(key);
   return typeof seen.day === 'string' && Array.isArray(seen.ids)
     ? /** @type {import('./seen-today.js').SeenToday} */ (seen)
     : null;
@@ -355,6 +451,7 @@ function readSeen() {
 export function clearGroups() {
   localStorage.removeItem(GROUPS_KEY);
   localStorage.removeItem(SEEN_KEY);
+  localStorage.removeItem(QUIZ_DONE_KEY);
 }
 
 /**
@@ -363,6 +460,14 @@ export function clearGroups() {
  */
 function readOutbox() {
   return /** @type {Outbox} */ (readJson(OUTBOX_KEY));
+}
+
+/**
+ * Reads the quiz outbox from the phone.
+ * @returns {QuizOutbox}
+ */
+function readQuizOutbox() {
+  return /** @type {QuizOutbox} */ (readJson(QUIZ_OUTBOX_KEY));
 }
 
 /**

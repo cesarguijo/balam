@@ -17,7 +17,8 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - 20 more students in each group, with progress only, to see the
- *   teacher's list full.
+ *   teacher's list full. One in three had a weekly quiz a week ago; the
+ *   rest have not had their first quiz yet (ADR 0033).
  */
 
 import { initializeApp } from 'firebase-admin/app';
@@ -177,6 +178,24 @@ function classesCovered(reached) {
   return covered;
 }
 
+/**
+ * The quiz fields of a student whose last quiz was a week ago, when the
+ * teacher had reviewed half of what is reviewed now. Every class of that
+ * quiz but the last was answered right, so the last one comes back.
+ * @param {number} reached - How many points are reviewed now.
+ * @returns {{ lastQuizReviewedUpTo: string | null, masteredClasses: string[] }}
+ */
+function lastWeekQuiz(reached) {
+  const half = Math.floor(reached / 2);
+  const covered = classesCovered(half);
+  return {
+    lastQuizReviewedUpTo: half === 0 ? null : POINTS[half - 1],
+    masteredClasses: CLASSES.slice(0, Math.max(covered - 1, 0)).map(
+      (lessonClass) => lessonClass.id,
+    ),
+  };
+}
+
 for (const [groupId, names] of Object.entries(NAMES)) {
   // The second group starts the patterns further along, so it looks different
   const shift = groupId === '7-1' ? 0 : 5;
@@ -194,6 +213,7 @@ for (const [groupId, names] of Object.entries(NAMES)) {
       reviewedUpTo: reached === 0 ? null : POINTS[reached - 1],
       // The last items reviewed are the wrong ones
       wrongExercises: POINTS.slice(reached - wrong, reached),
+      ...(index % 3 === 0 ? lastWeekQuiz(reached) : {}),
     });
   });
 }

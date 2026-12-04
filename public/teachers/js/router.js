@@ -15,6 +15,7 @@ import { showGroups } from '../screens/groups/groups.js';
 import { showTeacher } from '../screens/teachers/teachers.js';
 import { showGroupMessage } from '../screens/group-messages/group-messages.js';
 import { showReview } from '../screens/review/review.js';
+import { showQuiz } from '../screens/quiz/quiz.js';
 
 /** @typedef {import('../../js/router.js').Screen} Screen */
 
@@ -28,6 +29,16 @@ const progressMenu = [
     text: t('teachers.progress.refresh'),
     action: () => {
       refreshProgress().catch((error) => console.warn('Refresh failed', error));
+    },
+  },
+  {
+    icon: 'clipboard-check',
+    text: t('teachers.quiz.title'),
+    // Opens the quiz of the group in view in the list
+    action: () => {
+      const list = document.querySelector('[data-group-id]');
+      const groupId = list instanceof HTMLElement ? list.dataset.groupId : '';
+      location.hash = `#/progress/quiz?group=${groupId ?? ''}`;
     },
   },
 ];
@@ -49,6 +60,13 @@ export const routes = {
     showTeacher(app, {
       primary: (box) => showProgress(box, params),
       secondary: (box) => showReview(box, params),
+      section: '#/progress',
+      menu: progressMenu,
+    }),
+  '#/progress/quiz': (app, params) =>
+    showTeacher(app, {
+      primary: (box) => showProgress(box, params),
+      secondary: (box) => showQuiz(box, params),
       section: '#/progress',
       menu: progressMenu,
     }),

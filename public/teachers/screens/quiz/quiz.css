@@ -1,0 +1,210 @@
+/*
+ * Weekly quiz grading (ADR 0034). One card per quiz class with two grades;
+ * "Guardar" stays at the bottom within thumb reach. Same colors as the
+ * review: green right, pink to review. A chosen grade also shows an icon.
+ */
+
+.quiz {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background-color: var(--surface-primary);
+}
+
+/* ‹ Ana López · 3 de 28 › */
+.quiz__student {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: 0 var(--space-8);
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--surface-raised);
+}
+
+.quiz__name {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+}
+
+/* The whole square is the tap area; the empty one keeps the name centered */
+.quiz__arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+}
+
+.quiz__arrow .icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.quiz__arrow_previous .icon {
+  transform: scaleX(-1);
+}
+
+.quiz__arrow:focus-visible,
+.quiz-class__grade:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Same look as the list's "unsent" notice */
+.quiz__offline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--space-16) var(--space-16) 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-12);
+  background-color: var(--status-pending-background);
+  color: var(--status-pending);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+.quiz__offline .icon {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.quiz__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+}
+
+/* "No tiene clases" and "ya está guardado": a card in the middle */
+.quiz__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  margin: auto 0;
+  padding: var(--space-24) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+  text-align: center;
+}
+
+.quiz__check {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--status-reviewed);
+}
+
+.quiz__message {
+  margin: 0;
+  padding: var(--space-16);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+.quiz__card .quiz__message {
+  padding: 0;
+}
+
+/* Within thumb reach while the cards scroll */
+.quiz__footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--surface-primary);
+}
+
+.quiz__footer balam-button,
+.quiz__footer .button {
+  width: 100%;
+}
+
+.quiz__left {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+}
+
+.quiz-class {
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+}
+
+.quiz-class__number {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+.quiz-class__name {
+  margin: 0 0 var(--space-12);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+.quiz-class__grades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+
+.quiz-class__grade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: var(--size-control);
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+  cursor: pointer;
+}
+
+.quiz-class__grade .icon {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.quiz-class__grade[aria-pressed='true'] {
+  font-weight: var(--font-weight-bold);
+}
+
+.quiz-class__grade_right[aria-pressed='true'] {
+  border-color: var(--status-reviewed);
+  background-color: var(--alert-success-background);
+  color: var(--status-reviewed);
+}
+
+.quiz-class__grade_review[aria-pressed='true'] {
+  border-color: var(--status-needs-fixing);
+  background-color: var(--status-needs-fixing-background);
+  color: var(--status-needs-fixing);
+}

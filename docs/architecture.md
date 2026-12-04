@@ -134,6 +134,25 @@ newer review of the same student replaces the older one. `teachers/app.js`
 sends the outbox when the app opens and on the `online` event. Logging out
 erases the copies but keeps the outbox, so no review is lost (ADR 0028).
 
+### Weekly quiz
+
+```mermaid
+flowchart LR
+  Screen[teachers/screens/quiz/] -- "getGroup(groupId)<br/>saveQuiz(childId, result)" --> Logic[teachers/js/teacher-progress.js]
+  Screen -. "studentQuiz(), ungradedCount(), quizResult()" .-> Pure[teachers/js/quiz-grading.js]
+  Pure -. "quizClasses()" .-> Weekly[progress/js/weekly-quiz.js]
+  Logic -- "saveQuizResult(childId, quiz)" --> Adapter[js/firebase/progress-adapter.js]
+```
+
+"Quiz semanal" in the ⋮ menu of the progress list opens
+`#/progress/quiz?group=7-1` over the list (ADR 0034). One student at a
+time, in name order; the arrows go to the previous or next one. Each quiz
+class (`studentQuiz`) has "Correcta" and "Por repasar"; "Guardar" works
+when `ungradedCount` is 0. `saveQuiz` puts the result in its own outbox and
+in the copy, marks the student as quizzed today (`teacher-quiz-done`) and
+tries `sendOutbox`, which sends reviews, then quizzes, then taps. Without
+internet, the next student shows "Ana: guardado en el celular".
+
 ### Attendance
 
 ```mermaid
