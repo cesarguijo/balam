@@ -262,34 +262,46 @@ function updateAttendanceCopy(tap) {
   writeJson(GROUPS_KEY, groups);
 }
 
-/** `true` while `sendOutbox` is running, so two calls do not send twice. */
-let sending = false;
+/**
+ * The send in progress, or `null`. A second call to `sendOutbox` gets this
+ * same send and waits for it, so it does not send twice and its answer
+ * comes when the send ends, not before.
+ * @type {Promise<number> | null}
+ */
+let sending = null;
 
 /**
  * Sends the reviews, then the quiz results, then the attendance taps in
  * their outboxes, one by one. Each one leaves its outbox only when the
  * server saves it. It stops without internet, and drops one the server
- * refuses (it would be refused again).
+ * refuses (it would be refused again). If a send is already running, it
+ * waits for that one.
  * @returns {Promise<number>} How many changes still wait to be sent.
  */
-export async function sendOutbox() {
-  if (sending || !navigator.onLine) return pendingCount();
-  sending = true;
-  try {
-    for (const [childId, review] of Object.entries(readOutbox())) {
-      const result = await sendOne(childId, review);
-      if (result === 'stop') return pendingCount();
-    }
-    for (const [childId, quiz] of Object.entries(readQuizOutbox())) {
-      const result = await sendQuiz(childId, quiz);
-      if (result === 'stop') return pendingCount();
-    }
-    for (const tap of Object.values(readJson(ATTENDANCE_OUTBOX_KEY))) {
-      const result = await sendTap(tap);
-      if (result === 'stop') return pendingCount();
-    }
-  } finally {
-    sending = false;
+export function sendOutbox() {
+  if (!navigator.onLine) return Promise.resolve(pendingCount());
+  sending ??= sendAll().finally(() => {
+    sending = null;
+  });
+  return sending;
+}
+
+/**
+ * Goes through the three outboxes once (see `sendOutbox`).
+ * @returns {Promise<number>} How many changes still wait to be sent.
+ */
+async function sendAll() {
+  for (const [childId, review] of Object.entries(readOutbox())) {
+    const result = await sendOne(childId, review);
+    if (result === 'stop') return pendingCount();
+  }
+  for (const [childId, quiz] of Object.entries(readQuizOutbox())) {
+    const result = await sendQuiz(childId, quiz);
+    if (result === 'stop') return pendingCount();
+  }
+  for (const tap of Object.values(readJson(ATTENDANCE_OUTBOX_KEY))) {
+    const result = await sendTap(tap);
+    if (result === 'stop') return pendingCount();
   }
   return pendingCount();
 }
