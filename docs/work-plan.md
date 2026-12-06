@@ -37,10 +37,12 @@ we start a new piece.
 | 20  | ✅ **Student photos** (ADR 0038)                      | Photos are saved only in the device's IndexedDB and can be exported to a backup file.                                                                    |
 | 21  | ✅ **Monthly attendance report** (ADR 0042)           | Balam Admin shows the month's attendance for the homeroom group, split by boys and girls.                                                                |
 | 22  | ✅ **Age statistics** (ADR 0043)                     | Balam Admin shows the ages of the homeroom group, from each student's birth date.                                                                        |
+| 23  | **Grades of all subjects** (ADR 0044)                 | Balam Admin types each grade one student at a time and counts the averages by ranges typed each time.                                                    |
+| 24  | **Math grade: half homework, half mastery**           | The math grade gives 50 points for reviewed classes and 50 for mastered ones. Needs a new ADR that amends ADR 0032.                                      |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 
-Personality notes, grades from other subjects, honor averages and the pass/fail list come after piece 22. They need their own ADR first.
+Personality notes, honor averages and the pass/fail list come after piece 24. They need their own ADR first.
 
 ## At the end of the project
 
