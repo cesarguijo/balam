@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  describeStudent,
   findDuplicates,
   findStudents,
   mergeStudents,
@@ -134,5 +135,30 @@ describe('findDuplicates', () => {
       idNumber: null,
     });
     assert.deepEqual(result, []);
+  });
+});
+
+describe('describeStudent', () => {
+  test('gives the four facts the student screen shows', () => {
+    const student = makeStudent({
+      idNumber: '0801-2014-12345',
+      hasFamily: true,
+      createdAt: new Date(2026, 1, 10).getTime(),
+    });
+    assert.deepEqual(describeStudent(student), {
+      idNumber: '0801-2014-12345',
+      groupId: '7-1',
+      year: 2026,
+      hasFamily: true,
+    });
+  });
+
+  test('keeps a missing identity number as null', () => {
+    assert.equal(describeStudent(makeStudent({ idNumber: null })).idNumber, null);
+  });
+
+  test('the year is the one of the enrollment date', () => {
+    const student = makeStudent({ createdAt: new Date(2025, 11, 31).getTime() });
+    assert.equal(describeStudent(student).year, 2025);
   });
 });

@@ -179,6 +179,9 @@ export const messages = {
   'admin.students.without-family': 'Sin cuenta de familia',
   'admin.students.edit': 'Editar',
   'admin.students.notes': 'Anotaciones',
+  'admin.student.id': 'Identidad',
+  'admin.student.no-id': 'Sin número',
+  'admin.student.family': 'Cuenta de familia',
   'admin.notes.title': 'Anotaciones',
   'admin.notes.only-here':
     'Las anotaciones se guardan solo en este celular. Escribe hechos, no etiquetas.',

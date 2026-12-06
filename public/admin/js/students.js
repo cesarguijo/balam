@@ -127,3 +127,18 @@ export function newestUpdate(students) {
     0,
   );
 }
+
+/**
+ * The facts the student screen shows in its data card.
+ * @param {Student} student
+ * @returns {{ idNumber: string | null, groupId: string, year: number, hasFamily: boolean }}
+ * `year` is the enrollment year, e.g. `2026`.
+ */
+export function describeStudent(student) {
+  return {
+    idNumber: student.idNumber,
+    groupId: student.groupId,
+    year: new Date(student.createdAt).getFullYear(),
+    hasFamily: student.hasFamily,
+  };
+}

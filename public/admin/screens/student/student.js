@@ -10,6 +10,7 @@ import { list } from '../../../components/list/list.js';
 import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
+import { describeStudent } from '../../js/students.js';
 import { showEditStudent } from '../edit-student/edit-student.js';
 import { showNotes } from '../notes/notes.js';
 
@@ -33,6 +34,35 @@ export function showStudent(app, student, onBack) {
     </button>
     <h1>${escapeHtml(student.name)}</h1>
   `;
+  const facts = describeStudent(student);
+  const data = [
+    [
+      t('admin.student.id'),
+      facts.idNumber
+        ? escapeHtml(facts.idNumber)
+        : `<span class="student__missing">${t('admin.student.no-id')}</span>`,
+    ],
+    [t('admin.students.grade'), escapeHtml(facts.groupId)],
+    [t('admin.students.year'), String(facts.year)],
+    [
+      t('admin.student.family'),
+      /* HTML */ `
+        <span
+          class="student__chip student__chip--${facts.hasFamily ? 'with' : 'without'}"
+        >
+          ${icon(facts.hasFamily ? 'house' : 'house-dashed')}
+          ${t(facts.hasFamily ? 'admin.students.with-family' : 'admin.students.without-family')}
+        </span>
+      `,
+    ],
+  ]
+    .map(
+      ([label, value]) => /* HTML */ `
+        <dt class="text-body student__label">${label}</dt>
+        <dd class="text-label student__value">${value}</dd>
+      `,
+    )
+    .join('');
   const rows = list([
     {
       tag: 'button',
@@ -53,7 +83,10 @@ export function showStudent(app, student, onBack) {
   app.innerHTML = /* HTML */ `
     <div class="student">
       ${drawAppBar(start)}
-      <main class="student__content">${card(rows)}</main>
+      <main class="student__content">
+        ${card(`<dl class="student__data">${data}</dl>`)}
+        <div class="student__options">${card(rows)}</div>
+      </main>
     </div>
   `;
 

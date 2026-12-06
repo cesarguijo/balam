@@ -5,11 +5,60 @@
   margin-inline: auto;
 }
 
-/* The rows touch the edges of the card and a line separates them. */
-.student .card {
+/* The data card: each label has its value right under it. */
+.student__data {
+  margin: 0;
+}
+
+.student__label {
+  color: var(--text-secondary);
+}
+
+.student__value {
+  margin: 0 0 var(--space-12);
+}
+
+.student__value:last-child {
+  margin-bottom: 0;
+}
+
+.student__missing {
+  color: var(--text-secondary);
+}
+
+/* Family state: icon + text + color, never color alone. */
+.student__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+}
+
+.student__chip .icon {
+  width: 1em;
+  height: 1em;
+}
+
+.student__chip--with {
+  color: var(--status-reviewed);
+  background-color: var(--green-50);
+}
+
+.student__chip--without {
+  color: var(--status-needs-fixing);
+  background-color: var(--status-needs-fixing-background);
+}
+
+/* The options card: rows touch the edges and a line separates them. */
+.student__options {
+  margin-top: var(--space-16);
+}
+
+.student__options .card {
   padding: 0;
 }
 
-.student li + li {
+.student__options li + li {
   border-top: 1px solid var(--border-subtle);
 }
