@@ -1,0 +1,33 @@
+/* On top of every screen: the screens fill the whole height (100dvh), so a
+   banner in the normal flow would push them down. */
+balam-update-banner {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 2;
+}
+
+.update-banner {
+  background-color: var(--surface-raised);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12);
+}
+
+.update-banner__text {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.update-banner__update {
+  background-color: transparent;
+  border: none;
+  flex-shrink: 0;
+  min-height: var(--size-control);
+  color: var(--action-default-tertiary-text);
+}
+
+.update-banner__version {
+  white-space: nowrap;
+}

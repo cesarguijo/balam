@@ -23,6 +23,8 @@ we start a new piece.
 | 6   | ✅ **Partial grade** (ADR 0032)              | The teacher's grades screen shows each student's grade for the current partial, in Figma and code.                                      |
 | 7   | ✅ **Partial grade for families** (ADR 0032) | The family's progress tab shows the child's grade for the current partial, in Figma and code.                                           |
 | 8   | ✅ **Remove a mastered class** (ADR 0035)    | The teacher can remove one class marked by mistake; the rules allow removing only one class, and only a teacher of the group can do it. |
+| 9   | **Install the teachers' app** (ADR 0012)     | The teachers' app has its own manifest and service worker; it installs on the phone with its own name and icon and opens without internet. |
+| 10  | **Absences for families** (ADR 0031)         | The family's attendance tab shows how many days the child missed and the dates, newest first, from the progress document it already reads. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 

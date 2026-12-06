@@ -78,6 +78,11 @@ export const messages = {
   'pushBanner.enable': 'Activar',
   'pushBanner.dismiss': 'Ahora no',
 
+  // Shown when a new version was deployed (ADR 0037)
+  'updateBanner.label': 'Versión nueva',
+  'updateBanner.text': 'Hay una versión nueva de Balam.',
+  'updateBanner.update': 'Actualizar',
+
   // Group names in the push title, e.g. "Séptimo 1 · Horario de salida".
   // Short: Android cuts the title at about 30 characters.
   'group.grade.7': 'Séptimo',
@@ -321,6 +326,13 @@ export const messages = {
   'progress.offline': 'Sin internet. Conéctate para ver el avance.',
   'progress.error': 'No se pudo cargar el avance.',
   'progress.retry': 'Intentar de nuevo',
+  'attendance.loading': 'Cargando la asistencia',
+  'attendance.offline': 'Sin internet. Conéctate para ver la asistencia.',
+  'attendance.error': 'No se pudo cargar la asistencia.',
+  'attendance.missed': 'faltó',
+  'attendance.day': 'día',
+  'attendance.days': 'días',
+  'attendance.none': 'no ha faltado a clases.',
   'summary.learning': 'está aprendiendo',
   'summary.now': 'Qué hacer ahora',
   'summary.needs-help': 'necesita apoyo en:',

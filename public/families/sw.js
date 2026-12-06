@@ -1,14 +1,26 @@
-// @ts-nocheck — VS Code mistakes self for window; it will be solved when the offline mode is built.
 /**
  * @file Balam service worker: the go-between for the app and the network.
- * For now its handlers are empty; they will hold the offline cache.
- * It is registered as a module (app.js), so it can use `import`.
+ * It keeps the app's files on the phone so it opens without internet (ADR
+ * 0036), and shows the urgent notices (ADR 0016). It is registered as a
+ * module (app.js), so it can use `import`.
  */
 
 import { pushTitle } from '/js/push-title.js';
+import { isCacheable, savedThenFresh } from '/js/offline-cache.js';
 
-self.addEventListener('install', function () {
-  //console.log('[Service Worker] Installing Service Worker...', event);
+/** Cache of this app; the teachers' app has its own (ADR 0012). */
+const CACHE_NAME = 'balam-families';
+
+/**
+ * Saves the start page when installing. The installed app opens on
+ * `index.html` (manifest), which the browser may never have asked for.
+ */
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(['./', './index.html'])),
+  );
 });
 
 self.addEventListener('activate', function () {
@@ -16,8 +28,13 @@ self.addEventListener('activate', function () {
   return self.clients.claim();
 });
 
-self.addEventListener('fetch', function () {
-  //console.log('[Service Worker] Fetching resource...', event);
+/** App files come from the phone; Firestore and login go to the network. */
+self.addEventListener('fetch', function (event) {
+  const { method, url } = event.request;
+  if (!isCacheable(method, url, self.location.origin)) return;
+  // The page asked to skip the caches, e.g. to read the newest version stamp
+  if (event.request.cache === 'no-store') return;
+  event.respondWith(savedThenFresh(event, CACHE_NAME));
 });
 
 /**

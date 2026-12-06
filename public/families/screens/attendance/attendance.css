@@ -1,0 +1,57 @@
+/* The attendance tab: how many days the child missed and which ones. */
+.attendance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-elements);
+  padding: var(--space-8) var(--space-12) 0;
+}
+
+.attendance_centered {
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-16);
+  text-align: center;
+}
+
+/* "Ana faltó 2 días" */
+.attendance__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-title);
+}
+
+.attendance__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "viernes, 4 de diciembre" */
+.attendance__day {
+  padding: var(--space-12) 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.attendance__message {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* Shown above the list when it comes from the copy on the phone. */
+.attendance__warning {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-secondary);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}

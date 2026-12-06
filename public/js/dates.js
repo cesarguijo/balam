@@ -60,6 +60,20 @@ export function formatDayLongMonth(date) {
 }
 
 /**
+ * Formats a date with its weekday, e.g. "viernes, 4 de diciembre". Like
+ * `formatDayMonth`, the words come from `toLocaleDateString`.
+ * @param {Date} date - The date to format.
+ * @returns {string} The weekday, the day and the month name.
+ */
+export function formatWeekday(date) {
+  return date.toLocaleDateString('es', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+/**
  * Formats the time of a date as H:MM, e.g. "8:05".
  * @param {Date} date - The date to take the time from.
  * @returns {string} The hour and the minutes with two digits.

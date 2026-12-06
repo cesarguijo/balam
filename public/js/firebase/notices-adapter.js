@@ -193,14 +193,20 @@ export async function removeNotice(id) {
 /**
  * Runs a notices query and turns each document into a `Notice`. Shared by
  * every read, so the dates and the validation are handled in one place.
+ * Without internet a query does not fail: Firestore waits a few seconds and
+ * answers from its memory (`fromCache`), empty after a reload. That answer
+ * would look like "no new notices", so it counts as `offline`.
  * @param {*} noticeQuery - The query to run, built with Firebase's `query()`.
  * @returns {Promise<Notice[]>} The notices, already validated by `toNotice`.
  *   A damaged notice is skipped (and logged), so it does not hide the rest.
  * @throws {NoticeError} If there is no internet or the rules refuse it.
  */
 async function readNotices(noticeQuery) {
+  // The phone already knows it has no connection: no need to wait
+  if (!navigator.onLine) throw new NoticeError('offline');
   return getDocs(noticeQuery)
     .then((querySnapshot) => {
+      if (querySnapshot.metadata.fromCache) throw new NoticeError('offline');
       return querySnapshot.docs.flatMap((doc) => {
         const data = doc.data();
         try {
@@ -220,6 +226,7 @@ async function readNotices(noticeQuery) {
       });
     })
     .catch((error) => {
+      if (error instanceof NoticeError) throw error;
       throw new NoticeError(translateNoticeError(error.code), {
         cause: error,
       });

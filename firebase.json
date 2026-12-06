@@ -4,12 +4,19 @@
   },
   "hosting": {
     "public": "public",
+    "predeploy": "date +%Y.%m.%d.%H%M > public/version.txt",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
       "playground/**",
       "review/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|css|json|txt)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
     ]
   },
   "firestore": {

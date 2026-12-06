@@ -264,7 +264,8 @@ describe('getSavedProgress (progress.js)', () => {
       PROGRESS_KEY,
       JSON.stringify({ 'test-ana': progress }),
     );
-    assert.deepEqual(getSavedProgress('test-ana'), progress);
+    // A copy saved before the absences existed has none (ADR 0031)
+    assert.deepEqual(getSavedProgress('test-ana'), { ...progress, absences: [] });
   });
 
   test('returns null if that child has no copy', () => {

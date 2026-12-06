@@ -25,6 +25,7 @@ describe('toStudent', () => {
         wrongExercises: ['g7-c001-e1-b'],
         masteredClasses: [],
         yearStartMastered: 0,
+        absences: [],
       },
       absences: [],
       lastQuizReviewedUpTo: null,

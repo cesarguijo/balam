@@ -11,6 +11,8 @@ docs/investigacion.md
 scripts/service-account.json
 tools/responsively/
 emulator-data/
+# Stamp written by every firebase deploy (ADR 0037)
+public/version.txt
 # Book screenshots used to transcribe exercises
 Exercises/
 # Teacher guides (PDF, copyrighted and too heavy for git)

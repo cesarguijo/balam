@@ -115,13 +115,17 @@ function toMillis(value) {
  * Reads the progress documents of a group changed after a moment (ADR
  * 0030): one read per document, plus one per page even when nothing
  * changed. Deleted students come too, so the phone can take them out. The
- * rules allow it only for a teacher of that group.
+ * rules allow it only for a teacher of that group. Without internet a query
+ * does not fail: Firestore answers from its memory (`fromCache`), which
+ * would look like "nothing changed", so it counts as `offline`.
  * @param {string} groupId - E.g. `'7-1'`.
  * @param {number} since - The newest `updatedAt` the phone has, in milliseconds; 0 for the whole group.
  * @returns {Promise<{ id: string, data: unknown }[]>} Each document's id (the child's id) and data with its dates in milliseconds, checked later by `toStudent`.
  * @throws {ProgressError} If there is no internet or the rules refuse it.
  */
 export async function getGroupChanges(groupId, since) {
+  // The phone already knows it has no connection: no need to wait
+  if (!navigator.onLine) throw new ProgressError('offline');
   const { db } = getConnection();
   const results = [];
   let last = null;
@@ -136,6 +140,7 @@ export async function getGroupChanges(groupId, since) {
         limit(PAGE_SIZE),
       );
       const snapshot = await getDocs(page);
+      if (snapshot.metadata.fromCache) throw new ProgressError('offline');
       for (const item of snapshot.docs) {
         const data = item.data();
         results.push({
@@ -151,6 +156,7 @@ export async function getGroupChanges(groupId, since) {
       last = snapshot.docs.length === PAGE_SIZE ? snapshot.docs.at(-1) : null;
     } while (last);
   } catch (error) {
+    if (error instanceof ProgressError) throw error;
     throw new ProgressError(translateProgressError(error.code), {
       cause: error,
     });

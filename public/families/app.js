@@ -9,6 +9,7 @@ import { routes, pickFamilyDefault } from './js/router.js';
 import '../js/install.js';
 import { listenRipples } from '../components/ripple/ripple.js';
 import { connect } from '../js/firebase/connection.js';
+import '../components/update-banner/update-banner.js';
 
 // Here and not in a screen, so it runs once and works on any first screen
 listenRipples();

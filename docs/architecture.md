@@ -24,6 +24,20 @@ flowchart TD
 - **Pure files** (`family.js`, `notice.js`, `list-state.js`, `tabs.js`):
   check and transform data. Any layer can use them; they are tested in Node.
 
+## Offline files (service worker)
+
+`teachers/sw.js` asks `js/offline-cache.js` whether a request is an app file
+(`isCacheable`). If it is, `savedThenFresh` answers with the copy on the phone
+and saves a fresh one for next time. Firestore and login always go to the
+network (ADR 0036). `families/sw.js` uses the same cache, `balam-families`.
+
+After a deploy, `<balam-update-banner>` (both apps) compares the stamp in
+`/version.txt` it is running (`readVersion(false)`) with the server's
+(`readVersion(true)`, which `teachers/sw.js` lets through to the network).
+If `isNewVersion` says yes, the banner offers "Actualizar" (`updateApp`
+deletes the saved files and reloads). The deploy writes the stamp
+(ADR 0037).
+
 ## Session (the family)
 
 ```mermaid
@@ -99,7 +113,10 @@ task to do now and "Ver camino". The path (`#/path?child=<id>`) and the help
 screen use the copy with `getSavedProgress`, so they cost no read; the path
 goes back to the summary if there is no copy. `getChildProgress` saves a copy
 on the phone; with no internet it returns the copy with `offline: true`. The
-document is created empty by `scripts/create-family.js`: the rules refuse a
+attendance tab (`#/attendance`) reads the same document with
+`getChildProgress` and shows its `absences` (ADR 0031) newest first, with
+`absenceDays` (`families/js/absences.js`); it costs one read, like the
+progress tab. The document is created empty by `scripts/create-family.js`: the rules refuse a
 missing document, because there is no `familyUids` to check. Logging out
 erases the copy.
 

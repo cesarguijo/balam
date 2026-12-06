@@ -12,6 +12,7 @@ describe('toProgress', () => {
       wrongExercises: ['g7-c002-e1-a'],
       masteredClasses: ['g7-c001'],
       yearStartMastered: 0,
+      absences: ['2026-12-02'],
     };
 
     assert.deepEqual(toProgress(data), {
@@ -20,6 +21,7 @@ describe('toProgress', () => {
       wrongExercises: ['g7-c002-e1-a'],
       masteredClasses: ['g7-c001'],
       yearStartMastered: 0,
+      absences: ['2026-12-02'],
     });
   });
 
@@ -29,13 +31,14 @@ describe('toProgress', () => {
     }
   });
 
-  test('a new student with only markedUpTo has nothing reviewed, wrong or mastered', () => {
+  test('a new student with only markedUpTo has nothing reviewed, wrong, mastered or absent', () => {
     assert.deepEqual(toProgress({ markedUpTo: 0 }), {
       markedUpTo: 0,
       reviewedUpTo: null,
       wrongExercises: [],
       masteredClasses: [],
       yearStartMastered: 0,
+      absences: [],
     });
   });
 
@@ -51,6 +54,7 @@ describe('toProgress', () => {
       'wrongExercises',
       'masteredClasses',
       'yearStartMastered',
+      'absences',
     ]);
   });
 
@@ -90,6 +94,12 @@ describe('toProgress', () => {
         () => toProgress({ markedUpTo: 1, yearStartMastered }),
         TypeError,
       );
+    }
+  });
+
+  test('fails if absences has something that is not a text', () => {
+    for (const absences of ['2026-12-02', [20261202]]) {
+      assert.throws(() => toProgress({ markedUpTo: 1, absences }), TypeError);
     }
   });
 });
