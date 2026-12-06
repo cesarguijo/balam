@@ -1,8 +1,33 @@
-/* One centered column, with the log-out button under the title. */
-.admin-home {
+/* The app bar on top, then one column of groups. */
+.admin-home__logo {
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-12);
+}
+
+.admin-home__content {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--space-24);
-  padding: var(--space-32) var(--space-16);
+  padding: var(--space-24) var(--space-16);
+}
+
+/* More air above a title than below it, so it belongs to its card. */
+.admin-home__group-title {
+  color: var(--text-primary);
+  margin-bottom: var(--space-8);
+  padding-left: var(--space-4);
+}
+
+/* The rows touch the edges of the card and a line separates them. */
+.admin-home__group .card {
+  padding: 0;
+}
+
+.admin-home__group .list-item {
+  padding: var(--space-8) 0;
+}
+
+.admin-home__group li + li {
+  border-top: 1px solid var(--border-subtle);
 }

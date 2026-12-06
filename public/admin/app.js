@@ -37,23 +37,22 @@ function goToLogin() {
 
 /** Draws the home screen; after logging out, the login. */
 function goToHome() {
-  showHome(
-    app,
-    goToLogin,
-    goToEnroll,
-    goToAddChild,
-    goToAccounts,
-    goToStudents,
-    goToLinkFamily,
-    goToPhotos,
-    goToAttendance,
-    goToAges,
-    goToGrades,
-    goToGradesReport,
-    goToPersonality,
-    goToHonorRoll,
-    goToFailingList,
-  );
+  showHome(app, {
+    onLoggedOut: goToLogin,
+    onEnroll: goToEnroll,
+    onAddChild: goToAddChild,
+    onAccounts: goToAccounts,
+    onStudents: goToStudents,
+    onLink: goToLinkFamily,
+    onPhotos: goToPhotos,
+    onAttendance: goToAttendance,
+    onAges: goToAges,
+    onGrades: goToGrades,
+    onGradesReport: goToGradesReport,
+    onPersonality: goToPersonality,
+    onHonorRoll: goToHonorRoll,
+    onFailingList: goToFailingList,
+  });
 }
 
 /** Draws the failing list; going back shows the home screen. */

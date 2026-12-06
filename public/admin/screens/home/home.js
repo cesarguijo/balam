@@ -1,149 +1,106 @@
 /**
- * @file Balam Admin's home screen: the app name, the buttons that open the
- * other screens and the log-out button.
+ * @file Balam Admin's home screen: the app bar with the ⋮ menu (log out) and
+ * the options of the admin, grouped by task, one card per group.
  */
 
-import { BalamButton } from '../../../components/button/button.js';
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
+import { card } from '../../../components/card/card.js';
+import { list } from '../../../components/list/list.js';
+import { BalamMenu } from '../../../components/menu/menu.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { adminSession } from '../../js/admin-session.js';
+import { homeGroups } from '../../js/home-groups.js';
+
+/**
+ * What each row of the home screen does. The names match `action` in
+ * `home-groups.js`.
+ * @typedef {object} HomeActions
+ * @property {() => void} onLoggedOut - Runs after logging out, e.g. to show the login.
+ * @property {() => void} onEnroll - Enroll a new family.
+ * @property {() => void} onAddChild - Add a child to a family that exists.
+ * @property {() => void} onAccounts - See the usernames and passwords.
+ * @property {() => void} onStudents - Look for a student.
+ * @property {() => void} onLink - Make the account of a student who has none.
+ * @property {() => void} onPhotos - Back up or restore the photos.
+ * @property {() => void} onAttendance - The month's attendance report.
+ * @property {() => void} onAges - The age statistics.
+ * @property {() => void} onGrades - Type grades.
+ * @property {() => void} onGradesReport - The grades report.
+ * @property {() => void} onPersonality - Close a partial's personality grades.
+ * @property {() => void} onHonorRoll - The honor roll.
+ * @property {() => void} onFailingList - The failing list.
+ */
+
+/**
+ * Draws one group: its title and a card with one row per option.
+ * @param {import('../../js/home-groups.js').HomeGroup} group - Group to draw.
+ * @returns {string} HTML of the group.
+ */
+function drawGroup(group) {
+  const rows = group.rows.map((row) => ({
+    tag: /** @type {const} */ ('button'),
+    selector: `data-action="${row.action}"`,
+    leading: icon(row.icon),
+    content: t(row.text),
+    trailing: icon('chevron-right'),
+  }));
+
+  return /* HTML */ `
+    <section class="admin-home__group">
+      <h2 class="admin-home__group-title text-label">${t(group.title)}</h2>
+      ${card(list(rows))}
+    </section>
+  `;
+}
 
 /**
  * Shows the admins' home screen inside the container.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {() => void} onLoggedOut - Runs after logging out, e.g. to show the login.
- * @param {() => void} onEnroll - Runs when the admin wants to enroll a new family.
- * @param {() => void} onAddChild - Runs when the admin wants to add a child to a family that exists.
- * @param {() => void} onAccounts - Runs when the admin wants to see the usernames and passwords.
- * @param {() => void} onStudents - Runs when the admin wants to look for a student.
- * @param {() => void} onLink - Runs when the admin wants to make the account of a student who has none.
- * @param {() => void} onPhotos - Runs when the admin wants to back up or restore the photos.
- * @param {() => void} onAttendance - Runs when the admin wants the month's attendance report.
- * @param {() => void} onAges - Runs when the admin wants the age statistics.
- * @param {() => void} onGrades - Runs when the admin wants to type grades.
- * @param {() => void} onGradesReport - Runs when the admin wants the grades report.
- * @param {() => void} onPersonality - Runs when the admin wants to close a partial's personality grades.
- * @param {() => void} onHonorRoll - Runs when the admin wants the honor roll.
- * @param {() => void} onFailingList - Runs when the admin wants the failing list.
+ * @param {HomeActions} actions - What each row does when tapped.
  */
-export function showHome(
-  app,
-  onLoggedOut,
-  onEnroll,
-  onAddChild,
-  onAccounts,
-  onStudents,
-  onLink,
-  onPhotos,
-  onAttendance,
-  onAges,
-  onGrades,
-  onGradesReport,
-  onPersonality,
-  onHonorRoll,
-  onFailingList,
-) {
+export function showHome(app, actions) {
+  const start = /* HTML */ `
+    <img class="admin-home__logo" src="/img/icon-512.png" alt="" />
+    <h1>${t('admin.name')}</h1>
+  `;
+  const end = /* HTML */ `<balam-menu data-balam-menu></balam-menu>`;
+
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
-      <h1 class="admin-home__title text-title">${t('admin.name')}</h1>
-      <balam-button data-enroll text="${t('admin.home.enroll')}"></balam-button>
-      <balam-button
-        data-add-child
-        text="${t('admin.home.add-child')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-link
-        text="${t('admin.home.link')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-students
-        text="${t('admin.home.students')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-accounts
-        text="${t('admin.home.accounts')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-attendance
-        text="${t('admin.home.attendance')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-ages
-        text="${t('admin.home.ages')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-grades
-        text="${t('admin.home.grades')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-grades-report
-        text="${t('admin.home.grades-report')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-personality
-        text="${t('admin.home.personality')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-honor-roll
-        text="${t('admin.home.honor-roll')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-failing-list
-        text="${t('admin.home.failing-list')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-photos
-        text="${t('admin.home.photos')}"
-        variant="secondary"
-      ></balam-button>
-      <balam-button
-        data-logout
-        text="${t('account.logout')}"
-        variant="danger-secondary"
-      ></balam-button>
+      ${drawAppBar(start, end)}
+      <main class="admin-home__content">
+        ${homeGroups.map(drawGroup).join('')}
+      </main>
     </div>
   `;
 
-  const logoutButton = app.querySelector('[data-logout]');
-  if (!(logoutButton instanceof BalamButton)) {
-    throw new Error('[data-logout] not found in home');
+  const menu = app.querySelector('[data-balam-menu]');
+  if (!(menu instanceof BalamMenu)) {
+    throw new Error('[data-balam-menu] not found in home');
   }
+  menu.items = [
+    {
+      icon: 'logout',
+      text: t('account.logout'),
+      action: () => {
+        adminSession.logOut().then(actions.onLoggedOut);
+      },
+    },
+  ];
 
-  app.querySelector('[data-enroll]')?.addEventListener('click', onEnroll);
-  app.querySelector('[data-add-child]')?.addEventListener('click', onAddChild);
-  app.querySelector('[data-accounts]')?.addEventListener('click', onAccounts);
-  app.querySelector('[data-students]')?.addEventListener('click', onStudents);
-  app.querySelector('[data-link]')?.addEventListener('click', onLink);
-  app.querySelector('[data-photos]')?.addEventListener('click', onPhotos);
+  // One listener for all the rows (event delegation): the row says which
+  // action it runs in its data-action attribute.
   app
-    .querySelector('[data-attendance]')
-    ?.addEventListener('click', onAttendance);
-  app.querySelector('[data-ages]')?.addEventListener('click', onAges);
-  app.querySelector('[data-grades]')?.addEventListener('click', onGrades);
-  app
-    .querySelector('[data-grades-report]')
-    ?.addEventListener('click', onGradesReport);
-  app
-    .querySelector('[data-personality]')
-    ?.addEventListener('click', onPersonality);
-  app
-    .querySelector('[data-honor-roll]')
-    ?.addEventListener('click', onHonorRoll);
-  app
-    .querySelector('[data-failing-list]')
-    ?.addEventListener('click', onFailingList);
-
-  logoutButton.addEventListener('click', () => {
-    adminSession.logOut().then(onLoggedOut);
-  });
+    .querySelector('.admin-home__content')
+    ?.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const row = event.target.closest('[data-action]');
+      if (!(row instanceof HTMLElement)) return;
+      const name = row.dataset.action;
+      if (name === undefined || !(name in actions)) {
+        throw new Error(`No action named ${name} in home`);
+      }
+      actions[/** @type {keyof HomeActions} */ (name)]();
+    });
 }
