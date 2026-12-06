@@ -285,18 +285,6 @@
       }
     }
   },
-  "text-field": {
-    "focus": {
-      "border": {
-        "$type": "color",
-        "$value": "{maya.500}",
-        "$description": "Field border while typing. Contrast 5.6:1 on white",
-        "$extensions": {
-          "mode": {}
-        }
-      }
-    }
-  },
   "sand": {
     "100": {
       "$type": "color",
@@ -527,7 +515,7 @@
       },
       "text": {
         "$type": "color",
-        "$value": "{gray.600}",
+        "$value": "{gray.800}",
         "$description": "Text of any disabled button",
         "$extensions": {
           "mode": {}
@@ -767,19 +755,6 @@
         "mode": {}
       }
     },
-    "primary-pane": {
-      "width": {
-        "$type": "dimension",
-        "$value": {
-          "value": 320,
-          "unit": "px"
-        },
-        "$description": "Width of the primary pane on desktop: the list beside the secondary pane",
-        "$extensions": {
-          "mode": {}
-        }
-      }
-    },
     "reading": {
       "width": {
         "$type": "dimension",
@@ -827,6 +802,19 @@
           "mode": {}
         }
       }
+    },
+    "primary-pane": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 320,
+          "unit": "px"
+        },
+        "$description": "Width of the primary pane on desktop: the list beside the secondary pane",
+        "$extensions": {
+          "mode": {}
+        }
+      }
     }
   },
   "feedback": {
@@ -848,6 +836,16 @@
     }
   },
   "alert": {
+    "success": {
+      "background": {
+        "$type": "color",
+        "$value": "{green.50}",
+        "$description": "Success message background",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
     "error": {
       "background": {
         "$type": "color",
@@ -858,11 +856,19 @@
         }
       }
     },
-    "success": {
+    "offline": {
       "background": {
         "$type": "color",
-        "$value": "{green.50}",
-        "$description": "Success message background",
+        "$value": "{blue.100}",
+        "$description": "",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "",
         "$extensions": {
           "mode": {}
         }
@@ -872,7 +878,7 @@
   "field": {
     "border": {
       "$type": "color",
-      "$value": "{brown.500}",
+      "$value": "{gray.600}",
       "$description": "Field border at rest, 1 px. Contrast 3.7:1",
       "$extensions": {
         "mode": {}
@@ -1630,6 +1636,17 @@
         "mode": {}
       }
     },
+    "padding-inline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Side padding between the ends and the label",
+      "$extensions": {
+        "mode": {}
+      }
+    },
     "loader": {
       "step-height": {
         "$type": "dimension",
@@ -1663,17 +1680,6 @@
         "$extensions": {
           "mode": {}
         }
-      }
-    },
-    "padding-inline": {
-      "$type": "dimension",
-      "$value": {
-        "value": 28,
-        "unit": "px"
-      },
-      "$description": "Side padding between the ends and the label",
-      "$extensions": {
-        "mode": {}
       }
     },
     "facet-width": {
@@ -2162,6 +2168,18 @@
       }
     }
   },
+  "text-field": {
+    "focus": {
+      "border": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    }
+  },
   "space": {
     "4": {
       "$type": "dimension",
@@ -2265,7 +2283,7 @@
         "Components",
         "Measures"
       ],
-      "createdAt": "2026-12-03T13:00:30.308Z"
+      "createdAt": "2026-12-06T02:57:59.893Z"
     }
   }
 }

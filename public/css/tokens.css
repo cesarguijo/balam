@@ -47,11 +47,11 @@
   --icon-spin-duration: 1000ms; /** One full turn of an icon that spins while loading */
   --size-control: 52px; /** Minimum height of tappable controls: buttons, fields, rows */
   --size-chip: 40px; /** Height of the child chips */
-  --size-primary-pane-width: 320px; /** Width of the primary pane on desktop: the list beside the secondary pane */
   --size-reading-width: 600px; /** Maximum width of text to read, such as notice cards. About 65 characters */
   --size-icon: 24px; /** Size of line icons */
   --size-avatar-small: 26px; /** Diameter of the child avatar */
   --size-avatar-large: 46px; /** Diameter of the group avatar in lists */
+  --size-primary-pane-width: 320px; /** Width of the primary pane on desktop: the list beside the secondary pane */
   --font-weight-regular: 400; /** Regular weight for body text */
   --font-weight-bold: 700; /** Bold weight for titles, labels and buttons */
   --font-size-display: 40px; /** Display size · big numbers and hero titles */
@@ -68,11 +68,11 @@
   --button-chamfer: 8px; /** Size of the cut corners */
   --button-ring: 3px; /** Width of the button ring */
   --button-lip-height: 4px; /** Height of the solid shadow; the button sinks this much when pressed */
+  --button-padding-inline: 28px; /** Side padding between the ends and the label */
   --button-loader-step-height: 6px; /** Height of each step in the pyramid loader */
   --button-loader-step-width: 8px; /** Width each step grows in the pyramid loader */
   --button-loader-gap: 3px; /** Gap between steps in the pyramid loader */
   --button-loader-duration: 1200ms; /** One full cycle of the pyramid */
-  --button-padding-inline: 28px; /** Side padding between the ends and the label */
   --button-facet-width: 7px; /** Width of the side facets */
   --control-switch-track-width: 44px; /** Width of the switch track */
   --class-marker-size: 48px; /** Width and height of the class marker stone */
@@ -95,7 +95,6 @@
   --radius-12: 12px; /** Corner radius of fields and cards */
   --radius-full: 9999px; /** Fully round corners: chips, avatars, toggles */
   --duration-fast: 80ms; /** Feedback for a tap: the button sinking */
-  --text-field-focus-border: var(--maya-500); /** Field border while typing. Contrast 5.6:1 on white */
   --text-primary: var(--blue-800); /** Body text on the background. Contrast 10.2:1 */
   --text-secondary: var(--gray-600); /** Placeholders and helper text. Contrast 6.5:1 on white */
   --text-body: var(--gray-800); /** Long text to read, such as a notice body */
@@ -115,7 +114,7 @@
   --action-default-tertiary-text: var(--maya-500); /** Text-only button, for minor actions */
   --action-disabled-background: var(--gray-200); /** Background of any disabled control */
   --action-disabled-border: var(--gray-300); /** Ring of any disabled button */
-  --action-disabled-text: var(--gray-600); /** Text of any disabled button */
+  --action-disabled-text: var(--gray-800); /** Text of any disabled button */
   --action-danger-secondary-background: var(--cream-50); /** Danger (outline) button background. Only for destructive actions */
   --action-danger-secondary-border: var(--pink-600); /** Danger (outline) button ring. Never red */
   --action-danger-secondary-text: var(--pink-600); /** Danger (outline) button text and icon. Contrast 5.2:1 on cream, always bold */
@@ -141,9 +140,11 @@
   --margin-screen: var(--space-24); /** Side margin of every screen */
   --feedback-to-correct: var(--pink-600); /** Error border, icon and message. Never red. Contrast 5.8:1 on white */
   --feedback-correct: var(--green-600); /** Correct answer border, icon and message. Contrast 5.6:1 on white */
-  --alert-error-background: var(--pink-50); /** Server error message background */
   --alert-success-background: var(--green-50); /** Success message background */
-  --field-border: var(--brown-500); /** Field border at rest, 1 px. Contrast 3.7:1 */
+  --alert-error-background: var(--pink-50); /** Server error message background */
+  --alert-offline-background: var(--blue-100);
+  --alert-offline-text: var(--blue-800);
+  --field-border: var(--gray-600); /** Field border at rest, 1 px. Contrast 3.7:1 */
   --field-radius: var(--radius-12); /** Corner radius of fields and cards */
   --selection-indicator: var(--blue-200); /** Selected chip, selected row and active nav item */
   --border-subtle: var(--gray-200); /** Dividers between areas, such as under the header */
@@ -243,6 +244,7 @@
   --lesson-block-done-background: var(--purple-50); /** Background of a mastered lesson. Title 9.2:1, label 6.0:1 */
   --lesson-block-border: var(--gray-200); /** Border of the lesson card */
   --lesson-block-goal-pending: var(--gray-300); /** Goal pyramid not reached yet */
+  --text-field-focus-border: var(--blue-800);
   --control-switch-track-on: var(--selection-indicator); /** Switch track when on */
   --control-switch-track-disabled: var(--action-disabled-background); /** Switch track when disabled */
 }

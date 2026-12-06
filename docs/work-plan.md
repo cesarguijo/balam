@@ -25,7 +25,7 @@ we start a new piece.
 | 8   | ✅ **Remove a mastered class** (ADR 0035)    | The teacher can remove one class marked by mistake; the rules allow removing only one class, and only a teacher of the group can do it.      |
 | 9   | ✅ **Install the teachers' app** (ADR 0012)  | The teachers' app has its own manifest and service worker; it installs on the phone with its own name and icon and opens without internet.   |
 | 10  | ✅ **Absences for families** (ADR 0031)      | The family's attendance tab shows how many days the child missed and the dates, newest first, from the progress document it already reads.   |
-| 11  | **Admin role** (ADR 0038)                    | The rules let only accounts in `admins/{uid}` read and write `students/{childId}`; `npm run test:rules` proves families and teachers cannot. |
+| 11  | ✅ **Admin role** (ADR 0038)                    | The rules let only accounts in `admins/{uid}` read and write `students/{childId}`; `npm run test:rules` proves families and teachers cannot. |
 | 12  | **Balam Admin shell** (ADR 0038)             | `public/admin/` has its own login, manifest and service worker; it opens without internet and shows a "no internet" message.                 |
 | 13  | **Enroll a student in a new family**         | The admin creates the family account and the student; `families`, `students` and `progress` are written in one batch.                        |
 | 14  | **Add a student to an existing family**      | The admin picks a family by name and adds the child; no new account is created.                                                              |
