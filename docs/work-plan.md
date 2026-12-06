@@ -27,7 +27,7 @@ we start a new piece.
 | 10  | ✅ **Absences for families** (ADR 0031)                   | The family's attendance tab shows how many days the child missed and the dates, newest first, from the progress document it already reads.               |
 | 11  | ✅ **Admin role** (ADR 0038)                              | The rules let only accounts in `admins/{uid}` read and write `students/{childId}`; `npm run test:rules` proves families and teachers cannot.             |
 | 12  | ✅ **Balam Admin shell** (ADR 0038)                       | `public/admin/` has its own login, manifest and service worker; it opens without internet and shows a "no internet" message.                             |
-| 13  | **Enroll a student in a new family**                      | The admin creates the family account and the student; `families`, `students` and `progress` are written in one batch.                                    |
+| 13  | ✅ **Enroll a student in a new family**                   | The admin creates the family account and the student; `families`, `students` and `progress` are written in one batch.                                    |
 | 14  | ✅ **Add a student to an existing family** (ADR 0039)     | The admin picks a family by name and adds the child; no new account is created.                                                                          |
 | 15  | ✅ **Student without a family** (ADR 0040)                | Enrolling works with or without the guardian (all three fields or none); `students` gets the identity numbers, `createdAt`, `updatedAt` and `deletedAt`. |
 | 16  | ✅ **Admin's student list** (ADR 0040)                    | Balam Admin keeps the students on the device, asks only for the changes, and finds a child by name or identity number.                                   |
@@ -42,10 +42,10 @@ we start a new piece.
 | 25  | ✅ **Order and presentation tags** (ADR 0046)             | When reviewing homework, the teacher can tag a class B, MB or S; tags stay only on the phone.                                                            |
 | 26  | ✅ **Anecdotal record** (ADR 0046)                        | Balam Admin keeps short notes about a student only on the phone; one backup file holds the notes and the tags.                                           |
 | 27  | ✅ **Personality grades** (ADR 0046)                         | At the end of a partial, Balam Admin shows each student's five traits already suggested; the admin confirms or changes them.                             |
+| 28  | **Honor roll** (ADR 0047)                                 | Balam Admin picks a partial and lists the students whose cumulative average of all grades is 91 or more.                                                |
+| 29  | **Failing list** (ADR 0047)                               | Balam Admin picks a partial and lists each student failing a subject (cumulative average below 70), with how many and which, most first.                 |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
-
-Honor averages and the pass/fail list come after piece 27. They need their own ADR first.
 
 ## At the end of the project
 
