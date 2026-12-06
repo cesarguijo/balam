@@ -9,6 +9,16 @@ import { t } from '../../../js/i18n/es.js';
 import { requireElement } from '../../../js/utils.js';
 import { buildBackup, readBackup } from '../../js/photos.js';
 import { getAllPhotos, savePhotos } from '../../js/photos-store.js';
+import {
+  getAllNotes,
+  getAllTags,
+  savePersonality,
+} from '../../../js/personality-store.js';
+import {
+  buildBackup as buildPersonalityBackup,
+  onlyMissing,
+  readBackup as readPersonalityBackup,
+} from '../../js/personality-backup.js';
 
 /**
  * Shows the backup screen.
@@ -30,6 +40,21 @@ export function showPhotosBackup(app, onBack) {
         variant="secondary"
       ></balam-button>
       <input type="file" accept="application/json,.json" data-file hidden />
+      <balam-button
+        data-notes-export
+        text="${t('admin.photos.notes-export')}"
+      ></balam-button>
+      <balam-button
+        data-notes-import
+        text="${t('admin.photos.notes-import')}"
+        variant="secondary"
+      ></balam-button>
+      <input
+        type="file"
+        accept="application/json,.json"
+        data-notes-file
+        hidden
+      />
       <p class="add-child__message" role="status" data-message></p>
       <balam-button
         data-back
@@ -69,6 +94,58 @@ export function showPhotosBackup(app, onBack) {
     () => fileInput.click(),
   );
 
+  const notesFile = requireElement(app, '[data-notes-file]', HTMLInputElement);
+
+  requireElement(app, '[data-notes-export]', BalamButton).addEventListener(
+    'click',
+    () => {
+      Promise.all([getAllTags(), getAllNotes()])
+        .then(([tags, notes]) => {
+          if (tags.length === 0 && notes.length === 0) {
+            message.textContent = t('admin.photos.notes-none');
+            return;
+          }
+          download(
+            buildPersonalityBackup({ tags, notes }),
+            'balam-personality',
+          );
+          message.textContent = t('admin.photos.notes-exported');
+        })
+        .catch(() => {
+          message.textContent = t('admin.photos.error.unknown');
+        });
+    },
+  );
+
+  requireElement(app, '[data-notes-import]', BalamButton).addEventListener(
+    'click',
+    () => notesFile.click(),
+  );
+
+  // Adds what the phone lacks; it never deletes or replaces
+  notesFile.addEventListener('change', () => {
+    const file = notesFile.files?.[0];
+    notesFile.value = '';
+    if (!file) return;
+    file
+      .text()
+      .then(async (text) => {
+        const incoming = readPersonalityBackup(text);
+        const [tags, notes] = await Promise.all([getAllTags(), getAllNotes()]);
+        await savePersonality({
+          tags: onlyMissing(tags, incoming.tags),
+          notes: onlyMissing(notes, incoming.notes),
+        });
+        message.textContent = t('admin.photos.notes-imported');
+      })
+      .catch((error) => {
+        message.textContent =
+          error instanceof Error && error.message.startsWith('not a Balam')
+            ? t('admin.photos.error.read')
+            : t('admin.photos.error.unknown');
+      });
+  });
+
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];
     fileInput.value = '';
@@ -91,13 +168,14 @@ export function showPhotosBackup(app, onBack) {
 /**
  * Makes the browser download a text as a backup file named with today's date.
  * @param {string} text
+ * @param {string} [name] - Start of the file name.
  */
-function download(text) {
+function download(text, name = 'balam-photos') {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(
     new Blob([text], { type: 'application/json' }),
   );
-  link.download = `balam-photos-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `${name}-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   URL.revokeObjectURL(link.href);
 }

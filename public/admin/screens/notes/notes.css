@@ -1,0 +1,51 @@
+/* Same column as the "add a child" screen. */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 25rem;
+  margin-inline: auto;
+  padding: var(--space-32) var(--space-16);
+}
+
+.notes__student {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.notes__input {
+  padding: var(--space-12) var(--space-16);
+  color: var(--text-primary);
+  font: inherit;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.notes__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes__row {
+  padding: var(--space-12) var(--space-16);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.notes__day,
+.notes__empty {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.notes__text {
+  margin: var(--space-4) 0 0;
+  color: var(--text-primary);
+}

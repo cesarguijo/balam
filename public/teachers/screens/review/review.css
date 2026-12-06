@@ -351,3 +351,37 @@
   height: var(--space-16);
   color: inherit;
 }
+
+/* Order and presentation tags (ADR 0046): three round buttons per class */
+.review-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.review-tags__label {
+  margin-right: var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+.review-tags__button {
+  min-width: var(--size-control);
+  min-height: var(--size-control);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--text-body);
+  font-family: inherit;
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.review-tags__button[aria-pressed='true'] {
+  border-color: var(--selection-indicator);
+  background-color: var(--selection-indicator);
+  color: var(--text-on-selection);
+}

@@ -77,10 +77,12 @@ layer(screens);
 @import url('../admin/screens/enroll/enroll.css') layer(screens);
 @import url('../admin/screens/accounts/accounts.css') layer(screens);
 @import url('../admin/screens/students/students.css') layer(screens);
-@import url('../admin/screens/attendance-report/attendance-report.css') layer(screens);
+@import url('../admin/screens/attendance-report/attendance-report.css')
+layer(screens);
 @import url('../admin/screens/age-report/age-report.css') layer(screens);
 @import url('../admin/screens/grades/grades.css') layer(screens);
 @import url('../admin/screens/grades-report/grades-report.css') layer(screens);
+@import url('../admin/screens/notes/notes.css') layer(screens);
 @import url('../admin/screens/add-child/add-child.css') layer(screens);
 @import url('../admin/screens/edit-student/edit-student.css') layer(screens);
 @import url('../families/screens/task/task.css') layer(screens);

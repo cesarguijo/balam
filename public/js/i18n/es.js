@@ -178,6 +178,19 @@ export const messages = {
   'admin.students.with-family': 'Con cuenta de familia',
   'admin.students.without-family': 'Sin cuenta de familia',
   'admin.students.edit': 'Editar',
+  'admin.students.notes': 'Anotaciones',
+  'admin.notes.title': 'Anotaciones',
+  'admin.notes.only-here':
+    'Las anotaciones se guardan solo en este celular. Escribe hechos, no etiquetas.',
+  'admin.notes.day': 'Día',
+  'admin.notes.text': 'Qué pasó',
+  'admin.notes.example':
+    'Empujó a Luis en la fila. Si es una queja, anótala así: "Luis dice que Carlos…"',
+  'admin.notes.save': 'Guardar anotación',
+  'admin.notes.saved': 'Anotación guardada.',
+  'admin.notes.invalid': 'Escribe qué pasó y elige el día.',
+  'admin.notes.empty': 'Todavía no hay anotaciones de este alumno.',
+  'admin.notes.error': 'No se pudo completar. Reintenta.',
   'admin.edit.title': 'Editar alumno',
   'admin.edit.loading': 'Cargando datos…',
   'admin.edit.submit': 'Guardar cambios',
@@ -253,7 +266,8 @@ export const messages = {
   'admin.grades.error.unknown': 'No se pudo guardar. Reintenta.',
   'admin.gradesReport.title': 'Reporte de notas',
   'admin.gradesReport.ranges': 'Rangos (uno por línea: desde-hasta nombre)',
-  'admin.gradesReport.example': '0-69 Insuficiente\n70-79 Regular\n80-100 Bueno',
+  'admin.gradesReport.example':
+    '0-69 Insuficiente\n70-79 Regular\n80-100 Bueno',
   'admin.gradesReport.make': 'Hacer reporte',
   'admin.gradesReport.invalid':
     'Revisa los rangos. Cada línea es así: 70-79 Regular. No pueden cruzarse.',
@@ -283,6 +297,12 @@ export const messages = {
   'admin.photos.none': 'Todavía no hay fotos para respaldar.',
   'admin.photos.error.read': 'Ese archivo no es un respaldo de Balam.',
   'admin.photos.error.unknown': 'No se pudo completar. Reintenta.',
+  'admin.photos.notes-export': 'Guardar respaldo de anotaciones y etiquetas',
+  'admin.photos.notes-import': 'Recuperar anotaciones y etiquetas',
+  'admin.photos.notes-none': 'Todavía no hay anotaciones ni etiquetas.',
+  'admin.photos.notes-exported': 'Respaldo guardado en tus descargas.',
+  'admin.photos.notes-imported':
+    'Recuperado. Se sumó lo que faltaba; no se borró nada.',
   'admin.accounts.title': 'Usuarios y claves',
   'admin.accounts.note':
     'Es la clave con la que se creó la cuenta. Si la familia la cambió, ya no sirve.',
@@ -464,6 +484,7 @@ export const messages = {
   'teachers.review.removed': 'Clase quitada. Volverá en el siguiente quiz.',
   'teachers.review.remove-offline': 'Sin internet. Conéctate para quitarla.',
   'teachers.review.remove-error': 'No se pudo quitar la clase.',
+  'teachers.review.tags': 'Orden y presentación',
   'teachers.review.state-unreviewed': 'Sin revisar',
   'teachers.review.state-right': 'Bien',
   'teachers.review.state-wrong': 'Incorrecto',

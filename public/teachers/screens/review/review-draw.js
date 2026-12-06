@@ -7,6 +7,7 @@
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { exerciseNumber } from '../../js/grade-classes.js';
+import { ORDER_TAGS } from '../../js/order-tags.js';
 import { canRemoveMasteredClass } from '../../js/quiz-grading.js';
 import {
   byExercise,
@@ -91,6 +92,39 @@ function drawMark(state) {
     aria-label="${label}"
     >${icon(name)}</span
   >`;
+}
+
+/**
+ * Draws the three tag buttons (B, MB, S) for the order and presentation of a
+ * class (ADR 0046). The one the class has is pressed.
+ * @param {string} classId
+ * @param {string | undefined} tag - The tag the class has, if any.
+ * @returns {string}
+ */
+function drawTags(classId, tag) {
+  const buttons = ORDER_TAGS.map(
+    (name) => /* HTML */ `
+      <button
+        class="review-tags__button ripple"
+        type="button"
+        aria-pressed="${name === tag}"
+        data-tag="${name}"
+        data-class="${classId}"
+      >
+        ${name}
+      </button>
+    `,
+  ).join('');
+  return /* HTML */ `
+    <div
+      class="review-tags"
+      role="group"
+      aria-label="${t('teachers.review.tags')}"
+    >
+      <span class="review-tags__label">${t('teachers.review.tags')}</span>
+      ${buttons}
+    </div>
+  `;
 }
 
 /**
@@ -248,9 +282,17 @@ function drawExercise(groupId, lessonClass, number, rows) {
  * @param {string[]} input.points - Every point of the grade.
  * @param {Review} input.saved - Decides which exercises are shown.
  * @param {Review} input.draft - Decides each row's state.
+ * @param {Record<string, string>} [input.tags] - Class id → order tag.
  * @returns {string}
  */
-export function drawBody({ groupId, classes, points, saved, draft }) {
+export function drawBody({
+  groupId,
+  classes,
+  points,
+  saved,
+  draft,
+  tags = {},
+}) {
   const toFix = classesToFix(classes, saved.wrongExercises)
     .flatMap(({ lessonClass, points: classPart }) =>
       byExercise(classPart).map(({ exercise, points: exercisePart }) =>
@@ -291,7 +333,9 @@ export function drawBody({ groupId, classes, points, saved, draft }) {
           ),
         )
         .join('');
-      return heading + exercises;
+      return (
+        heading + drawTags(lessonClass.id, tags[lessonClass.id]) + exercises
+      );
     })
     .join('');
 
@@ -315,7 +359,9 @@ export function drawBody({ groupId, classes, points, saved, draft }) {
  */
 export function drawMastered(classes, progress) {
   const ids = progress.masteredClasses ?? [];
-  const mastered = classes.filter((lessonClass) => ids.includes(lessonClass.id));
+  const mastered = classes.filter((lessonClass) =>
+    ids.includes(lessonClass.id),
+  );
   if (mastered.length === 0) return '';
   const rows = mastered
     .map((lessonClass) => {
@@ -324,7 +370,10 @@ export function drawMastered(classes, progress) {
         : '';
       return /* HTML */ `
         <li class="review__mastered-row">
-          <span>${t('progress.class')} ${lessonClass.number}, ${t('teachers.review.page')} ${lessonClass.bookPage}</span>
+          <span
+            >${t('progress.class')} ${lessonClass.number},
+            ${t('teachers.review.page')} ${lessonClass.bookPage}</span
+          >
           ${remove}
         </li>
       `;
@@ -332,8 +381,12 @@ export function drawMastered(classes, progress) {
     .join('');
   return /* HTML */ `
     <details class="review__mastered">
-      <summary class="review__heading">${t('teachers.review.mastered')} (${mastered.length})</summary>
-      <ul class="review__mastered-list">${rows}</ul>
+      <summary class="review__heading">
+        ${t('teachers.review.mastered')} (${mastered.length})
+      </summary>
+      <ul class="review__mastered-list">
+        ${rows}
+      </ul>
     </details>
   `;
 }

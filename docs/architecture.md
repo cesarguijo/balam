@@ -156,6 +156,17 @@ newer review of the same student replaces the older one. `teachers/app.js`
 sends the outbox when the app opens and on the `online` event. Logging out
 erases the copies but keeps the outbox, so no review is lost (ADR 0028).
 
+The review screen also shows three buttons per class (B, MB, S) for order and
+presentation (ADR 0046). `nextTag()` in `teachers/js/order-tags.js` decides the
+new tag; `js/personality-store.js` saves it in the phone's IndexedDB
+(`balam-personality`). It never goes through the outbox or Firebase.
+
+Balam Admin reads the same database. In the student search, "Anotaciones"
+opens `admin/screens/notes/`, where the admin writes notes (`newNote()` in
+`admin/js/notes.js`). The backup screen has two more buttons: one file with
+all tags and notes (`admin/js/personality-backup.js`). Importing adds only
+what the phone lacks (`onlyMissing()`); it never deletes or replaces.
+
 ### Weekly quiz
 
 ```mermaid

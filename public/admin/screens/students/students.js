@@ -12,6 +12,7 @@ import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { EnrollError } from '../../js/enroll.js';
 import { findStudents } from '../../js/students.js';
 import { showEditStudent } from '../edit-student/edit-student.js';
+import { showNotes } from '../notes/notes.js';
 import { getStudents } from '../../js/students-list.js';
 
 /** @typedef {import('../../js/students.js').Student} Student */
@@ -46,6 +47,11 @@ function drawRows(students) {
           <balam-button
             data-edit="${escapeHtml(student.id)}"
             text="${t('admin.students.edit')}"
+            variant="tertiary"
+          ></balam-button>
+          <balam-button
+            data-notes="${escapeHtml(student.id)}"
+            text="${t('admin.students.notes')}"
             variant="tertiary"
           ></balam-button>
         </li>
@@ -98,12 +104,18 @@ export function showStudents(app, onBack) {
       // One listener for the whole list, because the rows are drawn again
       list.addEventListener('click', (event) => {
         const button = /** @type {HTMLElement} */ (event.target).closest(
-          '[data-edit]',
+          '[data-edit], [data-notes]',
         );
-        const student = students.find(
-          (candidate) => candidate.id === button?.getAttribute('data-edit'),
-        );
-        if (student) showEditStudent(app, student, showAgain);
+        const id =
+          button?.getAttribute('data-edit') ??
+          button?.getAttribute('data-notes');
+        const student = students.find((candidate) => candidate.id === id);
+        if (!student) return;
+        if (button?.hasAttribute('data-notes')) {
+          showNotes(app, student, showAgain);
+        } else {
+          showEditStudent(app, student, showAgain);
+        }
       });
       search.addEventListener('input', () => {
         const text = search.querySelector('input')?.value ?? '';
