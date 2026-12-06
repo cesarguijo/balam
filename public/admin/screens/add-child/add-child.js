@@ -4,9 +4,12 @@
  * it. No new user or password is made. It does not know Firebase.
  */
 
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
 import { callout } from '../../../components/callout/callout.js';
+import { card } from '../../../components/card/card.js';
 import '../../../components/text-field/text-field.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkChild, EnrollError, filterAccounts } from '../../js/enroll.js';
@@ -25,11 +28,12 @@ import { showFieldErrors, studentFields } from '../enroll/student-fields.js';
 export function showAddChild(app, onBack) {
   app.innerHTML = /* HTML */ `
     <div class="add-child">
-      <h1 class="text-title">${t('admin.addChild.title')}</h1>
-      <p class="add-child__message" role="status" data-add-child-message>
-        ${t('admin.addChild.loading')}
-      </p>
-      ${backButton()}
+      ${appBar()}
+      <main class="add-child__content">
+        <p class="add-child__message" role="status" data-add-child-message>
+          ${t('admin.addChild.loading')}
+        </p>
+      </main>
     </div>
   `;
   listenBack(app, onBack);
@@ -52,13 +56,15 @@ export function showAddChild(app, onBack) {
 function showFamilies(app, accounts, onBack) {
   app.innerHTML = /* HTML */ `
     <div class="add-child">
-      <h1 class="text-title">${t('admin.addChild.title')}</h1>
-      <balam-text-field
-        data-add-child-search
-        label="${t('admin.addChild.search')}"
-      ></balam-text-field>
-      <ul class="add-child__families" data-add-child-families></ul>
-      ${backButton()}
+      ${appBar()}
+      <main class="add-child__content">
+        <balam-text-field
+          data-add-child-search
+          label="${t('admin.addChild.search')}"
+          placeholder="${t('admin.addChild.search.example')}"
+        ></balam-text-field>
+        <ul class="add-child__families" data-add-child-families></ul>
+      </main>
     </div>
   `;
   listenBack(app, onBack);
@@ -107,10 +113,13 @@ function drawFamilies(accounts) {
             class="add-child__family"
             data-uid="${escapeHtml(account.uid)}"
           >
-            <strong>${escapeHtml(account.guardianName)}</strong>
-            <span class="add-child__username">
-              ${escapeHtml(account.username)}
+            <span class="add-child__family-text">
+              <strong>${escapeHtml(account.guardianName)}</strong>
+              <span class="add-child__username">
+                ${escapeHtml(account.username)}
+              </span>
             </span>
+            ${icon('chevron-right')}
           </button>
         </li>
       `,
@@ -127,27 +136,42 @@ function drawFamilies(accounts) {
 function showChildForm(app, family, onChangeFamily) {
   app.innerHTML = /* HTML */ `
     <div class="add-child">
-      <h1 class="text-title">${t('admin.addChild.title')}</h1>
-      <p class="add-child__chosen">
-        ${t('admin.addChild.family')}
-        <strong>${escapeHtml(family.guardianName)}</strong>
-        (${escapeHtml(family.username)})
-      </p>
-      <form class="enroll__form" novalidate data-add-child-form>
-        ${studentFields()}
-        <div class="enroll__panel" data-add-child-duplicates hidden></div>
-        <p class="enroll__banner" role="alert" data-add-child-banner hidden></p>
-        <balam-button
-          data-add-child-submit
-          text="${t('admin.addChild.submit')}"
-          loading-text="${t('admin.addChild.submitting')}"
-        ></balam-button>
-      </form>
-      <balam-button
-        data-add-child-change
-        text="${t('admin.addChild.change-family')}"
-        variant="tertiary"
-      ></balam-button>
+      ${appBar()}
+      <main class="add-child__content">
+        ${card(/* HTML */ `
+          <div class="add-child__chosen">
+            <p class="add-child__chosen-text">
+              <span class="add-child__username">
+                ${t('admin.addChild.family')}
+              </span>
+              <strong>${escapeHtml(family.guardianName)}</strong>
+              <span class="add-child__username">
+                ${escapeHtml(family.username)}
+              </span>
+            </p>
+            <balam-button
+              data-add-child-change
+              text="${t('admin.addChild.change-family')}"
+              variant="secondary"
+            ></balam-button>
+          </div>
+        `)}
+        <form class="enroll__form" novalidate data-add-child-form>
+          ${card(/* HTML */ `
+            <div class="add-child__card">
+              <h2 class="text-label-large">${t('admin.enroll.tab.student')}</h2>
+              ${studentFields()}
+            </div>
+          `)}
+          <div class="enroll__panel" data-add-child-duplicates hidden></div>
+          <p class="enroll__banner" role="alert" data-add-child-banner hidden></p>
+          <balam-button
+            data-add-child-submit
+            text="${t('admin.addChild.submit')}"
+            loading-text="${t('admin.addChild.submitting')}"
+          ></balam-button>
+        </form>
+      </main>
     </div>
   `;
 
@@ -162,6 +186,7 @@ function showChildForm(app, family, onChangeFamily) {
     'click',
     onChangeFamily,
   );
+  listenBack(app, onChangeFamily);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -211,42 +236,47 @@ function showDone(app, family, childName, onChangeFamily) {
   `;
   app.innerHTML = /* HTML */ `
     <div class="add-child">
-      <h1 class="text-title">${t('admin.addChild.title')}</h1>
-      ${callout(text, 'success', t('admin.addChild.done.title'))}
-      <balam-button
-        data-add-child-again
-        text="${t('admin.addChild.again')}"
-        variant="tertiary"
-      ></balam-button>
+      ${appBar()}
+      <main class="add-child__content">
+        ${callout(text, 'success', t('admin.addChild.done.title'))}
+        <balam-button
+          data-add-child-again
+          text="${t('admin.addChild.again')}"
+        ></balam-button>
+      </main>
     </div>
   `;
   requireElement(app, '[data-add-child-again]', BalamButton).addEventListener(
     'click',
     onChangeFamily,
   );
+  listenBack(app, onChangeFamily);
 }
 
 /**
- * The button that goes back to the home screen.
+ * The app bar with the back arrow and the screen title.
  * @returns {string} HTML.
  */
-function backButton() {
-  return /* HTML */ `
-    <balam-button
+function appBar() {
+  return drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
       data-add-child-back
-      text="${t('admin.enroll.back')}"
-      variant="tertiary"
-    ></balam-button>
-  `;
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.addChild.title')}</h1>
+  `);
 }
 
 /**
- * Connects the back button drawn by `backButton`.
+ * Connects the arrow drawn by `appBar`.
  * @param {HTMLElement} app
- * @param {() => void} onBack
+ * @param {() => void} onBack - Runs when the admin taps the arrow.
  */
 function listenBack(app, onBack) {
-  requireElement(app, '[data-add-child-back]', BalamButton).addEventListener(
+  requireElement(app, '[data-add-child-back]', HTMLElement).addEventListener(
     'click',
     onBack,
   );

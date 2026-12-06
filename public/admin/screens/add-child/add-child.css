@@ -1,16 +1,42 @@
-/* Same column as the enrollment screen. */
-.add-child {
+/* Same column as the enrollment screen, under the app bar. */
+.add-child__content {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   max-width: 25rem;
   margin-inline: auto;
-  padding: var(--space-32) var(--space-16);
+  padding: var(--space-24) var(--space-16);
 }
 
-.add-child__message,
-.add-child__chosen {
+.add-child__message {
   margin: 0;
+  text-align: center;
+}
+
+/* The chosen family, with the button to change it. */
+.add-child__chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-8);
+}
+
+.add-child__chosen balam-button {
+  flex: none;
+}
+
+.add-child__chosen-text {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.add-child__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-8);
 }
 
 .add-child__message {
@@ -29,8 +55,9 @@
 /* The whole row is the button, at least as tall as any control. */
 .add-child__family {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
   width: 100%;
   min-height: var(--size-control);
   padding: var(--space-12) var(--space-16);
@@ -41,6 +68,11 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.add-child__family-text {
+  display: flex;
+  flex-direction: column;
 }
 
 .add-child__username {
