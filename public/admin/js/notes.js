@@ -3,6 +3,8 @@
  * student, kept only on the phone. A note says who, which day and what happened.
  */
 
+import { isRealDay } from '../../js/dates.js';
+
 /**
  * @typedef {object} Note
  * @property {string} id - Starts with the student's id, then the day, then a random part.
@@ -25,7 +27,7 @@ export const DAY_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
  */
 export function newNote({ studentId, day, text, random }) {
   const clean = text.trim();
-  if (clean === '' || !DAY_FORMAT.test(day)) return null;
+  if (clean === '' || !isRealDay(day)) return null;
   return { id: `${studentId}:${day}:${random}`, studentId, day, text: clean };
 }
 
@@ -48,4 +50,20 @@ export function dayText(date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Writes a saved day the way people read it, e.g. "4 dic 2026". It builds the
+ * `Date` from its parts (not from the text) so the phone's time zone cannot
+ * move the day. The words come from `toLocaleDateString`.
+ * @param {string} day - `YYYY-MM-DD`.
+ * @returns {string}
+ */
+export function formatNoteDay(day) {
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(year, month - 1, date).toLocaleDateString('es', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 }

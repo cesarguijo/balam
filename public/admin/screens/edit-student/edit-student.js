@@ -6,6 +6,7 @@
  * classes of the "add a child" screen.
  */
 
+import { textFromDay } from '../../../js/dates.js';
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
 import { card } from '../../../components/card/card.js';
@@ -177,7 +178,7 @@ function showForm(app, student, record, onBack) {
 
   fillIn(form, {
     idNumber: record.idNumber ?? '',
-    birthDate: record.birthDate ?? '',
+    birthDate: textFromDay(record.birthDate ?? ''),
     guardianPhone: guardian?.phone ?? '',
     guardianIdNumber: guardian?.idNumber ?? '',
   });

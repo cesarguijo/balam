@@ -6,6 +6,8 @@
  * in Node; the adapter only adds the ids and the server time.
  */
 
+import { dayFromText, isRealDay } from '../../js/dates.js';
+
 /**
  * The form as `FormData` gives it: every value is text, and a field nobody
  * touched may be missing.
@@ -184,21 +186,8 @@ function fieldError(field, value) {
     if (!Number.isInteger(section) || section < 1) return 'section';
   }
   if (field === 'sex' && value !== 'F' && value !== 'M') return 'sex';
-  if (field === 'birthDate' && !isRealDate(value)) return 'birth-date';
+  if (field === 'birthDate' && !isRealDay(value)) return 'birth-date';
   return null;
-}
-
-/**
- * Says whether the text is a date that exists in the calendar.
- * `2014-02-30` has the right shape but does not exist: JavaScript would
- * move it to March 2, so the date is built and read back to compare.
- * @param {string} text - e.g. `2014-03-09`.
- * @returns {boolean}
- */
-function isRealDate(text) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
-  const date = new Date(`${text}T00:00:00Z`);
-  return date.toISOString().slice(0, 10) === text;
 }
 
 /**
@@ -242,7 +231,9 @@ function toChild(form) {
  * @returns {string} `''` if the field is missing.
  */
 function clean(form, field) {
-  return (form[field] ?? '').trim();
+  const text = (form[field] ?? '').trim();
+  // The admin types the birth date as dd/mm/aaaa; we check and save YYYY-MM-DD.
+  return field === 'birthDate' ? dayFromText(text) : text;
 }
 
 /**

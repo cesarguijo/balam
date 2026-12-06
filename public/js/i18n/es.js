@@ -17,6 +17,7 @@ export const messages = {
   'button.loading': 'Cargando…',
 
   'textField.showPassword': 'Mostrar clave',
+  'textField.datePlaceholder': 'dd/mm/aaaa',
 
   // Login errors: short and say what to do, because parents read them on
   // the phone with no help. 60 characters max (room in the Figma design).
@@ -185,6 +186,7 @@ export const messages = {
   'admin.notes.title': 'Anotaciones',
   'admin.notes.only-here':
     'Las anotaciones se guardan solo en este celular. Escribe hechos, no etiquetas.',
+  'admin.notes.previous': 'Anotaciones anteriores',
   'admin.notes.day': 'Día',
   'admin.notes.text': 'Qué pasó',
   'admin.notes.example':

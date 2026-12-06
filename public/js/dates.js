@@ -93,3 +93,56 @@ export function dayLabel(date, today) {
   if (wasYesterday(date, today)) return t('yesterday');
   return formatDayMonth(date);
 }
+
+/**
+ * Shapes what the admin types as a day, `dd/mm/aaaa`: it keeps only the
+ * digits and puts the slashes in, so the number keyboard is enough.
+ * @param {string} text - What is in the field, e.g. `0412`.
+ * @returns {string} e.g. `04/12`.
+ */
+export function maskDayText(text) {
+  const digits = text.replace(/\D/g, '').slice(0, 8);
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)]
+    .filter((part) => part !== '')
+    .join('/');
+}
+
+/**
+ * Turns the text people type (`dd/mm/aaaa`) into the day we save
+ * (`YYYY-MM-DD`). Text of another shape comes back unchanged, so the checks
+ * that follow reject it.
+ * @param {string} text - e.g. `04/12/2026`.
+ * @returns {string} e.g. `2026-12-04`.
+ */
+export function dayFromText(text) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+  if (!match) return text;
+  const [, day, month, year] = match;
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Turns a saved day (`YYYY-MM-DD`) into the text people read (`dd/mm/aaaa`).
+ * Text of another shape comes back unchanged.
+ * @param {string} day - e.g. `2026-12-04`.
+ * @returns {string} e.g. `04/12/2026`.
+ */
+export function textFromDay(day) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!match) return day;
+  const [, year, month, date] = match;
+  return `${date}/${month}/${year}`;
+}
+
+/**
+ * Says whether the text is a day that exists in the calendar. `2014-02-30`
+ * has the right shape but does not exist: JavaScript would move it to
+ * March 2, so the date is built and read back to compare.
+ * @param {string} text - e.g. `2014-03-09`.
+ * @returns {boolean}
+ */
+export function isRealDay(text) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const date = new Date(`${text}T00:00:00Z`);
+  return date.toISOString().slice(0, 10) === text;
+}

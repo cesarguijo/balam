@@ -4,6 +4,7 @@
  * the show/hide button).
  */
 
+import { maskDayText } from '../../js/dates.js';
 import { icon, isAnIcon } from '../../js/icons.js';
 import { t } from '../../js/i18n/es.js';
 
@@ -18,7 +19,10 @@ import { t } from '../../js/i18n/es.js';
  * - `placeholder`: example text inside the empty input.
  * - `left-icon`: name of the icon inside the box, e.g. `user`.
  * - `type`: `text`, `password`, `tel`, `number` or `date`. `password` hides
- *   what is typed and adds the show/hide button. Default: `text`.
+ *   what is typed and adds the show/hide button. `date` is a text box with
+ *   the number keyboard where the admin types `dd/mm/aaaa` (the slashes go
+ *   in by themselves); the browser's own date picker is not used because it
+ *   follows the browser's language, not ours. Default: `text`.
  * - `error-message`: if present, the field shows the error with this text.
  *   Remove it to clear the error.
  * - `disabled`: if present, the field cannot be used (e.g. while loading).
@@ -67,7 +71,8 @@ export class BalamTextField extends HTMLElement {
             name="${this.#name}"
             autocomplete="${this.#autocomplete}"
             class="text-field__input"
-            type="${this.#type}"
+            type="${this.#inputType}"
+            ${this.#type === 'date' ? 'inputmode="numeric" maxlength="10"' : ''}
             placeholder="${this.#placeholder}"
           />
         </span>
@@ -78,6 +83,13 @@ export class BalamTextField extends HTMLElement {
         <p data-error-text></p>
       </div>
     `;
+
+    if (this.#type === 'date') {
+      const input = this.querySelector('input');
+      input?.addEventListener('input', () => {
+        input.value = maskDayText(input.value);
+      });
+    }
 
     this.querySelector('[data-toggle-password]')?.addEventListener(
       'click',
@@ -118,8 +130,7 @@ export class BalamTextField extends HTMLElement {
 
   /**
    * Only a few types are accepted, so a typo never ends up as a strange
-   * input type. `tel` and `number` open the numeric keyboard on the phone;
-   * `date`, the calendar.
+   * input type. `tel` and `number` open the numeric keyboard on the phone.
    * @returns {'text' | 'password' | 'tel' | 'number' | 'date'}
    */
   get #type() {
@@ -135,9 +146,16 @@ export class BalamTextField extends HTMLElement {
     return 'text';
   }
 
+  /** @returns {string} The `type` of the real input: a date is typed as text. */
+  get #inputType() {
+    return this.#type === 'date' ? 'text' : this.#type;
+  }
+
   /** @returns {string} The example text inside the empty input. */
   get #placeholder() {
-    return this.getAttribute('placeholder') ?? '';
+    const fallback =
+      this.#type === 'date' ? t('textField.datePlaceholder') : '';
+    return this.getAttribute('placeholder') ?? fallback;
   }
 
   /** @returns {string | null} The error text, or `null` if there is no error. */
