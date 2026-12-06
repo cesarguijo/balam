@@ -21,6 +21,7 @@ import { adminSession } from '../../js/admin-session.js';
  * @param {() => void} onAges - Runs when the admin wants the age statistics.
  * @param {() => void} onGrades - Runs when the admin wants to type grades.
  * @param {() => void} onGradesReport - Runs when the admin wants the grades report.
+ * @param {() => void} onPersonality - Runs when the admin wants to close a partial's personality grades.
  */
 export function showHome(
   app,
@@ -35,6 +36,7 @@ export function showHome(
   onAges,
   onGrades,
   onGradesReport,
+  onPersonality,
 ) {
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
@@ -81,6 +83,11 @@ export function showHome(
         variant="secondary"
       ></balam-button>
       <balam-button
+        data-personality
+        text="${t('admin.home.personality')}"
+        variant="secondary"
+      ></balam-button>
+      <balam-button
         data-photos
         text="${t('admin.home.photos')}"
         variant="secondary"
@@ -112,6 +119,9 @@ export function showHome(
   app
     .querySelector('[data-grades-report]')
     ?.addEventListener('click', onGradesReport);
+  app
+    .querySelector('[data-personality]')
+    ?.addEventListener('click', onPersonality);
 
   logoutButton.addEventListener('click', () => {
     adminSession.logOut().then(onLoggedOut);

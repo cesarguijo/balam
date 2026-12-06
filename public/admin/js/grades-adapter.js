@@ -31,6 +31,13 @@ const MAX_STUDENTS = 100;
  * @property {number} yearStartMastered
  * @property {string | null} reviewedUpTo - The teacher's marker (ADR 0028).
  * @property {string[]} wrongExercises - Wrong points (ADR 0027).
+ * @property {string[]} absences - Days missed, 'YYYY-MM-DD' (ADR 0031); the personality suggestion needs them (ADR 0046).
+ */
+
+/**
+ * The final personality grades of a group: student → partial → trait → grade.
+ * @typedef {Record<string, Record<string, Record<string, string>>>} PersonalityGrades
+ * @example { 'child-1': { p2: { punctuality: 'S', workSpirit: 'MB' } } }
  */
 
 /**
@@ -89,6 +96,59 @@ export async function saveGrade({
 }
 
 /**
+ * Reads the personality grades already saved for a group and year: one read.
+ * @param {string} groupId - e.g. `7-1`.
+ * @param {number} year - e.g. `2027`.
+ * @returns {Promise<PersonalityGrades>} Empty if nothing was saved yet.
+ * @throws {EnrollError} If there is no internet or the server refuses it.
+ */
+export async function readPersonality(groupId, year) {
+  const { db } = getConnection();
+  try {
+    const snapshot = await getDoc(doc(db, 'grades', `${groupId}_${year}`));
+    return snapshot.exists() ? (snapshot.data().personality ?? {}) : {};
+  } catch (error) {
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  }
+}
+
+/**
+ * Saves the five traits of one student in one partial. `merge` keeps the
+ * other students, partials and the subject grades of the document as they were.
+ * @param {object} data
+ * @param {string} data.groupId - e.g. `7-1`.
+ * @param {number} data.year - e.g. `2027`.
+ * @param {string} data.studentId
+ * @param {number} data.partial - 1 to 4.
+ * @param {Record<string, string>} data.traits - Trait key → `'B'`, `'MB'` or `'S'`.
+ * @returns {Promise<void>}
+ * @throws {EnrollError} If there is no internet or the server refuses it.
+ */
+export async function savePersonality({
+  groupId,
+  year,
+  studentId,
+  partial,
+  traits,
+}) {
+  const { db } = getConnection();
+  try {
+    await setDoc(
+      doc(db, 'grades', `${groupId}_${year}`),
+      {
+        groupId,
+        year,
+        updatedAt: serverTimestamp(),
+        personality: { [studentId]: { [`p${partial}`]: traits } },
+      },
+      { merge: true },
+    );
+  } catch (error) {
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  }
+}
+
+/**
  * Reads the reviewed and mastered classes of a group, for the math suggestion: one query,
  * one read per student.
  * @param {string} groupId - e.g. `7-1`.
@@ -114,6 +174,7 @@ export async function readMathProgress(groupId) {
         yearStartMastered: data.yearStartMastered ?? 0,
         reviewedUpTo: data.reviewedUpTo ?? null,
         wrongExercises: data.wrongExercises ?? [],
+        absences: data.absences ?? [],
       };
     }
     return byStudent;

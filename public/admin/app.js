@@ -20,6 +20,7 @@ import { showAttendanceReport } from './screens/attendance-report/attendance-rep
 import { showAgeReport } from './screens/age-report/age-report.js';
 import { showGrades } from './screens/grades/grades.js';
 import { showGradesReport } from './screens/grades-report/grades-report.js';
+import { showPersonality } from './screens/personality/personality.js';
 
 const app = document.querySelector('#app');
 if (!(app instanceof HTMLElement)) throw new Error('#app not found');
@@ -47,7 +48,13 @@ function goToHome() {
     goToAges,
     goToGrades,
     goToGradesReport,
+    goToPersonality,
   );
+}
+
+/** Draws the personality grades; going back shows the home screen. */
+function goToPersonality() {
+  showPersonality(app, goToHome);
 }
 
 /** Draws the grades screen; going back shows the home screen. */

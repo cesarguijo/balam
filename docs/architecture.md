@@ -167,6 +167,14 @@ opens `admin/screens/notes/`, where the admin writes notes (`newNote()` in
 all tags and notes (`admin/js/personality-backup.js`). Importing adds only
 what the phone lacks (`onlyMissing()`); it never deletes or replaces.
 
+To close a partial, "Cerrar parcial: personalidad" opens
+`admin/screens/personality/`. It reads the tags and notes from the phone, the
+progress of the group (absences and the homework half of the math grade) with
+`readMathProgress()`, and `suggestTraits()` in `admin/js/personality.js` turns
+them into five suggestions per student. The admin confirms or changes them and
+`savePersonality()` writes `personality.{studentId}.p{partial}` in
+`grades/{groupId}_{year}` (ADR 0046).
+
 ### Weekly quiz
 
 ```mermaid
