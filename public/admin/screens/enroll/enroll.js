@@ -19,7 +19,11 @@ import { enroll } from '../../js/enroll-adapter.js';
 /** @typedef {import('../../js/enroll-adapter.js').NewAccount} NewAccount */
 
 /** The fields of each tab, to open the tab that has an error. */
-const GUARDIAN_FIELDS = ['guardianName', 'guardianPhone'];
+const GUARDIAN_FIELDS = [
+  'guardianFirstName',
+  'guardianLastName',
+  'guardianPhone',
+];
 
 /**
  * Shows the "new family" screen inside the container.
@@ -56,9 +60,14 @@ export function showEnroll(app, onBack) {
       <form class="enroll__form" novalidate data-enroll-form>
         <div class="enroll__panel" id="enroll-guardian" role="tabpanel">
           <balam-text-field
-            name="guardianName"
-            label="${t('admin.enroll.guardian-name')}"
-            placeholder="${t('admin.enroll.guardian-name.example')}"
+            name="guardianFirstName"
+            label="${t('admin.enroll.guardian-first-name')}"
+            placeholder="${t('admin.enroll.guardian-first-name.example')}"
+          ></balam-text-field>
+          <balam-text-field
+            name="guardianLastName"
+            label="${t('admin.enroll.guardian-last-name')}"
+            placeholder="${t('admin.enroll.guardian-last-name.example')}"
           ></balam-text-field>
           <balam-text-field
             name="guardianPhone"

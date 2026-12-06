@@ -10,7 +10,8 @@ import {
 
 /** A form filled in correctly, as `FormData` gives it: only text. */
 const goodForm = {
-  guardianName: ' López, María ',
+  guardianFirstName: ' María ',
+  guardianLastName: ' López ',
   guardianPhone: '7123 4567',
   childName: ' Ana López ',
   grade: '7',
@@ -26,36 +27,29 @@ describe('toGroupId', () => {
 });
 
 describe('toUsername', () => {
-  test('joins last name, first name and year, in lowercase', () => {
-    assert.equal(toUsername('López, María', 2026), 'lopezmaria2026');
+  test('joins first name, last name and year, in lowercase', () => {
+    assert.equal(toUsername('María', 'López', 2026), 'marialopez2026');
   });
 
   test('removes spaces and accents of names with several words', () => {
     assert.equal(
-      toUsername('De la Cruz, Ana Sofía', 2026),
-      'delacruzanasofia2026',
+      toUsername('Ana Sofía', 'De la Cruz', 2026),
+      'anasofiadelacruz2026',
     );
   });
 
   test('turns ñ into n and drops other signs', () => {
-    assert.equal(toUsername("Muñoz-O'Neil, José", 2026), 'munozoneiljose2026');
+    assert.equal(toUsername('José', "Muñoz-O'Neil", 2026), 'josemunozoneil2026');
   });
 });
 
 describe('toPassword', () => {
-  test('gives 8 characters', () => {
-    assert.equal(toPassword([0, 1, 2, 3, 4, 5, 6, 7]).length, 8);
+  test('joins last name and year, in lowercase', () => {
+    assert.equal(toPassword('López', 2026), 'lopez2026');
   });
 
-  test('the same numbers give the same password', () => {
-    const numbers = [10, 200, 33, 47, 5, 61, 7, 99];
-    assert.equal(toPassword(numbers), toPassword(numbers));
-  });
-
-  test('never uses letters that look alike (0 O 1 l I)', () => {
-    const numbers = Array.from({ length: 256 }, (_, i) => i);
-    const password = numbers.map((n) => toPassword([n])).join('');
-    assert.doesNotMatch(password, /[0O1lI]/);
+  test('removes spaces and accents of last names with several words', () => {
+    assert.equal(toPassword('De la Peña', 2026), 'delapena2026');
   });
 });
 
@@ -65,7 +59,8 @@ describe('checkEnrollment', () => {
       assert.deepEqual(checkEnrollment(goodForm), {
         valid: true,
         enrollment: {
-          guardianName: 'López, María',
+          guardianFirstName: 'María',
+          guardianLastName: 'López',
           guardianPhone: '7123 4567',
           childName: 'Ana López',
           grade: 7,
@@ -91,18 +86,6 @@ describe('checkEnrollment', () => {
 
     test('a field is empty', () => {
       assert.deepEqual(errorsWith('childName', '  '), { childName: 'empty' });
-    });
-
-    test('the guardian name has no comma', () => {
-      assert.deepEqual(errorsWith('guardianName', 'María López'), {
-        guardianName: 'guardian-name',
-      });
-    });
-
-    test('the guardian name has nothing after the comma', () => {
-      assert.deepEqual(errorsWith('guardianName', 'López,'), {
-        guardianName: 'guardian-name',
-      });
     });
 
     test('the phone has letters', () => {
@@ -148,7 +131,8 @@ describe('checkEnrollment', () => {
       'birthDate',
       'childName',
       'grade',
-      'guardianName',
+      'guardianFirstName',
+      'guardianLastName',
       'guardianPhone',
       'section',
       'sex',
@@ -159,11 +143,25 @@ describe('checkEnrollment', () => {
 describe('toEnrollmentDocs', () => {
   const result = checkEnrollment(goodForm);
   if (!result.valid) throw new Error('goodForm must be valid');
-  const docs = toEnrollmentDocs(result.enrollment, 'uid1', 'kid1');
+  const docs = toEnrollmentDocs(result.enrollment, 'uid1', 'kid1', {
+    username: 'marialopez2026',
+    password: 'lopez2026',
+  });
+
+  test('the account record has the username and the initial password', () => {
+    assert.deepEqual(docs.account, {
+      username: 'marialopez2026',
+      initialPassword: 'lopez2026',
+      guardianName: 'María López',
+      childName: 'Ana López',
+      grade: 7,
+      groupId: '7-1',
+    });
+  });
 
   test('the family has the guardian name and the child', () => {
     assert.deepEqual(docs.family, {
-      name: 'López, María',
+      name: 'María López',
       children: [{ id: 'kid1', name: 'Ana López', grade: 7, groupId: '7-1' }],
       groupIds: ['7-1'],
     });
@@ -176,7 +174,7 @@ describe('toEnrollmentDocs', () => {
       sex: 'F',
       birthDate: '2014-03-09',
       familyUid: 'uid1',
-      guardian: { name: 'López, María', phone: '7123 4567' },
+      guardian: { name: 'María López', phone: '7123 4567' },
     });
   });
 

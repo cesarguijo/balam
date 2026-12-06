@@ -11,6 +11,10 @@ import {
   deleteUser,
   doc,
   getConnection,
+  getDocs,
+  limit,
+  orderBy,
+  query,
   getSecondaryAuth,
   serverTimestamp,
   writeBatch,
@@ -28,13 +32,13 @@ import {
 /**
  * What the admin gives to the family so they can log in.
  * @typedef {object} NewAccount
- * @property {string} username - e.g. `lopezmaria2026`.
- * @property {string} password - 8 easy-to-read letters, e.g. `k7mpx3qa`.
+ * @property {string} username - e.g. `marialopez2026`.
+ * @property {string} password - Last name + year, e.g. `lopez2026`.
  */
 
 /**
- * Creates the family account and writes `families`, `students` and
- * `progress` in one batch, so they are saved all together or not at all.
+ * Creates the family account and writes `createdAccounts`, `families`,
+ * `students` and `progress` in one batch, so they are saved all together or not at all.
  *
  * The account is created in the second Firebase instance, so the admin's
  * session stays open. If writing the documents fails, the new account is
@@ -44,11 +48,10 @@ import {
  * @throws {EnrollError} If there is no internet, the username exists, or the server refuses it.
  */
 export async function enroll(enrollment) {
-  const username = toUsername(
-    enrollment.guardianName,
-    new Date().getFullYear(),
-  );
-  const password = toPassword(crypto.getRandomValues(new Uint8Array(8)));
+  const { guardianFirstName, guardianLastName } = enrollment;
+  const year = new Date().getFullYear();
+  const username = toUsername(guardianFirstName, guardianLastName, year);
+  const password = toPassword(guardianLastName, year);
   const secondaryAuth = getSecondaryAuth();
 
   let credential;
@@ -66,10 +69,17 @@ export async function enroll(enrollment) {
   const uid = credential.user.uid;
   // doc() on a collection, without an id, makes a new random id
   const childId = doc(collection(db, 'students')).id;
-  const docs = toEnrollmentDocs(enrollment, uid, childId);
+  const docs = toEnrollmentDocs(enrollment, uid, childId, {
+    username,
+    password,
+  });
 
   try {
     const batch = writeBatch(db);
+    batch.set(doc(db, 'createdAccounts', uid), {
+      ...docs.account,
+      createdAt: serverTimestamp(),
+    });
     batch.set(doc(db, 'families', uid), docs.family);
     batch.set(doc(db, 'students', childId), docs.student);
     batch.set(doc(db, 'progress', childId), {
@@ -88,4 +98,43 @@ export async function enroll(enrollment) {
   }
 
   return { username, password };
+}
+
+/**
+ * One row of the accounts list: what the admin gives back to a parent who
+ * lost the login.
+ * @typedef {object} CreatedAccount
+ * @property {string} username
+ * @property {string} initialPassword
+ * @property {string} guardianName
+ * @property {string} childName
+ * @property {number} grade
+ */
+
+/** Most accounts one screen loads: a class year is far below it. */
+const ACCOUNTS_LIMIT = 200;
+
+/**
+ * Reads the created accounts, newest first, in one query.
+ * @returns {Promise<CreatedAccount[]>}
+ * @throws {EnrollError} If there is no internet or the server refuses it.
+ */
+export async function listAccounts() {
+  const { db } = getConnection();
+  try {
+    const snapshot = await getDocs(
+      query(
+        collection(db, 'createdAccounts'),
+        orderBy('createdAt', 'desc'),
+        limit(ACCOUNTS_LIMIT),
+      ),
+    );
+    return snapshot.docs.map((document) => {
+      const { username, initialPassword, guardianName, childName, grade } =
+        document.data();
+      return { username, initialPassword, guardianName, childName, grade };
+    });
+  } catch (error) {
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  }
 }

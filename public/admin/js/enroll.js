@@ -12,21 +12,22 @@
  */
 
 /**
- * @typedef {'guardianName' | 'guardianPhone' | 'childName' | 'grade'
- *   | 'section' | 'sex' | 'birthDate'} EnrollmentField
+ * @typedef {'guardianFirstName' | 'guardianLastName' | 'guardianPhone'
+ *   | 'childName' | 'grade' | 'section' | 'sex' | 'birthDate'} EnrollmentField
  */
 
 /**
  * What can be wrong with a field. The screen turns it into a message with
  * `t('admin.enroll.error.<type>')`.
- * @typedef {'empty' | 'guardian-name' | 'phone' | 'grade' | 'section'
- *   | 'sex' | 'birth-date'} EnrollmentError
+ * @typedef {'empty' | 'phone' | 'grade' | 'section' | 'sex'
+ *   | 'birth-date'} EnrollmentError
  */
 
 /**
  * The form already checked: no extra spaces, and grade and section as numbers.
  * @typedef {object} Enrollment
- * @property {string} guardianName - "Last name, First name", e.g. `López, María`.
+ * @property {string} guardianFirstName - e.g. `María`.
+ * @property {string} guardianLastName - e.g. `López`.
  * @property {string} guardianPhone - As typed, e.g. `7123 4567`.
  * @property {string} childName - e.g. `Ana López`.
  * @property {number} grade - From 1 to 12.
@@ -67,7 +68,8 @@ export class EnrollError extends Error {
 
 /** All the fields; every one is required. */
 const FIELDS = /** @type {const} */ ([
-  'guardianName',
+  'guardianFirstName',
+  'guardianLastName',
   'guardianPhone',
   'childName',
   'grade',
@@ -75,12 +77,6 @@ const FIELDS = /** @type {const} */ ([
   'sex',
   'birthDate',
 ]);
-
-/**
- * Letters and digits of the generated passwords. It leaves out the ones that
- * look alike on paper (0/O, 1/l/I), so the family copies it without mistakes.
- */
-const PASSWORD_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
 
 /**
  * Builds the group id from grade and section, so the two never disagree
@@ -94,35 +90,43 @@ export function toGroupId(grade, section) {
 }
 
 /**
- * Builds the family's username: last name + first name + year, in lowercase,
- * without spaces, accents or signs. It uses the same letters the login
- * accepts (`a-z` and `0-9`).
- * @param {string} guardianName - "Last name, First name", e.g. `López, María`.
- * @param {number} year - The enrollment year, e.g. `2026`.
- * @returns {string} e.g. `'lopezmaria2026'`.
+ * Leaves only the letters `a-z` of a name: lowercase, without spaces,
+ * accents or signs (the same letters the login accepts).
+ * @param {string} name - e.g. `De la Peña`.
+ * @returns {string} e.g. `'delapena'`.
  */
-export function toUsername(guardianName, year) {
-  const onlyLetters = guardianName
-    // NFD splits each letter from its accent; then the accents are removed
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z]/g, '');
-  return `${onlyLetters}${year}`;
+function onlyLetters(name) {
+  return (
+    name
+      // NFD splits each letter from its accent; then the accents are removed
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z]/g, '')
+  );
 }
 
 /**
- * Turns random numbers into a password of easy-to-read letters. The numbers
- * come from the adapter (`crypto.getRandomValues`), so this stays pure: the
- * same numbers always give the same password.
- * @param {ArrayLike<number>} randomNumbers - One whole number (0 or more) per letter.
- * @returns {string} e.g. `'k7mpx3qa'` for 8 numbers.
+ * Builds the family's username: first name + last name + year.
+ * @param {string} firstName - The guardian's first name, e.g. `María`.
+ * @param {string} lastName - The guardian's last name, e.g. `López`.
+ * @param {number} year - The enrollment year, e.g. `2026`.
+ * @returns {string} e.g. `'marialopez2026'`.
  */
-export function toPassword(randomNumbers) {
-  return Array.from(
-    randomNumbers,
-    (n) => PASSWORD_LETTERS[n % PASSWORD_LETTERS.length],
-  ).join('');
+export function toUsername(firstName, lastName, year) {
+  return `${onlyLetters(firstName)}${onlyLetters(lastName)}${year}`;
+}
+
+/**
+ * Builds the family's password: last name + year, easy to remember. With
+ * the 4 digits of the year it always has the 6 characters Firebase asks for
+ * as long as the last name has 2 letters or more.
+ * @param {string} lastName - The guardian's last name, e.g. `López`.
+ * @param {number} year - The enrollment year, e.g. `2026`.
+ * @returns {string} e.g. `'lopez2026'`.
+ */
+export function toPassword(lastName, year) {
+  return `${onlyLetters(lastName)}${year}`;
 }
 
 /**
@@ -132,12 +136,6 @@ export function toPassword(randomNumbers) {
  * @returns {EnrollmentError | null}
  */
 function fieldError(field, value) {
-  if (field === 'guardianName') {
-    const [lastName = '', firstName = ''] = value.split(',');
-    if (lastName.trim() === '' || firstName.trim() === '') {
-      return 'guardian-name';
-    }
-  }
   if (field === 'guardianPhone') {
     // Spaces and dashes are allowed; at least 8 digits
     const digits = value.replace(/[\s-]/g, '');
@@ -190,7 +188,8 @@ export function checkEnrollment(form) {
   return {
     valid: true,
     enrollment: {
-      guardianName: clean('guardianName'),
+      guardianFirstName: clean('guardianFirstName'),
+      guardianLastName: clean('guardianLastName'),
       guardianPhone: clean('guardianPhone'),
       childName: clean('childName'),
       grade: Number(clean('grade')),
@@ -202,19 +201,30 @@ export function checkEnrollment(form) {
 }
 
 /**
- * Builds the three documents of a new family with one child. Personal data
- * (phone, birth date, sex) goes only in `student`, which only admins read
- * (ADR 0038). The adapter adds `createdAt` and `updatedAt` to `progress`
- * with the server's time.
+ * Builds the four documents of a new family with one child. Personal data
+ * (phone, birth date, sex) goes only in `student`, and the credentials only
+ * in `account`; only admins read them (ADR 0038). The adapter adds
+ * `createdAt` to `account` and `createdAt`/`updatedAt` to `progress` with
+ * the server's time.
  * @param {Enrollment} enrollment - Already checked by `checkEnrollment`.
  * @param {string} uid - The new family account's id (Firebase Auth).
  * @param {string} childId - The new child's id, shared by `students` and `progress`.
+ * @param {{ username: string, password: string }} credentials - What the family uses to log in.
  */
-export function toEnrollmentDocs(enrollment, uid, childId) {
-  const { guardianName, guardianPhone, childName, grade, section } =
-    enrollment;
+export function toEnrollmentDocs(enrollment, uid, childId, credentials) {
+  const { guardianPhone, childName, grade, section } = enrollment;
+  const guardianName = `${enrollment.guardianFirstName} ${enrollment.guardianLastName}`;
   const groupId = toGroupId(grade, section);
   return {
+    // What the admin looks up when a parent asks for the login again
+    account: {
+      username: credentials.username,
+      initialPassword: credentials.password,
+      guardianName,
+      childName,
+      grade,
+      groupId,
+    },
     family: {
       name: guardianName,
       children: [{ id: childId, name: childName, grade, groupId }],

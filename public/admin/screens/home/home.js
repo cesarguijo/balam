@@ -12,15 +12,20 @@ import { adminSession } from '../../js/admin-session.js';
  * @param {HTMLElement} app - Container where the screen is drawn.
  * @param {() => void} onLoggedOut - Runs after logging out, e.g. to show the login.
  * @param {() => void} onEnroll - Runs when the admin wants to enroll a new family.
+ * @param {() => void} onAccounts - Runs when the admin wants to see the usernames and passwords.
  */
-export function showHome(app, onLoggedOut, onEnroll) {
+export function showHome(app, onLoggedOut, onEnroll, onAccounts) {
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
       <h1 class="admin-home__title text-title">${t('admin.name')}</h1>
       <balam-button
         data-enroll
         text="${t('admin.home.enroll')}"
-
+      ></balam-button>
+      <balam-button
+        data-accounts
+        text="${t('admin.home.accounts')}"
+        variant="secondary"
       ></balam-button>
       <balam-button
         data-logout
@@ -36,6 +41,7 @@ export function showHome(app, onLoggedOut, onEnroll) {
   }
 
   app.querySelector('[data-enroll]')?.addEventListener('click', onEnroll);
+  app.querySelector('[data-accounts]')?.addEventListener('click', onAccounts);
 
   logoutButton.addEventListener('click', () => {
     adminSession.logOut().then(onLoggedOut);

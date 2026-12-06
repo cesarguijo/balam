@@ -976,6 +976,7 @@ describe('enrollment (ADR 0038)', () => {
       children: [{ id: 'kid9', name: 'Ana', grade: 7, groupId: '7-1' }],
       groupIds: ['7-1'],
     });
+    batch.set(doc(db, 'createdAccounts/newfam'), { username: 'marialopez2026' });
     batch.set(doc(db, 'students/kid9'), { name: 'Ana', groupId: '7-1' });
     batch.set(doc(db, 'progress/kid9'), {
       groupId: '7-1',
@@ -1008,6 +1009,37 @@ describe('enrollment (ADR 0038)', () => {
     });
     await assertFails(
       setDoc(doc(signedIn('cesar'), 'families/ana'), { groupIds: ['9-2'] }),
+    );
+  });
+});
+
+describe('createdAccounts (ADR 0038)', () => {
+  test('An admin reads the accounts', async () => {
+    await seed({
+      'admins/cesar': {},
+      'createdAccounts/ana': { username: 'ana' },
+    });
+    await assertSucceeds(getDoc(doc(signedIn('cesar'), 'createdAccounts/ana')));
+  });
+
+  test('A family cannot read its own credentials', async () => {
+    await seed({ 'createdAccounts/ana': { username: 'ana' } });
+    await assertFails(getDoc(doc(signedIn('ana'), 'createdAccounts/ana')));
+  });
+
+  test('A teacher cannot read the accounts', async () => {
+    await seedSchool();
+    await seed({ 'createdAccounts/ana': { username: 'ana' } });
+    await assertFails(getDoc(doc(signedIn('teacher'), 'createdAccounts/ana')));
+  });
+
+  test('An admin cannot edit an account', async () => {
+    await seed({
+      'admins/cesar': {},
+      'createdAccounts/ana': { username: 'ana' },
+    });
+    await assertFails(
+      setDoc(doc(signedIn('cesar'), 'createdAccounts/ana'), { username: 'x' }),
     );
   });
 });

@@ -49,6 +49,12 @@ service cloud.firestore {
       allow read: if (request.auth != null && request.auth.uid == uid);
     }
 
+    // Initial usernames and passwords, to give them back to a parent who
+    // lost them (ADR 0038). Only admins read it; it is written once.
+    match /createdAccounts/{uid} {
+      allow read, create: if isAdmin();
+    }
+
     // Enrollment data: only the admin reads and writes it.
     match /students/{childId} {
       allow read, write: if isAdmin();
