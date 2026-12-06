@@ -167,13 +167,18 @@ function drawGrade(progress) {
   if (finished.length === 0) {
     return `<p class="progress__detail">${t('progress.grade-later')}</p>`;
   }
-  return finished
-    .map((partial) => {
-      const grade = studentGrade(progress, {
-        yearEndPosition: TOTAL_CLASSES,
-        partial,
-        classes: CLASSES,
-      });
+  const grades = finished.map((partial) =>
+    studentGrade(progress, {
+      yearEndPosition: TOTAL_CLASSES,
+      partial,
+      classes: CLASSES,
+    }),
+  );
+  const accumulated = grades.reduce((sum, g) => sum + g.total, 0);
+  const remaining = Math.max(280 - accumulated, 0);
+  const gradeRows = grades
+    .map((grade, index) => {
+      const partial = finished[index];
       return /* HTML */ `
         <p class="progress__detail">
           ${t('progress.grade')} ${partial}: <strong>${grade.total}</strong>
@@ -183,6 +188,13 @@ function drawGrade(progress) {
       `;
     })
     .join('');
+  const summary = /* HTML */ `
+    <p class="progress__detail progress__summary">
+      ${t('progress.accumulated')}: <strong>${accumulated}</strong> / 280 ·
+      ${t('progress.remaining')}: <strong>${remaining}</strong>
+    </p>
+  `;
+  return gradeRows + summary;
 }
 
 /**

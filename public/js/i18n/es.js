@@ -531,6 +531,8 @@ export const messages = {
   'progress.of': 'de',
   'progress.course': 'Avance del curso',
   'progress.grade': 'Nota del parcial',
+  'progress.accumulated': 'Acumulado',
+  'progress.remaining': 'Faltan',
   'progress.grade-later': 'La nota se publica al terminar el parcial.',
   'progress.homework': 'tarea',
   'progress.mastery': 'dominio',
