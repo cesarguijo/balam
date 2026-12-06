@@ -14,8 +14,16 @@ import { adminSession } from '../../js/admin-session.js';
  * @param {() => void} onEnroll - Runs when the admin wants to enroll a new family.
  * @param {() => void} onAddChild - Runs when the admin wants to add a child to a family that exists.
  * @param {() => void} onAccounts - Runs when the admin wants to see the usernames and passwords.
+ * @param {() => void} onStudents - Runs when the admin wants to look for a student.
  */
-export function showHome(app, onLoggedOut, onEnroll, onAddChild, onAccounts) {
+export function showHome(
+  app,
+  onLoggedOut,
+  onEnroll,
+  onAddChild,
+  onAccounts,
+  onStudents,
+) {
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
       <h1 class="admin-home__title text-title">${t('admin.name')}</h1>
@@ -23,6 +31,11 @@ export function showHome(app, onLoggedOut, onEnroll, onAddChild, onAccounts) {
       <balam-button
         data-add-child
         text="${t('admin.home.add-child')}"
+        variant="secondary"
+      ></balam-button>
+      <balam-button
+        data-students
+        text="${t('admin.home.students')}"
         variant="secondary"
       ></balam-button>
       <balam-button
@@ -46,6 +59,7 @@ export function showHome(app, onLoggedOut, onEnroll, onAddChild, onAccounts) {
   app.querySelector('[data-enroll]')?.addEventListener('click', onEnroll);
   app.querySelector('[data-add-child]')?.addEventListener('click', onAddChild);
   app.querySelector('[data-accounts]')?.addEventListener('click', onAccounts);
+  app.querySelector('[data-students]')?.addEventListener('click', onStudents);
 
   logoutButton.addEventListener('click', () => {
     adminSession.logOut().then(onLoggedOut);

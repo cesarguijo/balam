@@ -1,0 +1,91 @@
+/**
+ * @file Pure logic of the admin's student list (ADR 0040): finds a child by
+ * name or identity number, and merges the changes downloaded from the
+ * server into the copy kept on the device. It does not know Firebase or
+ * the screen.
+ */
+
+/**
+ * A student as the admin's list keeps it. Dates are milliseconds, so the
+ * copy on the device is plain JSON.
+ * @typedef {object} Student
+ * @property {string} id - Shared by `students/{id}` and `progress/{id}`.
+ * @property {string} name - e.g. `Ana López`.
+ * @property {string | null} idNumber - As typed, e.g. `0801-2014-12345`, or `null`.
+ * @property {string} groupId - e.g. `7-1`.
+ * @property {boolean} hasFamily - `true` if the student has a family account.
+ * @property {number} createdAt - Enrollment date; the year tells two children with the same name apart.
+ * @property {number} updatedAt - Last change; decides what to download next time.
+ * @property {number | null} deletedAt - When the student left, or `null`.
+ */
+
+/**
+ * Lowercase and without accents, to compare names as people type them.
+ * @param {string} text - e.g. `Pérez`.
+ * @returns {string} e.g. `'perez'`.
+ */
+function withoutAccents(text) {
+  // NFD splits each letter from its accent; then the accents are removed
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/**
+ * Keeps only the digits, so `0801-2014 12345` equals `0801201412345`.
+ * @param {string} text
+ * @returns {string}
+ */
+function onlyDigits(text) {
+  return text.replace(/\D/g, '');
+}
+
+/**
+ * Finds the students who are still in the school whose name contains the
+ * text (ignoring capitals and accents) or whose identity number contains
+ * the digits typed (ignoring dashes and spaces). An empty search gives all.
+ * @param {Student[]} students
+ * @param {string} search - What the admin typed.
+ * @returns {Student[]} The matches, sorted by name.
+ */
+export function findStudents(students, search) {
+  const text = withoutAccents(search.trim());
+  const digits = onlyDigits(text);
+  return students
+    .filter((student) => {
+      if (student.deletedAt !== null) return false;
+      if (withoutAccents(student.name).includes(text)) return true;
+      // Without digits, '' would match every identity number
+      return (
+        digits !== '' &&
+        student.idNumber !== null &&
+        onlyDigits(student.idNumber).includes(digits)
+      );
+    })
+    .sort((first, second) => first.name.localeCompare(second.name, 'es'));
+}
+
+/**
+ * Puts the downloaded changes into the saved list: a changed student
+ * replaces the saved one, a new one is added. Students who left stay in the
+ * list (with `deletedAt`), so `newestUpdate` never goes back in time.
+ * @param {Student[]} saved - The copy on the device.
+ * @param {Student[]} changed - What the server sent.
+ * @returns {Student[]}
+ */
+export function mergeStudents(saved, changed) {
+  const byId = new Map(saved.map((student) => [student.id, student]));
+  for (const student of changed) byId.set(student.id, student);
+  return [...byId.values()];
+}
+
+/**
+ * The latest `updatedAt` of the list: the next download asks only for
+ * what changed after it.
+ * @param {Student[]} students
+ * @returns {number} Milliseconds, or `0` for an empty list (download everything).
+ */
+export function newestUpdate(students) {
+  return students.reduce(
+    (newest, student) => Math.max(newest, student.updatedAt),
+    0,
+  );
+}

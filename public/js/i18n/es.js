@@ -163,6 +163,19 @@ export const messages = {
   'admin.home.enroll': 'Inscribir alumno nuevo',
   'admin.home.add-child': 'Agregar alumno a una familia',
   'admin.home.accounts': 'Ver usuarios y claves',
+  'admin.home.students': 'Buscar alumno',
+  'admin.students.title': 'Buscar alumno',
+  'admin.students.search': 'Nombre o número de identidad',
+  'admin.students.loading': 'Cargando alumnos…',
+  'admin.students.empty': 'No hay alumnos con ese dato.',
+  'admin.students.offline':
+    'Sin internet: esta lista puede estar desactualizada.',
+  'admin.students.error.offline':
+    'Sin internet y sin lista guardada. Conéctate una vez para descargarla.',
+  'admin.students.grade': 'Grupo',
+  'admin.students.year': 'Inscrito en',
+  'admin.students.with-family': 'Con cuenta de familia',
+  'admin.students.without-family': 'Sin cuenta de familia',
   'admin.accounts.title': 'Usuarios y claves',
   'admin.accounts.note':
     'Es la clave con la que se creó la cuenta. Si la familia la cambió, ya no sirve.',

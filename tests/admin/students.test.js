@@ -1,0 +1,94 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  findStudents,
+  mergeStudents,
+  newestUpdate,
+} from '../../public/admin/js/students.js';
+
+/** A student as the list keeps it; dates are milliseconds. */
+function makeStudent(overrides) {
+  return {
+    id: 'a1',
+    name: 'Ana López',
+    idNumber: null,
+    groupId: '7-1',
+    hasFamily: false,
+    createdAt: 1000,
+    updatedAt: 1000,
+    deletedAt: null,
+    ...overrides,
+  };
+}
+
+describe('findStudents', () => {
+  const ana = makeStudent({
+    id: 'a1',
+    name: 'Ana López',
+    idNumber: '0801-2014-12345',
+  });
+  const luis = makeStudent({ id: 'b2', name: 'Luis Pérez', groupId: '8-2' });
+
+  test('finds a student by part of the name', () => {
+    assert.deepEqual(findStudents([ana, luis], 'ana'), [ana]);
+  });
+
+  test('ignores capitals and accents', () => {
+    assert.deepEqual(findStudents([ana, luis], 'PEREZ'), [luis]);
+  });
+
+  test('finds a student by identity number, without dashes or spaces', () => {
+    assert.deepEqual(findStudents([ana, luis], '0801 2014-123'), [ana]);
+  });
+
+  test('does not match every student without identity number when the text has no digits', () => {
+    assert.deepEqual(findStudents([ana, luis], 'zzz'), []);
+  });
+
+  test('an empty search gives everyone, sorted by name', () => {
+    assert.deepEqual(findStudents([luis, ana], '  '), [ana, luis]);
+  });
+
+  test('leaves out students who left', () => {
+    const gone = makeStudent({ id: 'c3', name: 'Ana Gómez', deletedAt: 5000 });
+    assert.deepEqual(findStudents([ana, gone], 'ana'), [ana]);
+  });
+});
+
+describe('mergeStudents', () => {
+  test('adds the new students', () => {
+    const saved = [makeStudent({ id: 'a1' })];
+    const changed = [makeStudent({ id: 'b2', name: 'Luis Pérez' })];
+    assert.equal(mergeStudents(saved, changed).length, 2);
+  });
+
+  test('a changed student replaces the saved one', () => {
+    const saved = [makeStudent({ id: 'a1', updatedAt: 1000 })];
+    const changed = [
+      makeStudent({ id: 'a1', name: 'Ana M.', updatedAt: 2000 }),
+    ];
+    assert.deepEqual(mergeStudents(saved, changed), changed);
+  });
+
+  test('keeps the ones that left, so the list does not download them again', () => {
+    const gone = makeStudent({ id: 'a1', deletedAt: 3000, updatedAt: 3000 });
+    assert.deepEqual(mergeStudents([makeStudent({ id: 'a1' })], [gone]), [
+      gone,
+    ]);
+  });
+});
+
+describe('newestUpdate', () => {
+  test('is 0 for an empty list', () => {
+    assert.equal(newestUpdate([]), 0);
+  });
+
+  test('is the latest updatedAt', () => {
+    const students = [
+      makeStudent({ id: 'a1', updatedAt: 1000 }),
+      makeStudent({ id: 'b2', updatedAt: 4000 }),
+      makeStudent({ id: 'c3', updatedAt: 2000 }),
+    ];
+    assert.equal(newestUpdate(students), 4000);
+  });
+});

@@ -5,6 +5,7 @@
  */
 
 import { createSession } from '../../js/create-session.js';
+import { clearStudents } from './students-list.js';
 import { toAdmin } from './to-admin.js';
 
 /** @typedef {import('./to-admin.js').Admin} Admin */
@@ -18,4 +19,5 @@ export const adminSession = createSession({
   key: 'admin',
   collection: 'admins',
   convert: toAdmin,
+  onLogOut: clearStudents,
 });
