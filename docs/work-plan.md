@@ -39,10 +39,13 @@ we start a new piece.
 | 22  | ✅ **Age statistics** (ADR 0043)                          | Balam Admin shows the ages of the homeroom group, from each student's birth date.                                                                        |
 | 23  | ✅ **Grades of all subjects** (ADR 0044)                  | Balam Admin types each grade one student at a time and counts the averages by ranges typed each time.                                                    |
 | 24  | ✅ **Math grade: half homework, half mastery** (ADR 0045) | The math grade gives 50 points for classes reviewed with nothing wrong and 50 for mastered ones; families see only finished partials.                    |
+| 25  | **Order and presentation tags** (ADR 0046)                | When reviewing homework, the teacher can tag a class B, MB or S; tags stay only on the phone.                                                            |
+| 26  | **Anecdotal record** (ADR 0046)                           | Balam Admin keeps short notes about a student only on the phone; one backup file holds the notes and the tags.                                           |
+| 27  | **Personality grades** (ADR 0046)                         | At the end of a partial, Balam Admin shows each student's five traits already suggested; the admin confirms or changes them.                             |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 
-Personality notes, honor averages and the pass/fail list come after piece 24. They need their own ADR first.
+Honor averages and the pass/fail list come after piece 27. They need their own ADR first.
 
 ## At the end of the project
 
