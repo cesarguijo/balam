@@ -48,7 +48,10 @@ describe('isCacheable', () => {
 
   cases.forEach(({ testName, input, expectedOutput }) => {
     test(testName, () => {
-      assert.equal(isCacheable(input.method, input.url, APP_ORIGIN), expectedOutput);
+      assert.equal(
+        isCacheable(input.method, input.url, APP_ORIGIN),
+        expectedOutput,
+      );
     });
   });
 });

@@ -1,7 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  checkChild,
   checkEnrollment,
+  filterAccounts,
+  toChildDocs,
   toEnrollmentDocs,
   toGroupId,
   toPassword,
@@ -39,7 +42,10 @@ describe('toUsername', () => {
   });
 
   test('turns ñ into n and drops other signs', () => {
-    assert.equal(toUsername('José', "Muñoz-O'Neil", 2026), 'josemunozoneil2026');
+    assert.equal(
+      toUsername('José', "Muñoz-O'Neil", 2026),
+      'josemunozoneil2026',
+    );
   });
 });
 
@@ -59,16 +65,88 @@ describe('checkEnrollment', () => {
       assert.deepEqual(checkEnrollment(goodForm), {
         valid: true,
         enrollment: {
-          guardianFirstName: 'María',
-          guardianLastName: 'López',
-          guardianPhone: '7123 4567',
+          guardian: {
+            firstName: 'María',
+            lastName: 'López',
+            phone: '7123 4567',
+            idNumber: null,
+          },
           childName: 'Ana López',
+          idNumber: null,
           grade: 7,
           section: 1,
           sex: 'F',
           birthDate: '2014-03-09',
         },
       });
+    });
+  });
+
+  describe('without a guardian (ADR 0040)', () => {
+    const noGuardian = {
+      ...goodForm,
+      guardianFirstName: '',
+      guardianLastName: ' ',
+      guardianPhone: '',
+    };
+
+    test('accepts the form with the three guardian fields empty', () => {
+      const result = checkEnrollment(noGuardian);
+      assert.equal(result.valid, true);
+      assert.equal(result.valid && result.enrollment.guardian, null);
+    });
+
+    test('accepts a form where the guardian fields are missing', () => {
+      const child = {
+        childName: 'Ana López',
+        grade: '7',
+        section: '1',
+        sex: 'F',
+        birthDate: '2014-03-09',
+      };
+      assert.equal(checkEnrollment(child).valid, true);
+    });
+
+    test('marks the empty guardian fields when only one is filled', () => {
+      const result = checkEnrollment({
+        ...noGuardian,
+        guardianPhone: '7123 4567',
+      });
+      assert.deepEqual(result.valid ? {} : result.errors, {
+        guardianFirstName: 'empty',
+        guardianLastName: 'empty',
+      });
+    });
+
+    test('the guardian identity number alone does not count as a guardian', () => {
+      const result = checkEnrollment({
+        ...noGuardian,
+        guardianIdNumber: '0801-1980-00001',
+      });
+      assert.equal(result.valid && result.enrollment.guardian, null);
+    });
+
+    test('still marks the wrong child fields', () => {
+      const result = checkEnrollment({ ...noGuardian, grade: '13' });
+      assert.deepEqual(result.valid ? {} : result.errors, { grade: 'grade' });
+    });
+  });
+
+  describe('identity numbers are optional and kept as typed', () => {
+    test('the child and the guardian', () => {
+      const result = checkEnrollment({
+        ...goodForm,
+        idNumber: ' 0801-2014-12345 ',
+        guardianIdNumber: '0801-1985-00123',
+      });
+      assert.equal(
+        result.valid && result.enrollment.idNumber,
+        '0801-2014-12345',
+      );
+      assert.equal(
+        result.valid && result.enrollment.guardian?.idNumber,
+        '0801-1985-00123',
+      );
     });
   });
 
@@ -125,7 +203,7 @@ describe('checkEnrollment', () => {
   });
 
   test('marks every wrong field at once', () => {
-    const result = checkEnrollment({});
+    const result = checkEnrollment({ guardianPhone: '1' });
     assert.equal(result.valid, false);
     assert.deepEqual(Object.keys(result.valid ? {} : result.errors).sort(), [
       'birthDate',
@@ -174,7 +252,9 @@ describe('toEnrollmentDocs', () => {
       sex: 'F',
       birthDate: '2014-03-09',
       familyUid: 'uid1',
-      guardian: { name: 'María López', phone: '7123 4567' },
+      idNumber: null,
+      guardian: { name: 'María López', phone: '7123 4567', idNumber: null },
+      deletedAt: null,
     });
   });
 
@@ -191,5 +271,129 @@ describe('toEnrollmentDocs', () => {
       lastQuizReviewedUpTo: null,
       deletedAt: null,
     });
+  });
+});
+
+describe('toEnrollmentDocs without a guardian (ADR 0040)', () => {
+  const result = checkEnrollment({
+    ...goodForm,
+    guardianFirstName: '',
+    guardianLastName: '',
+    guardianPhone: '',
+    idNumber: '0801-2014-12345',
+  });
+  if (!result.valid) throw new Error('the form must be valid');
+  const docs = toEnrollmentDocs(result.enrollment, null, 'kid1', null);
+
+  test('there is no account and no family', () => {
+    assert.equal(docs.account, null);
+    assert.equal(docs.family, null);
+  });
+
+  test('the student has no family or guardian but keeps the identity number', () => {
+    assert.equal(docs.student.familyUid, null);
+    assert.equal(docs.student.guardian, null);
+    assert.equal(docs.student.idNumber, '0801-2014-12345');
+    assert.equal(docs.student.deletedAt, null);
+  });
+
+  test('the progress has no family uids', () => {
+    assert.deepEqual(docs.progress.familyUids, []);
+  });
+});
+
+describe('checkChild', () => {
+  const childForm = {
+    childName: ' Luis López ',
+    grade: '5',
+    section: '2',
+    sex: 'M',
+    birthDate: '2016-04-10',
+  };
+
+  test('accepts a child without guardian fields', () => {
+    assert.deepEqual(checkChild(childForm), {
+      valid: true,
+      child: {
+        childName: 'Luis López',
+        idNumber: null,
+        grade: 5,
+        section: 2,
+        sex: 'M',
+        birthDate: '2016-04-10',
+      },
+    });
+  });
+
+  test('marks the wrong child fields, like checkEnrollment', () => {
+    assert.deepEqual(checkChild({ ...childForm, grade: '13', sex: '' }), {
+      valid: false,
+      errors: { grade: 'grade', sex: 'empty' },
+    });
+  });
+});
+
+describe('toChildDocs', () => {
+  const child = {
+    childName: 'Luis López',
+    idNumber: null,
+    grade: 5,
+    section: 2,
+    sex: /** @type {const} */ ('M'),
+    birthDate: '2016-04-10',
+  };
+  const guardian = { name: 'María López', phone: '7123 4567', idNumber: null };
+  const docs = toChildDocs(child, 'uid1', 'kid2', guardian);
+
+  test('the family gets the child and its group', () => {
+    assert.equal(docs.groupId, '5-2');
+    assert.deepEqual(docs.familyChild, {
+      id: 'kid2',
+      name: 'Luis López',
+      grade: 5,
+      groupId: '5-2',
+    });
+  });
+
+  test('the student record copies the family guardian', () => {
+    assert.deepEqual(docs.student, {
+      name: 'Luis López',
+      groupId: '5-2',
+      sex: 'M',
+      birthDate: '2016-04-10',
+      idNumber: null,
+      familyUid: 'uid1',
+      guardian: { name: 'María López', phone: '7123 4567', idNumber: null },
+      deletedAt: null,
+    });
+  });
+
+  test('the progress starts empty and belongs to the same family', () => {
+    assert.equal(docs.progress.markedUpTo, 0);
+    assert.deepEqual(docs.progress.familyUids, ['uid1']);
+    assert.equal(docs.progress.groupId, '5-2');
+  });
+});
+
+describe('filterAccounts', () => {
+  const accounts = [
+    {
+      username: 'marialopez2026',
+      guardianName: 'María López',
+      childName: 'Ana',
+    },
+    { username: 'jose2026', guardianName: 'José Pérez', childName: 'Luis' },
+  ];
+
+  test('finds by username', () => {
+    assert.deepEqual(filterAccounts(accounts, 'jose20'), [accounts[1]]);
+  });
+
+  test('finds by guardian name without accents or capitals', () => {
+    assert.deepEqual(filterAccounts(accounts, ' MARIA '), [accounts[0]]);
+  });
+
+  test('an empty search keeps everyone', () => {
+    assert.deepEqual(filterAccounts(accounts, ''), accounts);
   });
 });

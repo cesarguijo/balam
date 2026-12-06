@@ -76,6 +76,7 @@ layer(screens);
 @import url('../admin/screens/home/home.css') layer(screens);
 @import url('../admin/screens/enroll/enroll.css') layer(screens);
 @import url('../admin/screens/accounts/accounts.css') layer(screens);
+@import url('../admin/screens/add-child/add-child.css') layer(screens);
 @import url('../families/screens/task/task.css') layer(screens);
 @import url('../families/screens/help/help.css') layer(screens);
 @import url('../families/screens/practice/practice.css') layer(screens);

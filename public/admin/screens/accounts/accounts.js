@@ -8,26 +8,10 @@ import { BalamButton } from '../../../components/button/button.js';
 import '../../../components/text-field/text-field.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
-import { EnrollError } from '../../js/enroll.js';
+import { EnrollError, filterAccounts } from '../../js/enroll.js';
 import { listAccounts } from '../../js/enroll-adapter.js';
 
 /** @typedef {import('../../js/enroll-adapter.js').CreatedAccount} CreatedAccount */
-
-/**
- * Keeps the accounts whose username, guardian or child contain the text,
- * ignoring capitals.
- * @param {CreatedAccount[]} accounts
- * @param {string} search - What the admin typed.
- * @returns {CreatedAccount[]}
- */
-function filterAccounts(accounts, search) {
-  const text = search.trim().toLowerCase();
-  return accounts.filter((account) =>
-    [account.username, account.guardianName, account.childName].some((value) =>
-      value.toLowerCase().includes(text),
-    ),
-  );
-}
 
 /**
  * Draws the rows of the list.
@@ -44,8 +28,8 @@ function drawRows(accounts) {
         <li class="accounts__row">
           <p class="accounts__names">
             ${escapeHtml(account.guardianName)} ·
-            ${escapeHtml(account.childName)}
-            (${t('admin.accounts.grade')} ${account.grade})
+            ${escapeHtml(account.childName)} (${t('admin.accounts.grade')}
+            ${account.grade})
           </p>
           <p class="accounts__login">
             ${t('admin.enroll.done.username')}

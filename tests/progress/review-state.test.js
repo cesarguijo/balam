@@ -100,7 +100,10 @@ function tasks(...taskStates) {
 
 describe('classesBehind', () => {
   test('counts the due classes not fully reviewed', () => {
-    assert.equal(classesBehind(tasks('reviewed', 'inProgress', 'pending'), 3), 2);
+    assert.equal(
+      classesBehind(tasks('reviewed', 'inProgress', 'pending'), 3),
+      2,
+    );
   });
 
   test('a class to fix does not count as behind', () => {
@@ -108,13 +111,19 @@ describe('classesBehind', () => {
   });
 
   test('is never below 0 for a student ahead', () => {
-    assert.equal(classesBehind(tasks('reviewed', 'reviewed', 'reviewed'), 1), 0);
+    assert.equal(
+      classesBehind(tasks('reviewed', 'reviewed', 'reviewed'), 1),
+      0,
+    );
   });
 });
 
 describe('classesAhead', () => {
   test('counts the classes reviewed after the due date', () => {
-    assert.equal(classesAhead(tasks('reviewed', 'reviewed', 'needsFixing'), 1), 2);
+    assert.equal(
+      classesAhead(tasks('reviewed', 'reviewed', 'needsFixing'), 1),
+      2,
+    );
   });
 
   test('is 0 for a student behind', () => {

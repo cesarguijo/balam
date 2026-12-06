@@ -930,9 +930,21 @@ describe('students', () => {
     );
   });
 
+  test('An admin cannot delete a student (deletedAt is used instead)', async () => {
+    await seed({
+      'admins/cesar': {},
+      'students/kid1': { name: 'Kid One' },
+    });
+    await assertFails(deleteDoc(doc(signedIn('cesar'), 'students/kid1')));
+  });
+
   test('A family cannot read a student', async () => {
     await seed({
-      'families/ana': { username: 'ana', children: ['kid1'], groupIds: ['7-1'] },
+      'families/ana': {
+        username: 'ana',
+        children: ['kid1'],
+        groupIds: ['7-1'],
+      },
       'students/kid1': { name: 'Kid One' },
     });
     await assertFails(getDoc(doc(signedIn('ana'), 'students/kid1')));
@@ -948,7 +960,11 @@ describe('students', () => {
 
   test('A family cannot write a student', async () => {
     await seed({
-      'families/ana': { username: 'ana', children: ['kid1'], groupIds: ['7-1'] },
+      'families/ana': {
+        username: 'ana',
+        children: ['kid1'],
+        groupIds: ['7-1'],
+      },
     });
     await assertFails(
       setDoc(doc(signedIn('ana'), 'students/kid1'), { name: 'Kid One' }),
@@ -976,7 +992,9 @@ describe('enrollment (ADR 0038)', () => {
       children: [{ id: 'kid9', name: 'Ana', grade: 7, groupId: '7-1' }],
       groupIds: ['7-1'],
     });
-    batch.set(doc(db, 'createdAccounts/newfam'), { username: 'marialopez2026' });
+    batch.set(doc(db, 'createdAccounts/newfam'), {
+      username: 'marialopez2026',
+    });
     batch.set(doc(db, 'students/kid9'), { name: 'Ana', groupId: '7-1' });
     batch.set(doc(db, 'progress/kid9'), {
       groupId: '7-1',
@@ -1040,6 +1058,97 @@ describe('createdAccounts (ADR 0038)', () => {
     });
     await assertFails(
       setDoc(doc(signedIn('cesar'), 'createdAccounts/ana'), { username: 'x' }),
+    );
+  });
+});
+
+describe('adding a child to a family (ADR 0039)', () => {
+  const ana = { id: 'kid1', name: 'Ana', grade: 7, groupId: '7-1' };
+  const luis = { id: 'kid2', name: 'Luis', grade: 5, groupId: '5-2' };
+
+  /** A family with one child and an admin. */
+  async function seedFamily() {
+    await seed({
+      'admins/cesar': {},
+      'teachers/teacher': { groupIds: ['7-1'] },
+      'families/ana': {
+        name: 'María López',
+        children: [ana],
+        groupIds: ['7-1'],
+      },
+    });
+  }
+
+  /**
+   * Adds Luis in one batch, as the addChild adapter does.
+   * @param {string} uid - Who signs in.
+   */
+  function addChildBatch(uid) {
+    const db = signedIn(uid);
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'families/ana'), {
+      children: arrayUnion(luis),
+      groupIds: arrayUnion('5-2'),
+    });
+    batch.set(doc(db, 'students/kid2'), { name: 'Luis', familyUid: 'ana' });
+    batch.set(doc(db, 'progress/kid2'), {
+      groupId: '5-2',
+      familyUids: ['ana'],
+      name: 'Luis',
+      markedUpTo: 0,
+    });
+    return batch.commit();
+  }
+
+  test('An admin adds a child, its student and progress in one batch', async () => {
+    await seedFamily();
+    await assertSucceeds(addChildBatch('cesar'));
+  });
+
+  test('An admin adds a sibling in a group the family already has', async () => {
+    await seedFamily();
+    const twin = { id: 'kid3', name: 'Eva', grade: 7, groupId: '7-1' };
+    await assertSucceeds(
+      updateDoc(doc(signedIn('cesar'), 'families/ana'), {
+        children: arrayUnion(twin),
+        groupIds: arrayUnion('7-1'),
+      }),
+    );
+  });
+
+  test('A family cannot add a child to itself', async () => {
+    await seedFamily();
+    await assertFails(addChildBatch('ana'));
+  });
+
+  test('A teacher cannot add a child', async () => {
+    await seedFamily();
+    await assertFails(addChildBatch('teacher'));
+  });
+
+  test('An admin cannot change the family name', async () => {
+    await seedFamily();
+    await assertFails(
+      updateDoc(doc(signedIn('cesar'), 'families/ana'), {
+        name: 'Otro nombre',
+        children: arrayUnion(luis),
+      }),
+    );
+  });
+
+  test('An admin cannot remove a child', async () => {
+    await seedFamily();
+    await assertFails(
+      updateDoc(doc(signedIn('cesar'), 'families/ana'), {
+        children: arrayRemove(ana),
+      }),
+    );
+  });
+
+  test('An admin cannot replace a child with another', async () => {
+    await seedFamily();
+    await assertFails(
+      updateDoc(doc(signedIn('cesar'), 'families/ana'), { children: [luis] }),
     );
   });
 });

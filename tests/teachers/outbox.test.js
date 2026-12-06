@@ -7,7 +7,10 @@ import {
 } from '../../public/teachers/js/outbox.js';
 
 const FIRST = { reviewedUpTo: 'g7-c001-e1-b', wrongExercises: [] };
-const NEWER = { reviewedUpTo: 'g7-c001-e1-d', wrongExercises: ['g7-c001-e1-c'] };
+const NEWER = {
+  reviewedUpTo: 'g7-c001-e1-d',
+  wrongExercises: ['g7-c001-e1-c'],
+};
 
 describe('addToOutbox', () => {
   test('adds a review by student', () => {

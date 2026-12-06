@@ -123,7 +123,12 @@ describe('toStudent', () => {
   });
 
   test('fails with bad quiz fields', () => {
-    const data = { name: 'Ana', groupId: '7-1', markedUpTo: 0, updatedAt: 2000 };
+    const data = {
+      name: 'Ana',
+      groupId: '7-1',
+      markedUpTo: 0,
+      updatedAt: 2000,
+    };
     assert.throws(
       () => toStudent('child-1', { ...data, masteredClasses: 'g7-c001' }),
       TypeError,
@@ -135,7 +140,12 @@ describe('toStudent', () => {
   });
 
   test('keeps yearStartMastered, or 0 when it is missing', () => {
-    const data = { name: 'Ana', groupId: '7-1', markedUpTo: 0, updatedAt: 2000 };
+    const data = {
+      name: 'Ana',
+      groupId: '7-1',
+      markedUpTo: 0,
+      updatedAt: 2000,
+    };
     assert.equal(toStudent('child-1', data).progress.yearStartMastered, 0);
     assert.equal(
       toStudent('child-1', { ...data, yearStartMastered: 57 }).progress

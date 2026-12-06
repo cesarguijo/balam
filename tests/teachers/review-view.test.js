@@ -137,7 +137,10 @@ describe('toggleFix', () => {
 
 describe('countChanges', () => {
   test('counts the points that changed state', () => {
-    const draft = { reviewedUpTo: 'g7-c001-e1-b', wrongExercises: ['g7-c001-e1-a'] };
+    const draft = {
+      reviewedUpTo: 'g7-c001-e1-b',
+      wrongExercises: ['g7-c001-e1-a'],
+    };
     assert.equal(countChanges(NOTHING, draft, POINTS), 2);
   });
 
@@ -146,7 +149,10 @@ describe('countChanges', () => {
   });
 
   test('a fixed point counts as a change', () => {
-    const saved = { reviewedUpTo: 'g7-c001-e1-b', wrongExercises: ['g7-c001-e1-a'] };
+    const saved = {
+      reviewedUpTo: 'g7-c001-e1-b',
+      wrongExercises: ['g7-c001-e1-a'],
+    };
     const draft = { reviewedUpTo: 'g7-c001-e1-b', wrongExercises: [] };
     assert.equal(countChanges(saved, draft, POINTS), 1);
   });
@@ -205,10 +211,13 @@ describe('classesToFix', () => {
 
 describe('byExercise', () => {
   test('groups the points of a class by exercise', () => {
-    assert.deepEqual(byExercise(['g7-c002-e2-a', 'g7-c002-e2-b', 'g7-c002-e3']), [
-      { exercise: 2, points: ['g7-c002-e2-a', 'g7-c002-e2-b'] },
-      { exercise: 3, points: ['g7-c002-e3'] },
-    ]);
+    assert.deepEqual(
+      byExercise(['g7-c002-e2-a', 'g7-c002-e2-b', 'g7-c002-e3']),
+      [
+        { exercise: 2, points: ['g7-c002-e2-a', 'g7-c002-e2-b'] },
+        { exercise: 3, points: ['g7-c002-e3'] },
+      ],
+    );
   });
 
   test('a class with no exercises is one group', () => {

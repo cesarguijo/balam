@@ -35,6 +35,17 @@ service cloud.firestore {
     match /families/{uid} {
       allow read: if (request.auth != null && request.auth.uid==uid);
       allow create: if isAdmin();
+      allow update: if isAdmin() && adminAddsChild();
+    }
+
+    // Adding a child to a family that exists (ADR 0039): only children and
+    // groupIds change, and children grows by exactly one, so no child is
+    // removed or replaced.
+    function adminAddsChild() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['children', 'groupIds']) &&
+        request.resource.data.children.size() ==
+          resource.data.children.size() + 1;
     }
 
     // An account is an admin when admins/{uid} exists (ADR 0038). Only the
@@ -57,7 +68,8 @@ service cloud.firestore {
 
     // Enrollment data: only the admin reads and writes it.
     match /students/{childId} {
-      allow read, write: if isAdmin();
+      // Nobody deletes: a student who leaves gets `deletedAt` (ADR 0040)
+      allow read, create, update: if isAdmin();
     }
 
     // One document per student (ADR 0024, ADR 0028). Each family reads only

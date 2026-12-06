@@ -31,9 +31,15 @@ describe('mergeChanges', () => {
   });
 
   test('a changed student replaces the old one', () => {
-    const copy = { students: [student('a', 10), student('b', 20)], syncedUpTo: 20 };
+    const copy = {
+      students: [student('a', 10), student('b', 20)],
+      syncedUpTo: 20,
+    };
     const merged = mergeChanges(copy, [student('a', 30, null, 4)]);
-    assert.equal(merged.students.find((item) => item.id === 'a')?.progress.markedUpTo, 4);
+    assert.equal(
+      merged.students.find((item) => item.id === 'a')?.progress.markedUpTo,
+      4,
+    );
     assert.equal(merged.students.length, 2);
     assert.equal(merged.syncedUpTo, 30);
   });
@@ -48,7 +54,10 @@ describe('mergeChanges', () => {
   });
 
   test('a deleted student leaves, and its date still counts', () => {
-    const copy = { students: [student('a', 10), student('b', 20)], syncedUpTo: 20 };
+    const copy = {
+      students: [student('a', 10), student('b', 20)],
+      syncedUpTo: 20,
+    };
     const merged = mergeChanges(copy, [student('b', 50, 50)]);
     assert.deepEqual(
       merged.students.map((item) => item.id),

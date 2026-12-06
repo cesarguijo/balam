@@ -13,30 +13,34 @@ we start a new piece.
 
 ## Pieces
 
-| #   | Piece                                        | Done when                                                                                                                                    |
-| --- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | ✅ **Header**                                | The Figma header and the code header match.                                                                                                  |
-| 2   | ✅ **Saved on the phone notice**             | The unsent notice says "guardado en el celular", in Figma and in the code.                                                                   |
-| 3   | ✅ **Group tabs**                            | Figma shows one tab per group, not the bottom sheet. The code already does this.                                                             |
-| 4   | ✅ **Review: step-by-step solutions**        | Each exercise shows its solution in numbered steps, as in Figma.                                                                             |
-| 5   | ✅ **Review: class without exercises**       | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons.                                           |
-| 6   | ✅ **Partial grade** (ADR 0032)              | The teacher's grades screen shows each student's grade for the current partial, in Figma and code.                                           |
-| 7   | ✅ **Partial grade for families** (ADR 0032) | The family's progress tab shows the child's grade for the current partial, in Figma and code.                                                |
-| 8   | ✅ **Remove a mastered class** (ADR 0035)    | The teacher can remove one class marked by mistake; the rules allow removing only one class, and only a teacher of the group can do it.      |
-| 9   | ✅ **Install the teachers' app** (ADR 0012)  | The teachers' app has its own manifest and service worker; it installs on the phone with its own name and icon and opens without internet.   |
-| 10  | ✅ **Absences for families** (ADR 0031)      | The family's attendance tab shows how many days the child missed and the dates, newest first, from the progress document it already reads.   |
-| 11  | ✅ **Admin role** (ADR 0038)                    | The rules let only accounts in `admins/{uid}` read and write `students/{childId}`; `npm run test:rules` proves families and teachers cannot. |
-| 12  | ✅ **Balam Admin shell** (ADR 0038)          | `public/admin/` has its own login, manifest and service worker; it opens without internet and shows a "no internet" message.                 |
-| 13  | **Enroll a student in a new family**         | The admin creates the family account and the student; `families`, `students` and `progress` are written in one batch.                        |
-| 14  | **Add a student to an existing family**      | The admin picks a family by name and adds the child; no new account is created.                                                              |
-| 15  | **Edit a student's record**                  | The admin edits contacts, guardian, sex and birth date, and fills in the families that already exist.                                        |
-| 16  | **Student photos** (ADR 0038)                | Photos are saved only in the device's IndexedDB and can be exported to a backup file.                                                        |
-| 17  | **Monthly attendance report**                | Balam Admin shows the month's attendance for the homeroom group, split by boys and girls.                                                    |
-| 18  | **Age statistics**                           | Balam Admin shows the ages of the homeroom group, from each student's birth date.                                                            |
+| #   | Piece                                                 | Done when                                                                                                                                                |
+| --- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | ✅ **Header**                                         | The Figma header and the code header match.                                                                                                              |
+| 2   | ✅ **Saved on the phone notice**                      | The unsent notice says "guardado en el celular", in Figma and in the code.                                                                               |
+| 3   | ✅ **Group tabs**                                     | Figma shows one tab per group, not the bottom sheet. The code already does this.                                                                         |
+| 4   | ✅ **Review: step-by-step solutions**                 | Each exercise shows its solution in numbered steps, as in Figma.                                                                                         |
+| 5   | ✅ **Review: class without exercises**                | Figma shows the per-row marks (○ ✓ ✗) and "Guardar", as the code does, not the "Revisada" buttons.                                                       |
+| 6   | ✅ **Partial grade** (ADR 0032)                       | The teacher's grades screen shows each student's grade for the current partial, in Figma and code.                                                       |
+| 7   | ✅ **Partial grade for families** (ADR 0032)          | The family's progress tab shows the child's grade for the current partial, in Figma and code.                                                            |
+| 8   | ✅ **Remove a mastered class** (ADR 0035)             | The teacher can remove one class marked by mistake; the rules allow removing only one class, and only a teacher of the group can do it.                  |
+| 9   | ✅ **Install the teachers' app** (ADR 0012)           | The teachers' app has its own manifest and service worker; it installs on the phone with its own name and icon and opens without internet.               |
+| 10  | ✅ **Absences for families** (ADR 0031)               | The family's attendance tab shows how many days the child missed and the dates, newest first, from the progress document it already reads.               |
+| 11  | ✅ **Admin role** (ADR 0038)                          | The rules let only accounts in `admins/{uid}` read and write `students/{childId}`; `npm run test:rules` proves families and teachers cannot.             |
+| 12  | ✅ **Balam Admin shell** (ADR 0038)                   | `public/admin/` has its own login, manifest and service worker; it opens without internet and shows a "no internet" message.                             |
+| 13  | **Enroll a student in a new family**                  | The admin creates the family account and the student; `families`, `students` and `progress` are written in one batch.                                    |
+| 14  | ✅ **Add a student to an existing family** (ADR 0039) | The admin picks a family by name and adds the child; no new account is created.                                                                          |
+| 15  | ✅ **Student without a family** (ADR 0040)               | Enrolling works with or without the guardian (all three fields or none); `students` gets the identity numbers, `createdAt`, `updatedAt` and `deletedAt`. |
+| 16  | **Admin's student list** (ADR 0040)                   | Balam Admin keeps the students on the device, asks only for the changes, and finds a child by name or identity number.                                   |
+| 17  | **Duplicate warning** (ADR 0040)                      | Before enrolling or linking, the admin sees possible duplicates (same identity number or similar name, with grade and year).                             |
+| 18  | **Link a family to a student** (ADR 0040)             | The admin makes the family account for a student who has none, without making a second student.                                                          |
+| 19  | **Edit a student's record**                           | The admin edits contacts, guardian, sex and birth date, and fills in the families that already exist.                                                    |
+| 20  | **Student photos** (ADR 0038)                         | Photos are saved only in the device's IndexedDB and can be exported to a backup file.                                                                    |
+| 21  | **Monthly attendance report**                         | Balam Admin shows the month's attendance for the homeroom group, split by boys and girls.                                                                |
+| 22  | **Age statistics**                                    | Balam Admin shows the ages of the homeroom group, from each student's birth date.                                                                        |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 
-Personality notes, grades from other subjects, honor averages and the pass/fail list come after piece 18. They need their own ADR first.
+Personality notes, grades from other subjects, honor averages and the pass/fail list come after piece 22. They need their own ADR first.
 
 ## At the end of the project
 

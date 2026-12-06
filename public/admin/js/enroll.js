@@ -1,6 +1,7 @@
 /**
- * @file Enrollment logic (ADR 0038): checks the "new family" form and builds
- * the three documents to write (`families`, `students`, `progress`). It is
+ * @file Enrollment logic (ADR 0038): checks the "new family" and "add a
+ * child" forms and builds the documents to write (`families`, `students`,
+ * `progress`). It is
  * pure (it does not import Firebase or use the browser) so it can be tested
  * in Node; the adapter only adds the ids and the server time.
  */
@@ -13,7 +14,13 @@
 
 /**
  * @typedef {'guardianFirstName' | 'guardianLastName' | 'guardianPhone'
- *   | 'childName' | 'grade' | 'section' | 'sex' | 'birthDate'} EnrollmentField
+ *   | 'guardianIdNumber' | ChildField} EnrollmentField
+ */
+
+/**
+ * The fields about the child: the "Alumno" tab. `idNumber` is optional.
+ * @typedef {'childName' | 'idNumber' | 'grade' | 'section' | 'sex'
+ *   | 'birthDate'} ChildField
  */
 
 /**
@@ -24,12 +31,11 @@
  */
 
 /**
- * The form already checked: no extra spaces, and grade and section as numbers.
- * @typedef {object} Enrollment
- * @property {string} guardianFirstName - e.g. `María`.
- * @property {string} guardianLastName - e.g. `López`.
- * @property {string} guardianPhone - As typed, e.g. `7123 4567`.
+ * The child's data already checked: no extra spaces, and grade and section
+ * as numbers.
+ * @typedef {object} Child
  * @property {string} childName - e.g. `Ana López`.
+ * @property {string | null} idNumber - Identity number as typed, or `null` if none (ADR 0040).
  * @property {number} grade - From 1 to 12.
  * @property {number} section - 1 or more.
  * @property {'F' | 'M'} sex - Only for statistics.
@@ -37,8 +43,39 @@
  */
 
 /**
+ * The guardian as typed in the form, already checked.
+ * @typedef {object} GuardianInput
+ * @property {string} firstName - e.g. `María`.
+ * @property {string} lastName - e.g. `López`.
+ * @property {string} phone - Kept as typed, e.g. `7123 4567`.
+ * @property {string | null} idNumber - As typed, or `null` if none.
+ */
+
+/**
+ * The whole enrollment form already checked: the child, and the guardian
+ * only if the three required fields were filled (ADR 0040).
+ * @typedef {Child & { guardian: GuardianInput | null }} Enrollment
+ */
+
+/**
+ * Who the school calls about a child. It is the same for every child of a
+ * family, so adding a child copies it from a sibling's record.
+ * @typedef {object} Guardian
+ * @property {string} name - e.g. `María López`.
+ * @property {string} phone - e.g. `7123 4567`.
+ * @property {string | null} idNumber - As typed, or `null` if none.
+ */
+
+/** @typedef {Partial<Record<EnrollmentField, EnrollmentError>>} FieldErrors */
+
+/**
  * @typedef {{ valid: true, enrollment: Enrollment }
- *   | { valid: false, errors: Partial<Record<EnrollmentField, EnrollmentError>> }} EnrollmentCheck
+ *   | { valid: false, errors: FieldErrors }} EnrollmentCheck
+ */
+
+/**
+ * @typedef {{ valid: true, child: Child }
+ *   | { valid: false, errors: FieldErrors }} ChildCheck
  */
 
 /**
@@ -66,16 +103,20 @@ export class EnrollError extends Error {
   }
 }
 
-/** All the fields; every one is required. */
-const FIELDS = /** @type {const} */ ([
-  'guardianFirstName',
-  'guardianLastName',
-  'guardianPhone',
+/** The fields of the "Alumno" tab that must be filled (`idNumber` may not). */
+const CHILD_FIELDS = /** @type {const} */ ([
   'childName',
   'grade',
   'section',
   'sex',
   'birthDate',
+]);
+
+/** The guardian's fields that go together: all filled or all empty (ADR 0040). */
+const GUARDIAN_FIELDS = /** @type {const} */ ([
+  'guardianFirstName',
+  'guardianLastName',
+  'guardianPhone',
 ]);
 
 /**
@@ -96,14 +137,7 @@ export function toGroupId(grade, section) {
  * @returns {string} e.g. `'delapena'`.
  */
 function onlyLetters(name) {
-  return (
-    name
-      // NFD splits each letter from its accent; then the accents are removed
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '')
-      .toLowerCase()
-      .replace(/[^a-z]/g, '')
-  );
+  return withoutAccents(name).replace(/[^a-z]/g, '');
 }
 
 /**
@@ -168,82 +202,127 @@ function isRealDate(text) {
 }
 
 /**
- * Checks the whole form and marks every wrong field at once, so the admin
+ * Checks the given fields and marks every wrong one at once, so the admin
  * fixes them all in one go.
+ * @param {EnrollmentForm} form - The values as they came from the form.
+ * @param {readonly EnrollmentField[]} fields - Which fields must be filled and right.
+ * @returns {FieldErrors} Empty if every field is right.
+ */
+function checkFields(form, fields) {
+  /** @type {FieldErrors} */
+  const errors = {};
+  for (const field of fields) {
+    const value = clean(form, field);
+    const error = value === '' ? 'empty' : fieldError(field, value);
+    if (error) errors[field] = error;
+  }
+  return errors;
+}
+
+/**
+ * Turns the child's fields, already checked, into a `Child`.
+ * @param {EnrollmentForm} form
+ * @returns {Child}
+ */
+function toChild(form) {
+  return {
+    childName: clean(form, 'childName'),
+    idNumber: clean(form, 'idNumber') || null,
+    grade: Number(clean(form, 'grade')),
+    section: Number(clean(form, 'section')),
+    sex: /** @type {'F' | 'M'} */ (clean(form, 'sex')),
+    birthDate: clean(form, 'birthDate'),
+  };
+}
+
+/**
+ * Reads one field of the form without the extra spaces.
+ * @param {EnrollmentForm} form
+ * @param {EnrollmentField} field
+ * @returns {string} `''` if the field is missing.
+ */
+function clean(form, field) {
+  return (form[field] ?? '').trim();
+}
+
+/**
+ * Checks the whole enrollment form. The guardian goes all or none: with the
+ * three fields empty the student is enrolled without a family (ADR 0040).
  * @param {EnrollmentForm} form - The values as they came from the form.
  * @returns {EnrollmentCheck} The clean data, or the error of each wrong field.
  */
 export function checkEnrollment(form) {
-  /** @type {Partial<Record<EnrollmentField, EnrollmentError>>} */
-  const errors = {};
-  for (const field of FIELDS) {
-    const value = (form[field] ?? '').trim();
-    const error = value === '' ? 'empty' : fieldError(field, value);
-    if (error) errors[field] = error;
-  }
+  const hasGuardian = GUARDIAN_FIELDS.some(
+    (field) => clean(form, field) !== '',
+  );
+  const required = hasGuardian
+    ? [...GUARDIAN_FIELDS, ...CHILD_FIELDS]
+    : CHILD_FIELDS;
+  const errors = checkFields(form, required);
   if (Object.keys(errors).length > 0) return { valid: false, errors };
-
-  const clean = (/** @type {EnrollmentField} */ field) =>
-    (form[field] ?? '').trim();
   return {
     valid: true,
     enrollment: {
-      guardianFirstName: clean('guardianFirstName'),
-      guardianLastName: clean('guardianLastName'),
-      guardianPhone: clean('guardianPhone'),
-      childName: clean('childName'),
-      grade: Number(clean('grade')),
-      section: Number(clean('section')),
-      sex: /** @type {'F' | 'M'} */ (clean('sex')),
-      birthDate: clean('birthDate'),
+      ...toChild(form),
+      guardian: hasGuardian
+        ? {
+            firstName: clean(form, 'guardianFirstName'),
+            lastName: clean(form, 'guardianLastName'),
+            phone: clean(form, 'guardianPhone'),
+            idNumber: clean(form, 'guardianIdNumber') || null,
+          }
+        : null,
     },
   };
 }
 
 /**
- * Builds the four documents of a new family with one child. Personal data
- * (phone, birth date, sex) goes only in `student`, and the credentials only
- * in `account`; only admins read them (ADR 0038). The adapter adds
- * `createdAt` to `account` and `createdAt`/`updatedAt` to `progress` with
- * the server's time.
- * @param {Enrollment} enrollment - Already checked by `checkEnrollment`.
- * @param {string} uid - The new family account's id (Firebase Auth).
- * @param {string} childId - The new child's id, shared by `students` and `progress`.
- * @param {{ username: string, password: string }} credentials - What the family uses to log in.
+ * Checks only the child's fields, to add a child to a family that exists:
+ * the guardian is already known.
+ * @param {EnrollmentForm} form - The values as they came from the form.
+ * @returns {ChildCheck} The clean data, or the error of each wrong field.
  */
-export function toEnrollmentDocs(enrollment, uid, childId, credentials) {
-  const { guardianPhone, childName, grade, section } = enrollment;
-  const guardianName = `${enrollment.guardianFirstName} ${enrollment.guardianLastName}`;
+export function checkChild(form) {
+  const errors = checkFields(form, CHILD_FIELDS);
+  if (Object.keys(errors).length > 0) return { valid: false, errors };
+  return { valid: true, child: toChild(form) };
+}
+
+/**
+ * Builds what one child adds to the database: its entry in
+ * `families/{uid}.children`, its group, its `students` record and its empty
+ * `progress`. Personal data (phone, birth date, sex) goes only in
+ * `student` (ADR 0038). The adapter adds `createdAt`/`updatedAt` to
+ * `student` and `progress` with the server's time.
+ *
+ * Without a family (`uid` and `guardian` are `null`, ADR 0040) there is no
+ * `familyChild`, `student.familyUid` and `student.guardian` are `null`, and
+ * `progress.familyUids` is empty.
+ * @param {Child} child - Already checked.
+ * @param {string | null} uid - The family account's id (Firebase Auth), or `null`.
+ * @param {string} childId - The child's id, shared by `students` and `progress`.
+ * @param {Guardian | null} guardian - Who the school calls about the child, or `null`.
+ */
+export function toChildDocs(child, uid, childId, guardian) {
+  const { childName, grade, section } = child;
   const groupId = toGroupId(grade, section);
   return {
-    // What the admin looks up when a parent asks for the login again
-    account: {
-      username: credentials.username,
-      initialPassword: credentials.password,
-      guardianName,
-      childName,
-      grade,
-      groupId,
-    },
-    family: {
-      name: guardianName,
-      children: [{ id: childId, name: childName, grade, groupId }],
-      // Repeats the groupIds as a plain list: the rules cannot loop over
-      // children[], but they can ask `in` (see scripts/create-family.js)
-      groupIds: [groupId],
-    },
+    groupId,
+    familyChild: uid ? { id: childId, name: childName, grade, groupId } : null,
     student: {
       name: childName,
+      idNumber: child.idNumber,
       groupId,
-      sex: enrollment.sex,
-      birthDate: enrollment.birthDate,
+      sex: child.sex,
+      birthDate: child.birthDate,
       familyUid: uid,
-      guardian: { name: guardianName, phone: guardianPhone },
+      guardian,
+      deletedAt: null,
     },
     // Starts empty, like scripts/create-family.js (ADR 0028, ADR 0032, ADR 0033)
     progress: {
       groupId,
-      familyUids: [uid],
+      familyUids: uid ? [uid] : [],
       name: childName,
       markedUpTo: 0,
       reviewedUpTo: null,
@@ -254,4 +333,77 @@ export function toEnrollmentDocs(enrollment, uid, childId, credentials) {
       deletedAt: null,
     },
   };
+}
+
+/**
+ * Builds the documents of an enrollment. With a guardian: the four of a new
+ * family (`account`, `family`, `student`, `progress`). Without one: only
+ * `student` and `progress`, and `account` and `family` are `null` (ADR 0040).
+ * The credentials go only in `account`; only admins read it (ADR 0038). The
+ * adapter adds `createdAt` to `account` with the server's time.
+ * @param {Enrollment} enrollment - Already checked by `checkEnrollment`.
+ * @param {string | null} uid - The new family account's id (Firebase Auth), or `null` without a guardian.
+ * @param {string} childId - The new child's id, shared by `students` and `progress`.
+ * @param {{ username: string, password: string } | null} credentials - What the family uses to log in, or `null` without a guardian.
+ */
+export function toEnrollmentDocs(enrollment, uid, childId, credentials) {
+  const { guardian } = enrollment;
+  if (!guardian || !uid || !credentials) {
+    const { student, progress } = toChildDocs(enrollment, null, childId, null);
+    return { account: null, family: null, student, progress };
+  }
+  const guardianName = `${guardian.firstName} ${guardian.lastName}`;
+  const { groupId, familyChild, student, progress } = toChildDocs(
+    enrollment,
+    uid,
+    childId,
+    { name: guardianName, phone: guardian.phone, idNumber: guardian.idNumber },
+  );
+  return {
+    // What the admin looks up when a parent asks for the login again
+    account: {
+      username: credentials.username,
+      initialPassword: credentials.password,
+      guardianName,
+      childName: enrollment.childName,
+      grade: enrollment.grade,
+      groupId,
+    },
+    family: {
+      name: guardianName,
+      children: [familyChild],
+      // Repeats the groupIds as a plain list: the rules cannot loop over
+      // children[], but they can ask `in` (see scripts/create-family.js)
+      groupIds: [groupId],
+    },
+    student,
+    progress,
+  };
+}
+
+/**
+ * Keeps the accounts whose username, guardian or child contain the text,
+ * ignoring capitals and accents, so `maria` finds `María`.
+ * @template {{ username: string, guardianName: string, childName: string }} Account
+ * @param {Account[]} accounts
+ * @param {string} search - What the admin typed.
+ * @returns {Account[]}
+ */
+export function filterAccounts(accounts, search) {
+  const text = withoutAccents(search.trim());
+  return accounts.filter((account) =>
+    [account.username, account.guardianName, account.childName].some((value) =>
+      withoutAccents(value).includes(text),
+    ),
+  );
+}
+
+/**
+ * Lowercase and without accents, to compare names as people type them.
+ * @param {string} text - e.g. `María`.
+ * @returns {string} e.g. `'maria'`.
+ */
+function withoutAccents(text) {
+  // NFD splits each letter from its accent; then the accents are removed
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }

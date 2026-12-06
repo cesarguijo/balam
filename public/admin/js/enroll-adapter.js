@@ -1,11 +1,13 @@
 /**
  * @file Enrollment adapter (ADR 0008, ADR 0038): creates a family account
- * in Firebase Auth and writes its three documents. It is the only file of
+ * in Firebase Auth and writes its documents, or adds a child to a family
+ * that exists. It is the only file of
  * the enrollment that knows Firebase; the screen imports `enroll` from here
  * and only sees usernames, passwords and `EnrollError`.
  */
 
 import {
+  arrayUnion,
   collection,
   createUserWithEmailAndPassword,
   deleteUser,
@@ -17,17 +19,21 @@ import {
   query,
   getSecondaryAuth,
   serverTimestamp,
+  where,
   writeBatch,
 } from '../../js/firebase/connection.js';
 import { translateEnrollError } from '../../js/firebase/errors.js';
 import {
   EnrollError,
+  toChildDocs,
   toEnrollmentDocs,
   toPassword,
   toUsername,
 } from './enroll.js';
 
 /** @typedef {import('./enroll.js').Enrollment} Enrollment */
+/** @typedef {import('./enroll.js').Child} Child */
+/** @typedef {import('./enroll.js').Guardian} Guardian */
 
 /**
  * What the admin gives to the family so they can log in.
@@ -37,21 +43,42 @@ import {
  */
 
 /**
- * Creates the family account and writes `createdAccounts`, `families`,
- * `students` and `progress` in one batch, so they are saved all together or not at all.
+ * Enrolls a student (ADR 0040).
  *
- * The account is created in the second Firebase instance, so the admin's
- * session stays open. If writing the documents fails, the new account is
- * deleted: that way the same username can be tried again.
+ * With a guardian: creates the family account and writes `createdAccounts`,
+ * `families`, `students` and `progress` in one batch, so they are saved all
+ * together or not at all. The account is created in the second Firebase
+ * instance, so the admin's session stays open. If writing the documents
+ * fails, the new account is deleted: that way the same username can be tried
+ * again.
+ *
+ * Without a guardian: no account is made; only `students` and `progress`
+ * are written.
  * @param {Enrollment} enrollment - Already checked by `checkEnrollment`.
- * @returns {Promise<NewAccount>} The username and password to give to the family.
+ * @returns {Promise<NewAccount | null>} The username and password to give to the family, or `null` if there is no guardian.
  * @throws {EnrollError} If there is no internet, the username exists, or the server refuses it.
  */
 export async function enroll(enrollment) {
-  const { guardianFirstName, guardianLastName } = enrollment;
+  const { guardian } = enrollment;
+  const { db } = getConnection();
+  // doc() on a collection, without an id, makes a new random id
+  const childId = doc(collection(db, 'students')).id;
+
+  if (!guardian) {
+    const docs = toEnrollmentDocs(enrollment, null, childId, null);
+    try {
+      const batch = writeBatch(db);
+      setStudentAndProgress(batch, db, childId, docs);
+      await batch.commit();
+    } catch (error) {
+      throw new EnrollError(translateEnrollError(error.code), { cause: error });
+    }
+    return null;
+  }
+
   const year = new Date().getFullYear();
-  const username = toUsername(guardianFirstName, guardianLastName, year);
-  const password = toPassword(guardianLastName, year);
+  const username = toUsername(guardian.firstName, guardian.lastName, year);
+  const password = toPassword(guardian.lastName, year);
   const secondaryAuth = getSecondaryAuth();
 
   let credential;
@@ -65,10 +92,7 @@ export async function enroll(enrollment) {
     throw new EnrollError(translateEnrollError(error.code), { cause: error });
   }
 
-  const { db } = getConnection();
   const uid = credential.user.uid;
-  // doc() on a collection, without an id, makes a new random id
-  const childId = doc(collection(db, 'students')).id;
   const docs = toEnrollmentDocs(enrollment, uid, childId, {
     username,
     password,
@@ -81,13 +105,7 @@ export async function enroll(enrollment) {
       createdAt: serverTimestamp(),
     });
     batch.set(doc(db, 'families', uid), docs.family);
-    batch.set(doc(db, 'students', childId), docs.student);
-    batch.set(doc(db, 'progress', childId), {
-      ...docs.progress,
-      // Set by the server, so the teacher's phone downloads it (ADR 0030)
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    setStudentAndProgress(batch, db, childId, docs);
     await batch.commit();
   } catch (error) {
     // Without its documents the account is useless: remove it
@@ -101,9 +119,28 @@ export async function enroll(enrollment) {
 }
 
 /**
+ * Adds the child's `students` and `progress` to a batch, with the server's
+ * time in `createdAt` and `updatedAt` so the devices download them (ADR 0030,
+ * ADR 0040).
+ * @param {ReturnType<typeof writeBatch>} batch
+ * @param {ReturnType<typeof getConnection>['db']} db
+ * @param {string} childId
+ * @param {{ student: object, progress: object }} docs - From `toChildDocs`.
+ */
+function setStudentAndProgress(batch, db, childId, docs) {
+  const stamps = {
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  batch.set(doc(db, 'students', childId), { ...docs.student, ...stamps });
+  batch.set(doc(db, 'progress', childId), { ...docs.progress, ...stamps });
+}
+
+/**
  * One row of the accounts list: what the admin gives back to a parent who
  * lost the login.
  * @typedef {object} CreatedAccount
+ * @property {string} uid - The family's id: `families/{uid}`.
  * @property {string} username
  * @property {string} initialPassword
  * @property {string} guardianName
@@ -132,9 +169,69 @@ export async function listAccounts() {
     return snapshot.docs.map((document) => {
       const { username, initialPassword, guardianName, childName, grade } =
         document.data();
-      return { username, initialPassword, guardianName, childName, grade };
+      return {
+        uid: document.id,
+        username,
+        initialPassword,
+        guardianName,
+        childName,
+        grade,
+      };
     });
   } catch (error) {
     throw new EnrollError(translateEnrollError(error.code), { cause: error });
   }
+}
+
+/**
+ * Adds a child to a family that already has an account: no new user or
+ * password. The family document gets the child and its group with
+ * `arrayUnion`, which never repeats a group, and the child's `students`
+ * and `progress` are created, all in one batch.
+ *
+ * The guardian is copied from a sibling's record (one read), so the phone
+ * stays only in `students` (ADR 0038).
+ * @param {string} familyUid - The family's id, from `listAccounts`.
+ * @param {Child} child - Already checked by `checkChild`.
+ * @returns {Promise<void>} Fulfills when everything is saved.
+ * @throws {EnrollError} If there is no internet, the server refuses it, or
+ *   the family has no student record to copy the guardian from.
+ */
+export async function addChild(familyUid, child) {
+  const { db } = getConnection();
+  try {
+    const guardian = await readGuardian(familyUid);
+    const childId = doc(collection(db, 'students')).id;
+    const docs = toChildDocs(child, familyUid, childId, guardian);
+
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'families', familyUid), {
+      children: arrayUnion(docs.familyChild),
+      groupIds: arrayUnion(docs.groupId),
+    });
+    setStudentAndProgress(batch, db, childId, docs);
+    await batch.commit();
+  } catch (error) {
+    if (error instanceof EnrollError) throw error;
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  }
+}
+
+/**
+ * Reads the guardian from one sibling's record.
+ * @param {string} familyUid
+ * @returns {Promise<Guardian>}
+ * @throws {EnrollError} `unknown` if the family has no student record.
+ */
+async function readGuardian(familyUid) {
+  const { db } = getConnection();
+  const snapshot = await getDocs(
+    query(
+      collection(db, 'students'),
+      where('familyUid', '==', familyUid),
+      limit(1),
+    ),
+  );
+  if (snapshot.empty) throw new EnrollError('unknown');
+  return snapshot.docs[0].data().guardian;
 }

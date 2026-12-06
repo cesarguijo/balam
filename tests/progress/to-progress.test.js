@@ -60,7 +60,10 @@ describe('toProgress', () => {
 
   test('fails if reviewedUpTo is not a text or null', () => {
     for (const reviewedUpTo of [4, ['g7-c001'], {}]) {
-      assert.throws(() => toProgress({ markedUpTo: 1, reviewedUpTo }), TypeError);
+      assert.throws(
+        () => toProgress({ markedUpTo: 1, reviewedUpTo }),
+        TypeError,
+      );
     }
   });
 

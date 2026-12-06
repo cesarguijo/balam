@@ -12,7 +12,11 @@ describe('yearPath', () => {
   });
   test('is only the current year when nothing is left from earlier years', () => {
     assert.deepEqual(
-      yearPath({ masteredAtStart: 115, masteredNow: 115, yearEndPosition: 233 }),
+      yearPath({
+        masteredAtStart: 115,
+        masteredNow: 115,
+        yearEndPosition: 233,
+      }),
       { finished: 0, pathLength: 118 },
     );
   });

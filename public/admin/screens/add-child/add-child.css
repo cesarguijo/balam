@@ -1,0 +1,52 @@
+/* Same column as the enrollment screen. */
+.add-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 25rem;
+  margin-inline: auto;
+  padding: var(--space-32) var(--space-16);
+}
+
+.add-child__message,
+.add-child__chosen {
+  margin: 0;
+}
+
+.add-child__message {
+  color: var(--text-secondary);
+}
+
+.add-child__families {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The whole row is the button, at least as tall as any control. */
+.add-child__family {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: var(--size-control);
+  padding: var(--space-12) var(--space-16);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.add-child__username {
+  color: var(--text-secondary);
+}
+
+.add-child [hidden] {
+  display: none;
+}

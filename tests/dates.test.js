@@ -14,6 +14,9 @@ describe('formatDayLongMonth', () => {
 
 describe('formatWeekday', () => {
   test('writes the weekday, the day and the whole month name', () => {
-    assert.equal(formatWeekday(new Date(2026, 11, 4)), 'viernes, 4 de diciembre');
+    assert.equal(
+      formatWeekday(new Date(2026, 11, 4)),
+      'viernes, 4 de diciembre',
+    );
   });
 });
