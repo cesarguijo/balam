@@ -11,6 +11,7 @@ import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { EnrollError } from '../../js/enroll.js';
 import { findStudents } from '../../js/students.js';
+import { showEditStudent } from '../edit-student/edit-student.js';
 import { getStudents } from '../../js/students-list.js';
 
 /** @typedef {import('../../js/students.js').Student} Student */
@@ -42,6 +43,11 @@ function drawRows(students) {
                 : t('admin.students.without-family')
             }
           </p>
+          <balam-button
+            data-edit="${escapeHtml(student.id)}"
+            text="${t('admin.students.edit')}"
+            variant="tertiary"
+          ></balam-button>
         </li>
       `,
     )
@@ -54,6 +60,7 @@ function drawRows(students) {
  * @param {() => void} onBack - Runs when the admin goes back to the home screen.
  */
 export function showStudents(app, onBack) {
+  const showAgain = () => showStudents(app, onBack);
   app.innerHTML = /* HTML */ `
     <div class="students">
       <h1 class="text-title">${t('admin.students.title')}</h1>
@@ -88,6 +95,16 @@ export function showStudents(app, onBack) {
       if (offline) message.textContent = t('admin.students.offline');
       search.hidden = false;
       list.innerHTML = drawRows(findStudents(students, ''));
+      // One listener for the whole list, because the rows are drawn again
+      list.addEventListener('click', (event) => {
+        const button = /** @type {HTMLElement} */ (event.target).closest(
+          '[data-edit]',
+        );
+        const student = students.find(
+          (candidate) => candidate.id === button?.getAttribute('data-edit'),
+        );
+        if (student) showEditStudent(app, student, showAgain);
+      });
       search.addEventListener('input', () => {
         const text = search.querySelector('input')?.value ?? '';
         list.innerHTML = drawRows(findStudents(students, text));

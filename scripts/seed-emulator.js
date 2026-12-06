@@ -17,6 +17,7 @@
  * - familia1: one child (Ana, 7-1).
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
+ * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress only, to see the
  *   teacher's list full. One in three had a weekly quiz a week ago; the
  *   rest have not had their first quiz yet (ADR 0033).
@@ -148,22 +149,54 @@ const progress = [
 // with and without items to fix. With the calendar's dates the group is on
 // class 4, which ends at item 21.
 const POINTS = CLASSES.flatMap(classPoints);
-const REACHED = [0, 2, 4, 7, 10, 13, 16, 18, 21, 21, 21, 25, 30, 4, 10, 16, 21, 8, 0, 39];
+const REACHED = [
+  0, 2, 4, 7, 10, 13, 16, 18, 21, 21, 21, 25, 30, 4, 10, 16, 21, 8, 0, 39,
+];
 const WRONG = [0, 1, 0, 2, 0, 0, 3, 1, 0, 0, 2, 0, 1, 1, 0, 4, 0, 1, 0, 0];
 const NAMES = {
   '7-1': [
-    'Dani López', 'Beto Martínez', 'Carla Reyes', 'Álvaro Cruz',
-    'Mateo Flores', 'Valeria Castro', 'José Hernández', 'María Fernanda Díaz',
-    'Kevin Zelaya', 'Andrea Mejía', 'Carlos Rivera', 'Daniela Pineda',
-    'Fernando Ortiz', 'Gabriela Mendoza', 'Héctor Banegas', 'Isabel Aguilar',
-    'Jorge Funes', 'Karla Ramos', 'Luis Fernando Paz', 'Nicole Velásquez',
+    'Dani López',
+    'Beto Martínez',
+    'Carla Reyes',
+    'Álvaro Cruz',
+    'Mateo Flores',
+    'Valeria Castro',
+    'José Hernández',
+    'María Fernanda Díaz',
+    'Kevin Zelaya',
+    'Andrea Mejía',
+    'Carlos Rivera',
+    'Daniela Pineda',
+    'Fernando Ortiz',
+    'Gabriela Mendoza',
+    'Héctor Banegas',
+    'Isabel Aguilar',
+    'Jorge Funes',
+    'Karla Ramos',
+    'Luis Fernando Paz',
+    'Nicole Velásquez',
   ],
   '7-2': [
-    'Óscar Matute', 'Paola Euceda', 'Ricardo Turcios', 'Sara Midence',
-    'Tomás Lagos', 'Úrsula Bonilla', 'Víctor Maradiaga', 'Wendy Cáceres',
-    'Ximena Sierra', 'Yair Ordóñez', 'Zoe Medina', 'Adrián Cálix',
-    'Brenda Fúnez', 'César Andino', 'Diana Lobo', 'Eduardo Varela',
-    'Fátima Rosales', 'Gerson Amador', 'Helen Padilla', 'Iván Discua',
+    'Óscar Matute',
+    'Paola Euceda',
+    'Ricardo Turcios',
+    'Sara Midence',
+    'Tomás Lagos',
+    'Úrsula Bonilla',
+    'Víctor Maradiaga',
+    'Wendy Cáceres',
+    'Ximena Sierra',
+    'Yair Ordóñez',
+    'Zoe Medina',
+    'Adrián Cálix',
+    'Brenda Fúnez',
+    'César Andino',
+    'Diana Lobo',
+    'Eduardo Varela',
+    'Fátima Rosales',
+    'Gerson Amador',
+    'Helen Padilla',
+    'Iván Discua',
   ],
 };
 
@@ -273,6 +306,101 @@ for (const { id, days, ...data } of notices) {
     authorUid: 'teacher-1',
     createdAt: daysAgo(days),
     updatedAt: daysAgo(days),
+  });
+}
+
+// Students for Balam Admin (ADR 0040, ADR 0041). Only a few, to try each case:
+// - Ana: a full record, with the guardian.
+// - Luis and Sofía: siblings; editing the guardian's phone in one must
+//   change it in the other.
+// - Mateo: an old record, without sex, birth date or identity number, to
+//   fill in with "Editar".
+// - Carlos: no family account yet, to try "Crear cuenta a un alumno".
+const guardianMaria = {
+  name: 'María López',
+  phone: '7123 4567',
+  idNumber: null,
+};
+const guardianPedro = {
+  name: 'Pedro Mejía',
+  phone: '7765 4321',
+  idNumber: '0801-1985-01234',
+};
+const students = [
+  {
+    id: 'child-1',
+    name: 'Ana',
+    groupId: '7-1',
+    idNumber: '0801-2014-12345',
+    sex: 'F',
+    birthDate: '2014-03-09',
+    familyUid: 'family-1',
+    guardian: guardianMaria,
+  },
+  {
+    id: 'child-2',
+    name: 'Luis',
+    groupId: '7-1',
+    idNumber: null,
+    sex: 'M',
+    birthDate: '2013-11-20',
+    familyUid: 'family-2',
+    guardian: guardianPedro,
+  },
+  {
+    id: 'child-3',
+    name: 'Sofía',
+    groupId: '7-2',
+    idNumber: null,
+    sex: 'F',
+    birthDate: '2014-06-02',
+    familyUid: 'family-2',
+    guardian: guardianPedro,
+  },
+  {
+    id: 'old-student',
+    name: 'Mateo',
+    groupId: '7-1',
+    familyUid: 'family-demo',
+    guardian: { name: 'Rosa Pérez', phone: '7000 1111' },
+  },
+  {
+    id: 'no-family',
+    name: 'Carlos Mejía',
+    groupId: '7-2',
+    idNumber: null,
+    sex: 'M',
+    birthDate: '2014-01-15',
+    familyUid: null,
+    guardian: null,
+  },
+];
+for (const { id, ...data } of students) {
+  await db.doc(`students/${id}`).set({
+    ...data,
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+    deletedAt: null,
+  });
+}
+// Mateo and Carlos need their progress (the family's one already exists for the others)
+for (const [id, name, groupId, familyUids] of [
+  ['old-student', 'Mateo', '7-1', ['family-demo']],
+  ['no-family', 'Carlos Mejía', '7-2', []],
+]) {
+  await db.doc(`progress/${id}`).set({
+    name,
+    groupId,
+    familyUids,
+    markedUpTo: 0,
+    reviewedUpTo: null,
+    wrongExercises: [],
+    masteredClasses: [],
+    yearStartMastered: 0,
+    lastQuizReviewedUpTo: null,
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+    deletedAt: null,
   });
 }
 

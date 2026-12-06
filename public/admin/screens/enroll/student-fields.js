@@ -35,6 +35,21 @@ export function studentFields() {
       type="number"
       label="${t('admin.enroll.section')}"
     ></balam-text-field>
+    ${sexField()}
+    <balam-text-field
+      name="birthDate"
+      type="date"
+      label="${t('admin.enroll.birth-date')}"
+    ></balam-text-field>
+  `;
+}
+
+/**
+ * The sex choice, shared with the "edit a student" screen.
+ * @returns {string} HTML.
+ */
+export function sexField() {
+  return /* HTML */ `
     <fieldset class="enroll__choices">
       <legend class="enroll__legend">${t('admin.enroll.sex')}</legend>
       <label class="enroll__choice">
@@ -47,11 +62,6 @@ export function studentFields() {
       </label>
       <p class="enroll__choice-error" data-sex-error hidden></p>
     </fieldset>
-    <balam-text-field
-      name="birthDate"
-      type="date"
-      label="${t('admin.enroll.birth-date')}"
-    ></balam-text-field>
   `;
 }
 

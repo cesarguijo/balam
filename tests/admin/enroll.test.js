@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   checkChild,
   checkEnrollment,
+  checkStudentEdit,
   checkGuardian,
   filterAccounts,
   toChildDocs,
@@ -10,6 +11,7 @@ import {
   toGroupId,
   toLinkDocs,
   toPassword,
+  toStudentUpdate,
   toUsername,
 } from '../../public/admin/js/enroll.js';
 
@@ -473,5 +475,79 @@ describe('toLinkDocs (ADR 0040)', () => {
         idNumber: '0801-1985-00123',
       },
     });
+  });
+});
+
+describe('checkStudentEdit (ADR 0041)', () => {
+  const editForm = {
+    idNumber: ' 0801-2014-12345 ',
+    sex: 'F',
+    birthDate: '2014-03-09',
+    guardianPhone: ' 7123 4567 ',
+    guardianIdNumber: '',
+  };
+
+  test('cleans the data and keeps the guardian only when there is one', () => {
+    const result = checkStudentEdit(editForm, true);
+    assert.deepEqual(result, {
+      valid: true,
+      edit: {
+        idNumber: '0801-2014-12345',
+        sex: 'F',
+        birthDate: '2014-03-09',
+        guardian: { phone: '7123 4567', idNumber: null },
+      },
+    });
+  });
+
+  test('a student without a guardian does not need a phone', () => {
+    const result = checkStudentEdit({ ...editForm, guardianPhone: '' }, false);
+    assert.equal(result.valid, true);
+    assert.equal(result.valid && result.edit.guardian, null);
+  });
+
+  test('requires sex and birth date, so old records get filled in', () => {
+    const result = checkStudentEdit(
+      { ...editForm, sex: '', birthDate: '' },
+      false,
+    );
+    assert.deepEqual(result, {
+      valid: false,
+      errors: { sex: 'empty', birthDate: 'empty' },
+    });
+  });
+
+  test('refuses a wrong phone when there is a guardian', () => {
+    const result = checkStudentEdit({ ...editForm, guardianPhone: '12' }, true);
+    assert.deepEqual(result, {
+      valid: false,
+      errors: { guardianPhone: 'phone' },
+    });
+  });
+});
+
+describe('toStudentUpdate (ADR 0041)', () => {
+  const edit = {
+    idNumber: null,
+    sex: /** @type {'F'} */ ('F'),
+    birthDate: '2014-03-09',
+    guardian: { phone: '7123 4567', idNumber: null },
+  };
+
+  test('changes only the edited fields of the student and of the guardian', () => {
+    assert.deepEqual(toStudentUpdate(edit), {
+      studentUpdate: { idNumber: null, sex: 'F', birthDate: '2014-03-09' },
+      guardianUpdate: {
+        'guardian.phone': '7123 4567',
+        'guardian.idNumber': null,
+      },
+    });
+  });
+
+  test('has no guardian update for a student without a family', () => {
+    assert.equal(
+      toStudentUpdate({ ...edit, guardian: null }).guardianUpdate,
+      null,
+    );
   });
 });

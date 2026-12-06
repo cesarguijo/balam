@@ -1,0 +1,177 @@
+/**
+ * @file Balam Admin's "edit a student" screen (ADR 0041): the admin changes
+ * the identity number, sex, birth date and, if the student has a family,
+ * the guardian's phone and identity number. It reads the full record when
+ * it opens (one read) and does not know Firebase. The layout reuses the
+ * classes of the "add a child" screen.
+ */
+
+import { BalamButton } from '../../../components/button/button.js';
+import '../../../components/text-field/text-field.js';
+import { t } from '../../../js/i18n/es.js';
+import { escapeHtml, requireElement } from '../../../js/utils.js';
+import { checkStudentEdit, EnrollError } from '../../js/enroll.js';
+import { readStudentRecord, saveStudentEdit } from '../../js/enroll-adapter.js';
+import { showFieldErrors, sexField } from '../enroll/student-fields.js';
+
+/** @typedef {import('../../js/students.js').Student} Student */
+/** @typedef {import('../../js/enroll-adapter.js').StudentRecord} StudentRecord */
+
+/**
+ * Shows the edit screen for one student.
+ * @param {HTMLElement} app - Container where the screen is drawn.
+ * @param {Student} student - Chosen in the list.
+ * @param {() => void} onBack - Runs when the admin goes back to the list.
+ */
+export function showEditStudent(app, student, onBack) {
+  app.innerHTML = /* HTML */ `
+    <div class="add-child">
+      <h1 class="text-title">${t('admin.edit.title')}</h1>
+      <p class="add-child__chosen">
+        <strong>${escapeHtml(student.name)}</strong>
+      </p>
+      <p class="add-child__message" role="status" data-edit-message>
+        ${t('admin.edit.loading')}
+      </p>
+      <balam-button
+        data-edit-back
+        text="${t('admin.enroll.back')}"
+        variant="tertiary"
+      ></balam-button>
+    </div>
+  `;
+  requireElement(app, '[data-edit-back]', BalamButton).addEventListener(
+    'click',
+    onBack,
+  );
+
+  readStudentRecord(student.id)
+    .then((record) => showForm(app, student, record, onBack))
+    .catch((error) => {
+      const type = error instanceof EnrollError ? error.type : 'unknown';
+      requireElement(app, '[data-edit-message]', HTMLElement).textContent = t(
+        `admin.edit.error.${type === 'username-taken' ? 'unknown' : type}`,
+      );
+    });
+}
+
+/**
+ * Draws the form with the saved values.
+ * @param {HTMLElement} app
+ * @param {Student} student
+ * @param {StudentRecord} record
+ * @param {() => void} onBack
+ */
+function showForm(app, student, record, onBack) {
+  const { guardian } = record;
+  app.innerHTML = /* HTML */ `
+    <div class="add-child">
+      <h1 class="text-title">${t('admin.edit.title')}</h1>
+      <p class="add-child__chosen">
+        <strong>${escapeHtml(student.name)}</strong>
+      </p>
+      <form class="enroll__form" novalidate data-edit-form>
+        <balam-text-field
+          name="idNumber"
+          label="${t('admin.enroll.id-number')}"
+        ></balam-text-field>
+        ${sexField()}
+        <balam-text-field
+          name="birthDate"
+          type="date"
+          label="${t('admin.enroll.birth-date')}"
+        ></balam-text-field>
+        ${
+          guardian
+            ? /* HTML */ `
+                <balam-text-field
+                  name="guardianPhone"
+                  type="tel"
+                  label="${t('admin.enroll.guardian-phone')}"
+                ></balam-text-field>
+                <balam-text-field
+                  name="guardianIdNumber"
+                  label="${t('admin.enroll.guardian-id-number')}"
+                ></balam-text-field>
+              `
+            : ''
+        }
+        <p class="enroll__banner" role="alert" data-edit-banner hidden></p>
+        <p class="add-child__message" role="status" data-edit-saved hidden>
+          ${t('admin.edit.saved')}
+        </p>
+        <balam-button
+          data-edit-submit
+          text="${t('admin.edit.submit')}"
+          loading-text="${t('admin.edit.submitting')}"
+        ></balam-button>
+      </form>
+      <balam-button
+        data-edit-back
+        text="${t('admin.enroll.back')}"
+        variant="tertiary"
+      ></balam-button>
+    </div>
+  `;
+
+  const form = requireElement(app, '[data-edit-form]', HTMLFormElement);
+  const submitButton = requireElement(app, '[data-edit-submit]', BalamButton);
+  const banner = requireElement(app, '[data-edit-banner]', HTMLElement);
+  const saved = requireElement(app, '[data-edit-saved]', HTMLElement);
+  requireElement(app, '[data-edit-back]', BalamButton).addEventListener(
+    'click',
+    onBack,
+  );
+
+  fillIn(form, {
+    idNumber: record.idNumber ?? '',
+    birthDate: record.birthDate ?? '',
+    guardianPhone: guardian?.phone ?? '',
+    guardianIdNumber: guardian?.idNumber ?? '',
+  });
+  const sexInput = form.querySelector(
+    `input[name="sex"][value="${record.sex}"]`,
+  );
+  if (sexInput instanceof HTMLInputElement) sexInput.checked = true;
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    banner.hidden = true;
+    saved.hidden = true;
+    const formValues = Object.fromEntries(new FormData(form));
+    const check = checkStudentEdit(
+      /** @type {Record<string, string>} */ (formValues),
+      guardian !== null,
+    );
+    showFieldErrors(form, check.valid ? {} : check.errors);
+    if (!check.valid) return;
+
+    submitButton.loading = true;
+    saveStudentEdit(student.id, record.familyUid, check.edit)
+      .then(() => {
+        saved.hidden = false;
+      })
+      .catch((error) => {
+        const type = error instanceof EnrollError ? error.type : 'unknown';
+        banner.textContent = t(
+          `admin.edit.error.${type === 'username-taken' ? 'unknown' : type}`,
+        );
+        banner.hidden = false;
+      })
+      .finally(() => {
+        submitButton.loading = false;
+      });
+  });
+}
+
+/**
+ * Puts each saved value inside its field's input.
+ * @param {HTMLFormElement} form
+ * @param {Record<string, string>} values - Field name → saved text.
+ */
+function fillIn(form, values) {
+  for (const [name, value] of Object.entries(values)) {
+    const input = form.querySelector(`input[name="${name}"]`);
+    if (input instanceof HTMLInputElement) input.value = value;
+  }
+}

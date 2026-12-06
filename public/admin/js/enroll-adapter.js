@@ -12,6 +12,7 @@ import {
   createUserWithEmailAndPassword,
   deleteUser,
   doc,
+  getDoc,
   getConnection,
   getDocs,
   limit,
@@ -29,6 +30,7 @@ import {
   toEnrollmentDocs,
   toLinkDocs,
   toPassword,
+  toStudentUpdate,
   toUsername,
 } from './enroll.js';
 
@@ -296,3 +298,90 @@ async function readGuardian(familyUid) {
   if (snapshot.empty) throw new EnrollError('unknown');
   return snapshot.docs[0].data().guardian;
 }
+
+/**
+ * The fields of a student's record that the edit screen shows.
+ * @typedef {object} StudentRecord
+ * @property {string | null} idNumber
+ * @property {'F' | 'M' | null} sex - `null` in records made before it was asked.
+ * @property {string | null} birthDate - `YYYY-MM-DD`, or `null` in old records.
+ * @property {{ phone: string, idNumber: string | null } | null} guardian - `null` without a family.
+ * @property {string | null} familyUid
+ */
+
+/**
+ * Reads one student's full record (one read). The admin's list does not
+ * keep these fields, so the edit screen asks for them when it opens.
+ * @param {string} studentId
+ * @returns {Promise<StudentRecord>}
+ * @throws {EnrollError} If there is no internet or the server refuses it.
+ */
+export async function readStudentRecord(studentId) {
+  const { db } = getConnection();
+  try {
+    const snapshot = await getDoc(doc(db, 'students', studentId));
+    if (!snapshot.exists()) throw new EnrollError('unknown');
+    const data = snapshot.data();
+    return {
+      idNumber: data.idNumber ?? null,
+      sex: data.sex ?? null,
+      birthDate: data.birthDate ?? null,
+      guardian: data.guardian
+        ? {
+            phone: data.guardian.phone,
+            idNumber: data.guardian.idNumber ?? null,
+          }
+        : null,
+      familyUid: data.familyUid ?? null,
+    };
+  } catch (error) {
+    if (error instanceof EnrollError) throw error;
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  }
+}
+
+/**
+ * Saves an edited record in one batch (ADR 0041). The guardian is copied in
+ * every sibling's record, so they are updated too (one query, at most
+ * `FAMILY_LIMIT` students) and the family never has two different phones.
+ * Setting `updatedAt` makes every admin's list download the change.
+ * @param {string} studentId
+ * @param {string | null} familyUid - The student's family, or `null`.
+ * @param {import('./enroll.js').StudentEdit} edit - Already checked.
+ * @returns {Promise<void>} Fulfills when everything is saved.
+ * @throws {EnrollError} If there is no internet or the server refuses it.
+ */
+export async function saveStudentEdit(studentId, familyUid, edit) {
+  const { db } = getConnection();
+  const { studentUpdate, guardianUpdate } = toStudentUpdate(edit);
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'students', studentId), {
+      ...studentUpdate,
+      ...guardianUpdate,
+      updatedAt: serverTimestamp(),
+    });
+    if (guardianUpdate && familyUid) {
+      const siblings = await getDocs(
+        query(
+          collection(db, 'students'),
+          where('familyUid', '==', familyUid),
+          limit(FAMILY_LIMIT),
+        ),
+      );
+      for (const sibling of siblings.docs) {
+        if (sibling.id === studentId) continue;
+        batch.update(sibling.ref, {
+          ...guardianUpdate,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    }
+    await batch.commit();
+  } catch (error) {
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  }
+}
+
+/** The most children one family can have; bounds the siblings query. */
+const FAMILY_LIMIT = 20;

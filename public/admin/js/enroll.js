@@ -418,6 +418,70 @@ export function checkGuardian(form) {
 }
 
 /**
+ * The edited record already checked (ADR 0041). The name and the group are
+ * not edited here. `guardian` is `null` for a student without a family.
+ * @typedef {object} StudentEdit
+ * @property {string | null} idNumber - As typed, or `null` if none.
+ * @property {'F' | 'M'} sex
+ * @property {string} birthDate - `YYYY-MM-DD`.
+ * @property {{ phone: string, idNumber: string | null } | null} guardian
+ */
+
+/**
+ * Checks the "edit a student" form (ADR 0041). Sex and birth date are
+ * required, so old records get filled in. The guardian's phone is required
+ * only if the student has a guardian.
+ * @param {EnrollmentForm} form - The values as they came from the form.
+ * @param {boolean} hasGuardian - `true` if the student has a family account.
+ * @returns {{ valid: true, edit: StudentEdit }
+ *   | { valid: false, errors: FieldErrors }}
+ */
+export function checkStudentEdit(form, hasGuardian) {
+  const required = hasGuardian
+    ? /** @type {const} */ (['sex', 'birthDate', 'guardianPhone'])
+    : /** @type {const} */ (['sex', 'birthDate']);
+  const errors = checkFields(form, required);
+  if (Object.keys(errors).length > 0) return { valid: false, errors };
+  return {
+    valid: true,
+    edit: {
+      idNumber: clean(form, 'idNumber') || null,
+      sex: /** @type {'F' | 'M'} */ (clean(form, 'sex')),
+      birthDate: clean(form, 'birthDate'),
+      guardian: hasGuardian
+        ? {
+            phone: clean(form, 'guardianPhone'),
+            idNumber: clean(form, 'guardianIdNumber') || null,
+          }
+        : null,
+    },
+  };
+}
+
+/**
+ * Builds what saving an edit writes (ADR 0041). The guardian is copied in
+ * every sibling's `students` record, so `guardianUpdate` is written to all
+ * of them; the name stays as it was. The paths with a dot change only that
+ * field inside `guardian`.
+ * @param {StudentEdit} edit - Already checked by `checkStudentEdit`.
+ */
+export function toStudentUpdate(edit) {
+  return {
+    studentUpdate: {
+      idNumber: edit.idNumber,
+      sex: edit.sex,
+      birthDate: edit.birthDate,
+    },
+    guardianUpdate: edit.guardian
+      ? {
+          'guardian.phone': edit.guardian.phone,
+          'guardian.idNumber': edit.guardian.idNumber,
+        }
+      : null,
+  };
+}
+
+/**
  * Builds what linking a family to an existing student writes (ADR 0040):
  * the new account and family, and the two fields `students` gets. No second
  * student is made. The adapter adds the uid to `progress.familyUids`.
