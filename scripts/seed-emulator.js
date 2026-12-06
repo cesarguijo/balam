@@ -18,8 +18,10 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
- * - 20 more students in each group, with progress only, to see the
- *   teacher's list full. One in three had a weekly quiz a week ago; the
+ * - 20 more students in each group, with progress and a `students` record,
+ *   to see the teacher's list full and the attendance report.
+ *   All students have sample absences in this and the last month.
+ *   One in three had a weekly quiz a week ago; the
  *   rest have not had their first quiz yet (ADR 0033).
  */
 
@@ -27,6 +29,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { CLASSES } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
+import { schoolDaysOfMonth } from '../public/admin/js/attendance-report.js';
 import { classPoints } from '../public/progress/js/review-state.js';
 
 // Ports from firebase.json. Set before initializeApp so the Admin SDK
@@ -256,9 +259,57 @@ for (const [groupId, names] of Object.entries(NAMES)) {
   });
 }
 
-for (const { childId, familyUid, ...data } of progress) {
+// Absences (ADR 0031) in this month and the one before, so the monthly
+// attendance report (ADR 0042) has numbers. Each student misses a different
+// set of days; every third student never misses.
+const now = new Date();
+const monthBefore = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+const sampleDays = [
+  ...schoolDaysOfMonth(monthBefore.getFullYear(), monthBefore.getMonth() + 1),
+  ...schoolDaysOfMonth(now.getFullYear(), now.getMonth() + 1),
+];
+/**
+ * Picks the absences of one student.
+ * @param {number} position - The student's place in the list.
+ * @returns {string[]} Days as 'YYYY-MM-DD'.
+ */
+function sampleAbsences(position) {
+  if (position % 3 === 0) return [];
+  return sampleDays.filter((_, day) => (day + position) % 6 === 0);
+}
+
+// School days the principal gave, for last month only: this month has none
+// saved, so the report shows the calendar's suggestion (ADR 0042)
+const lastMonth = `${monthBefore.getFullYear()}-${String(monthBefore.getMonth() + 1).padStart(2, '0')}`;
+for (const groupId of ['7-1', '7-2']) {
+  await db.doc(`schoolDays/${groupId}_${lastMonth}`).set({
+    groupId,
+    month: lastMonth,
+    days: 18,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+}
+
+for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
+  // Demo students have no `students` record yet: Balam Admin needs one
+  // (with sex) to build the attendance report
+  if (childId.startsWith('demo-')) {
+    await db.doc(`students/${childId}`).set({
+      name: data.name,
+      groupId: data.groupId,
+      idNumber: null,
+      sex: position % 2 === 0 ? 'F' : 'M',
+      birthDate: `${2013 + (position % 2)}-0${1 + (position % 9)}-15`,
+      familyUid,
+      guardian: null,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      deletedAt: null,
+    });
+  }
   await db.doc(`progress/${childId}`).set({
     ...data,
+    absences: sampleAbsences(position),
     familyUids: [familyUid],
     // Set by the server, so the teacher's phone downloads it (ADR 0030)
     createdAt: FieldValue.serverTimestamp(),
