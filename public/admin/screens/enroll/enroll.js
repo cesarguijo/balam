@@ -226,7 +226,7 @@ function showEnrolledWithoutFamily(app, onBack) {
  * @param {NewAccount} account
  * @param {() => void} onBack
  */
-function showAccount(app, account, onBack) {
+export function showAccount(app, account, onBack) {
   const username = escapeHtml(account.username);
   const password = escapeHtml(account.password);
   const text = /* HTML */ `

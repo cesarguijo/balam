@@ -27,6 +27,7 @@ import {
   EnrollError,
   toChildDocs,
   toEnrollmentDocs,
+  toLinkDocs,
   toPassword,
   toUsername,
 } from './enroll.js';
@@ -34,6 +35,7 @@ import {
 /** @typedef {import('./enroll.js').Enrollment} Enrollment */
 /** @typedef {import('./enroll.js').Child} Child */
 /** @typedef {import('./enroll.js').Guardian} Guardian */
+/** @typedef {import('./enroll.js').GuardianInput} GuardianInput */
 
 /**
  * What the admin gives to the family so they can log in.
@@ -106,6 +108,65 @@ export async function enroll(enrollment) {
     });
     batch.set(doc(db, 'families', uid), docs.family);
     setStudentAndProgress(batch, db, childId, docs);
+    await batch.commit();
+  } catch (error) {
+    // Without its documents the account is useless: remove it
+    await deleteUser(credential.user).catch(() => {});
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  } finally {
+    await secondaryAuth.signOut();
+  }
+
+  return { username, password };
+}
+
+/**
+ * Links a new family account to a student who has none (ADR 0040): creates
+ * the account and, in one batch, `createdAccounts` and `families`, adds the
+ * uid to `progress.familyUids` and gives `students` its `familyUid` and
+ * `guardian`. No second student is made. As in `enroll`, the account is
+ * created in the second Firebase instance and deleted if the batch fails.
+ * @param {{ id: string, name: string, groupId: string }} student - From the admin's list.
+ * @param {GuardianInput} guardian - Already checked by `checkGuardian`.
+ * @returns {Promise<NewAccount>} The username and password to give to the family.
+ * @throws {EnrollError} If there is no internet, the username exists, or the server refuses it.
+ */
+export async function linkFamily(student, guardian) {
+  const { db } = getConnection();
+  const year = new Date().getFullYear();
+  const username = toUsername(guardian.firstName, guardian.lastName, year);
+  const password = toPassword(guardian.lastName, year);
+  const secondaryAuth = getSecondaryAuth();
+
+  let credential;
+  try {
+    credential = await createUserWithEmailAndPassword(
+      secondaryAuth,
+      `${username}@balam.local`,
+      password,
+    );
+  } catch (error) {
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  }
+
+  const uid = credential.user.uid;
+  const docs = toLinkDocs(student, guardian, uid, { username, password });
+
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'createdAccounts', uid), {
+      ...docs.account,
+      createdAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'families', uid), docs.family);
+    batch.update(doc(db, 'students', student.id), {
+      ...docs.studentUpdate,
+      updatedAt: serverTimestamp(),
+    });
+    batch.update(doc(db, 'progress', student.id), {
+      familyUids: arrayUnion(uid),
+      updatedAt: serverTimestamp(),
+    });
     await batch.commit();
   } catch (error) {
     // Without its documents the account is useless: remove it

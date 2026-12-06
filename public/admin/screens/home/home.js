@@ -15,6 +15,7 @@ import { adminSession } from '../../js/admin-session.js';
  * @param {() => void} onAddChild - Runs when the admin wants to add a child to a family that exists.
  * @param {() => void} onAccounts - Runs when the admin wants to see the usernames and passwords.
  * @param {() => void} onStudents - Runs when the admin wants to look for a student.
+ * @param {() => void} onLink - Runs when the admin wants to make the account of a student who has none.
  */
 export function showHome(
   app,
@@ -23,6 +24,7 @@ export function showHome(
   onAddChild,
   onAccounts,
   onStudents,
+  onLink,
 ) {
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
@@ -31,6 +33,11 @@ export function showHome(
       <balam-button
         data-add-child
         text="${t('admin.home.add-child')}"
+        variant="secondary"
+      ></balam-button>
+      <balam-button
+        data-link
+        text="${t('admin.home.link')}"
         variant="secondary"
       ></balam-button>
       <balam-button
@@ -60,6 +67,7 @@ export function showHome(
   app.querySelector('[data-add-child]')?.addEventListener('click', onAddChild);
   app.querySelector('[data-accounts]')?.addEventListener('click', onAccounts);
   app.querySelector('[data-students]')?.addEventListener('click', onStudents);
+  app.querySelector('[data-link]')?.addEventListener('click', onLink);
 
   logoutButton.addEventListener('click', () => {
     adminSession.logOut().then(onLoggedOut);

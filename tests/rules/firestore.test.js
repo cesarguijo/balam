@@ -1152,3 +1152,77 @@ describe('adding a child to a family (ADR 0039)', () => {
     );
   });
 });
+
+describe('linking a family to a student (ADR 0040)', () => {
+  /** An admin, a teacher and a student with no family. */
+  async function seedStudentWithoutFamily() {
+    await seed({
+      'admins/cesar': {},
+      'teachers/teacher': { groupIds: ['7-1'] },
+      'progress/kid1': {
+        groupId: '7-1',
+        familyUids: [],
+        name: 'Ana',
+        markedUpTo: 0,
+        deletedAt: null,
+      },
+    });
+  }
+
+  /**
+   * Links the family `ana` to the student, as the adapter does.
+   * @param {string} uid - Who signs in.
+   */
+  function linkBatch(uid) {
+    const db = signedIn(uid);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'families/ana'), {
+      name: 'María López',
+      children: [{ id: 'kid1', name: 'Ana', grade: 7, groupId: '7-1' }],
+      groupIds: ['7-1'],
+    });
+    batch.update(doc(db, 'students/kid1'), { familyUid: 'ana' });
+    batch.update(doc(db, 'progress/kid1'), {
+      familyUids: arrayUnion('ana'),
+      updatedAt: serverTimestamp(),
+    });
+    return batch.commit();
+  }
+
+  test('An admin links a family to the student', async () => {
+    await seedStudentWithoutFamily();
+    await seed({ 'students/kid1': { name: 'Ana', familyUid: null } });
+    await assertSucceeds(linkBatch('cesar'));
+  });
+
+  test('A teacher cannot link a family', async () => {
+    await seedStudentWithoutFamily();
+    await assertFails(
+      updateDoc(doc(signedIn('teacher'), 'progress/kid1'), {
+        familyUids: arrayUnion('ana'),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  test('An admin cannot add two families at once', async () => {
+    await seedStudentWithoutFamily();
+    await assertFails(
+      updateDoc(doc(signedIn('cesar'), 'progress/kid1'), {
+        familyUids: ['ana', 'luis'],
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  test('An admin cannot change anything else while linking', async () => {
+    await seedStudentWithoutFamily();
+    await assertFails(
+      updateDoc(doc(signedIn('cesar'), 'progress/kid1'), {
+        familyUids: arrayUnion('ana'),
+        markedUpTo: 5,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+});

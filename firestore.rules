@@ -88,7 +88,8 @@ service cloud.firestore {
       teacherReviews() ||
       teacherTakesAttendance() ||
       teacherGradesQuiz() ||
-      teacherRemovesMasteredClass()
+      teacherRemovesMasteredClass() ||
+      adminLinksFamily()
       );
       // Only an admin creates it, when enrolling a student (ADR 0038)
       allow create: if isAdmin();
@@ -102,6 +103,21 @@ service cloud.firestore {
       return (
       request.resource.data.updatedAt == request.time &&
       resource.data.get('deletedAt', null) == null
+      );
+    }
+
+    // An admin links a family to a student who had none (ADR 0040): only
+    // familyUids and updatedAt change, and familyUids grows by exactly one
+    // uid, so no family is removed or replaced.
+    function adminLinksFamily() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return (
+      isAdmin() &&
+      after.diff(before).affectedKeys().hasOnly(['familyUids', 'updatedAt']) &&
+      after.familyUids.size() == before.familyUids.size() + 1 &&
+      after.familyUids.hasAll(before.familyUids) &&
+      stampsUpdate()
       );
     }
 

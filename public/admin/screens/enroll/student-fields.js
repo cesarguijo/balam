@@ -6,7 +6,6 @@
 
 import '../../../components/text-field/text-field.js';
 import { t } from '../../../js/i18n/es.js';
-import { requireElement } from '../../../js/utils.js';
 
 /** @typedef {import('../../js/enroll.js').FieldErrors} FieldErrors */
 /** @typedef {import('../../js/enroll.js').EnrollmentField} EnrollmentField */
@@ -72,7 +71,9 @@ export function showFieldErrors(container, errors) {
     }
   });
 
-  const sexError = requireElement(container, '[data-sex-error]', HTMLElement);
+  // Forms without the child's fields (linking a family) have no sex notice
+  const sexError = container.querySelector('[data-sex-error]');
+  if (!(sexError instanceof HTMLElement)) return;
   sexError.hidden = !errors.sex;
   sexError.textContent = errors.sex
     ? t(`admin.enroll.error.${errors.sex}`)

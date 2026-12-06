@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {
   checkChild,
   checkEnrollment,
+  checkGuardian,
   filterAccounts,
   toChildDocs,
   toEnrollmentDocs,
   toGroupId,
+  toLinkDocs,
   toPassword,
   toUsername,
 } from '../../public/admin/js/enroll.js';
@@ -395,5 +397,81 @@ describe('filterAccounts', () => {
 
   test('an empty search keeps everyone', () => {
     assert.deepEqual(filterAccounts(accounts, ''), accounts);
+  });
+});
+
+describe('checkGuardian', () => {
+  test('accepts the three fields and trims them', () => {
+    const result = checkGuardian(goodForm);
+    assert.deepEqual(result, {
+      valid: true,
+      guardian: {
+        firstName: 'María',
+        lastName: 'López',
+        phone: '7123 4567',
+        idNumber: null,
+      },
+    });
+  });
+
+  test('requires all three fields, unlike enrolling', () => {
+    const result = checkGuardian({});
+    assert.equal(result.valid, false);
+    assert.deepEqual(result.errors, {
+      guardianFirstName: 'empty',
+      guardianLastName: 'empty',
+      guardianPhone: 'empty',
+    });
+  });
+
+  test('marks a wrong phone', () => {
+    const result = checkGuardian({ ...goodForm, guardianPhone: '12' });
+    assert.equal(result.valid, false);
+    assert.deepEqual(result.errors, { guardianPhone: 'phone' });
+  });
+});
+
+describe('toLinkDocs (ADR 0040)', () => {
+  const guardian = {
+    firstName: 'María',
+    lastName: 'López',
+    phone: '7123 4567',
+    idNumber: '0801-1985-00123',
+  };
+  const docs = toLinkDocs(
+    { id: 'kid1', name: 'Ana López', groupId: '7-1' },
+    guardian,
+    'uid1',
+    { username: 'marialopez2026', password: 'lopez2026' },
+  );
+
+  test('the account record has the username, the password and the child', () => {
+    assert.deepEqual(docs.account, {
+      username: 'marialopez2026',
+      initialPassword: 'lopez2026',
+      guardianName: 'María López',
+      childName: 'Ana López',
+      grade: 7,
+      groupId: '7-1',
+    });
+  });
+
+  test('the family points at the existing student id', () => {
+    assert.deepEqual(docs.family, {
+      name: 'María López',
+      children: [{ id: 'kid1', name: 'Ana López', grade: 7, groupId: '7-1' }],
+      groupIds: ['7-1'],
+    });
+  });
+
+  test('the student gets the family uid and the guardian', () => {
+    assert.deepEqual(docs.studentUpdate, {
+      familyUid: 'uid1',
+      guardian: {
+        name: 'María López',
+        phone: '7123 4567',
+        idNumber: '0801-1985-00123',
+      },
+    });
   });
 });

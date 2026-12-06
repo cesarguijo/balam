@@ -164,6 +164,7 @@ export const messages = {
   'admin.home.add-child': 'Agregar alumno a una familia',
   'admin.home.accounts': 'Ver usuarios y claves',
   'admin.home.students': 'Buscar alumno',
+  'admin.home.link': 'Crear cuenta a un alumno',
   'admin.students.title': 'Buscar alumno',
   'admin.students.search': 'Nombre o número de identidad',
   'admin.students.loading': 'Cargando alumnos…',
@@ -247,6 +248,17 @@ export const messages = {
     'No se pudo agregar al alumno. Reintenta.',
   'admin.addChild.error.not-allowed': 'Tu cuenta no puede agregar alumnos.',
   'admin.addChild.error.unknown': 'No se pudo agregar al alumno. Reintenta.',
+  'admin.link.title': 'Crear cuenta de familia',
+  'admin.link.empty': 'No hay alumnos sin cuenta con ese dato.',
+  'admin.link.student': 'Alumno:',
+  'admin.link.submit': 'Crear cuenta',
+  'admin.link.submitting': 'Creando cuenta…',
+  'admin.link.change-student': 'Elegir otro alumno',
+  'admin.link.error.offline': 'Sin internet. Conéctate para crear la cuenta.',
+  'admin.link.error.username-taken':
+    'Ya existe una familia con ese usuario. Revisa si ya tiene cuenta.',
+  'admin.link.error.not-allowed': 'Tu cuenta no puede crear cuentas.',
+  'admin.link.error.unknown': 'No se pudo crear la cuenta. Reintenta.',
 
   // Back arrow on the screens outside the app (logins)
   'outside.back': 'Volver',

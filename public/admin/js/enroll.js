@@ -336,6 +336,35 @@ export function toChildDocs(child, uid, childId, guardian) {
 }
 
 /**
+ * Builds the `createdAccounts` and `families` documents for a guardian and
+ * one child. The credentials go only in `account`; only admins read it
+ * (ADR 0038).
+ * @param {string} guardianName - e.g. `María López`.
+ * @param {{ username: string, password: string }} credentials
+ * @param {{ id: string, name: string, grade: number, groupId: string }} child
+ */
+function toFamilyDocs(guardianName, credentials, child) {
+  return {
+    // What the admin looks up when a parent asks for the login again
+    account: {
+      username: credentials.username,
+      initialPassword: credentials.password,
+      guardianName,
+      childName: child.name,
+      grade: child.grade,
+      groupId: child.groupId,
+    },
+    family: {
+      name: guardianName,
+      children: [child],
+      // Repeats the groupIds as a plain list: the rules cannot loop over
+      // children[], but they can ask `in` (see scripts/create-family.js)
+      groupIds: [child.groupId],
+    },
+  };
+}
+
+/**
  * Builds the documents of an enrollment. With a guardian: the four of a new
  * family (`account`, `family`, `student`, `progress`). Without one: only
  * `student` and `progress`, and `account` and `family` are `null` (ADR 0040).
@@ -353,31 +382,70 @@ export function toEnrollmentDocs(enrollment, uid, childId, credentials) {
     return { account: null, family: null, student, progress };
   }
   const guardianName = `${guardian.firstName} ${guardian.lastName}`;
-  const { groupId, familyChild, student, progress } = toChildDocs(
+  const { familyChild, student, progress } = toChildDocs(
     enrollment,
     uid,
     childId,
     { name: guardianName, phone: guardian.phone, idNumber: guardian.idNumber },
   );
   return {
-    // What the admin looks up when a parent asks for the login again
-    account: {
-      username: credentials.username,
-      initialPassword: credentials.password,
-      guardianName,
-      childName: enrollment.childName,
-      grade: enrollment.grade,
-      groupId,
-    },
-    family: {
-      name: guardianName,
-      children: [familyChild],
-      // Repeats the groupIds as a plain list: the rules cannot loop over
-      // children[], but they can ask `in` (see scripts/create-family.js)
-      groupIds: [groupId],
-    },
+    ...toFamilyDocs(guardianName, credentials, familyChild),
     student,
     progress,
+  };
+}
+
+/**
+ * Checks only the guardian's fields, to link a family to a student who is
+ * already enrolled without one (ADR 0040). Here the three fields are
+ * required: linking without a guardian makes no sense.
+ * @param {EnrollmentForm} form - The values as they came from the form.
+ * @returns {{ valid: true, guardian: GuardianInput }
+ *   | { valid: false, errors: FieldErrors }} The clean data, or the error of each wrong field.
+ */
+export function checkGuardian(form) {
+  const errors = checkFields(form, GUARDIAN_FIELDS);
+  if (Object.keys(errors).length > 0) return { valid: false, errors };
+  return {
+    valid: true,
+    guardian: {
+      firstName: clean(form, 'guardianFirstName'),
+      lastName: clean(form, 'guardianLastName'),
+      phone: clean(form, 'guardianPhone'),
+      idNumber: clean(form, 'guardianIdNumber') || null,
+    },
+  };
+}
+
+/**
+ * Builds what linking a family to an existing student writes (ADR 0040):
+ * the new account and family, and the two fields `students` gets. No second
+ * student is made. The adapter adds the uid to `progress.familyUids`.
+ * @param {{ id: string, name: string, groupId: string }} student - From the admin's list.
+ * @param {GuardianInput} guardian - Already checked by `checkGuardian`.
+ * @param {string} uid - The new family account's id (Firebase Auth).
+ * @param {{ username: string, password: string }} credentials - What the family uses to log in.
+ */
+export function toLinkDocs(student, guardian, uid, credentials) {
+  const guardianName = `${guardian.firstName} ${guardian.lastName}`;
+  const grade = Number(student.groupId.split('-')[0]);
+  const { account, family } = toFamilyDocs(guardianName, credentials, {
+    id: student.id,
+    name: student.name,
+    grade,
+    groupId: student.groupId,
+  });
+  return {
+    account,
+    family,
+    studentUpdate: {
+      familyUid: uid,
+      guardian: {
+        name: guardianName,
+        phone: guardian.phone,
+        idNumber: guardian.idNumber,
+      },
+    },
   };
 }
 

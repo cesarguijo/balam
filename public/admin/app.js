@@ -1,7 +1,7 @@
 /**
  * @file Balam Admin's entry point (ADR 0038): shows the login or the home
  * screen, and registers the service worker that lets it open without
- * internet. There are only six screens, so there is no router yet.
+ * internet. There are only seven screens, so there is no router yet.
  */
 
 import { listenRipples } from '../components/ripple/ripple.js';
@@ -14,6 +14,7 @@ import { showEnroll } from './screens/enroll/enroll.js';
 import { showAccounts } from './screens/accounts/accounts.js';
 import { showStudents } from './screens/students/students.js';
 import { showAddChild } from './screens/add-child/add-child.js';
+import { showLinkFamily } from './screens/link-family/link-family.js';
 
 const app = document.querySelector('#app');
 if (!(app instanceof HTMLElement)) throw new Error('#app not found');
@@ -35,7 +36,13 @@ function goToHome() {
     goToAddChild,
     goToAccounts,
     goToStudents,
+    goToLinkFamily,
   );
+}
+
+/** Draws the "link a family" screen; going back shows the home screen. */
+function goToLinkFamily() {
+  showLinkFamily(app, goToHome);
 }
 
 /** Draws the student search; going back shows the home screen. */
