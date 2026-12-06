@@ -23,6 +23,7 @@ import { adminSession } from '../../js/admin-session.js';
  * @param {() => void} onGradesReport - Runs when the admin wants the grades report.
  * @param {() => void} onPersonality - Runs when the admin wants to close a partial's personality grades.
  * @param {() => void} onHonorRoll - Runs when the admin wants the honor roll.
+ * @param {() => void} onFailingList - Runs when the admin wants the failing list.
  */
 export function showHome(
   app,
@@ -39,6 +40,7 @@ export function showHome(
   onGradesReport,
   onPersonality,
   onHonorRoll,
+  onFailingList,
 ) {
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
@@ -95,6 +97,11 @@ export function showHome(
         variant="secondary"
       ></balam-button>
       <balam-button
+        data-failing-list
+        text="${t('admin.home.failing-list')}"
+        variant="secondary"
+      ></balam-button>
+      <balam-button
         data-photos
         text="${t('admin.home.photos')}"
         variant="secondary"
@@ -132,6 +139,9 @@ export function showHome(
   app
     .querySelector('[data-honor-roll]')
     ?.addEventListener('click', onHonorRoll);
+  app
+    .querySelector('[data-failing-list]')
+    ?.addEventListener('click', onFailingList);
 
   logoutButton.addEventListener('click', () => {
     adminSession.logOut().then(onLoggedOut);

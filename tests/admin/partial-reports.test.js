@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { SUBJECTS } from '../../public/admin/js/grades.js';
 import {
   cumulativeAverage,
+  failingList,
   honorRoll,
+  subjectCumulativeAverage,
 } from '../../public/admin/js/partial-reports.js';
 
 /**
@@ -81,6 +83,70 @@ describe('honorRoll', () => {
     const grades = { a: sameEverySubject([95]) };
     const result = honorRoll(students, grades, 1);
     assert.equal(result.honored.length, 1);
+    assert.equal(result.missing, 3);
+  });
+});
+
+describe('subjectCumulativeAverage', () => {
+  const grades = { science: { p1: 65, p2: 75, p3: 10 } };
+
+  test('averages one subject up to the chosen partial', () => {
+    assert.equal(subjectCumulativeAverage(grades, 'science', 2), 70);
+  });
+
+  test('half goes up', () => {
+    assert.equal(
+      subjectCumulativeAverage({ math: { p1: 69, p2: 70 } }, 'math', 2),
+      70,
+    );
+  });
+
+  test('is null if a partial is missing', () => {
+    assert.equal(subjectCumulativeAverage(grades, 'science', 4), null);
+    assert.equal(subjectCumulativeAverage(grades, 'math', 1), null);
+  });
+});
+
+describe('failingList', () => {
+  const students = [
+    { id: 'a', name: 'Ana' },
+    { id: 'b', name: 'Beto' },
+    { id: 'c', name: 'Carla' },
+    { id: 'd', name: 'Dani' },
+  ];
+  /** Passing grades in every subject, then some subjects replaced. */
+  const withFailing = (/** @type {Record<string, number>} */ failing) => {
+    const grades = sameEverySubject([80]);
+    for (const [subject, grade] of Object.entries(failing)) {
+      grades[subject] = { p1: grade };
+    }
+    return grades;
+  };
+
+  test('lists the failing subjects, most failing first, then by name', () => {
+    const grades = {
+      a: withFailing({ math: 69 }),
+      b: withFailing({ math: 50, science: 60 }),
+      c: withFailing({}),
+      d: withFailing({ arts: 40 }),
+    };
+    const { failing } = failingList(students, grades, 1);
+    assert.deepEqual(failing, [
+      { id: 'b', name: 'Beto', subjects: ['math', 'science'] },
+      { id: 'a', name: 'Ana', subjects: ['math'] },
+      { id: 'd', name: 'Dani', subjects: ['arts'] },
+    ]);
+  });
+
+  test('70 passes', () => {
+    const grades = { a: withFailing({ math: 70 }) };
+    assert.deepEqual(failingList(students, grades, 1).failing, []);
+  });
+
+  test('counts students with a missing grade apart', () => {
+    const grades = { a: withFailing({ math: 50 }) };
+    const result = failingList(students, grades, 1);
+    assert.equal(result.failing.length, 1);
     assert.equal(result.missing, 3);
   });
 });

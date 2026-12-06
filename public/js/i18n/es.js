@@ -292,6 +292,17 @@ export const messages = {
   'admin.honorRoll.error.offline':
     'Sin internet. Conéctate para ver el cuadro.',
   'admin.honorRoll.error.unknown': 'No se pudo completar. Reintenta.',
+  'admin.home.failing-list': 'Lista de reprobados',
+  'admin.failingList.title': 'Lista de reprobados',
+  'admin.failingList.choose-partial': 'Elige el parcial',
+  'admin.failingList.partial': 'Parcial',
+  'admin.failingList.loading': 'Calculando…',
+  'admin.failingList.empty': 'Todavía no hay alumnos en la lista.',
+  'admin.failingList.none': 'Ningún alumno reprueba materias este parcial.',
+  'admin.failingList.missing': 'Con notas incompletas (no entran): ',
+  'admin.failingList.error.offline':
+    'Sin internet. Conéctate para ver la lista.',
+  'admin.failingList.error.unknown': 'No se pudo completar. Reintenta.',
   'admin.personality.title': 'Personalidad',
   'admin.personality.choose-partial': 'Elige el parcial',
   'admin.personality.partial': 'Parcial',

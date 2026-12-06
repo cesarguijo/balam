@@ -180,6 +180,11 @@ picks a group and a partial; `honorRoll()` in `admin/js/partial-reports.js`
 averages every grade from partial 1 up to that partial and keeps the students
 with 91 or more. One read of `grades/{groupId}_{year}`, nothing saved (ADR 0047).
 
+The failing list ("Lista de reprobados") opens `admin/screens/failing-list/`.
+`failingList()` in the same file averages each subject from partial 1 up to the
+chosen partial and lists the students with a subject below 70, most failing
+subjects first. Same single read, nothing saved (ADR 0047).
+
 ### Weekly quiz
 
 ```mermaid

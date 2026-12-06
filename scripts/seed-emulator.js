@@ -359,6 +359,22 @@ for (const groupId of ['7-1', '7-2']) {
   for (const [position, caseGrades] of honorCases.entries()) {
     if (inGroup[position]) grades[inGroup[position].childId] = caseGrades;
   }
+  // Cases for the failing list (ADR 0047): 70 passes, 69 fails.
+  const failingCases = [
+    { math: [65, 75], science: [80, 58] }, // partial 2: math 70 passes, science 69 fails
+    { spanish: [50, 50], english: [60, 60], arts: [40, 40] }, // three subjects
+  ];
+  for (const [offset, subjects] of failingCases.entries()) {
+    const student = inGroup[5 + offset];
+    if (!student) continue;
+    grades[student.childId] = sameEverySubject([85, 85]);
+    for (const [subject, byPartial] of Object.entries(subjects)) {
+      grades[student.childId][subject] = Object.fromEntries(
+        byPartial.map((grade, i) => [`p${i + 1}`, grade]),
+      );
+    }
+  }
+
   // One grade missing in partial 1: left out of every partial's report
   if (inGroup[4]) delete grades[inGroup[4].childId]?.science?.p1;
 

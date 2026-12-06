@@ -85,6 +85,7 @@ layer(screens);
 @import url('../admin/screens/notes/notes.css') layer(screens);
 @import url('../admin/screens/personality/personality.css') layer(screens);
 @import url('../admin/screens/honor-roll/honor-roll.css') layer(screens);
+@import url('../admin/screens/failing-list/failing-list.css') layer(screens);
 @import url('../admin/screens/add-child/add-child.css') layer(screens);
 @import url('../admin/screens/edit-student/edit-student.css') layer(screens);
 @import url('../families/screens/task/task.css') layer(screens);
