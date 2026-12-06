@@ -14,7 +14,10 @@ import { currentPartial } from '../../../progress/js/current-partial.js';
 import { teacherSession } from '../../js/teacher-session.js';
 import { getGroup } from '../../js/teacher-progress.js';
 import { classesForGroup } from '../../js/grade-classes.js';
-import { studentGrade } from '../../../progress/js/student-grade.js';
+import {
+  GRADE_7_YEAR_END,
+  studentGrade,
+} from '../../../progress/js/student-grade.js';
 import { drawTabs, listenCarousel } from '../progress/progress.js';
 import { idToText } from '../groups/groups.js';
 
@@ -103,21 +106,25 @@ async function fillList(box, groupId, partial) {
     box.innerHTML = drawMessage(t('teachers.progress.empty'));
     return;
   }
-  // Only 7.º for now: the catalog starts there, so its last class is
-  // position classes.length
-  const options = { yearEndPosition: classes.length, partial };
+  // Only 7.º for now; the loaded classes tell where each class ends
+  const options = { yearEndPosition: GRADE_7_YEAR_END, partial, classes };
   const rows = [...students]
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
-    .map(
-      (student) => /* HTML */ `
+    .map((student) => {
+      const grade = studentGrade(student.progress, options);
+      return /* HTML */ `
         <li class="partial-grades__row">
-          <span class="partial-grades__name">${student.name}</span>
-          <span class="partial-grades__grade">
-            ${studentGrade(student.progress, options)}
+          <span class="partial-grades__name">
+            ${student.name}
+            <small class="partial-grades__parts">
+              ${t('progress.homework')} ${grade.homework} ·
+              ${t('progress.mastery')} ${grade.mastery}
+            </small>
           </span>
+          <span class="partial-grades__grade">${grade.total}</span>
         </li>
-      `,
-    )
+      `;
+    })
     .join('');
   box.innerHTML = /* HTML */ `
     <h2 class="partial-grades__title">

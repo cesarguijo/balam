@@ -55,6 +55,13 @@
   white-space: nowrap;
 }
 
+/* The two halves of the grade, on their own line under the name (ADR 0045) */
+.partial-grades__parts {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+}
+
 /* Bold, and digits of the same width so the grades line up */
 .partial-grades__grade {
   color: var(--text-primary);

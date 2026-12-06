@@ -107,7 +107,11 @@ export function showGradesReport(app, onBack) {
     `;
 
     const groupsBox = requireElement(app, '[data-groups]', HTMLElement);
-    const rangesField = requireElement(app, '[data-ranges]', HTMLTextAreaElement);
+    const rangesField = requireElement(
+      app,
+      '[data-ranges]',
+      HTMLTextAreaElement,
+    );
     const message = requireElement(app, '[data-message]', HTMLElement);
     const tables = requireElement(app, '[data-tables]', HTMLElement);
     const makeButton = requireElement(app, '[data-make]', BalamButton);
@@ -170,16 +174,16 @@ export function showGradesReport(app, onBack) {
     .then(({ students }) => {
       const groupIds = [
         ...new Set(
-          students
-            .filter((s) => s.deletedAt === null)
-            .map((s) => s.groupId),
+          students.filter((s) => s.deletedAt === null).map((s) => s.groupId),
         ),
       ].sort();
       if (groupIds.length === 0) {
         app.innerHTML = /* HTML */ `
           <div class="grades-report">
             <h1 class="text-title">${t('admin.gradesReport.title')}</h1>
-            <p class="grades-report__message">${t('admin.gradesReport.empty')}</p>
+            <p class="grades-report__message">
+              ${t('admin.gradesReport.empty')}
+            </p>
             <balam-button
               data-back
               text="${t('admin.enroll.back')}"
@@ -200,7 +204,9 @@ export function showGradesReport(app, onBack) {
       app.innerHTML = /* HTML */ `
         <div class="grades-report">
           <h1 class="text-title">${t('admin.gradesReport.title')}</h1>
-          <p class="grades-report__message">${t('admin.gradesReport.error.unknown')}</p>
+          <p class="grades-report__message">
+            ${t('admin.gradesReport.error.unknown')}
+          </p>
           <balam-button
             data-back
             text="${t('admin.enroll.back')}"

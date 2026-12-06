@@ -9,18 +9,17 @@ import { BalamButton } from '../../../components/button/button.js';
 import '../../../components/text-field/text-field.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
-import { studentGrade } from '../../../progress/js/student-grade.js';
+import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import {
+  GRADE_7_YEAR_END,
+  studentGrade,
+} from '../../../progress/js/student-grade.js';
 import {
   readGrades,
   readMathProgress,
   saveGrade,
 } from '../../js/grades-adapter.js';
-import {
-  MATH_YEAR_END,
-  PARTIALS,
-  SUBJECTS,
-  parseGrade,
-} from '../../js/grades.js';
+import { PARTIALS, SUBJECTS, parseGrade } from '../../js/grades.js';
 import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
 
@@ -157,14 +156,16 @@ export function showGrades(app, onBack) {
       'click',
       () => drawSubjects(groups),
     );
-    app.querySelector('.grades__choices')?.addEventListener('click', (event) => {
-      const button = /** @type {HTMLElement} */ (event.target).closest(
-        '[data-partial]',
-      );
-      if (!button) return;
-      partial = Number(button.getAttribute('data-partial'));
-      startEntering(groups);
-    });
+    app
+      .querySelector('.grades__choices')
+      ?.addEventListener('click', (event) => {
+        const button = /** @type {HTMLElement} */ (event.target).closest(
+          '[data-partial]',
+        );
+        if (!button) return;
+        partial = Number(button.getAttribute('data-partial'));
+        startEntering(groups);
+      });
   }
 
   /**
@@ -199,9 +200,10 @@ export function showGrades(app, onBack) {
     const progress = mathProgress[studentId];
     if (subject === 'math' && progress !== undefined) {
       const value = studentGrade(progress, {
-        yearEndPosition: MATH_YEAR_END,
+        yearEndPosition: GRADE_7_YEAR_END,
         partial,
-      });
+        classes: CLASSES,
+      }).total;
       return { value, suggested: true };
     }
     return { value: null, suggested: false };
@@ -247,9 +249,11 @@ export function showGrades(app, onBack) {
         ></balam-button>
       </div>
     `;
-    const input = requireElement(app, '[data-grade]', HTMLElement).querySelector(
-      'input',
-    );
+    const input = requireElement(
+      app,
+      '[data-grade]',
+      HTMLElement,
+    ).querySelector('input');
     if (input) {
       input.value = value === null ? '' : String(value);
       input.focus();

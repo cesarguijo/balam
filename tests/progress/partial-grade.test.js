@@ -2,40 +2,66 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { partialGrade } from '../../public/progress/js/partial-grade.js';
 
-// Luis (ADR 0032): his path in 8.º has 175 classes.
+// 120 classes in the path, so 30 are expected by partial 1.
 describe('partialGrade', () => {
-  test('is 100 when the student finished exactly the classes expected', () => {
+  test("gives Luis's grade from ADR 0045: 45 + 30 = 75", () => {
+    assert.deepEqual(
+      partialGrade({ homework: 27, mastery: 18, pathLength: 120, partial: 1 }),
+      { homework: 45, mastery: 30, total: 75 },
+    );
+  });
+
+  test('is 100 when both halves reach the classes expected', () => {
     assert.equal(
-      partialGrade({ finished: 44, pathLength: 175, partial: 1 }),
+      partialGrade({ homework: 30, mastery: 30, pathLength: 120, partial: 1 })
+        .total,
       100,
     );
   });
-  test('is finished ÷ expected × 100, rounded to a whole number', () => {
-    // 35 ÷ 44 × 100 = 79.5…
-    assert.equal(
-      partialGrade({ finished: 35, pathLength: 175, partial: 1 }),
-      80,
+
+  test('never gives a half above 50 when the student is ahead', () => {
+    assert.deepEqual(
+      partialGrade({ homework: 60, mastery: 10, pathLength: 120, partial: 1 }),
+      { homework: 50, mastery: 17, total: 67 },
     );
   });
-  test('is never above 100 when the student is ahead', () => {
+
+  test('never gives a half below 0', () => {
     assert.equal(
-      partialGrade({ finished: 60, pathLength: 175, partial: 1 }),
-      100,
+      partialGrade({ homework: -3, mastery: 0, pathLength: 120, partial: 1 })
+        .homework,
+      0,
     );
   });
+
+  test('rounds each half, so the breakdown adds up to the total', () => {
+    // 1 ÷ 4 × 50 = 12.5 → 13 in each half
+    const grade = partialGrade({
+      homework: 1,
+      mastery: 1,
+      pathLength: 16,
+      partial: 1,
+    });
+    assert.equal(grade.total, grade.homework + grade.mastery);
+    assert.equal(grade.total, 26);
+  });
+
   test('expects a growing share of the path in each partial', () => {
-    // Expected classes: 44, 88, 131, 175.
-    assert.equal(
-      partialGrade({ finished: 70, pathLength: 175, partial: 2 }),
-      80,
-    );
-    assert.equal(
-      partialGrade({ finished: 105, pathLength: 175, partial: 3 }),
-      80,
-    );
-    assert.equal(
-      partialGrade({ finished: 140, pathLength: 175, partial: 4 }),
-      80,
-    );
+    // Luis in 8.º (ADR 0032): path 175, expected 44, 88, 131, 175
+    for (const [partial, finished] of [
+      [2, 70],
+      [3, 105],
+      [4, 140],
+    ]) {
+      assert.equal(
+        partialGrade({
+          homework: finished,
+          mastery: finished,
+          pathLength: 175,
+          partial,
+        }).total,
+        80,
+      );
+    }
   });
 });

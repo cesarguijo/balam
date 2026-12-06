@@ -1,7 +1,7 @@
 # 0032. The math grade of each partial comes from cumulative progress
 
 - **Date:** 2026-12-04
-- **Status:** accepted
+- **Status:** accepted; points 4 and 6 amended by ADR 0045
 
 ## Context
 

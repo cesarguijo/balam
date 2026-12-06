@@ -25,10 +25,12 @@ import { EnrollError } from './enroll.js';
 const MAX_STUDENTS = 100;
 
 /**
- * What the math suggestion needs from one student (ADR 0032).
+ * What the math suggestion needs from one student (ADR 0032, ADR 0045).
  * @typedef {object} MathProgress
  * @property {string[]} masteredClasses
  * @property {number} yearStartMastered
+ * @property {string | null} reviewedUpTo - The teacher's marker (ADR 0028).
+ * @property {string[]} wrongExercises - Wrong points (ADR 0027).
  */
 
 /**
@@ -87,7 +89,7 @@ export async function saveGrade({
 }
 
 /**
- * Reads the mastered classes of a group, for the math suggestion: one query,
+ * Reads the reviewed and mastered classes of a group, for the math suggestion: one query,
  * one read per student.
  * @param {string} groupId - e.g. `7-1`.
  * @returns {Promise<Record<string, MathProgress>>} By student id.
@@ -110,6 +112,8 @@ export async function readMathProgress(groupId) {
       byStudent[document.id] = {
         masteredClasses: data.masteredClasses ?? [],
         yearStartMastered: data.yearStartMastered ?? 0,
+        reviewedUpTo: data.reviewedUpTo ?? null,
+        wrongExercises: data.wrongExercises ?? [],
       };
     }
     return byStudent;

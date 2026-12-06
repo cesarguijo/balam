@@ -60,7 +60,7 @@ export function classOfPoint(pointId) {
  * @param {string} pointId - e.g. "g7-c042-e1-b".
  * @returns {number} e.g. 42; `NaN` if the id has no class number.
  */
-function classNumberOf(pointId) {
+export function classNumberOf(pointId) {
   return Number(classOfPoint(pointId).split('-c')[1]);
 }
 
@@ -87,6 +87,40 @@ export function reviewedCount(points, marker) {
     return points.length;
   }
   throw new TypeError(`The marker ${marker} is not a point of the grade`);
+}
+
+/**
+ * Counts the classes reviewed with nothing wrong, the homework half of the
+ * grade (ADR 0045). A class is reviewed when the marker passed all its
+ * points; it is wrong while one of its points is in `wrongExercises`.
+ * Classes are counted by number, so classes not loaded yet count too.
+ * @param {object} input
+ * @param {ReviewClass[]} input.classes - The loaded classes, to know a class's last point.
+ * @param {string | null} input.reviewedUpTo - The teacher's marker, e.g. "g7-c005-e3-b".
+ * @param {string[]} input.wrongExercises - Wrong points, e.g. ["g7-c002-e1-b"].
+ * @returns {number} e.g. 4 when classes 1 to 5 are reviewed and class 2 has a wrong item.
+ * @example cleanReviewedClasses({ classes: [], reviewedUpTo: 'g7-c010', wrongExercises: [] }) // 10
+ */
+export function cleanReviewedClasses({
+  classes,
+  reviewedUpTo,
+  wrongExercises,
+}) {
+  if (reviewedUpTo === null) return 0;
+  const classId = classOfPoint(reviewedUpTo);
+  const loaded = classes.find((lessonClass) => lessonClass.id === classId);
+  // The marker's own class counts only when the marker is on its last point
+  const isWhole =
+    reviewedUpTo === classId ||
+    loaded === undefined ||
+    classPoints(loaded).at(-1) === reviewedUpTo;
+  const reviewed = classNumberOf(reviewedUpTo) - (isWhole ? 0 : 1);
+  const wrongClasses = new Set(
+    wrongExercises
+      .map(classOfPoint)
+      .filter((id) => classNumberOf(id) <= reviewed),
+  );
+  return reviewed - wrongClasses.size;
 }
 
 /**

@@ -23,7 +23,7 @@ import { rowState } from '../../../progress/js/row-state.js';
 import { studentGrade } from '../../../progress/js/student-grade.js';
 import { currentPartial } from '../../../progress/js/current-partial.js';
 import { today } from '../../../js/today.js';
-import { SCHOOL_YEAR } from '../../../js/school-calendar.js';
+import { SCHOOL_YEAR, toDay } from '../../../js/school-calendar.js';
 import { buildTasks, TOTAL_CLASSES } from '../../js/child-task.js';
 
 /**
@@ -150,27 +150,39 @@ function drawNow(tasks, progress, child) {
 }
 
 /**
- * Draws the grade of the current partial, under the course bar (ADR 0032,
- * point 6). Only the current one: the app does not store grades, and the
- * grade of a closed partial would be recalculated with today's classes, so
- * it would not match the report card. Without weekly quizzes yet it is 0;
- * the hint says how it goes up.
+ * Draws the grades of the finished partials, under the course bar (ADR 0045).
+ * Only finished ones: the grade of the open partial drops when the next one
+ * starts, which confuses families; a finished partial's grade only goes up.
+ * Each grade shows its two halves, homework and mastery.
  * @param {TaskProgress} progress - The child's progress.
- * @returns {string} HTML of the grade.
+ * @returns {string} HTML of the grades.
  */
 function drawGrade(progress) {
-  const partial = currentPartial(today(), SCHOOL_YEAR.offWeeks);
-  const grade = studentGrade(progress, {
-    yearEndPosition: TOTAL_CLASSES,
-    partial,
-  });
-
-  return /* HTML */ `
-    <p class="progress__detail">
-      ${t('progress.grade')} ${partial}: <strong>${grade}</strong>
-    </p>
-    <p class="progress__detail">${t('progress.grade-hint')}</p>
-  `;
+  const open = currentPartial(today(), SCHOOL_YEAR.offWeeks);
+  // The 4th partial has no exam week: it ends with the school year
+  const yearOver = today() > toDay(SCHOOL_YEAR.lastDay);
+  const finished = [1, 2, 3, 4].filter(
+    (partial) => partial < open || (partial === 4 && yearOver),
+  );
+  if (finished.length === 0) {
+    return `<p class="progress__detail">${t('progress.grade-later')}</p>`;
+  }
+  return finished
+    .map((partial) => {
+      const grade = studentGrade(progress, {
+        yearEndPosition: TOTAL_CLASSES,
+        partial,
+        classes: CLASSES,
+      });
+      return /* HTML */ `
+        <p class="progress__detail">
+          ${t('progress.grade')} ${partial}: <strong>${grade.total}</strong>
+          (${t('progress.homework')} ${grade.homework} ·
+          ${t('progress.mastery')} ${grade.mastery})
+        </p>
+      `;
+    })
+    .join('');
 }
 
 /**

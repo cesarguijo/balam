@@ -18,7 +18,7 @@ By school policy, families must not see these grades in the app. Math is the exc
 1. **The subjects live in the code**, as a fixed list of keys (`spanish`, `math`, `socialStudies`, `science`, `english`, `technology`, `arts`, `civics`, `physicalEducation`). Their names come from `t('subject.<key>')`. No reads.
 2. **Only Balam Admin** writes and reads these grades (ADR 0038). Families and teachers cannot read them.
 3. **One grade at a time.** The admin picks the group, the subject and the partial once. Then the screen shows one student and one field (a whole number from 0 to 100), with "3 of 28" and "Next". Wrong values are rejected before saving.
-4. **Math is a suggestion.** Its field comes filled with the grade calculated from progress (ADR 0032); the admin can change it. What is saved is what the admin confirms.
+4. **Math is a suggestion.** Its field comes filled with the grade calculated from progress (ADR 0032, ADR 0045); the admin can change it. What is saved is what the admin confirms.
 5. **One document per group and year:** `grades/{groupId}_{year}` with `updatedAt` and `grades.{studentId}.{subject}.p1` … `p4`. Each confirmed grade is written by itself (field path), so nothing is lost if the admin stops halfway. Opening the screen or a report costs one read.
 6. **Reports by ranges.** The admin types the ranges and their names each time, one per line in a single box (for example `0-69 Insuficiente`); they are not saved. Ranges must not overlap. Two reports:
    - **By subject:** each student's average of the 4 partials, counted by range. One table per subject.

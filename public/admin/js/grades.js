@@ -21,12 +21,6 @@ export const SUBJECTS = [
 export const PARTIALS = [1, 2, 3, 4];
 
 /**
- * Position of the last class of 7.º, the only grade in the catalog for now.
- * The math suggestion needs it (ADR 0032).
- */
-export const MATH_YEAR_END = 115;
-
-/**
  * The grades of one student: subject → partial → grade.
  * @typedef {Record<string, Record<string, number>>} StudentGrades
  * @example { math: { p1: 80, p2: 90 }, science: { p1: 70 } }

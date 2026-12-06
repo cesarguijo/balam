@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   classPoints,
   classOfPoint,
+  cleanReviewedClasses,
   reviewedCount,
   classesBehind,
   classesAhead,
@@ -236,6 +237,61 @@ describe('callOrder', () => {
     assert.deepEqual(
       callOrder(students, ['d', 'c']).map((student) => student.id),
       ['b', 'e', 'a'],
+    );
+  });
+});
+
+describe('cleanReviewedClasses', () => {
+  /** Class 1 with two points: "g7-c001-e1" and "g7-c001-e2". */
+  const classes = [
+    { id: 'g7-c001', exercises: [{ number: 1 }, { number: 2 }] },
+  ];
+
+  test('is 0 when nothing is reviewed', () => {
+    assert.equal(
+      cleanReviewedClasses({ classes, reviewedUpTo: null, wrongExercises: [] }),
+      0,
+    );
+  });
+
+  test('counts every class up to a marker on a class id', () => {
+    assert.equal(
+      cleanReviewedClasses({
+        classes,
+        reviewedUpTo: 'g7-c010',
+        wrongExercises: [],
+      }),
+      10,
+    );
+  });
+
+  test("leaves out the marker's class when the marker is not on its last point", () => {
+    assert.equal(
+      cleanReviewedClasses({
+        classes,
+        reviewedUpTo: 'g7-c001-e1',
+        wrongExercises: [],
+      }),
+      0,
+    );
+    assert.equal(
+      cleanReviewedClasses({
+        classes,
+        reviewedUpTo: 'g7-c001-e2',
+        wrongExercises: [],
+      }),
+      1,
+    );
+  });
+
+  test('leaves out each class with a wrong item, once', () => {
+    assert.equal(
+      cleanReviewedClasses({
+        classes,
+        reviewedUpTo: 'g7-c010',
+        wrongExercises: ['g7-c001-e1', 'g7-c001-e2', 'g7-c004'],
+      }),
+      8,
     );
   });
 });
