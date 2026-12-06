@@ -35,6 +35,7 @@ Every check runs on the list already on the device, so it costs no extra reads.
 
 - `students`: admin reads, creates and updates; nobody deletes (`deletedAt` instead).
 - `progress`: an admin may update only `familyUids`, growing by exactly one (linking), or only `deletedAt` and `updatedAt` (a student leaves).
+- **Duplicate warning.** Before saving, `findDuplicates` looks in the list kept on the device for the same identity number (digits only) or the same name (ignoring accents, capitals and word order). It lists the matches with group and year and lets the admin go on or review; it never blocks. If the list cannot be read, enrolling continues. It costs no extra reads.
 
 ## Alternatives considered
 

@@ -64,6 +64,44 @@ export function findStudents(students, search) {
 }
 
 /**
+ * The words of a name without accents or capitals, sorted, so `López Ana`
+ * and `ana  lopez` give the same result.
+ * @param {string} name
+ * @returns {string} e.g. `'ana lopez'`.
+ */
+function nameKey(name) {
+  return withoutAccents(name).split(/\s+/).filter(Boolean).sort().join(' ');
+}
+
+/**
+ * Finds the students still in the school who may be the same child: same
+ * identity number (ignoring dashes and spaces) or same name (ignoring
+ * accents, capitals and word order). It only warns; the admin decides,
+ * because two children can share a name.
+ * @param {Student[]} students - The list kept on the device.
+ * @param {{ name: string, idNumber: string | null }} newChild - What the admin is about to enroll.
+ * @returns {Student[]} The possible duplicates, sorted by name.
+ */
+export function findDuplicates(students, newChild) {
+  const digits =
+    newChild.idNumber === null ? '' : onlyDigits(newChild.idNumber);
+  const key = nameKey(newChild.name);
+  return students
+    .filter((student) => {
+      if (student.deletedAt !== null) return false;
+      if (
+        digits !== '' &&
+        student.idNumber !== null &&
+        onlyDigits(student.idNumber) === digits
+      ) {
+        return true;
+      }
+      return key !== '' && nameKey(student.name) === key;
+    })
+    .sort((first, second) => first.name.localeCompare(second.name, 'es'));
+}
+
+/**
  * Puts the downloaded changes into the saved list: a changed student
  * replaces the saved one, a new one is added. Students who left stay in the
  * list (with `deletedAt`), so `newestUpdate` never goes back in time.

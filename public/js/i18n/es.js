@@ -212,6 +212,9 @@ export const messages = {
   'admin.enroll.done-no-family.title': 'Alumno inscrito',
   'admin.enroll.done-no-family.text':
     'Quedó sin familia. Cuando el apoderado la pida, se le crea la cuenta.',
+  'admin.duplicates.title': 'Ya hay un alumno parecido',
+  'admin.duplicates.cancel': 'Revisar',
+  'admin.duplicates.continue': 'Es otro alumno, inscribir',
   'admin.enroll.copy': 'Copiar',
   'admin.enroll.copied': 'Copiado',
   'admin.enroll.copy-failed': 'No se pudo copiar. Anótelo a mano.',

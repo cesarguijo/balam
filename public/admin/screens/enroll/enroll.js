@@ -13,6 +13,7 @@ import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkEnrollment, EnrollError } from '../../js/enroll.js';
 import { enroll } from '../../js/enroll-adapter.js';
+import { confirmNoDuplicates } from './duplicate-warning.js';
 import { showFieldErrors, studentFields } from './student-fields.js';
 
 /** @typedef {import('../../js/enroll.js').FieldErrors} FieldErrors */
@@ -86,6 +87,7 @@ export function showEnroll(app, onBack) {
           ${studentFields()}
         </div>
 
+        <div class="enroll__panel" data-enroll-duplicates hidden></div>
         <p class="enroll__banner" role="alert" data-enroll-banner hidden></p>
         <balam-button
           data-enroll-submit
@@ -105,6 +107,11 @@ export function showEnroll(app, onBack) {
   const form = requireElement(app, '[data-enroll-form]', HTMLFormElement);
   const submitButton = requireElement(app, '[data-enroll-submit]', BalamButton);
   const banner = requireElement(app, '[data-enroll-banner]', HTMLElement);
+  const duplicates = requireElement(
+    app,
+    '[data-enroll-duplicates]',
+    HTMLElement,
+  );
 
   app.querySelectorAll('[data-tab]').forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -128,12 +135,18 @@ export function showEnroll(app, onBack) {
     if (!check.valid) return;
 
     submitButton.loading = true;
-    enroll(check.enrollment)
-      .then((account) =>
-        account
-          ? showAccount(app, account, onBack)
-          : showEnrolledWithoutFamily(app, onBack),
-      )
+    confirmNoDuplicates(duplicates, {
+      name: check.enrollment.childName,
+      idNumber: check.enrollment.idNumber,
+    })
+      .then((goOn) => {
+        if (!goOn) return undefined;
+        return enroll(check.enrollment).then((account) =>
+          account
+            ? showAccount(app, account, onBack)
+            : showEnrolledWithoutFamily(app, onBack),
+        );
+      })
       .catch((error) => {
         const type = error instanceof EnrollError ? error.type : 'unknown';
         banner.textContent = t(`admin.enroll.error.${type}`);

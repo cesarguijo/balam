@@ -11,6 +11,7 @@ import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkChild, EnrollError, filterAccounts } from '../../js/enroll.js';
 import { addChild, listAccounts } from '../../js/enroll-adapter.js';
+import { confirmNoDuplicates } from '../enroll/duplicate-warning.js';
 import { showFieldErrors, studentFields } from '../enroll/student-fields.js';
 
 /** @typedef {import('../../js/enroll-adapter.js').CreatedAccount} CreatedAccount */
@@ -134,6 +135,7 @@ function showChildForm(app, family, onChangeFamily) {
       </p>
       <form class="enroll__form" novalidate data-add-child-form>
         ${studentFields()}
+        <div class="enroll__panel" data-add-child-duplicates hidden></div>
         <p class="enroll__banner" role="alert" data-add-child-banner hidden></p>
         <balam-button
           data-add-child-submit
@@ -172,8 +174,16 @@ function showChildForm(app, family, onChangeFamily) {
     if (!check.valid) return;
 
     submitButton.loading = true;
-    addChild(family.uid, check.child)
-      .then(() => showDone(app, family, check.child.childName, onChangeFamily))
+    confirmNoDuplicates(
+      requireElement(form, '[data-add-child-duplicates]', HTMLElement),
+      { name: check.child.childName, idNumber: check.child.idNumber },
+    )
+      .then((goOn) => {
+        if (!goOn) return undefined;
+        return addChild(family.uid, check.child).then(() =>
+          showDone(app, family, check.child.childName, onChangeFamily),
+        );
+      })
       .catch((error) => {
         const type = error instanceof EnrollError ? error.type : 'unknown';
         banner.textContent = t(`admin.addChild.error.${type}`);

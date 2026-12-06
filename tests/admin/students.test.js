@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  findDuplicates,
   findStudents,
   mergeStudents,
   newestUpdate,
@@ -90,5 +91,48 @@ describe('newestUpdate', () => {
       makeStudent({ id: 'c3', updatedAt: 2000 }),
     ];
     assert.equal(newestUpdate(students), 4000);
+  });
+});
+
+describe('findDuplicates', () => {
+  const ana = makeStudent({ id: 'a1', idNumber: '0801-2014-12345' });
+
+  test('finds the same identity number, ignoring dashes and spaces', () => {
+    const result = findDuplicates([ana], {
+      name: 'Otra Persona',
+      idNumber: '0801 2014 12345',
+    });
+    assert.deepEqual(result, [ana]);
+  });
+
+  test('finds the same name, ignoring accents, capitals and order', () => {
+    const result = findDuplicates([ana], {
+      name: 'lopez  ANA',
+      idNumber: null,
+    });
+    assert.deepEqual(result, [ana]);
+  });
+
+  test('does not match different children', () => {
+    const result = findDuplicates([ana], {
+      name: 'Luis Pérez',
+      idNumber: '0801-2015-99999',
+    });
+    assert.deepEqual(result, []);
+  });
+
+  test('without an identity number, a student with none does not match', () => {
+    const noId = makeStudent({ id: 'b2', name: 'Luis Pérez', idNumber: null });
+    const result = findDuplicates([noId], { name: 'Otro', idNumber: null });
+    assert.deepEqual(result, []);
+  });
+
+  test('ignores students who left', () => {
+    const left = makeStudent({ id: 'c3', deletedAt: 2000 });
+    const result = findDuplicates([left], {
+      name: 'Ana López',
+      idNumber: null,
+    });
+    assert.deepEqual(result, []);
   });
 });
