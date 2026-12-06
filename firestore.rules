@@ -29,8 +29,12 @@ service cloud.firestore {
     }
 
 
+    // A family reads its own document; an admin creates it when enrolling
+    // (ADR 0038). isAdmin() is declared below; rules functions can be used
+    // before their declaration.
     match /families/{uid} {
       allow read: if (request.auth != null && request.auth.uid==uid);
+      allow create: if isAdmin();
     }
 
     // An account is an admin when admins/{uid} exists (ADR 0038). Only the
@@ -68,7 +72,9 @@ service cloud.firestore {
       teacherGradesQuiz() ||
       teacherRemovesMasteredClass()
       );
-      allow create, delete: if false;
+      // Only an admin creates it, when enrolling a student (ADR 0038)
+      allow create: if isAdmin();
+      allow delete: if false;
     }
 
     // Every write from the apps sets updatedAt to the server's time, so the

@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   translateFirebaseError,
+  translateEnrollError,
   translateNoticeError,
   translateProgressError,
 } from '../public/js/firebase/errors.js';
@@ -95,6 +96,23 @@ describe('translateProgressError (firebase/errors.js)', () => {
     test(type + ' when the error is ' + code, () => {
       const input = code === 'undefined' ? undefined : code;
       assert.equal(translateProgressError(input), type);
+    });
+  });
+});
+
+describe('translateEnrollError (firebase/errors.js)', () => {
+  const expected = {
+    'auth/email-already-in-use': 'username-taken',
+    'auth/network-request-failed': 'offline',
+    unavailable: 'offline',
+    'permission-denied': 'not-allowed',
+    something: 'unknown',
+    undefined: 'unknown',
+  };
+  Object.entries(expected).forEach(([code, type]) => {
+    test(type + ' when the error is ' + code, () => {
+      const input = code === 'undefined' ? undefined : code;
+      assert.equal(translateEnrollError(input), type);
     });
   });
 });

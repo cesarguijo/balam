@@ -19,6 +19,8 @@ import {
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import {
   connectAuthEmulator,
+  createUserWithEmailAndPassword,
+  deleteUser,
   getAuth,
   signInWithEmailAndPassword,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
@@ -40,6 +42,7 @@ import {
   connectFirestoreEmulator,
   arrayRemove,
   arrayUnion,
+  writeBatch,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -105,14 +108,41 @@ export function getConnection() {
   return connection;
 }
 
+/**
+ * Login service of the second app instance, saved by `getSecondaryAuth`.
+ * @type {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js').Auth | null}
+ */
+let secondaryAuth = null;
+
+/**
+ * Login service of a second Firebase instance, only for creating family
+ * accounts from Balam Admin (ADR 0038). Creating an account signs it in;
+ * doing it here keeps the admin's session, in the main instance, open.
+ * @returns {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js').Auth}
+ */
+export function getSecondaryAuth() {
+  if (secondaryAuth !== null) return secondaryAuth;
+  // initializeApp throws if 'secondary' already exists, so it runs once
+  secondaryAuth = getAuth(initializeApp(firebaseConfig, 'secondary'));
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+    connectAuthEmulator(secondaryAuth, 'http://127.0.0.1:9099', {
+      disableWarnings: true,
+    });
+  }
+  return secondaryAuth;
+}
+
 // Re-exported with Firebase's own names, so the adapter reads like the
 // Firebase docs and only this file knows the CDN URLs.
 export {
   arrayRemove,
   arrayUnion,
+  createUserWithEmailAndPassword,
+  deleteUser,
   doc,
   getDoc,
   signInWithEmailAndPassword,
+  writeBatch,
   collection,
   where,
   orderBy,

@@ -30,7 +30,7 @@ A third app, **Balam Admin**, in `public/admin/`, next to `public/families/` and
 ```js
 {
   name, groupId, sex, birthDate, familyUid,
-  guardian: { name, phone, relationship }, // required
+  guardian: { name, phone, relationship }, // name and phone required; relationship optional
   mother: { name, phone },                 // optional
   father: { name, phone },                 // optional
 }
@@ -38,7 +38,7 @@ A third app, **Balam Admin**, in `public/admin/`, next to `public/families/` and
 
 `families/{uid}` and `progress/{childId}` never hold phones, parents' names or birth dates.
 
-**Creating accounts.** The app opens a second Firebase app instance (`initializeApp(config, 'secondary')`) and creates the family account with `createUserWithEmailAndPassword` there. The admin's session, in the main instance, stays signed in. The secondary instance signs out right after.
+**Creating accounts.** The app opens a second Firebase app instance (`initializeApp(config, 'secondary')`) and creates the family account with `createUserWithEmailAndPassword` there. The admin's session, in the main instance, stays signed in. The secondary instance signs out right after. The username is the guardian's last name + first name + the enrollment year, in lowercase without spaces or accents (`López, María` → `lopezmaria2026`); the year, not a birth year, so no age is revealed and no extra field is asked. The password is generated: 8 easy-to-read characters (no `0 O 1 l I`), shown once with the username so the admin gives both to the family. If writing the documents fails, the new account is deleted, so the same username can be tried again.
 
 **Without internet.** A service worker caches the app shell, so the app opens and shows a "no internet" message. Firestore offline persistence stays off: nothing is saved while offline, so nothing can be saved twice or out of order.
 
@@ -68,7 +68,7 @@ A third app, **Balam Admin**, in `public/admin/`, next to `public/families/` and
 
 - A forgotten password cannot be reset from Balam Admin: `scripts/create-family.js` still does it.
 - Each rule check for an admin reads `admins/{uid}` (`get()`): one more Firestore read per request.
-- Creating a student writes three documents (`families`, `students`, `progress`); they must be written together in one batch so they never disagree.
+- Creating a student writes three documents (`families`, `students`, `progress`); they must be written together in one batch so they never disagree. The rules let an admin create (not update) `families/{uid}` and `progress/{childId}`.
 - Photos are lost if the device is lost or the browser data is cleared, unless there is a backup.
 - The current families have no `name` and no `students` record; they must be filled in from Balam Admin.
 

@@ -29,6 +29,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 
 /** @type {import('@firebase/rules-unit-testing').RulesTestEnvironment} */
@@ -958,5 +959,55 @@ describe('students', () => {
     await seed({ 'students/kid1': { name: 'Kid One' } });
     const db = testEnv.unauthenticatedContext().firestore();
     await assertFails(getDoc(doc(db, 'students/kid1')));
+  });
+});
+
+describe('enrollment (ADR 0038)', () => {
+  /**
+   * Writes the three documents of a new family in one batch, as the
+   * enrollment adapter does.
+   * @param {string} uid - Who signs in.
+   */
+  function enrollBatch(uid) {
+    const db = signedIn(uid);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'families/newfam'), {
+      name: 'López, María',
+      children: [{ id: 'kid9', name: 'Ana', grade: 7, groupId: '7-1' }],
+      groupIds: ['7-1'],
+    });
+    batch.set(doc(db, 'students/kid9'), { name: 'Ana', groupId: '7-1' });
+    batch.set(doc(db, 'progress/kid9'), {
+      groupId: '7-1',
+      familyUids: ['newfam'],
+      name: 'Ana',
+      markedUpTo: 0,
+    });
+    return batch.commit();
+  }
+
+  test('An admin creates family, student and progress in one batch', async () => {
+    await seed({ 'admins/cesar': {} });
+    await assertSucceeds(enrollBatch('cesar'));
+  });
+
+  test('A teacher cannot enroll a student', async () => {
+    await seedSchool();
+    await assertFails(enrollBatch('teacher'));
+  });
+
+  test('A family cannot create another family', async () => {
+    await seedSchool();
+    await assertFails(enrollBatch('ana'));
+  });
+
+  test('An admin cannot overwrite an existing family', async () => {
+    await seed({
+      'admins/cesar': {},
+      'families/ana': { name: 'x', children: [], groupIds: ['7-1'] },
+    });
+    await assertFails(
+      setDoc(doc(signedIn('cesar'), 'families/ana'), { groupIds: ['9-2'] }),
+    );
   });
 });

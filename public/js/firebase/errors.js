@@ -8,6 +8,7 @@
 /** @typedef {import('../create-session.js').SessionErrorType} SessionErrorType */
 /** @typedef {import('../notices.js').NoticeErrorType} NoticeErrorType */
 /** @typedef {import('../progress.js').ProgressErrorType} ProgressErrorType */
+/** @typedef {import('../../admin/js/enroll.js').EnrollErrorType} EnrollErrorType */
 
 /**
  * Maps each Firebase error code to the type the app understands. Several
@@ -81,5 +82,30 @@ export function translateNoticeError(code) {
 export function translateProgressError(code) {
   if (code === 'unavailable') return 'offline';
   if (code === 'permission-denied') return 'not-allowed';
+  return 'unknown';
+}
+
+/**
+ * Maps each Firebase error code to the enrollment error type. Auth codes
+ * (`auth/...`) come from creating the account; the others, from Firestore.
+ * @type {Record<string, EnrollErrorType>}
+ */
+const enrollErrorTypes = {
+  'auth/email-already-in-use': 'username-taken',
+  'auth/network-request-failed': 'offline',
+  unavailable: 'offline',
+  'permission-denied': 'not-allowed',
+};
+
+/**
+ * Translates a Firebase error code into the enrollment error type. If it
+ * does not recognize the code, returns `unknown`.
+ * @param {string | undefined} code - The Firebase error code (`error.code`); `undefined` if the error is not from Firebase.
+ * @returns {EnrollErrorType} The error type the enrollment screen understands.
+ */
+export function translateEnrollError(code) {
+  if (code !== undefined && Object.hasOwn(enrollErrorTypes, code)) {
+    return enrollErrorTypes[code];
+  }
   return 'unknown';
 }

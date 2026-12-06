@@ -17,8 +17,8 @@ import { t } from '../../js/i18n/es.js';
  * - `label`: text above the box, already translated by the caller.
  * - `placeholder`: example text inside the empty input.
  * - `left-icon`: name of the icon inside the box, e.g. `user`.
- * - `type`: `text` or `password`. `password` hides what is typed and adds
- *   the show/hide button. Default: `text`.
+ * - `type`: `text`, `password`, `tel`, `number` or `date`. `password` hides
+ *   what is typed and adds the show/hide button. Default: `text`.
  * - `error-message`: if present, the field shows the error with this text.
  *   Remove it to clear the error.
  * - `disabled`: if present, the field cannot be used (e.g. while loading).
@@ -117,12 +117,22 @@ export class BalamTextField extends HTMLElement {
   }
 
   /**
-   * Only `password` is accepted as an alternative, so a typo never ends up
-   * as a strange input type.
-   * @returns {'text' | 'password'}
+   * Only a few types are accepted, so a typo never ends up as a strange
+   * input type. `tel` and `number` open the numeric keyboard on the phone;
+   * `date`, the calendar.
+   * @returns {'text' | 'password' | 'tel' | 'number' | 'date'}
    */
   get #type() {
-    return this.getAttribute('type') === 'password' ? 'password' : 'text';
+    const type = this.getAttribute('type');
+    if (
+      type === 'password' ||
+      type === 'tel' ||
+      type === 'number' ||
+      type === 'date'
+    ) {
+      return type;
+    }
+    return 'text';
   }
 
   /** @returns {string} The example text inside the empty input. */

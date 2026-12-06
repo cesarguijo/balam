@@ -1,6 +1,6 @@
 /**
- * @file Balam Admin's home screen. For now it only has the app name and the
- * log-out button; the enrollment screens come next (work plan, pieces 13+).
+ * @file Balam Admin's home screen: the app name, the button that opens the
+ * "new family" screen and the log-out button.
  */
 
 import { BalamButton } from '../../../components/button/button.js';
@@ -11,11 +11,17 @@ import { adminSession } from '../../js/admin-session.js';
  * Shows the admins' home screen inside the container.
  * @param {HTMLElement} app - Container where the screen is drawn.
  * @param {() => void} onLoggedOut - Runs after logging out, e.g. to show the login.
+ * @param {() => void} onEnroll - Runs when the admin wants to enroll a new family.
  */
-export function showHome(app, onLoggedOut) {
+export function showHome(app, onLoggedOut, onEnroll) {
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
       <h1 class="admin-home__title text-title">${t('admin.name')}</h1>
+      <balam-button
+        data-enroll
+        text="${t('admin.home.enroll')}"
+
+      ></balam-button>
       <balam-button
         data-logout
         text="${t('account.logout')}"
@@ -28,6 +34,8 @@ export function showHome(app, onLoggedOut) {
   if (!(logoutButton instanceof BalamButton)) {
     throw new Error('[data-logout] not found in home');
   }
+
+  app.querySelector('[data-enroll]')?.addEventListener('click', onEnroll);
 
   logoutButton.addEventListener('click', () => {
     adminSession.logOut().then(onLoggedOut);
