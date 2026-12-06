@@ -175,6 +175,11 @@ them into five suggestions per student. The admin confirms or changes them and
 `savePersonality()` writes `personality.{studentId}.p{partial}` in
 `grades/{groupId}_{year}` (ADR 0046).
 
+The honor roll ("Cuadro de honor") opens `admin/screens/honor-roll/`. The admin
+picks a group and a partial; `honorRoll()` in `admin/js/partial-reports.js`
+averages every grade from partial 1 up to that partial and keeps the students
+with 91 or more. One read of `grades/{groupId}_{year}`, nothing saved (ADR 0047).
+
 ### Weekly quiz
 
 ```mermaid

@@ -342,6 +342,26 @@ for (const groupId of ['7-1', '7-2']) {
       ]),
     );
   }
+  // Cases for the honor roll (ADR 0047). Every subject gets the same grades.
+  const sameEverySubject = (/** @type {number[]} */ byPartial) =>
+    Object.fromEntries(
+      SUBJECTS.map((subject) => [
+        subject,
+        Object.fromEntries(byPartial.map((grade, i) => [`p${i + 1}`, grade])),
+      ]),
+    );
+  const honorCases = [
+    sameEverySubject([95, 96, 95, 97]), // on the honor roll in every partial
+    sameEverySubject([90, 91]), // 90 in partial 1 (no); 90.5 → 91 in partial 2 (yes)
+    sameEverySubject([90, 90, 90, 90]), // 90: never on the honor roll
+    sameEverySubject([92, 92]), // honor roll in 1 and 2; no grades in 3 and 4 (left out)
+  ];
+  for (const [position, caseGrades] of honorCases.entries()) {
+    if (inGroup[position]) grades[inGroup[position].childId] = caseGrades;
+  }
+  // One grade missing in partial 1: left out of every partial's report
+  if (inGroup[4]) delete grades[inGroup[4].childId]?.science?.p1;
+
   await db.doc(`grades/${groupId}_${gradesYear}`).set({
     groupId,
     year: gradesYear,

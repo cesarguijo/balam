@@ -20,6 +20,7 @@ import { showAttendanceReport } from './screens/attendance-report/attendance-rep
 import { showAgeReport } from './screens/age-report/age-report.js';
 import { showGrades } from './screens/grades/grades.js';
 import { showGradesReport } from './screens/grades-report/grades-report.js';
+import { showHonorRoll } from './screens/honor-roll/honor-roll.js';
 import { showPersonality } from './screens/personality/personality.js';
 
 const app = document.querySelector('#app');
@@ -49,7 +50,13 @@ function goToHome() {
     goToGrades,
     goToGradesReport,
     goToPersonality,
+    goToHonorRoll,
   );
+}
+
+/** Draws the honor roll; going back shows the home screen. */
+function goToHonorRoll() {
+  showHonorRoll(app, goToHome);
 }
 
 /** Draws the personality grades; going back shows the home screen. */

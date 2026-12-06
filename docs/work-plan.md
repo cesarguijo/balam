@@ -42,7 +42,7 @@ we start a new piece.
 | 25  | ✅ **Order and presentation tags** (ADR 0046)             | When reviewing homework, the teacher can tag a class B, MB or S; tags stay only on the phone.                                                            |
 | 26  | ✅ **Anecdotal record** (ADR 0046)                        | Balam Admin keeps short notes about a student only on the phone; one backup file holds the notes and the tags.                                           |
 | 27  | ✅ **Personality grades** (ADR 0046)                         | At the end of a partial, Balam Admin shows each student's five traits already suggested; the admin confirms or changes them.                             |
-| 28  | **Honor roll** (ADR 0047)                                 | Balam Admin picks a partial and lists the students whose cumulative average of all grades is 91 or more.                                                |
+| 28  | ✅ **Honor roll** (ADR 0047)                                 | Balam Admin picks a partial and lists the students whose cumulative average of all grades is 91 or more.                                                |
 | 29  | **Failing list** (ADR 0047)                               | Balam Admin picks a partial and lists each student failing a subject (cumulative average below 70), with how many and which, most first.                 |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
