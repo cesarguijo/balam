@@ -5,14 +5,15 @@
  * not know Firebase.
  */
 
-import { BalamButton } from '../../../components/button/button.js';
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
+import { card } from '../../../components/card/card.js';
 import '../../../components/text-field/text-field.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { EnrollError } from '../../js/enroll.js';
 import { findStudents } from '../../js/students.js';
-import { showEditStudent } from '../edit-student/edit-student.js';
-import { showNotes } from '../notes/notes.js';
+import { showStudent } from '../student/student.js';
 import { getStudents } from '../../js/students-list.js';
 
 /** @typedef {import('../../js/students.js').Student} Student */
@@ -29,31 +30,34 @@ function drawRows(students) {
   return students
     .map(
       (student) => /* HTML */ `
-        <li class="students__row">
-          <p class="students__name">${escapeHtml(student.name)}</p>
-          <p class="students__detail">
-            ${t('admin.students.grade')} ${escapeHtml(student.groupId)} ·
-            ${t('admin.students.year')}
-            ${new Date(student.createdAt).getFullYear()}
-            ${student.idNumber ? `· ${escapeHtml(student.idNumber)}` : ''}
-          </p>
-          <p class="students__detail">
-            ${
-              student.hasFamily
-                ? t('admin.students.with-family')
-                : t('admin.students.without-family')
-            }
-          </p>
-          <balam-button
-            data-edit="${escapeHtml(student.id)}"
-            text="${t('admin.students.edit')}"
-            variant="tertiary"
-          ></balam-button>
-          <balam-button
-            data-notes="${escapeHtml(student.id)}"
-            text="${t('admin.students.notes')}"
-            variant="tertiary"
-          ></balam-button>
+        <li>
+          ${card(/* HTML */ `
+            <button
+              class="students__row ripple"
+              data-student="${escapeHtml(student.id)}"
+            >
+              <span class="students__info">
+                <span class="students__name text-label">
+                  ${escapeHtml(student.name)}
+                </span>
+                <span class="students__detail text-body">
+                  ${t('admin.students.grade')} ${escapeHtml(student.groupId)} ·
+                  ${t('admin.students.year')}
+                  ${new Date(student.createdAt).getFullYear()}
+                  ${student.idNumber ? `· ${escapeHtml(student.idNumber)}` : ''}
+                </span>
+                <span class="students__detail students__family text-body">
+                  ${icon(student.hasFamily ? 'house' : 'house-dashed')}
+                  ${
+                    student.hasFamily
+                      ? t('admin.students.with-family')
+                      : t('admin.students.without-family')
+                  }
+                </span>
+              </span>
+              ${icon('chevron-right')}
+            </button>
+          `)}
         </li>
       `,
     )
@@ -67,55 +71,63 @@ function drawRows(students) {
  */
 export function showStudents(app, onBack) {
   const showAgain = () => showStudents(app, onBack);
+  const start = /* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-students-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.students.title')}</h1>
+  `;
   app.innerHTML = /* HTML */ `
     <div class="students">
-      <h1 class="text-title">${t('admin.students.title')}</h1>
-      <balam-text-field
-        data-students-search
-        label="${t('admin.students.search')}"
-        hidden
-      ></balam-text-field>
-      <p class="students__message" role="status" data-students-message>
-        ${t('admin.students.loading')}
-      </p>
-      <ul class="students__list" data-students-list></ul>
-      <balam-button
-        data-students-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+      ${drawAppBar(start)}
+      <main class="students__content">
+        <balam-text-field
+          data-students-search
+          left-icon="search"
+          placeholder="${t('admin.students.search')}"
+          hidden
+        ></balam-text-field>
+        <p class="students__message" role="status" data-students-message>
+          ${t('admin.students.loading')}
+        </p>
+        <ul class="students__list" data-students-list></ul>
+      </main>
     </div>
   `;
 
   const search = requireElement(app, '[data-students-search]', HTMLElement);
   const message = requireElement(app, '[data-students-message]', HTMLElement);
   const list = requireElement(app, '[data-students-list]', HTMLElement);
-  requireElement(app, '[data-students-back]', BalamButton).addEventListener(
-    'click',
-    onBack,
-  );
+  requireElement(
+    app,
+    '[data-students-back]',
+    HTMLButtonElement,
+  ).addEventListener('click', onBack);
 
   getStudents()
     .then(({ students, offline }) => {
       message.hidden = !offline;
       if (offline) message.textContent = t('admin.students.offline');
       search.hidden = false;
+      // The field has no visible label (the design shows only the
+      // placeholder), so the input gets its name for screen readers here.
+      search
+        .querySelector('input')
+        ?.setAttribute('aria-label', t('admin.students.search'));
       list.innerHTML = drawRows(findStudents(students, ''));
       // One listener for the whole list, because the rows are drawn again
       list.addEventListener('click', (event) => {
-        const button = /** @type {HTMLElement} */ (event.target).closest(
-          '[data-edit], [data-notes]',
+        const row = /** @type {HTMLElement} */ (event.target).closest(
+          '[data-student]',
         );
-        const id =
-          button?.getAttribute('data-edit') ??
-          button?.getAttribute('data-notes');
-        const student = students.find((candidate) => candidate.id === id);
-        if (!student) return;
-        if (button?.hasAttribute('data-notes')) {
-          showNotes(app, student, showAgain);
-        } else {
-          showEditStudent(app, student, showAgain);
-        }
+        const student = students.find(
+          (candidate) => candidate.id === row?.getAttribute('data-student'),
+        );
+        if (student) showStudent(app, student, showAgain);
       });
       search.addEventListener('input', () => {
         const text = search.querySelector('input')?.value ?? '';
