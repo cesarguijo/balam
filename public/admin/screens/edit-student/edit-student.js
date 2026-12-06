@@ -12,6 +12,12 @@ import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkStudentEdit, EnrollError } from '../../js/enroll.js';
 import { readStudentRecord, saveStudentEdit } from '../../js/enroll-adapter.js';
+import {
+  deletePhoto,
+  getPhoto,
+  savePhoto,
+  shrinkImage,
+} from '../../js/photos-store.js';
 import { showFieldErrors, sexField } from '../enroll/student-fields.js';
 
 /** @typedef {import('../../js/students.js').Student} Student */
@@ -70,6 +76,30 @@ function showForm(app, student, record, onBack) {
       <p class="add-child__chosen">
         <strong>${escapeHtml(student.name)}</strong>
       </p>
+      <section class="photo" aria-label="${t('admin.photo.label')}">
+        <img class="photo__image" alt="" data-photo-image hidden />
+        <balam-button
+          data-photo-choose
+          text="${t('admin.photo.choose')}"
+          variant="secondary"
+        ></balam-button>
+        <balam-button
+          data-photo-remove
+          text="${t('admin.photo.remove')}"
+          variant="tertiary"
+          hidden
+        ></balam-button>
+        <input
+          type="file"
+          accept="image/*"
+          capture="user"
+          data-photo-file
+          hidden
+        />
+        <p class="add-child__message" role="status" data-photo-message>
+          ${t('admin.photo.only-here')}
+        </p>
+      </section>
       <form class="enroll__form" novalidate data-edit-form>
         <balam-text-field
           name="idNumber"
@@ -123,6 +153,8 @@ function showForm(app, student, record, onBack) {
     onBack,
   );
 
+  setUpPhoto(app, student.id);
+
   fillIn(form, {
     idNumber: record.idNumber ?? '',
     birthDate: record.birthDate ?? '',
@@ -160,6 +192,58 @@ function showForm(app, student, record, onBack) {
       })
       .finally(() => {
         submitButton.loading = false;
+      });
+  });
+}
+
+/**
+ * Connects the photo section: shows the saved photo, and saves or removes it
+ * on this device as soon as the admin picks or removes one.
+ * @param {HTMLElement} app
+ * @param {string} studentId
+ */
+function setUpPhoto(app, studentId) {
+  const image = requireElement(app, '[data-photo-image]', HTMLImageElement);
+  const chooseButton = requireElement(app, '[data-photo-choose]', BalamButton);
+  const removeButton = requireElement(app, '[data-photo-remove]', BalamButton);
+  const fileInput = requireElement(app, '[data-photo-file]', HTMLInputElement);
+  const message = requireElement(app, '[data-photo-message]', HTMLElement);
+
+  /** @param {string | null} dataUrl */
+  function show(dataUrl) {
+    image.hidden = dataUrl === null;
+    removeButton.hidden = dataUrl === null;
+    if (dataUrl !== null) image.src = dataUrl;
+    chooseButton.setAttribute(
+      'text',
+      t(dataUrl === null ? 'admin.photo.choose' : 'admin.photo.change'),
+    );
+  }
+
+  getPhoto(studentId).then(show, () => show(null));
+
+  chooseButton.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = '';
+    if (!file) return;
+    shrinkImage(file)
+      .then(async (dataUrl) => {
+        await savePhoto(studentId, dataUrl);
+        show(dataUrl);
+        message.textContent = t('admin.photo.only-here');
+      })
+      .catch(() => {
+        message.textContent = t('admin.photo.error');
+      });
+  });
+
+  removeButton.addEventListener('click', () => {
+    deletePhoto(studentId)
+      .then(() => show(null))
+      .catch(() => {
+        message.textContent = t('admin.photo.error');
       });
   });
 }

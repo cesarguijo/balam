@@ -16,6 +16,7 @@ import { adminSession } from '../../js/admin-session.js';
  * @param {() => void} onAccounts - Runs when the admin wants to see the usernames and passwords.
  * @param {() => void} onStudents - Runs when the admin wants to look for a student.
  * @param {() => void} onLink - Runs when the admin wants to make the account of a student who has none.
+ * @param {() => void} onPhotos - Runs when the admin wants to back up or restore the photos.
  */
 export function showHome(
   app,
@@ -25,6 +26,7 @@ export function showHome(
   onAccounts,
   onStudents,
   onLink,
+  onPhotos,
 ) {
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
@@ -51,6 +53,11 @@ export function showHome(
         variant="secondary"
       ></balam-button>
       <balam-button
+        data-photos
+        text="${t('admin.home.photos')}"
+        variant="secondary"
+      ></balam-button>
+      <balam-button
         data-logout
         text="${t('account.logout')}"
         variant="danger-secondary"
@@ -68,6 +75,7 @@ export function showHome(
   app.querySelector('[data-accounts]')?.addEventListener('click', onAccounts);
   app.querySelector('[data-students]')?.addEventListener('click', onStudents);
   app.querySelector('[data-link]')?.addEventListener('click', onLink);
+  app.querySelector('[data-photos]')?.addEventListener('click', onPhotos);
 
   logoutButton.addEventListener('click', () => {
     adminSession.logOut().then(onLoggedOut);

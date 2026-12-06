@@ -34,7 +34,7 @@ we start a new piece.
 | 17  | ✅ **Duplicate warning** (ADR 0040)                   | Before enrolling or linking, the admin sees possible duplicates (same identity number or similar name, with grade and year).                             |
 | 18  | ✅ **Link a family to a student** (ADR 0040)          | The admin makes the family account for a student who has none, without making a second student.                                                          |
 | 19  | ✅ **Edit a student's record** (ADR 0041)             | The admin edits contacts, guardian, sex and birth date, and fills in the families that already exist.                                                    |
-| 20  | **Student photos** (ADR 0038)                         | Photos are saved only in the device's IndexedDB and can be exported to a backup file.                                                                    |
+| 20  | ✅ **Student photos** (ADR 0038)                      | Photos are saved only in the device's IndexedDB and can be exported to a backup file.                                                                    |
 | 21  | **Monthly attendance report**                         | Balam Admin shows the month's attendance for the homeroom group, split by boys and girls.                                                                |
 | 22  | **Age statistics**                                    | Balam Admin shows the ages of the homeroom group, from each student's birth date.                                                                        |
 

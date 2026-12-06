@@ -15,6 +15,7 @@ import { showAccounts } from './screens/accounts/accounts.js';
 import { showStudents } from './screens/students/students.js';
 import { showAddChild } from './screens/add-child/add-child.js';
 import { showLinkFamily } from './screens/link-family/link-family.js';
+import { showPhotosBackup } from './screens/photos/photos.js';
 
 const app = document.querySelector('#app');
 if (!(app instanceof HTMLElement)) throw new Error('#app not found');
@@ -37,7 +38,13 @@ function goToHome() {
     goToAccounts,
     goToStudents,
     goToLinkFamily,
+    goToPhotos,
   );
+}
+
+/** Draws the photo backup; going back shows the home screen. */
+function goToPhotos() {
+  showPhotosBackup(app, goToHome);
 }
 
 /** Draws the "link a family" screen; going back shows the home screen. */

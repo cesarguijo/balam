@@ -1,0 +1,19 @@
+/* The student's photo, centered above the form. */
+.photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.photo__image {
+  width: var(--size-avatar-large);
+  height: var(--size-avatar-large);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+/* The button's own `display: block` would otherwise beat `hidden`. */
+.photo balam-button[hidden] {
+  display: none;
+}
