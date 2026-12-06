@@ -5,6 +5,7 @@
  * to the family. It does not know Firebase.
  */
 
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
 import { callout } from '../../../components/callout/callout.js';
 import '../../../components/text-field/text-field.js';
@@ -19,13 +20,30 @@ import { showFieldErrors, studentFields } from './student-fields.js';
 /** @typedef {import('../../js/enroll.js').FieldErrors} FieldErrors */
 /** @typedef {import('../../js/enroll-adapter.js').NewAccount} NewAccount */
 
-/** The fields of each tab, to open the tab that has an error. */
+/** The guardian's fields, to know which tab has an error. */
 const GUARDIAN_FIELDS = [
   'guardianFirstName',
   'guardianLastName',
   'guardianPhone',
   'guardianIdNumber',
 ];
+
+/**
+ * The app bar with the back arrow and the screen title.
+ * @returns {string} HTML.
+ */
+function appBar() {
+  return drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-enroll-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.enroll.title')}</h1>
+  `);
+}
 
 /**
  * Shows the enrollment screen inside the container.
@@ -35,72 +53,68 @@ const GUARDIAN_FIELDS = [
 export function showEnroll(app, onBack) {
   app.innerHTML = /* HTML */ `
     <div class="enroll">
-      <h1 class="text-title">${t('admin.enroll.title')}</h1>
-      <div class="enroll__tabs" role="tablist">
-        <button
-          type="button"
-          class="enroll__tab enroll__tab--selected"
-          role="tab"
-          aria-selected="true"
-          aria-controls="enroll-guardian"
-          data-tab="guardian"
-        >
-          ${t('admin.enroll.tab.guardian')}
-        </button>
-        <button
-          type="button"
-          class="enroll__tab"
-          role="tab"
-          aria-selected="false"
-          aria-controls="enroll-student"
-          data-tab="student"
-        >
-          ${t('admin.enroll.tab.student')}
-        </button>
-      </div>
-
-      <form class="enroll__form" novalidate data-enroll-form>
-        <div class="enroll__panel" id="enroll-guardian" role="tabpanel">
-          <p class="text-body">${t('admin.enroll.guardian-hint')}</p>
-          <balam-text-field
-            name="guardianFirstName"
-            label="${t('admin.enroll.guardian-first-name')}"
-            placeholder="${t('admin.enroll.guardian-first-name.example')}"
-          ></balam-text-field>
-          <balam-text-field
-            name="guardianLastName"
-            label="${t('admin.enroll.guardian-last-name')}"
-            placeholder="${t('admin.enroll.guardian-last-name.example')}"
-          ></balam-text-field>
-          <balam-text-field
-            name="guardianPhone"
-            type="tel"
-            label="${t('admin.enroll.guardian-phone')}"
-          ></balam-text-field>
-          <balam-text-field
-            name="guardianIdNumber"
-            label="${t('admin.enroll.guardian-id-number')}"
-          ></balam-text-field>
+      ${appBar()}
+      <main class="enroll__content">
+        <div class="enroll__tabs" role="tablist">
+          <button
+            type="button"
+            class="enroll__tab enroll__tab--selected"
+            role="tab"
+            aria-selected="true"
+            aria-controls="enroll-student"
+            data-tab="student"
+          >
+            ${t('admin.enroll.tab.student')}
+          </button>
+          <button
+            type="button"
+            class="enroll__tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="enroll-guardian"
+            data-tab="guardian"
+          >
+            ${t('admin.enroll.tab.guardian')}
+          </button>
         </div>
 
-        <div class="enroll__panel" id="enroll-student" role="tabpanel" hidden>
-          ${studentFields()}
-        </div>
+        <form class="enroll__form" novalidate data-enroll-form>
+          <div class="enroll__panel" id="enroll-student" role="tabpanel">
+            ${studentFields()}
+          </div>
 
-        <div class="enroll__panel" data-enroll-duplicates hidden></div>
-        <p class="enroll__banner" role="alert" data-enroll-banner hidden></p>
-        <balam-button
-          data-enroll-submit
-          text="${t('admin.enroll.submit')}"
-          loading-text="${t('admin.enroll.submitting')}"
-        ></balam-button>
-      </form>
+          <div class="enroll__panel" id="enroll-guardian" role="tabpanel" hidden>
+            <p class="text-body">${t('admin.enroll.guardian-hint')}</p>
+            <balam-text-field
+              name="guardianFirstName"
+              label="${t('admin.enroll.guardian-first-name')}"
+              placeholder="${t('admin.enroll.guardian-first-name.example')}"
+            ></balam-text-field>
+            <balam-text-field
+              name="guardianLastName"
+              label="${t('admin.enroll.guardian-last-name')}"
+              placeholder="${t('admin.enroll.guardian-last-name.example')}"
+            ></balam-text-field>
+            <balam-text-field
+              name="guardianPhone"
+              type="tel"
+              label="${t('admin.enroll.guardian-phone')}"
+            ></balam-text-field>
+            <balam-text-field
+              name="guardianIdNumber"
+              label="${t('admin.enroll.guardian-id-number')}"
+            ></balam-text-field>
+          </div>
 
-      <balam-button
-        data-enroll-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+          <div class="enroll__panel" data-enroll-duplicates hidden></div>
+          <p class="enroll__banner" role="alert" data-enroll-banner hidden></p>
+          <balam-button
+            data-enroll-submit
+            text="${t('admin.enroll.submit')}"
+            loading-text="${t('admin.enroll.submitting')}"
+          ></balam-button>
+        </form>
+      </main>
     </div>
   `;
 
@@ -115,11 +129,11 @@ export function showEnroll(app, onBack) {
 
   app.querySelectorAll('[data-tab]').forEach((tab) => {
     tab.addEventListener('click', () => {
-      openTab(app, tab.getAttribute('data-tab') ?? 'guardian');
+      openTab(app, tab.getAttribute('data-tab') ?? 'student');
     });
   });
 
-  requireElement(app, '[data-enroll-back]', BalamButton).addEventListener(
+  requireElement(app, '[data-enroll-back]', HTMLElement).addEventListener(
     'click',
     onBack,
   );
@@ -143,7 +157,7 @@ export function showEnroll(app, onBack) {
         if (!goOn) return undefined;
         return enroll(check.enrollment).then((account) =>
           account
-            ? showAccount(app, account, onBack)
+            ? showAccount(app, account, onBack, () => showEnroll(app, onBack))
             : showEnrolledWithoutFamily(app, onBack),
         );
       })
@@ -161,7 +175,7 @@ export function showEnroll(app, onBack) {
 /**
  * Shows one tab and hides the other.
  * @param {HTMLElement} app
- * @param {string} name - `guardian` or `student`.
+ * @param {string} name - `student` or `guardian`.
  */
 function openTab(app, name) {
   app.querySelectorAll('[data-tab]').forEach((tab) => {
@@ -169,26 +183,37 @@ function openTab(app, name) {
     tab.classList.toggle('enroll__tab--selected', selected);
     tab.setAttribute('aria-selected', String(selected));
   });
-  requireElement(app, '#enroll-guardian', HTMLElement).hidden =
-    name !== 'guardian';
   requireElement(app, '#enroll-student', HTMLElement).hidden =
     name !== 'student';
+  requireElement(app, '#enroll-guardian', HTMLElement).hidden =
+    name !== 'guardian';
 }
 
 /**
- * Shows the errors, then opens the tab that has one: the guardian tab
- * first, so the admin always sees what to fix.
+ * Shows the errors. A dot marks each tab that has one, and the student tab
+ * opens first, because it is the main one.
  * @param {HTMLElement} app
  * @param {FieldErrors} errors
  */
 function showErrorsAndOpenTab(app, errors) {
   showFieldErrors(app, errors);
   const fieldsWithError = Object.keys(errors);
-  if (fieldsWithError.some((field) => GUARDIAN_FIELDS.includes(field))) {
-    openTab(app, 'guardian');
-  } else if (fieldsWithError.length > 0) {
-    openTab(app, 'student');
-  }
+  const guardianHasError = fieldsWithError.some((field) =>
+    GUARDIAN_FIELDS.includes(field),
+  );
+  const studentHasError = fieldsWithError.some(
+    (field) => !GUARDIAN_FIELDS.includes(field),
+  );
+  requireElement(app, '[data-tab="student"]', HTMLElement).classList.toggle(
+    'enroll__tab--error',
+    studentHasError,
+  );
+  requireElement(app, '[data-tab="guardian"]', HTMLElement).classList.toggle(
+    'enroll__tab--error',
+    guardianHasError,
+  );
+  if (studentHasError) openTab(app, 'student');
+  else if (guardianHasError) openTab(app, 'guardian');
 }
 
 /**
@@ -200,22 +225,27 @@ function showErrorsAndOpenTab(app, errors) {
 function showEnrolledWithoutFamily(app, onBack) {
   app.innerHTML = /* HTML */ `
     <div class="enroll">
-      <h1 class="text-title">${t('admin.enroll.title')}</h1>
-      ${callout(
-        t('admin.enroll.done-no-family.text'),
-        'success',
-        t('admin.enroll.done-no-family.title'),
-      )}
-      <balam-button
-        data-enroll-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+      ${appBar()}
+      <main class="enroll__content">
+        ${callout(
+          t('admin.enroll.done-no-family.text'),
+          'success',
+          t('admin.enroll.done-no-family.title'),
+        )}
+        <balam-button
+          data-enroll-another
+          text="${t('admin.enroll.another')}"
+        ></balam-button>
+      </main>
     </div>
   `;
-  requireElement(app, '[data-enroll-back]', BalamButton).addEventListener(
+  requireElement(app, '[data-enroll-back]', HTMLElement).addEventListener(
     'click',
     onBack,
+  );
+  requireElement(app, '[data-enroll-another]', BalamButton).addEventListener(
+    'click',
+    () => showEnroll(app, onBack),
   );
 }
 
@@ -225,8 +255,10 @@ function showEnrolledWithoutFamily(app, onBack) {
  * @param {HTMLElement} app
  * @param {NewAccount} account
  * @param {() => void} onBack
+ * @param {() => void} [onAnother] - Runs on "Inscribir otro alumno". Without
+ * it (the "link a family" screen), the screen keeps its "Volver" button.
  */
-export function showAccount(app, account, onBack) {
+export function showAccount(app, account, onBack, onAnother) {
   const username = escapeHtml(account.username);
   const password = escapeHtml(account.password);
   const text = /* HTML */ `
@@ -235,20 +267,22 @@ export function showAccount(app, account, onBack) {
   `;
   app.innerHTML = /* HTML */ `
     <div class="enroll">
-      <h1 class="text-title">${t('admin.enroll.title')}</h1>
-      ${callout(text, 'success', t('admin.enroll.done.title'))}
-      <balam-button
-        data-enroll-copy
-        icon="copy"
-        variant="secondary"
-        text="${t('admin.enroll.copy')}"
-      ></balam-button>
-      <p class="enroll__copied" role="status" data-enroll-copied></p>
-      <balam-button
-        data-enroll-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+      ${appBar()}
+      <main class="enroll__content">
+        ${callout(text, 'success', t('admin.enroll.done.title'))}
+        <balam-button
+          data-enroll-copy
+          icon="copy"
+          variant="secondary"
+          text="${t('admin.enroll.copy')}"
+        ></balam-button>
+        <p class="enroll__copied" role="status" data-enroll-copied></p>
+        <balam-button
+          data-enroll-next
+          text="${t(onAnother ? 'admin.enroll.another' : 'admin.enroll.back')}"
+          variant="${onAnother ? 'default-primary' : 'tertiary'}"
+        ></balam-button>
+      </main>
     </div>
   `;
 
@@ -269,8 +303,12 @@ export function showAccount(app, account, onBack) {
         });
     },
   );
-  requireElement(app, '[data-enroll-back]', BalamButton).addEventListener(
+  requireElement(app, '[data-enroll-back]', HTMLElement).addEventListener(
     'click',
     onBack,
+  );
+  requireElement(app, '[data-enroll-next]', BalamButton).addEventListener(
+    'click',
+    onAnother ?? onBack,
   );
 }

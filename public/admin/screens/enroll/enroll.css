@@ -1,12 +1,4 @@
 /* One column, at most as wide as the login form, so it reads well on a computer too. */
-.enroll {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  max-width: 25rem;
-  margin-inline: auto;
-  padding: var(--space-32) var(--space-16);
-}
 
 .enroll__form,
 .enroll__panel {
@@ -19,42 +11,72 @@
   display: none;
 }
 
-/* Two chips, like the children's tabs in the families app. */
+.enroll__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 25rem;
+  margin-inline: auto;
+  padding: var(--space-24) var(--space-16);
+}
+
+/* Two tabs with a line under the selected one, as in Android. */
 .enroll__tabs {
   display: flex;
-  gap: var(--space-8);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .enroll__tab {
+  position: relative;
   flex: 1;
   height: var(--size-control);
-  padding-inline: var(--space-16);
-  background-color: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
+  margin-block-end: -1px;
+  padding-inline: var(--space-8);
+  background: none;
+  border: none;
+  border-bottom: var(--space-4) solid transparent;
   color: var(--text-primary);
   font: inherit;
   cursor: pointer;
 }
 
+/* Selected: bold + thick line, never color alone. */
 .enroll__tab--selected {
-  background-color: var(--selection-indicator);
-  border-color: var(--selection-indicator);
-  color: var(--text-on-selection);
+  border-bottom-color: var(--text-primary);
   font-weight: var(--font-weight-bold);
 }
 
+/* A dot warns that the tab has something to fix. */
+.enroll__tab--error::after {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--space-8);
+  inset-inline-end: var(--space-16);
+  width: var(--space-8);
+  height: var(--space-8);
+  background-color: var(--feedback-to-correct);
+  border-radius: var(--radius-full);
+}
+
+/* Grade is wider than section. */
+.enroll__row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-16);
+}
+
+/* Two big options side by side, like the design. */
 .enroll__choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-24);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
   margin: 0;
   padding: 0;
   border: none;
 }
 
 .enroll__legend {
-  width: 100%;
+  grid-column: 1 / -1;
   margin-block-end: var(--space-4);
   padding: 0;
   font-weight: var(--font-weight-bold);
@@ -65,14 +87,25 @@
 .enroll__choice {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-8);
   min-height: var(--size-control);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
   cursor: pointer;
+}
+
+/* Selected: fill + thicker border + bold text, never color alone. */
+.enroll__choice:has(input:checked) {
+  background-color: var(--selection-indicator);
+  border: 2px solid var(--text-primary);
+  font-weight: var(--font-weight-bold);
 }
 
 .enroll__choice-error,
 .enroll__banner {
-  width: 100%;
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--feedback-to-correct);
 }

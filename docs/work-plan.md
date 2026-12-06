@@ -44,6 +44,7 @@ we start a new piece.
 | 27  | ✅ **Personality grades** (ADR 0046)                         | At the end of a partial, Balam Admin shows each student's five traits already suggested; the admin confirms or changes them.                             |
 | 28  | ✅ **Honor roll** (ADR 0047)                                 | Balam Admin picks a partial and lists the students whose cumulative average of all grades is 91 or more.                                                |
 | 29  | ✅ **Failing list** (ADR 0047)                               | Balam Admin picks a partial and lists each student failing a subject (cumulative average below 70), with how many and which, most first.                 |
+| 30  | ✅ **Enroll screen redesign**                                | Two tabs (student first, then optional guardian, with a dot on the tab that has an error), an app bar with a back arrow, "Niña / Niño", and one "Inscribir otro alumno" button after saving. Designs in `docs/design/screens/admin-enroll/`. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 

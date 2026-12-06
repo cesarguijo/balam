@@ -25,16 +25,18 @@ export function studentFields() {
       name="idNumber"
       label="${t('admin.enroll.id-number')}"
     ></balam-text-field>
-    <balam-text-field
-      name="grade"
-      type="number"
-      label="${t('admin.enroll.grade')}"
-    ></balam-text-field>
-    <balam-text-field
-      name="section"
-      type="number"
-      label="${t('admin.enroll.section')}"
-    ></balam-text-field>
+    <div class="enroll__row">
+      <balam-text-field
+        name="grade"
+        type="number"
+        label="${t('admin.enroll.grade')}"
+      ></balam-text-field>
+      <balam-text-field
+        name="section"
+        type="number"
+        label="${t('admin.enroll.section')}"
+      ></balam-text-field>
+    </div>
     ${sexField()}
     <balam-text-field
       name="birthDate"
