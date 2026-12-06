@@ -6,8 +6,11 @@
  * classes of the "add a child" screen.
  */
 
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
+import { card } from '../../../components/card/card.js';
 import '../../../components/text-field/text-field.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkStudentEdit, EnrollError } from '../../js/enroll.js';
@@ -31,22 +34,16 @@ import { showFieldErrors, sexField } from '../enroll/student-fields.js';
  */
 export function showEditStudent(app, student, onBack) {
   app.innerHTML = /* HTML */ `
-    <div class="add-child">
-      <h1 class="text-title">${t('admin.edit.title')}</h1>
-      <p class="add-child__chosen">
-        <strong>${escapeHtml(student.name)}</strong>
-      </p>
-      <p class="add-child__message" role="status" data-edit-message>
-        ${t('admin.edit.loading')}
-      </p>
-      <balam-button
-        data-edit-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+    <div class="edit-student">
+      ${appBar()}
+      <main class="edit-student__content">
+        <p class="edit-student__message" role="status" data-edit-message>
+          ${t('admin.edit.loading')}
+        </p>
+      </main>
     </div>
   `;
-  requireElement(app, '[data-edit-back]', BalamButton).addEventListener(
+  requireElement(app, '[data-edit-back]', HTMLElement).addEventListener(
     'click',
     onBack,
   );
@@ -62,6 +59,23 @@ export function showEditStudent(app, student, onBack) {
 }
 
 /**
+ * The app bar with the back arrow and the screen title.
+ * @returns {string} HTML.
+ */
+function appBar() {
+  return drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-edit-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.edit.title')}</h1>
+  `);
+}
+
+/**
  * Draws the form with the saved values.
  * @param {HTMLElement} app
  * @param {Student} student
@@ -70,77 +84,82 @@ export function showEditStudent(app, student, onBack) {
  */
 function showForm(app, student, record, onBack) {
   const { guardian } = record;
+  const guardianCard = guardian
+    ? card(/* HTML */ `
+        <div class="edit-student__card">
+          <h2 class="text-label-large">${t('admin.edit.guardian-card')}</h2>
+          <balam-text-field
+            name="guardianPhone"
+            type="tel"
+            label="${t('admin.enroll.guardian-phone')}"
+          ></balam-text-field>
+          <balam-text-field
+            name="guardianIdNumber"
+            label="${t('admin.enroll.guardian-id-number')}"
+          ></balam-text-field>
+        </div>
+      `)
+    : '';
+  const studentCard = card(/* HTML */ `
+    <div class="edit-student__card">
+      <h2 class="text-label-large">${t('admin.edit.student-card')}</h2>
+      <balam-text-field
+        name="idNumber"
+        label="${t('admin.enroll.id-number')}"
+      ></balam-text-field>
+      ${sexField()}
+      <balam-text-field
+        name="birthDate"
+        type="date"
+        label="${t('admin.enroll.birth-date')}"
+      ></balam-text-field>
+    </div>
+  `);
+
   app.innerHTML = /* HTML */ `
-    <div class="add-child">
-      <h1 class="text-title">${t('admin.edit.title')}</h1>
-      <p class="add-child__chosen">
-        <strong>${escapeHtml(student.name)}</strong>
-      </p>
-      <section class="photo" aria-label="${t('admin.photo.label')}">
-        <img class="photo__image" alt="" data-photo-image hidden />
-        <balam-button
-          data-photo-choose
-          text="${t('admin.photo.choose')}"
-          variant="secondary"
-        ></balam-button>
-        <balam-button
-          data-photo-remove
-          text="${t('admin.photo.remove')}"
-          variant="tertiary"
-          hidden
-        ></balam-button>
-        <input
-          type="file"
-          accept="image/*"
-          capture="user"
-          data-photo-file
-          hidden
-        />
-        <p class="add-child__message" role="status" data-photo-message>
-          ${t('admin.photo.only-here')}
-        </p>
-      </section>
-      <form class="enroll__form" novalidate data-edit-form>
-        <balam-text-field
-          name="idNumber"
-          label="${t('admin.enroll.id-number')}"
-        ></balam-text-field>
-        ${sexField()}
-        <balam-text-field
-          name="birthDate"
-          type="date"
-          label="${t('admin.enroll.birth-date')}"
-        ></balam-text-field>
-        ${
-          guardian
-            ? /* HTML */ `
-                <balam-text-field
-                  name="guardianPhone"
-                  type="tel"
-                  label="${t('admin.enroll.guardian-phone')}"
-                ></balam-text-field>
-                <balam-text-field
-                  name="guardianIdNumber"
-                  label="${t('admin.enroll.guardian-id-number')}"
-                ></balam-text-field>
-              `
-            : ''
-        }
-        <p class="enroll__banner" role="alert" data-edit-banner hidden></p>
-        <p class="add-child__message" role="status" data-edit-saved hidden>
-          ${t('admin.edit.saved')}
-        </p>
+    <div class="edit-student">
+      ${appBar()}
+      <main class="edit-student__content">
+        <section class="photo" aria-label="${t('admin.photo.label')}">
+          <h2 class="text-title">${escapeHtml(student.name)}</h2>
+          <img class="photo__image" alt="" data-photo-image hidden />
+          <balam-button
+            data-photo-choose
+            text="${t('admin.photo.choose')}"
+            variant="secondary"
+          ></balam-button>
+          <balam-button
+            data-photo-remove
+            text="${t('admin.photo.remove')}"
+            variant="tertiary"
+            hidden
+          ></balam-button>
+          <input
+            type="file"
+            accept="image/*"
+            capture="user"
+            data-photo-file
+            hidden
+          />
+          <p class="edit-student__message" role="status" data-photo-message>
+            ${t('admin.photo.only-here')}
+          </p>
+        </section>
+        <form class="enroll__form" novalidate data-edit-form>
+          ${studentCard} ${guardianCard}
+          <p class="enroll__banner" role="alert" data-edit-banner hidden></p>
+          <p class="edit-student__saved" role="status" data-edit-saved hidden>
+            ${icon('check')} ${t('admin.edit.saved')}
+          </p>
+        </form>
+      </main>
+      <footer class="edit-student__footer">
         <balam-button
           data-edit-submit
           text="${t('admin.edit.submit')}"
           loading-text="${t('admin.edit.submitting')}"
         ></balam-button>
-      </form>
-      <balam-button
-        data-edit-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+      </footer>
     </div>
   `;
 
@@ -148,10 +167,11 @@ function showForm(app, student, record, onBack) {
   const submitButton = requireElement(app, '[data-edit-submit]', BalamButton);
   const banner = requireElement(app, '[data-edit-banner]', HTMLElement);
   const saved = requireElement(app, '[data-edit-saved]', HTMLElement);
-  requireElement(app, '[data-edit-back]', BalamButton).addEventListener(
+  requireElement(app, '[data-edit-back]', HTMLElement).addEventListener(
     'click',
     onBack,
   );
+  submitButton.addEventListener('click', () => form.requestSubmit());
 
   setUpPhoto(app, student.id);
 

@@ -195,6 +195,8 @@ export const messages = {
   'admin.notes.empty': 'Todavía no hay anotaciones de este alumno.',
   'admin.notes.error': 'No se pudo completar. Reintenta.',
   'admin.edit.title': 'Editar alumno',
+  'admin.edit.student-card': 'Alumno',
+  'admin.edit.guardian-card': 'Tutor',
   'admin.edit.loading': 'Cargando datos…',
   'admin.edit.submit': 'Guardar cambios',
   'admin.edit.submitting': 'Guardando…',

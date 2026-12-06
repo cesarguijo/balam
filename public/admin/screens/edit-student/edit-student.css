@@ -1,14 +1,114 @@
+/* App bar on top, one column of content, and the save bar stuck at the bottom. */
+.edit-student__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-groups);
+  max-width: 25rem;
+  margin-inline: auto;
+  padding: var(--space-24) var(--space-16);
+}
+
+.edit-student__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-elements);
+  padding: var(--space-8);
+}
+
+.edit-student__message {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+/* Within thumb reach while the form scrolls. */
+.edit-student__footer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--surface-primary);
+}
+
+.edit-student__footer balam-button,
+.edit-student__footer .button {
+  width: 100%;
+}
+
+/* "Saved" notice: icon + text + color, never color alone. */
+.edit-student__saved {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--feedback-correct);
+  border-radius: var(--radius-12);
+  background-color: var(--alert-success-background);
+  color: var(--feedback-correct);
+  font-weight: var(--font-weight-bold);
+}
+
+.edit-student__saved[hidden] {
+  display: none;
+}
+
+/* Sex: two big choices side by side; the chosen one gets a border and a check. */
+.edit-student .enroll__choices {
+  gap: var(--space-8);
+}
+
+.edit-student .enroll__legend {
+  flex-basis: 100%;
+}
+
+.edit-student .enroll__choice {
+  flex: 1;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+}
+
+.edit-student .enroll__choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.edit-student .enroll__choice:has(:checked) {
+  border: 2px solid var(--surface-header);
+  background-color: var(--selection-indicator);
+  font-weight: var(--font-weight-bold);
+}
+
+.edit-student .enroll__choice:has(:checked)::before {
+  content: '✓';
+}
+
+.edit-student .enroll__choice:has(:focus-visible) {
+  outline: 2px solid var(--surface-header);
+  outline-offset: 2px;
+}
+
 /* The student's photo, centered above the form. */
 .photo {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-8);
+  text-align: center;
 }
 
+.photo h2 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+/* Twice the height of a control, so no loose measure. */
 .photo__image {
-  width: var(--size-avatar-large);
-  height: var(--size-avatar-large);
+  width: calc(var(--size-control) * 2);
+  height: calc(var(--size-control) * 2);
   border-radius: var(--radius-full);
   object-fit: cover;
 }
