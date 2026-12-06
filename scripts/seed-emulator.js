@@ -23,6 +23,9 @@
  *   All students have sample absences in this and the last month.
  *   One in three had a weekly quiz a week ago; the
  *   rest have not had their first quiz yet (ADR 0033).
+ * - Grades of all subjects (ADR 0044) for the first 15 students of each
+ *   group, all four partials. The others have none, to see the math
+ *   suggestion and the "incomplete grades" note in the report.
  */
 
 import { initializeApp } from 'firebase-admin/app';
@@ -30,6 +33,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { CLASSES } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
 import { schoolDaysOfMonth } from '../public/admin/js/attendance-report.js';
+import { SUBJECTS } from '../public/admin/js/grades.js';
 import { classPoints } from '../public/progress/js/review-state.js';
 
 // Ports from firebase.json. Set before initializeApp so the Admin SDK
@@ -315,6 +319,34 @@ for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
     deletedAt: null,
+  });
+}
+
+// Grades of all subjects (ADR 0044): one document per group and year, with
+// complete grades for the first 15 students of each group
+const gradesYear = new Date().getFullYear();
+for (const groupId of ['7-1', '7-2']) {
+  /** @type {Record<string, Record<string, Record<string, number>>>} */
+  const grades = {};
+  const inGroup = progress.filter((student) => student.groupId === groupId);
+  for (const [position, student] of inGroup.slice(0, 15).entries()) {
+    grades[student.childId] = Object.fromEntries(
+      SUBJECTS.map((subject, subjectIndex) => [
+        subject,
+        Object.fromEntries(
+          [1, 2, 3, 4].map((partial) => [
+            `p${partial}`,
+            55 + ((position * 7 + subjectIndex * 5 + partial * 3) % 45),
+          ]),
+        ),
+      ]),
+    );
+  }
+  await db.doc(`grades/${groupId}_${gradesYear}`).set({
+    groupId,
+    year: gradesYear,
+    grades,
+    updatedAt: FieldValue.serverTimestamp(),
   });
 }
 

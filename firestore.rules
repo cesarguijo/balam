@@ -78,6 +78,13 @@ service cloud.firestore {
       allow read, create, update: if isAdmin();
     }
 
+    // Grades of all subjects, one document per group and year, id
+    // `{groupId}_{year}` (ADR 0044). Only admins read and write them:
+    // families never see them. Nobody deletes.
+    match /grades/{id} {
+      allow read, create, update: if isAdmin();
+    }
+
     // One document per student (ADR 0024, ADR 0028). Each family reads only
     // its children; each teacher, the students of their groups. A missing
     // document is refused: there is no familyUids to check.

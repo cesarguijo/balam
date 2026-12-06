@@ -930,6 +930,29 @@ describe('schoolDays', () => {
   });
 });
 
+describe('grades', () => {
+  test('An admin writes and reads the grades of a group', async () => {
+    await seed({ 'admins/cesar': {} });
+    const ref = doc(signedIn('cesar'), 'grades/7-1_2027');
+    await assertSucceeds(
+      setDoc(ref, { groupId: '7-1', grades: { kid1: { math: { p1: 80 } } } }),
+    );
+    await assertSucceeds(getDoc(ref));
+  });
+
+  test('A family or a teacher cannot read or write them', async () => {
+    await seed({
+      'teachers/teacher': { groupIds: ['7-1'] },
+      'grades/7-1_2027': { groupId: '7-1', grades: {} },
+    });
+    for (const uid of ['teacher', 'family']) {
+      const ref = doc(signedIn(uid), 'grades/7-1_2027');
+      await assertFails(getDoc(ref));
+      await assertFails(setDoc(ref, { grades: {} }));
+    }
+  });
+});
+
 describe('students', () => {
   test('An admin reads a progress document, for the attendance report', async () => {
     await seed({

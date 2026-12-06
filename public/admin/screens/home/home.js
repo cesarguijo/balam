@@ -19,6 +19,8 @@ import { adminSession } from '../../js/admin-session.js';
  * @param {() => void} onPhotos - Runs when the admin wants to back up or restore the photos.
  * @param {() => void} onAttendance - Runs when the admin wants the month's attendance report.
  * @param {() => void} onAges - Runs when the admin wants the age statistics.
+ * @param {() => void} onGrades - Runs when the admin wants to type grades.
+ * @param {() => void} onGradesReport - Runs when the admin wants the grades report.
  */
 export function showHome(
   app,
@@ -31,6 +33,8 @@ export function showHome(
   onPhotos,
   onAttendance,
   onAges,
+  onGrades,
+  onGradesReport,
 ) {
   app.innerHTML = /* HTML */ `
     <div class="admin-home">
@@ -67,6 +71,16 @@ export function showHome(
         variant="secondary"
       ></balam-button>
       <balam-button
+        data-grades
+        text="${t('admin.home.grades')}"
+        variant="secondary"
+      ></balam-button>
+      <balam-button
+        data-grades-report
+        text="${t('admin.home.grades-report')}"
+        variant="secondary"
+      ></balam-button>
+      <balam-button
         data-photos
         text="${t('admin.home.photos')}"
         variant="secondary"
@@ -94,6 +108,10 @@ export function showHome(
     .querySelector('[data-attendance]')
     ?.addEventListener('click', onAttendance);
   app.querySelector('[data-ages]')?.addEventListener('click', onAges);
+  app.querySelector('[data-grades]')?.addEventListener('click', onGrades);
+  app
+    .querySelector('[data-grades-report]')
+    ?.addEventListener('click', onGradesReport);
 
   logoutButton.addEventListener('click', () => {
     adminSession.logOut().then(onLoggedOut);

@@ -1,0 +1,24 @@
+/* Same column as the other admin screens. */
+.grades {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 25rem;
+  margin-inline: auto;
+  padding: var(--space-32) var(--space-16);
+}
+
+.grades__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.grades__choices--column {
+  flex-direction: column;
+}
+
+.grades__message {
+  margin: 0;
+  color: var(--text-secondary);
+}
