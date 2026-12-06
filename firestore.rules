@@ -33,6 +33,18 @@ service cloud.firestore {
       allow read: if (request.auth != null && request.auth.uid==uid);
     }
 
+    // An account is an admin when admins/{uid} exists (ADR 0038). Only the
+    // Admin SDK creates those documents, so no rule allows writing them.
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Enrollment data: only the admin reads and writes it.
+    match /students/{childId} {
+      allow read, write: if isAdmin();
+    }
+
     // One document per student (ADR 0024, ADR 0028). Each family reads only
     // its children; each teacher, the students of their groups. A missing
     // document is refused: there is no familyUids to check.

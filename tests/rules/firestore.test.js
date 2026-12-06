@@ -896,3 +896,51 @@ describe('pushIds', () => {
     await assertFails(getDoc(doc(signedIn('ana'), 'pushIds/ana-phone')));
   });
 });
+
+describe('students', () => {
+  test('An admin reads a student', async () => {
+    await seed({
+      'admins/cesar': {},
+      'students/kid1': { name: 'Kid One' },
+    });
+    await assertSucceeds(getDoc(doc(signedIn('cesar'), 'students/kid1')));
+  });
+
+  test('An admin writes a student', async () => {
+    await seed({ 'admins/cesar': {} });
+    await assertSucceeds(
+      setDoc(doc(signedIn('cesar'), 'students/kid1'), { name: 'Kid One' }),
+    );
+  });
+
+  test('A family cannot read a student', async () => {
+    await seed({
+      'families/ana': { username: 'ana', children: ['kid1'], groupIds: ['7-1'] },
+      'students/kid1': { name: 'Kid One' },
+    });
+    await assertFails(getDoc(doc(signedIn('ana'), 'students/kid1')));
+  });
+
+  test('A teacher cannot read a student', async () => {
+    await seed({
+      'teachers/teacher': { groupIds: ['7-1'] },
+      'students/kid1': { name: 'Kid One' },
+    });
+    await assertFails(getDoc(doc(signedIn('teacher'), 'students/kid1')));
+  });
+
+  test('A family cannot write a student', async () => {
+    await seed({
+      'families/ana': { username: 'ana', children: ['kid1'], groupIds: ['7-1'] },
+    });
+    await assertFails(
+      setDoc(doc(signedIn('ana'), 'students/kid1'), { name: 'Kid One' }),
+    );
+  });
+
+  test('Without a session nobody reads a student', async () => {
+    await seed({ 'students/kid1': { name: 'Kid One' } });
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'students/kid1')));
+  });
+});
