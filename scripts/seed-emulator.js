@@ -13,6 +13,7 @@
  *
  * Sample accounts (password for all: secret123):
  * - profe: teacher of math 7-1 and 7-2, homeroom 7-1.
+ * - cesar: an admin (ADR 0038).
  * - familia1: one child (Ana, 7-1).
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
@@ -82,6 +83,10 @@ await db.doc('teachers/teacher-1').set({
   homeroomGroupId: '7-1',
   groupIds: ['7-1', '7-2'],
 });
+
+// Admin (ADR 0038)
+await createUser('admin-1', 'cesar');
+await db.doc('admins/admin-1').set({});
 
 // Families
 await createUser('family-1', 'familia1');

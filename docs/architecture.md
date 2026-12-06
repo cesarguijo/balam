@@ -29,7 +29,9 @@ flowchart TD
 `teachers/sw.js` asks `js/offline-cache.js` whether a request is an app file
 (`isCacheable`). If it is, `savedThenFresh` answers with the copy on the phone
 and saves a fresh one for next time. Firestore and login always go to the
-network (ADR 0036). `families/sw.js` uses the same cache, `balam-families`.
+network (ADR 0036). `families/sw.js` uses the same cache, `balam-families`,
+and `admin/sw.js` too, `balam-admin`. Balam Admin opens without internet,
+but only to show the login's "no internet" message (ADR 0038).
 
 After a deploy, `<balam-update-banner>` (both apps) compares the stamp in
 `/version.txt` it is running (`readVersion(false)`) with the server's

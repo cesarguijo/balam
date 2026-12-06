@@ -1,0 +1,43 @@
+/**
+ * @file Balam Admin's entry point (ADR 0038): shows the login or the home
+ * screen, and registers the service worker that lets it open without
+ * internet. There are only two screens, so there is no router yet.
+ */
+
+import { listenRipples } from '../components/ripple/ripple.js';
+import { connect } from '../js/firebase/connection.js';
+import '../components/update-banner/update-banner.js';
+import { adminSession } from './js/admin-session.js';
+import { showLogin } from './screens/login/login.js';
+import { showHome } from './screens/home/home.js';
+
+const app = document.querySelector('#app');
+if (!(app instanceof HTMLElement)) throw new Error('#app not found');
+
+listenRipples();
+connect('admin');
+
+/** Draws the login; after logging in, the home screen. */
+function goToLogin() {
+  showLogin(app, goToHome);
+}
+
+/** Draws the home screen; after logging out, the login. */
+function goToHome() {
+  showHome(app, goToLogin);
+}
+
+// The session is read from the phone, so this works without internet
+adminSession.getSession().then((admin) => {
+  if (admin === null) goToLogin();
+  else goToHome();
+});
+
+// Registers the service worker, which keeps the app's files on the device.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker
+    .register('sw.js', { type: 'module' })
+    .catch((error) => {
+      console.error('Service worker registration failed:', error);
+    });
+}

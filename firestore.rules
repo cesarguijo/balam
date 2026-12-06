@@ -40,6 +40,11 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // An admin reads only its own document, to log in (ADR 0038).
+    match /admins/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid);
+    }
+
     // Enrollment data: only the admin reads and writes it.
     match /students/{childId} {
       allow read, write: if isAdmin();

@@ -897,6 +897,22 @@ describe('pushIds', () => {
   });
 });
 
+describe('admins', () => {
+  test('An admin reads its own document', async () => {
+    await seed({ 'admins/cesar': {} });
+    await assertSucceeds(getDoc(doc(signedIn('cesar'), 'admins/cesar')));
+  });
+
+  test("An admin cannot read another admin's document", async () => {
+    await seed({ 'admins/cesar': {}, 'admins/otro': {} });
+    await assertFails(getDoc(doc(signedIn('cesar'), 'admins/otro')));
+  });
+
+  test('Nobody writes an admin document from the app', async () => {
+    await assertFails(setDoc(doc(signedIn('cesar'), 'admins/cesar'), {}));
+  });
+});
+
 describe('students', () => {
   test('An admin reads a student', async () => {
     await seed({

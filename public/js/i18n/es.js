@@ -156,6 +156,11 @@ export const messages = {
   'home.family': 'Entrar como familia',
   'home.teacher': 'Entrar como docente',
 
+  // Balam Admin (ADR 0038)
+  'admin.name': 'Balam Admin',
+  'admin.login.title': 'Iniciar sesión',
+  'admin.login.subtitle': 'Ingresa con tu cuenta de administración',
+
   // Back arrow on the screens outside the app (logins)
   'outside.back': 'Volver',
   'teachers.groups.all-groups': 'Todos mis grupos',

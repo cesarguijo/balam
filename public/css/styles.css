@@ -73,6 +73,7 @@ layer(screens);
 @import url('../families/screens/progress/progress.css') layer(screens);
 @import url('../families/screens/attendance/attendance.css') layer(screens);
 @import url('../families/screens/path/path.css') layer(screens);
+@import url('../admin/screens/home/home.css') layer(screens);
 @import url('../families/screens/task/task.css') layer(screens);
 @import url('../families/screens/help/help.css') layer(screens);
 @import url('../families/screens/practice/practice.css') layer(screens);
