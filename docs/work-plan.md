@@ -46,6 +46,7 @@ we start a new piece.
 | 29  | ✅ **Failing list** (ADR 0047)                               | Balam Admin picks a partial and lists each student failing a subject (cumulative average below 70), with how many and which, most first.                 |
 | 30  | ✅ **Enroll screen redesign**                                | Two tabs (student first, then optional guardian, with a dot on the tab that has an error), an app bar with a back arrow, "Niña / Niño", and one "Inscribir otro alumno" button after saving. Designs in `docs/design/screens/admin-enroll/`. |
 | 31  | ✅ **Add a student to a family redesign**                  | App bar with back arrow, family search with icon and rows with arrow, chosen-family card with "Cambiar", student card, and one "Agregar a otra familia" button after saving. Designs in `docs/design/screens/admin-add-child/`. |
+| 32  | ✅ **Personality grades redesign**                        | App bar with back arrow, partial rows, one card with the five traits and B / MB / S buttons, and a missing trait marked in place. Designs in `docs/design/screens/admin-personality/`. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 

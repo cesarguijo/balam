@@ -315,6 +315,7 @@ export const messages = {
   'admin.personality.title': 'Personalidad',
   'admin.personality.choose-partial': 'Elige el parcial',
   'admin.personality.partial': 'Parcial',
+  'admin.personality.group': 'Grupo',
   'admin.personality.loading': 'Preparando sugerencias…',
   'admin.personality.empty': 'Todavía no hay alumnos en la lista.',
   'admin.personality.number': 'de',

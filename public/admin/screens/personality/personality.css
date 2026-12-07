@@ -1,36 +1,193 @@
-/* Same column as the other admin screens. */
+/* The app bar on top, then one column like the other admin screens. */
 .personality {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   max-width: 25rem;
   margin-inline: auto;
-  padding: var(--space-32) var(--space-16);
+  padding: var(--space-24) var(--space-16);
 }
 
-.personality__choices {
+.personality p,
+.personality h2 {
+  margin: 0;
+}
+
+.personality__message {
+  color: var(--text-secondary);
+}
+
+.personality__label {
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.personality__name {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.personality__groups {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
+  gap: var(--space-12);
+  margin-block-start: var(--space-8);
 }
 
-.personality__choices--column {
+.personality__options {
+  display: flex;
   flex-direction: column;
+  gap: var(--space-12);
 }
 
+/* Groups, partials and grades are all cards that can be tapped. */
+.personality__group,
+.personality__option,
+.personality__level {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--size-control);
+  padding: var(--space-8) var(--space-16);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.personality__option {
+  flex: none;
+  justify-content: space-between;
+}
+
+.personality__group[aria-pressed='true'],
+.personality__level[aria-pressed='true'] {
+  background-color: var(--selection-indicator);
+  border: 2px solid var(--text-primary);
+}
+
+.personality__group .icon {
+  color: inherit;
+}
+
+.personality__context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  font-weight: var(--font-weight-bold);
+}
+
+.personality__position {
+  flex-shrink: 0;
+  padding: var(--space-4) var(--space-12);
+  background-color: var(--selection-indicator);
+  border-radius: var(--radius-12);
+  color: var(--text-primary);
+}
+
+.personality__card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+/* The transparent border keeps the row still when it turns into an error. */
 .personality__trait {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  padding: var(--space-12) var(--space-8);
+  border: 2px solid transparent;
 }
 
-.personality__label {
-  margin: 0;
-  font-weight: bold;
+.personality__trait + .personality__trait {
+  border-block-start: 1px solid var(--border-subtle);
 }
 
-.personality__message,
-.personality__notes {
+.personality__trait.personality__trait--missing {
+  background-color: var(--status-needs-fixing-background);
+  border: 2px solid var(--feedback-to-correct);
+  border-radius: var(--radius-12);
+}
+
+.personality__levels {
+  display: flex;
+  gap: var(--space-12);
+}
+
+.personality__error {
+  display: flex;
+  gap: var(--space-8);
+  color: var(--feedback-to-correct);
+  font-weight: var(--font-weight-bold);
+}
+
+.personality__error[hidden] {
+  display: none;
+}
+
+.personality__error .icon {
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.personality__notes summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-control);
+  color: var(--action-default-tertiary-text);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.personality__notes summary .icon {
+  color: inherit;
+}
+
+.personality__notes[open] summary .icon {
+  rotate: 180deg;
+}
+
+.personality__notes ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
   margin: 0;
+  padding: var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  list-style: none;
+}
+
+.personality__day {
+  display: block;
   color: var(--text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.personality__done {
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background-color: var(--alert-success-background);
+  border: 1px solid var(--feedback-correct);
+  border-radius: var(--radius-12);
+  color: var(--feedback-correct);
+  font-weight: var(--font-weight-bold);
+}
+
+.personality__done .icon {
+  flex-shrink: 0;
+  color: inherit;
 }

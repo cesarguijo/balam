@@ -5,7 +5,9 @@
  * phone's own database; the final grades are saved with the adapter.
  */
 
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { getAllNotes, getAllTags } from '../../../js/personality-store.js';
 import { SCHOOL_YEAR } from '../../../js/school-year.js';
@@ -22,7 +24,7 @@ import {
 } from '../../js/grades-adapter.js';
 import { PARTIALS } from '../../js/grades.js';
 import { EnrollError } from '../../js/enroll.js';
-import { newestFirst } from '../../js/notes.js';
+import { formatNoteDay, newestFirst } from '../../js/notes.js';
 import {
   LEVELS,
   TRAITS,
@@ -30,6 +32,92 @@ import {
   suggestTraits,
 } from '../../js/personality.js';
 import { getStudents } from '../../js/students-list.js';
+
+/**
+ * The app bar with the back arrow and the title of the step.
+ * @param {string} title - Already translated.
+ * @returns {string} HTML.
+ */
+function appBar(title) {
+  return drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${title}</h1>
+  `);
+}
+
+/**
+ * One trait: its name and the three grades to choose from.
+ * @param {string} trait
+ * @param {string | null} chosen - The grade marked now, if any.
+ * @param {string} extra - HTML shown under the grades (the notes).
+ * @returns {string} HTML.
+ */
+function traitRow(trait, chosen, extra) {
+  const levels = LEVELS.map(
+    (level) => /* HTML */ `
+      <button
+        type="button"
+        class="personality__level ripple"
+        data-level="${level}"
+        aria-pressed="${chosen === level}"
+      >
+        ${level}
+      </button>
+    `,
+  ).join('');
+  return /* HTML */ `
+    <div
+      class="personality__trait"
+      role="group"
+      aria-labelledby="trait-${trait}"
+      data-trait="${trait}"
+    >
+      <p class="personality__label" id="trait-${trait}">
+        ${t(`trait.${trait}`)}
+      </p>
+      <div class="personality__levels">${levels}</div>
+      <p class="personality__error" role="alert" hidden>
+        ${icon('alert-triangle')} ${t('admin.personality.missing')}
+      </p>
+      ${extra}
+    </div>
+  `;
+}
+
+/**
+ * The folded list of the partial's notes about one student.
+ * @param {import('../../js/notes.js').Note[]} notes
+ * @returns {string} HTML, empty when there are no notes.
+ */
+function noteList(notes) {
+  if (notes.length === 0) return '';
+  const items = notes
+    .map(
+      (note) => /* HTML */ `
+        <li>
+          <span class="personality__day">${formatNoteDay(note.day)}</span>
+          ${escapeHtml(note.text)}
+        </li>
+      `,
+    )
+    .join('');
+  return /* HTML */ `
+    <details class="personality__notes">
+      <summary>
+        ${notes.length} ${t('admin.personality.notes')} ${icon('chevron-down')}
+      </summary>
+      <ul>
+        ${items}
+      </ul>
+    </details>
+  `;
+}
 
 /**
  * Shows the personality grades screen inside the container.
@@ -51,25 +139,28 @@ export function showPersonality(app, onBack) {
   let position = 0;
 
   /**
-   * Draws a message and a back button, e.g. while loading or after an error.
+   * Connects the arrow of the app bar.
+   * @param {() => void} action - Runs when the arrow is tapped.
+   */
+  function connectBack(action) {
+    requireElement(app, '[data-back]', HTMLButtonElement).addEventListener(
+      'click',
+      action,
+    );
+  }
+
+  /**
+   * Draws a message, e.g. while loading or after an error.
    * @param {string} text
    */
   function drawMessage(text) {
     app.innerHTML = /* HTML */ `
+      ${appBar(t('admin.personality.title'))}
       <div class="personality">
-        <h1 class="text-title">${t('admin.personality.title')}</h1>
         <p class="personality__message" role="status">${text}</p>
-        <balam-button
-          data-back
-          text="${t('admin.enroll.back')}"
-          variant="tertiary"
-        ></balam-button>
       </div>
     `;
-    requireElement(app, '[data-back]', BalamButton).addEventListener(
-      'click',
-      onBack,
-    );
+    connectBack(onBack);
   }
 
   /**
@@ -92,37 +183,48 @@ export function showPersonality(app, onBack) {
    * @param {string[]} groups
    */
   function drawPartials(groups) {
-    const groupButtons =
-      groups.length > 1
-        ? groups
-            .map(
-              (id) =>
-                `<balam-button data-group="${id}" text="${id}" variant="${id === groupId ? 'primary' : 'secondary'}"></balam-button>`,
-            )
-            .join('')
-        : '';
-    const partialButtons = PARTIALS.map(
-      (number) =>
-        `<balam-button data-partial="${number}" text="${t('admin.personality.partial')} ${number}" variant="secondary"></balam-button>`,
-    ).join('');
-    app.innerHTML = /* HTML */ `
-      <div class="personality">
-        <h1 class="text-title">${t('admin.personality.choose-partial')}</h1>
-        <div class="personality__choices">${groupButtons}</div>
-        <div class="personality__choices personality__choices--column">
-          ${partialButtons}
-        </div>
-        <balam-button
-          data-back
-          text="${t('admin.enroll.back')}"
-          variant="tertiary"
-        ></balam-button>
+    const groupButtons = groups
+      .map(
+        (id) => /* HTML */ `
+          <button
+            type="button"
+            class="personality__group ripple"
+            data-group="${escapeHtml(id)}"
+            aria-pressed="${id === groupId}"
+          >
+            ${id === groupId ? icon('check') : ''} ${escapeHtml(id)}
+          </button>
+        `,
+      )
+      .join('');
+    const groupChooser = /* HTML */ `
+      <div role="group" aria-labelledby="personality-group">
+        <p class="personality__label" id="personality-group">
+          ${t('admin.personality.group')}
+        </p>
+        <div class="personality__groups">${groupButtons}</div>
       </div>
     `;
-    requireElement(app, '[data-back]', BalamButton).addEventListener(
-      'click',
-      onBack,
-    );
+    const partialOptions = PARTIALS.map(
+      (number) => /* HTML */ `
+        <button
+          type="button"
+          class="personality__option ripple"
+          data-partial="${number}"
+        >
+          <span>${t('admin.personality.partial')} ${number}</span>
+          ${icon('chevron-right')}
+        </button>
+      `,
+    ).join('');
+    app.innerHTML = /* HTML */ `
+      ${appBar(t('admin.personality.choose-partial'))}
+      <div class="personality">
+        ${groups.length > 1 ? groupChooser : ''}
+        <div class="personality__options">${partialOptions}</div>
+      </div>
+    `;
+    connectBack(onBack);
     app.querySelectorAll('[data-group]').forEach((button) => {
       button.addEventListener('click', () => {
         groupId = button.getAttribute('data-group') ?? groupId;
@@ -208,47 +310,26 @@ export function showPersonality(app, onBack) {
   function drawStudent(groups) {
     const student = students[position];
     const chosen = choices[student.id];
-    const notes = notesOf[student.id];
-    const rows = TRAITS.map((trait) => {
-      const levelButtons = LEVELS.map(
-        (level) =>
-          `<balam-button data-trait="${trait}" data-level="${level}" text="${level}" variant="${chosen[trait] === level ? 'primary' : 'secondary'}"></balam-button>`,
-      ).join('');
-      const noteList =
-        trait === 'interpersonal' && notes.length > 0
-          ? /* HTML */ `<details class="personality__notes">
-              <summary>
-                ${notes.length} ${t('admin.personality.notes')}
-              </summary>
-              <ul>
-                ${notes
-                  .map(
-                    (note) =>
-                      `<li>${note.day}: ${escapeHtml(note.text)}</li>`,
-                  )
-                  .join('')}
-              </ul>
-            </details>`
-          : '';
-      return /* HTML */ `
-        <div class="personality__trait">
-          <p class="personality__label">${t(`trait.${trait}`)}</p>
-          ${noteList}
-          <div class="personality__choices">${levelButtons}</div>
-        </div>
-      `;
-    }).join('');
+    const rows = TRAITS.map((trait) =>
+      traitRow(
+        trait,
+        chosen[trait],
+        trait === 'interpersonal' ? noteList(notesOf[student.id]) : '',
+      ),
+    ).join('');
     app.innerHTML = /* HTML */ `
+      ${appBar(t('admin.personality.title'))}
       <div class="personality">
-        <p class="personality__message">
-          ${t('admin.personality.partial')} ${partial}
-        </p>
-        <h1 class="text-title">${escapeHtml(student.name)}</h1>
-        ${rows}
-        <p class="personality__message" role="status" data-message></p>
-        <p class="personality__message">
-          ${position + 1} ${t('admin.personality.number')} ${students.length}
-        </p>
+        <div class="personality__context">
+          <p class="personality__message">
+            ${t('admin.personality.partial')} ${partial}
+          </p>
+          <p class="personality__position">
+            ${position + 1} ${t('admin.personality.number')} ${students.length}
+          </p>
+        </div>
+        <h2 class="personality__name">${escapeHtml(student.name)}</h2>
+        <div class="personality__card">${rows}</div>
         <balam-button
           data-next
           text="${t('admin.personality.save-next')}"
@@ -258,37 +339,51 @@ export function showPersonality(app, onBack) {
           text="${t('admin.personality.previous')}"
           variant="secondary"
         ></balam-button>
-        <balam-button
-          data-back
-          text="${t('admin.personality.change')}"
-          variant="tertiary"
-        ></balam-button>
       </div>
     `;
-    const message = requireElement(app, '[data-message]', HTMLElement);
-    const next = requireElement(app, '[data-next]', BalamButton);
+    window.scrollTo(0, 0);
+    connectBack(() => drawPartials(groups));
 
-    app.querySelectorAll('[data-level]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const trait = button.getAttribute('data-trait') ?? '';
-        chosen[trait] = button.getAttribute('data-level');
-        message.textContent = '';
-        app
-          .querySelectorAll(`[data-trait="${trait}"]`)
-          .forEach((other) =>
-            other.setAttribute(
-              'variant',
-              other === button ? 'primary' : 'secondary',
-            ),
+    /**
+     * Marks or unmarks a row as "a grade is missing here".
+     * @param {Element} row
+     * @param {boolean} missing
+     */
+    function markMissing(row, missing) {
+      row.classList.toggle('personality__trait--missing', missing);
+      row
+        .querySelector('.personality__error')
+        ?.toggleAttribute('hidden', !missing);
+    }
+
+    app.querySelectorAll('[data-trait]').forEach((row) => {
+      const trait = row.getAttribute('data-trait') ?? '';
+      const buttons = row.querySelectorAll('[data-level]');
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          chosen[trait] = button.getAttribute('data-level');
+          buttons.forEach((other) =>
+            other.setAttribute('aria-pressed', String(other === button)),
           );
+          markMissing(row, false);
+        });
       });
     });
 
+    const next = requireElement(app, '[data-next]', BalamButton);
+    // A second tap while saving must not skip the next student.
+    let saving = false;
     next.addEventListener('click', async () => {
-      if (TRAITS.some((trait) => chosen[trait] === null)) {
-        message.textContent = t('admin.personality.missing');
+      if (saving) return;
+      const missingRows = TRAITS.filter((trait) => chosen[trait] === null).map(
+        (trait) => requireElement(app, `[data-trait="${trait}"]`, HTMLElement),
+      );
+      if (missingRows.length > 0) {
+        missingRows.forEach((row) => markMissing(row, true));
+        missingRows[0].scrollIntoView({ block: 'center' });
         return;
       }
+      saving = true;
       next.setAttribute('text', t('admin.personality.saving'));
       try {
         await savePersonality({
@@ -316,10 +411,6 @@ export function showPersonality(app, onBack) {
         drawStudent(groups);
       },
     );
-    requireElement(app, '[data-back]', BalamButton).addEventListener(
-      'click',
-      () => drawPartials(groups),
-    );
   }
 
   /**
@@ -327,12 +418,23 @@ export function showPersonality(app, onBack) {
    * @param {string[]} groups
    */
   function drawDone(groups) {
-    drawMessage(t('admin.personality.done'));
-    const change = document.createElement('balam-button');
-    change.setAttribute('text', t('admin.personality.change'));
-    change.setAttribute('variant', 'secondary');
-    change.addEventListener('click', () => drawPartials(groups));
-    app.querySelector('.personality')?.append(change);
+    app.innerHTML = /* HTML */ `
+      ${appBar(t('admin.personality.title'))}
+      <div class="personality">
+        <p class="personality__done" role="status">
+          ${icon('circle-check')} ${t('admin.personality.done')}
+        </p>
+        <balam-button
+          data-change
+          text="${t('admin.personality.change')}"
+        ></balam-button>
+      </div>
+    `;
+    connectBack(onBack);
+    requireElement(app, '[data-change]', BalamButton).addEventListener(
+      'click',
+      () => drawPartials(groups),
+    );
   }
 
   drawMessage(t('admin.personality.loading'));
