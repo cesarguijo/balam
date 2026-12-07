@@ -21,8 +21,16 @@ import {
 } from '../../../progress/js/task-state.js';
 import { lessonState } from '../../../progress/js/lesson-state.js';
 import { rowState } from '../../../progress/js/row-state.js';
-import { buildTasks, findLearn, TOTAL_CLASSES } from '../../js/child-task.js';
-import { ringCount } from '../../js/learn.js';
+import { buildTasks, findLearn } from '../../js/child-task.js';
+import {
+  bubbleKind,
+  exerciseId,
+  pathState,
+  ringCount,
+} from '../../js/learn.js';
+import { getSteps } from '../../js/saved-steps.js';
+import { hasPractice } from '../../../progress/js/practice.js';
+import { listenBubbles } from './bubble.js';
 import { animateRings } from './animate-rings.js';
 import { drawGrades, listenGrades } from './grades.js';
 
@@ -89,8 +97,44 @@ function learnedCount(childId, { id, exercises }) {
 }
 
 /**
- * Draws the lesson with its classes. Every class the group has reached
- * opens; the future ones do not (ADR 0050).
+ * Gives what the bubble of one class says.
+ * @param {TaskProgress} progress - The child's progress.
+ * @param {Child} child - The selected child.
+ * @param {string} number - The class number, e.g. "3".
+ * @returns {import('./bubble.js').Bubble}
+ */
+function bubbleOf(progress, child, number) {
+  const lessonClass = CLASSES.find((value) => String(value.number) === number);
+  const { id, exercises, shortName } = lessonClass;
+  const tasks = buildTasks(progress);
+  const task = tasks.find((value) => value.classId === id) ?? null;
+  const currentId = oldestPendingTask(tasks)?.classId ?? null;
+  const state = pathState(rowState({ task, currentId }));
+  const seen = [
+    ...getSteps('practiced', child.id),
+    ...getSteps('done', child.id),
+  ];
+  const allPracticed = exercises.every(
+    (exercise) =>
+      !hasPractice(exercise) || seen.includes(exerciseId(id, exercise.number)),
+  );
+  return {
+    number,
+    name: shortName,
+    kind: bubbleKind({
+      state,
+      wrong: findToFix(lessonClass, progress.wrongExercises).length,
+      allPracticed,
+    }),
+    done: learnedCount(child.id, lessonClass),
+    total: exercises.length,
+    href: state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`,
+  };
+}
+
+/**
+ * Draws the lesson with its classes. The ones done and the one to do now
+ * open; the ones after it are locked (ADR 0050, ADR 0058).
  * @param {TaskProgress} progress - The child's progress.
  * @param {Child} child - The selected child.
  * @returns {string} HTML of the lesson block.
@@ -104,7 +148,7 @@ function drawLesson(progress, child) {
   const nodes = CLASSES.map((lessonClass) => {
     const { id, exercises } = lessonClass;
     const task = tasks.find((value) => value.classId === id) ?? null;
-    const state = rowState({ task, currentId });
+    const state = pathState(rowState({ task, currentId }));
     const done = ringCount({
       state,
       total: exercises.length,
@@ -118,7 +162,7 @@ function drawLesson(progress, child) {
         name="${lessonClass.shortName}"
         exercises="${exercises.length}"
         done="${done}"
-        href="${task ? `#/task?child=${child.id}&class=${id}` : ''}"
+        href="${state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`}"
       ></balam-path-node>
     `;
   }).join('');
@@ -131,7 +175,7 @@ function drawLesson(progress, child) {
       name="${lesson.title}"
       href="#/progress?child=${child.id}"
       guide="#/guide?child=${child.id}"
-      goal="${t('progress.class')} ${TOTAL_CLASSES}"
+      next="${unit.lessons[1]?.title ?? ''}"
     >
       ${nodes}
     </balam-lesson-block>
@@ -241,6 +285,10 @@ export async function showPath(
   if (top instanceof HTMLElement && shown) listenGrades(top, shown);
   const classes = container.querySelector('.lesson-block__classes');
   if (classes) drawPathLine(classes, '.path-node__button');
+  if (classes && shown) {
+    const progress = shown;
+    listenBubbles(classes, (number) => bubbleOf(progress, child, number));
+  }
   container
     .querySelector('.path__retry')
     ?.addEventListener('click', () => showPath(container, family, child));

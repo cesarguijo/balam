@@ -1,35 +1,46 @@
 /**
- * @file Guide screen: what the lesson teaches, class by class. Each exercise
- * has a worked example and its key idea, the same ones of the practice.
+ * @file Guide screen: every exercise of the lesson, class by class, to look
+ * up any task (ADR 0059). Only to read: nothing is marked here.
  */
 
-import '../../../components/page-title/page-title.js';
-import { drawAppBar } from '../../../components/app-bar/app-bar.js';
-import { callout } from '../../../components/callout/callout.js';
-import { workedExample } from '../../../components/worked-example/worked-example.js';
+import { exerciseBlock } from '../../../components/exercise-block/exercise-block.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
+import { bookNumber } from '../../../js/lessons.js';
+import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { findChild } from '../../js/child-task.js';
+import { findChild, LESSON_NUMBER } from '../../js/child-task.js';
 
 /**
- * Draws what one exercise teaches.
+ * Draws one exercise, with the number it has in the book.
  * @param {(typeof CLASSES)[number]['exercises'][number]} exercise
- * @returns {string} HTML of the topic.
+ * @returns {string} HTML of the exercise.
  */
-function drawTopic({ skill, workedExample: example, keyIdea }) {
-  return /* HTML */ `
-    <section class="guide__topic">
-      <h2 class="guide__skill">${skill}</h2>
-      ${workedExample(example.text, example.illustration)}
-      ${callout(keyIdea, 'neutral', t('practice.key-idea'))}
-    </section>
-  `;
+function drawExercise(exercise) {
+  const number = bookNumber(LESSON_NUMBER, exercise.number);
+  return exerciseBlock({ ...exercise, number });
 }
 
 /**
- * Shows the guide: `#/guide?child=ana-123`. Each class opens on tap, so the
- * screen starts short. `<details>` does it without JavaScript.
+ * Shows the gray words next to the X only when the big title has gone up,
+ * out of sight. `IntersectionObserver` tells when an element is seen or not.
+ * @param {HTMLElement} app - Where the guide is drawn.
+ */
+function showPlaceOnScroll(app) {
+  const top = app.querySelector('.guide__top');
+  const intro = app.querySelector('.guide__intro');
+  if (!(top instanceof HTMLElement) || !intro) return;
+
+  new IntersectionObserver(
+    ([entry]) =>
+      top.classList.toggle('guide__top_scrolled', !entry.isIntersecting),
+    { rootMargin: `-${top.offsetHeight}px 0px 0px 0px` }, // under the X
+  ).observe(intro);
+}
+
+/**
+ * Shows the guide: `#/guide?child=ana-123`. An X on top closes it, like the
+ * other lesson screens.
  * @param {HTMLElement} app - Container where the screen is drawn.
  * @param {URLSearchParams} [params] - `child` from the route, to go back to its path.
  */
@@ -40,24 +51,39 @@ export async function showGuide(app, params = new URLSearchParams()) {
     return;
   }
 
+  const { unit, lessons } = UNITS_7[0];
+  const { lesson, title } = lessons[0];
+  const place = `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`;
   const classes = CLASSES.map(
     ({ number, shortName, exercises }) => /* HTML */ `
-      <details class="guide__class">
-        <summary class="guide__summary">
-          ${number}. ${shortName} ${icon('chevron-down')}
-        </summary>
-        ${exercises.map(drawTopic).join('')}
-      </details>
+      <section class="guide__class">
+        <h2 class="guide__heading">
+          <span class="guide__number">${t('path-row.class')} ${number}</span>
+          ${shortName}
+        </h2>
+        ${exercises.map(drawExercise).join('')}
+      </section>
     `,
   ).join('');
   app.innerHTML = /* HTML */ `
-    ${drawAppBar(/* HTML */ `
-      <balam-page-title
-        text="${t('guide.title')}"
-        back="#/path?child=${child.id}"
-      ></balam-page-title>
-    `)}
-    <main class="guide">${classes}</main>
+    <header class="guide__top">
+      <a
+        class="icon-button icon-button--outline ripple"
+        href="#/path?child=${child.id}"
+        aria-label="${t('lesson-top.close')}"
+      >
+        ${icon('x')}
+      </a>
+      <p class="guide__place" aria-hidden="true">${place}</p>
+    </header>
+    <main class="guide">
+      <div class="guide__intro">
+        <p class="guide__unit">${place}</p>
+        <h1 class="guide__title">${title}</h1>
+      </div>
+      ${classes}
+    </main>
   `;
   window.scrollTo(0, 0);
+  showPlaceOnScroll(app);
 }

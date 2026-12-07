@@ -8,7 +8,7 @@ import { loader } from '../loader/loader.js';
 import { icon } from '../../js/icons.js';
 
 /**
- * Balam button with a carved-stone style.
+ * Balam button, flat with round corners (ADR 0061).
  *
  * Attributes:
  * - `text`: text shown on the button, already translated by the caller.

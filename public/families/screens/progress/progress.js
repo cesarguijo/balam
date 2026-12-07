@@ -5,11 +5,10 @@
  * path.
  */
 
-import '../../../components/page-title/page-title.js';
-import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import '../../../components/path-row/path-row.js';
 import '../../../components/progress-bar/progress-bar.js';
 import { t } from '../../../js/i18n/es.js';
+import { icon } from '../../../js/icons.js';
 import { getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
@@ -121,11 +120,44 @@ function drawToFix(tasks, progress, child) {
 }
 
 /**
- * Draws the grades under the course bar: each finished partial and the open
- * one "so far" (ADR 0055), with their two halves, homework and mastery
- * (ADR 0045).
+ * Draws one card with a bar: its name, the number and how full it is.
+ * @param {object} panel
+ * @param {string} panel.title - e.g. "Nota del parcial 1".
+ * @param {number} panel.value - e.g. 80.
+ * @param {number} panel.max - e.g. 100.
+ * @param {string} [panel.unit] - After the numbers, e.g. "clases".
+ * @param {string} [panel.top] - HTML above the title.
+ * @param {string} [panel.detail] - HTML under the bar.
+ * @returns {string} HTML of the card.
+ */
+function drawPanel({ title, value, max, unit = '', top = '', detail = '' }) {
+  return /* HTML */ `
+    <section class="progress__panel">
+      ${top}
+      <div class="progress__body">
+        <div class="progress__row">
+          <h2 class="progress__title">${title}</h2>
+          <p class="progress__badge">
+            ${value} ${t('progress.of')} ${max} ${unit}
+          </p>
+        </div>
+        <balam-progress-bar
+          type="course"
+          value="${value}"
+          max="${max}"
+          label="${title}"
+        ></balam-progress-bar>
+        ${detail}
+      </div>
+    </section>
+  `;
+}
+
+/**
+ * Draws the grades: each finished partial and the open one "so far"
+ * (ADR 0055), with their two halves, homework and mastery (ADR 0045).
  * @param {TaskProgress} progress - The child's progress.
- * @returns {string} HTML of the grades.
+ * @returns {string} HTML of the cards.
  */
 function drawGrade(progress) {
   const partials = partialsSoFar(today());
@@ -133,30 +165,35 @@ function drawGrade(progress) {
   if (graded.length === 0) {
     return `<p class="progress__detail">${t('progress.grade-later')}</p>`;
   }
+  const cards = graded
+    .map((grade) =>
+      drawPanel({
+        title: `${t('progress.grade')} ${grade.partial}`,
+        value: grade.total,
+        max: 100,
+        detail: /* HTML */ `<p class="progress__detail">
+          ${t('progress.homework')} ${grade.homework} · ${t('progress.mastery')}
+          ${grade.mastery} ${grade.open ? `· ${t('progress.so-far')}` : ''}
+        </p>`,
+      }),
+    )
+    .join('');
+  // What is left to pass only makes sense with every partial
+  if (graded.length !== partials.length) return cards;
+
   const accumulated = accumulatedPoints(graded);
   const remaining = Math.max(PASSING_POINTS - accumulated, 0);
-  const gradeRows = graded
-    .map((grade) => {
-      return /* HTML */ `
-        <p class="progress__detail">
-          ${t('progress.grade')} ${grade.partial}
-          ${grade.open ? t('progress.so-far') : ''}:
-          <strong>${grade.total}</strong>
-          (${t('progress.homework')} ${grade.homework} ·
-          ${t('progress.mastery')} ${grade.mastery})
-        </p>
-      `;
+  return (
+    cards +
+    drawPanel({
+      title: t('progress.accumulated'),
+      value: accumulated,
+      max: YEAR_POINTS,
+      detail: /* HTML */ `<p class="progress__detail">
+        ${t('progress.remaining')}: <strong>${remaining}</strong>
+      </p>`,
     })
-    .join('');
-  const summary = /* HTML */ `
-    <p class="progress__detail progress__summary">
-      ${t('progress.accumulated')}: <strong>${accumulated}</strong> /
-      ${YEAR_POINTS} · ${t('progress.remaining')}:
-      <strong>${remaining}</strong>
-    </p>
-  `;
-  // What is left to pass only makes sense with every partial
-  return graded.length === partials.length ? gradeRows + summary : gradeRows;
+  );
 }
 
 /**
@@ -176,31 +213,32 @@ export async function showProgress(app, params = new URLSearchParams()) {
 
   const tasks = buildTasks(progress);
   const done = countDoneClasses(tasks);
-  const lesson = UNITS_7[0].lessons[0];
+  const { unit, lessons } = UNITS_7[0];
   app.innerHTML = /* HTML */ `
-    ${drawAppBar(/* HTML */ `
-      <balam-page-title
-        text="${t('progress.title')} ${child.name}"
-        back="#/path?child=${child.id}"
-      ></balam-page-title>
-    `)}
+    <header class="progress__top">
+      <a
+        class="icon-button icon-button--outline ripple"
+        href="#/path?child=${child.id}"
+        aria-label="${t('lesson-top.close')}"
+      >
+        ${icon('x')}
+      </a>
+      <h1 class="progress__place">${t('progress.title')} ${child.name}</h1>
+    </header>
     <main class="progress">
-      <header class="progress__header">
-        <p class="progress__detail">${child.name} ${t('summary.learning')}</p>
-        <h2 class="progress__title">${lesson.title}</h2>
-        <balam-progress-bar
-          type="course"
-          value="${done}"
-          max="${TOTAL_CLASSES}"
-          label="${t('progress.course')}"
-        ></balam-progress-bar>
-        <p class="progress__detail">
-          ${done} ${t('progress.of')} ${TOTAL_CLASSES}
-          ${t('progress.classes-done')}
-        </p>
-        ${drawGrade(progress)}
-      </header>
-      ${drawToFix(tasks, progress, child)}
+      ${drawPanel({
+        title: `${t('lesson-block.unit')} ${unit}`,
+        value: done,
+        max: TOTAL_CLASSES,
+        unit: t('progress.classes'),
+        top: /* HTML */ `<div class="progress__scene">
+          <p class="progress__bubble">
+            ${child.name} ${t('summary.learning')}
+            <strong>${lessons[0].title}</strong>
+          </p>
+        </div>`,
+      })}
+      ${drawGrade(progress)} ${drawToFix(tasks, progress, child)}
     </main>
   `;
   window.scrollTo(0, 0);

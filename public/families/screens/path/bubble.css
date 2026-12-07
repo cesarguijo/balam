@@ -1,0 +1,43 @@
+/* The bubble of a class: it floats over the path, so nothing moves */
+.path-bubble {
+  position: absolute;
+  z-index: 1;
+  right: var(--space-16);
+  left: var(--space-16);
+  display: grid;
+  gap: var(--space-4);
+  margin-top: calc(-1 * var(--space-12));
+  padding: var(--space-16);
+  border-radius: var(--radius-12);
+  background-color: var(--blue-100);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.path-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: var(--_arrow, 50%);
+  translate: -50% 0;
+  border: var(--space-8) solid transparent;
+  border-bottom-color: var(--blue-100);
+}
+
+.path-bubble p {
+  margin: 0;
+}
+
+.path-bubble__class {
+  font-size: var(--font-size-label);
+}
+
+.path-bubble__name {
+  font-weight: var(--font-weight-bold);
+}
+
+.path-bubble__button {
+  box-sizing: border-box;
+  margin-top: var(--space-8);
+  text-decoration: none;
+}

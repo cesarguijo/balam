@@ -152,3 +152,30 @@ export function ringCount({ state, total, learned, wrong }) {
   if (state === 'needs-fixing') return total - wrong;
   return state === 'pending' || state === 'future' ? 0 : total;
 }
+
+/** @typedef {'practice' | 'task' | 'fix' | 'review' | 'locked'} BubbleKind */
+
+/**
+ * Says what the bubble of a class on the path offers.
+ * @param {object} input
+ * @param {import('../../progress/js/row-state.js').RowState} input.state
+ * @param {number} input.wrong - Exercises the teacher asked to fix.
+ * @param {boolean} input.allPracticed - True when no question is left.
+ * @returns {BubbleKind}
+ */
+export function bubbleKind({ state, wrong, allPracticed }) {
+  if (state === 'future') return 'locked';
+  if (wrong > 0) return 'fix';
+  if (state === 'current') return allPracticed ? 'task' : 'practice';
+  return 'review';
+}
+
+/**
+ * Gives the state a class shows on the path. A pending class comes after the
+ * one to do now, so it stays locked until that one is done (ADR 0058).
+ * @param {import('../../progress/js/row-state.js').RowState} state
+ * @returns {import('../../progress/js/row-state.js').RowState}
+ */
+export function pathState(state) {
+  return state === 'pending' ? 'future' : state;
+}

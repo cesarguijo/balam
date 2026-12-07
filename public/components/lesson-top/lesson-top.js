@@ -22,7 +22,7 @@ export function lessonTop({ close, value, max, status, end, done = false }) {
     <header class="lesson-top ${done ? 'lesson-top--done' : ''}">
       <div class="lesson-top__row">
         <a
-          class="icon-button ripple"
+          class="icon-button icon-button--outline ripple"
           href="${close}"
           aria-label="${t('lesson-top.close')}"
         >

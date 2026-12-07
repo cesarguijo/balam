@@ -1,4 +1,25 @@
-/* The progress screen: the lesson, the course bar, the grade, what to fix. */
+/* The progress screen: an X and, in cards, the lesson, the grades and what to
+   fix. */
+.progress__top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--size-control) 1fr var(--size-control);
+  align-items: center;
+  padding: var(--space-8) var(--margin-screen);
+  border-bottom: thin solid var(--border-subtle);
+  background-color: var(--surface-primary);
+}
+
+.progress__place {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
+  text-align: center;
+}
+
 .progress {
   display: flex;
   flex-direction: column;
@@ -6,18 +27,80 @@
   padding: var(--space-16) var(--margin-screen) var(--spacing-groups);
 }
 
-.progress__header {
+.progress__panel {
+  overflow: hidden; /* the scene keeps the round corners */
+  border: thin solid var(--border-subtle);
+  border-bottom-width: var(--space-4);
+  border-radius: var(--space-24);
+  background-color: var(--surface-raised);
+}
+
+.progress__scene {
+  padding: var(--space-16) var(--space-16) var(--space-24);
+  background-color: var(--blue-100);
+}
+
+/* A speech bubble, with its little tail */
+.progress__bubble {
+  position: relative;
+  margin: 0;
+  padding: var(--space-16);
+  border-radius: var(--radius-12);
+  background-color: var(--white);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+.progress__bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: var(--space-32);
+  border: var(--space-8) solid transparent;
+  border-top-color: var(--white);
+}
+
+.progress__bubble strong {
+  display: block;
+}
+
+.progress__body {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+}
+
+.progress__row {
+  display: flex;
+  flex-wrap: wrap; /* a long title moves the number down, at 320px */
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-8);
 }
 
 .progress__title {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-label-large);
   font-weight: var(--font-weight-bold);
-  line-height: var(--font-line-height-title);
+  line-height: var(--font-line-height-label-large);
+}
+
+.progress__badge {
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-secondary);
+  color: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label);
+}
+
+.progress__body .progress-bar--course {
+  height: var(--space-16);
 }
 
 /* "2 de 115 clases hechas" */

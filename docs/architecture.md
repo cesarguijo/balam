@@ -92,6 +92,8 @@ flowchart TD
   Path[families/screens/path/path.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
   Screen[families/screens/progress/progress.js] -- "getSavedProgress(childId)" --> Progress
   Path -. "classTasks()" .-> Tasks[progress/js/task-state.js]
+  Path -- "listenBubbles()<br/>tap on a class (ADR 0057)" --> Bubble[families/screens/path/bubble.js]
+  Path -. "bubbleKind()" .-> Learn[families/js/learn.js]
   Screen -. "currentPartial(), studentGrade()" .-> Grade[progress/js/current-partial.js<br/>progress/js/student-grade.js]
   Tasks -. "classPoints(), reviewedCount()" .-> Review[progress/js/review-state.js]
   Progress -. "markDone()" .-> Tasks

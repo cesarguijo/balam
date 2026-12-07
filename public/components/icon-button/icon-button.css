@@ -10,3 +10,10 @@
   border-radius: var(--radius-full);
   cursor: pointer;
 }
+
+/* A white circle, e.g. the X that closes a screen */
+.icon-button--outline {
+  border: thin solid var(--border-subtle);
+  background-color: var(--surface-raised);
+  color: var(--icon-primary);
+}

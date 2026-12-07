@@ -10,13 +10,15 @@ import { icon } from '../../js/icons.js';
  * - `name`: the lesson name, e.g. `Números positivos y negativos`.
  * - `href` (optional): what tapping the name opens, e.g. `#/progress?child=ana-123`.
  * - `guide` (optional): what the book opens, e.g. `#/guide?child=ana-123`.
- * - `goal` (optional): text under the trophy at the end, e.g. `Clase 115`.
+ * - `next` (optional): name of the lesson that follows, under the flag of
+ *   "Fin de la lección" at the end.
  *
  * The classes go inside the tag.
  *
  * @example
  * <balam-lesson-block state="open" unit="1" lesson="1"
- *   name="Números positivos y negativos" goal="Clase 115">
+ *   name="Números positivos y negativos"
+ *   next="Adición y sustracción de números positivos y negativos">
  *   <balam-path-node state="mastered" number="1" …></balam-path-node>
  * </balam-lesson-block>
  */
@@ -28,7 +30,7 @@ export class BalamLessonBlock extends HTMLElement {
     const name = this.getAttribute('name') ?? '';
     const href = this.getAttribute('href');
     const guide = this.getAttribute('guide');
-    const goal = this.getAttribute('goal');
+    const next = this.getAttribute('next');
     const classes = this.innerHTML; // the classes written inside the tag
 
     const heading = /* HTML */ `
@@ -73,14 +75,11 @@ export class BalamLessonBlock extends HTMLElement {
         ${header}
         <div class="lesson-block__classes">
           ${classes}
-          ${
-            goal
-              ? /* HTML */ `<div class="lesson-block__goal">
-                  <span class="lesson-block__trophy">${icon('trophy')}</span>
-                  ${goal}
-                </div>`
-              : ''
-          }
+          <div class="lesson-block__end">
+            <span class="lesson-block__flag">${icon('flag')}</span>
+            <span>${t('lesson-block.end')}</span>
+            ${next ? `<span class="lesson-block__next">${next}</span>` : ''}
+          </div>
         </div>
       </section>
     `;

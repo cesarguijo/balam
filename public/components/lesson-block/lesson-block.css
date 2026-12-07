@@ -87,8 +87,8 @@ a.lesson-block__guide:active {
   overflow-x: clip;
 }
 
-/* ---------- The goal at the end: the last class of the year ---------- */
-.lesson-block__goal {
+/* ---------- The end of the lesson, and the one that follows ---------- */
+.lesson-block__end {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -97,9 +97,16 @@ a.lesson-block__guide:active {
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-bold);
   line-height: var(--font-line-height-label);
+  text-align: center;
 }
 
-.lesson-block__trophy {
+.lesson-block__next {
+  padding-inline: var(--space-24);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+.lesson-block__flag {
   display: grid;
   place-items: center;
   width: calc(var(--size-control) + var(--space-8));
@@ -109,7 +116,7 @@ a.lesson-block__guide:active {
   background-color: var(--amber-100);
 }
 
-.lesson-block__trophy .icon {
+.lesson-block__flag .icon {
   width: var(--size-icon);
   height: var(--size-icon);
   color: var(--brown-800);

@@ -32,14 +32,16 @@ export const messages = {
     'Se permiten letras y números sin espacios ni puntos.',
   'login.error.usernameEmpty': 'Por favor ingrese su usuario.',
 
-  'login.subtitle': 'Inicie sesión para continuar',
   'login.username.label': 'Usuario',
   'login.username.placeholder': 'Ej. mariaperez1985',
   'login.password.label': 'Clave',
   'login.password.placeholder': 'Su clave',
   'login.button.default': 'Entrar',
   'login.button.loading': 'Entrando…',
-  'login.forgotPassword': '¿Olvidó su clave? Pida una nueva al maestro',
+  'login.forgotPassword': '¿Olvidó su clave? Pídala al maestro.',
+  'login.forgotPassword.teachers':
+    '¿Olvidó su clave? Pídala al administrador.',
+  'login.who.teachers': 'Docentes',
 
   // Home screen
   'home.hello': 'Hola mundo',
@@ -154,14 +156,9 @@ export const messages = {
   'account.refresh.noDate': 'sin registro',
 
   // Home (/): the person picks their app before logging in
-  'home.question': '¿Cómo quiere entrar?',
-  'home.family': 'Entrar como familia',
-  'home.teacher': 'Entrar como docente',
 
   // Balam Admin (ADR 0038)
   'admin.name': 'Balam Admin',
-  'admin.login.title': 'Iniciar sesión',
-  'admin.login.subtitle': 'Ingresa con tu cuenta de administración',
   'admin.home.enroll': 'Inscribir alumno nuevo',
   'admin.home.add-child': 'Agregar alumno a una familia',
   'admin.home.accounts': 'Ver usuarios y claves',
@@ -486,7 +483,6 @@ export const messages = {
   'admin.link.error.unknown': 'No se pudo crear la cuenta. Reintenta.',
 
   // Back arrow on the screens outside the app (logins)
-  'outside.back': 'Volver',
   'teachers.groups.all-groups': 'Todos mis grupos',
   'teachers.groups.no-messages-yet': 'Aun no hay mensajes',
   'teachers.groups.no-groups-yet':
@@ -676,6 +672,14 @@ export const messages = {
   'path-row.here': 'va aquí',
   'path.swap': 'Ver a otro hijo',
   'path.refresh': 'Actualizar',
+  'bubble.done': 'hechos',
+  'bubble.message.fix': 'Hay algo que corregir',
+  'bubble.message.review': '¡Hecha!',
+  'bubble.message.locked': 'Todavía no se abre',
+  'bubble.button.practice': 'Practicar',
+  'bubble.button.task': 'Ver la tarea',
+  'bubble.button.fix': 'Corregir',
+  'bubble.button.review': 'Repasar',
   'grades.homework': 'Tarea',
   'grades.homework-help': 'Sube con cada clase revisada sin errores.',
   'grades.mastery': 'Dominio',
@@ -690,11 +694,11 @@ export const messages = {
   'lesson-block.unit': 'Unidad',
   'lesson-block.lesson': 'Lección',
   'lesson-block.coming-soon': 'Próximamente',
+  'lesson-block.end': 'Fin de la lección',
   'progress.title': 'Avance de',
   'progress.class': 'Clase',
   'progress.of': 'de',
-  'progress.classes-done': 'clases hechas',
-  'progress.course': 'Avance del curso',
+  'progress.classes': 'clases',
   'progress.grade': 'Nota del parcial',
   'progress.accumulated': 'Acumulado',
   'progress.remaining': 'Faltan para pasar',

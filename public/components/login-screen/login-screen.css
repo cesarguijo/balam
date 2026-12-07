@@ -1,0 +1,47 @@
+/* A centered column on the plain background */
+.login {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-24);
+  width: 100%;
+  max-width: 25rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: var(--margin-screen);
+}
+
+.login__brand {
+  display: flex;
+  flex-wrap: wrap; /* "Docentes" goes on its own line */
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--space-12);
+}
+
+.login__name {
+  margin: 0;
+  color: var(--blue-800);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.login__who {
+  width: 100%;
+  margin: 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.login__forgot {
+  margin: 0;
+  color: var(--blue-800);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+}

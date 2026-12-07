@@ -4,6 +4,7 @@
  * the next class only when the ring is full.
  */
 
+import { buzz, playFill, playSound } from '../../../js/sound.js';
 import { newArcs } from '../../js/ring-fill.js';
 
 /** How long one arc takes to fill. */
@@ -59,7 +60,7 @@ function holdStar(container, before, now) {
   if (!old || before === now) return null;
 
   const releases = [pretend(old, 'current')];
-  if (next) releases.push(pretend(next, 'pending'));
+  if (next) releases.push(pretend(next, 'future'));
   return () => {
     releases.forEach((release) => release());
     // A little jump says where the star went
@@ -67,6 +68,24 @@ function holdStar(container, before, now) {
       ?.querySelector('.path-node__button')
       ?.animate([{ scale: 0.8 }, { scale: 1.15 }, { scale: 1 }], 400);
   };
+}
+
+/**
+ * Celebrates a class whose ring just got full: a "ding!", a little jump and a
+ * very short vibration.
+ * @param {Element} ring
+ * @param {number} delay - Milliseconds until the ring is full.
+ */
+function celebrate(ring, delay) {
+  playSound('full', delay / 1000);
+  ring
+    .closest('balam-path-node')
+    ?.querySelector('.path-node__button')
+    ?.animate([{ scale: 1 }, { scale: 1.15 }, { scale: 1 }], {
+      duration: 300,
+      delay,
+    });
+  setTimeout(() => buzz(50), delay);
 }
 
 /**
@@ -99,10 +118,9 @@ export function animateRings(container, childId) {
     );
     if (still || !before?.rings.has(name)) continue;
 
-    for (const { index, from, to } of newArcs(
-      before.rings.get(name),
-      lengths,
-    )) {
+    let level = before.rings.get(name); // how full the whole ring is
+    const grown = newArcs(before.rings.get(name), lengths);
+    for (const { index, from, to } of grown) {
       const delay = 300 + turn * FILL_MS;
       arcs[index].animate(
         [
@@ -118,8 +136,19 @@ export function animateRings(container, childId) {
           fill: 'backwards', // stays empty while it waits its turn
         },
       );
+      // Only the classes sound, not the ring of the points
+      if (name !== 'points') {
+        const time = { delay: delay / 1000, duration: FILL_MS / 1000 };
+        playFill(level, level + to - from, time);
+      }
+      level += to - from;
       if (name === before.current) starTime = delay + FILL_MS;
       turn += 1;
+    }
+    // Full: as many colored pieces as gray ones
+    const pieces = ring.querySelectorAll('.progress-ring__track').length;
+    if (name !== 'points' && grown.length && arcs.length === pieces) {
+      celebrate(ring, 300 + turn * FILL_MS);
     }
   }
   if (moveStar) setTimeout(moveStar, starTime + 300);

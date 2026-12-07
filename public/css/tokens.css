@@ -105,13 +105,13 @@
   --surface-raised: var(--white); /** Background of what sits on the screen: fields and cards */
   --surface-placeholder: var(--gray-200); /** Skeleton blocks while content loads */
   --surface-header: var(--blue-800); /** Header background */
-  --action-default-primary-background: var(--amber-500); /** Primary button background. One per screen */
-  --action-default-primary-border: var(--amber-800); /** Primary button ring */
-  --action-default-primary-text: var(--blue-800); /** Primary button text. Contrast 4.5:1, always bold */
-  --action-default-secondary-background: var(--cream-50); /** Secondary (outline) button background */
-  --action-default-secondary-border: var(--blue-800); /** Secondary (outline) button ring */
-  --action-default-secondary-text: var(--blue-800); /** Secondary (outline) button text */
-  --action-default-tertiary-text: var(--maya-500); /** Text-only button, for minor actions */
+  --action-default-primary-background: var(--blue-800); /** Primary button background. One per screen */
+  --action-default-primary-border: var(--blue-800); /** Primary button border */
+  --action-default-primary-text: var(--white); /** Primary button text. Contrast 11.3:1, always bold */
+  --action-default-secondary-background: var(--maya-100); /** Secondary button background */
+  --action-default-secondary-border: var(--maya-500); /** Secondary button border */
+  --action-default-secondary-text: var(--blue-800); /** Secondary button text, always bold */
+  --action-default-tertiary-text: var(--blue-800); /** Text-only button, for minor actions */
   --action-disabled-background: var(--gray-200); /** Background of any disabled control */
   --action-disabled-border: var(--gray-300); /** Ring of any disabled button */
   --action-disabled-text: var(--gray-800); /** Text of any disabled button */

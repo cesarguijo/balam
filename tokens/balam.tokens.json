@@ -436,7 +436,7 @@
       "primary": {
         "background": {
           "$type": "color",
-          "$value": "{amber.500}",
+          "$value": "{blue.800}",
           "$description": "Primary button background. One per screen",
           "$extensions": {
             "mode": {}
@@ -444,16 +444,16 @@
         },
         "border": {
           "$type": "color",
-          "$value": "{amber.800}",
-          "$description": "Primary button ring",
+          "$value": "{blue.800}",
+          "$description": "Primary button border",
           "$extensions": {
             "mode": {}
           }
         },
         "text": {
           "$type": "color",
-          "$value": "{blue.800}",
-          "$description": "Primary button text. Contrast 4.5:1, always bold",
+          "$value": "{white}",
+          "$description": "Primary button text. Contrast 11.3:1, always bold",
           "$extensions": {
             "mode": {}
           }
@@ -462,16 +462,16 @@
       "secondary": {
         "background": {
           "$type": "color",
-          "$value": "{cream.50}",
-          "$description": "Secondary (outline) button background",
+          "$value": "{maya.100}",
+          "$description": "Secondary button background",
           "$extensions": {
             "mode": {}
           }
         },
         "border": {
           "$type": "color",
-          "$value": "{blue.800}",
-          "$description": "Secondary (outline) button ring",
+          "$value": "{maya.500}",
+          "$description": "Secondary button border",
           "$extensions": {
             "mode": {}
           }
@@ -479,7 +479,7 @@
         "text": {
           "$type": "color",
           "$value": "{blue.800}",
-          "$description": "Secondary (outline) button text",
+          "$description": "Secondary button text, always bold",
           "$extensions": {
             "mode": {}
           }
@@ -488,7 +488,7 @@
       "tertiary": {
         "text": {
           "$type": "color",
-          "$value": "{maya.500}",
+          "$value": "{blue.800}",
           "$description": "Text-only button, for minor actions",
           "$extensions": {
             "mode": {}

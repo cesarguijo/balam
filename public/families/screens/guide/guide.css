@@ -1,50 +1,80 @@
-/* The guide: one row per class, which opens with its examples. */
+/* The guide: the big title and every exercise, class by class. The X stays on
+   top; when the title goes up, its place appears next to it, in gray. */
+.guide__top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--size-control) 1fr var(--size-control);
+  align-items: center;
+  padding: var(--space-8) var(--margin-screen);
+  border-bottom: thin solid transparent;
+  background-color: var(--surface-primary);
+}
+
+.guide__top_scrolled {
+  border-bottom-color: var(--border-subtle);
+}
+
+.guide__place {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+  visibility: hidden;
+}
+
+.guide__top_scrolled .guide__place {
+  visibility: visible;
+}
+
 .guide {
-  padding: var(--space-8) var(--margin-screen) var(--spacing-groups);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-groups);
+  padding: 0 var(--margin-screen) var(--spacing-groups);
+}
+
+.guide__intro {
+  padding-block: var(--space-24);
+  border-bottom: thin solid var(--border-subtle);
+  text-align: center;
+}
+
+.guide__unit {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label);
+  text-transform: uppercase;
+}
+
+.guide__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
 }
 
 .guide__class {
-  border-bottom: thin solid var(--border-subtle);
-}
-
-.guide__summary {
-  display: flex; /* also hides the browser's own arrow */
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-text-icon);
-  min-height: var(--size-control);
-  color: var(--text-primary);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--font-line-height-body);
-  cursor: pointer;
-}
-
-.guide__summary::-webkit-details-marker {
-  display: none; /* the same, in older Safari */
-}
-
-.guide__summary .icon {
-  flex: none;
-  width: var(--size-icon);
-  height: var(--size-icon);
-  color: var(--icon-primary);
-}
-
-.guide__class[open] .guide__summary .icon {
-  rotate: 180deg;
-}
-
-.guide__topic {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-elements);
-  padding-block: var(--space-8) var(--spacing-groups);
 }
 
-.guide__skill {
+.guide__heading {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-label-large);
-  line-height: var(--font-line-height-label-large);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+.guide__number {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
 }

@@ -64,12 +64,11 @@ layer(components);
  * Imported last so they can use the tokens and base styles
  */
 @import url('../families/screens/welcome/welcome.css') layer(screens);
-@import url('../families/screens/login/login.css') layer(screens);
+@import url('../components/login-screen/login-screen.css') layer(screens);
 @import url('../families/screens/family/family.css') layer(screens);
 @import url('../families/screens/notices/notices.css') layer(screens);
 @import url('../families/screens/account/account.css') layer(screens);
 @import url('../families/screens/install/install.css') layer(screens);
-@import url('../home/home.css') layer(screens);
 @import url('../teachers/screens/groups/groups.css') layer(screens);
 @import url('../teachers/screens/group-messages/group-messages.css')
 layer(screens);
@@ -81,6 +80,7 @@ layer(screens);
 @import url('../families/screens/attendance/attendance.css') layer(screens);
 @import url('../families/screens/path/path.css') layer(screens);
 @import url('../families/screens/path/grades.css') layer(screens);
+@import url('../families/screens/path/bubble.css') layer(screens);
 @import url('../families/screens/guide/guide.css') layer(screens);
 @import url('../admin/screens/home/home.css') layer(screens);
 @import url('../admin/screens/enroll/enroll.css') layer(screens);

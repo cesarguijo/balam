@@ -31,7 +31,7 @@ const code = `import '../../../components/lesson-block/lesson-block.js';
   unit="1"
   lesson="1"
   name="Números positivos y negativos"
-  goal="Clase 115"
+  next="Adición y sustracción de números positivos y negativos"
   href="#/progress?child=ana-123"
   guide="#/guide?child=ana-123"
 >
@@ -81,7 +81,7 @@ export function showLessonBlock(app) {
           unit="1"
           lesson="1"
           name="Números positivos y negativos"
-          goal="Clase 115"
+          next="Adición y sustracción de números positivos y negativos"
           href="#/lesson-block"
           guide="#/lesson-block"
         >
@@ -95,7 +95,7 @@ export function showLessonBlock(app) {
           unit="1"
           lesson="1"
           name="Números positivos y negativos"
-          goal="Clase 115"
+          next="Adición y sustracción de números positivos y negativos"
         >
           ${masteredRows}
         </balam-lesson-block>

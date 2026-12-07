@@ -9,7 +9,7 @@ Sound makes an answer feel alive, but the app is for simple phones with little i
 
 ## Decision
 
-1. **Four sounds only:** right answer, not yet, exercise done and task done. "Not yet" is one calm, lower note.
+1. **Six sounds only:** right answer, not yet, exercise done, task done, a class ring filling and a "ding!" when it gets full (with a little jump and a short vibration). "Not yet" is one calm, lower note. The filling one is a tone that goes up with the ring, like a glass of water.
 2. **The browser makes them** with Web Audio (`public/js/sound.js`), imitating a marimba. There are no files.
 3. **A "Sonidos" switch** in the account screen, on by default and saved on the phone.
 4. Sound never says something the screen does not say too.

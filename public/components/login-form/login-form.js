@@ -49,7 +49,6 @@ export class BalamLoginForm extends HTMLElement {
       <form data-login-form class="login-form">
         <balam-text-field
           data-username
-          left-icon="user"
           label="${t('login.username.label')}"
           placeholder="${t('login.username.placeholder')}"
           name="username"
@@ -58,7 +57,6 @@ export class BalamLoginForm extends HTMLElement {
         <balam-text-field
           data-password
           type="password"
-          left-icon="lock"
           label="${t('login.password.label')}"
           placeholder="${t('login.password.placeholder')}"
           name="password"

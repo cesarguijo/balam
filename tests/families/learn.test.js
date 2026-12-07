@@ -1,10 +1,12 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  bubbleKind,
   countDone,
   currentStep,
   learnKind,
   learnSteps,
+  pathState,
   reviewedExercises,
   ringCount,
 } from '../../public/families/js/learn.js';
@@ -140,5 +142,40 @@ describe('reviewedExercises', () => {
   test('is empty when the teacher has not reached the class', () => {
     assert.deepEqual(reviewedExercises(classes, lessonClass, null), []);
     assert.deepEqual(reviewedExercises(classes, lessonClass, 'g7-c001-e1'), []);
+  });
+});
+
+describe('bubbleKind', () => {
+  const kind = (state, wrong = 0, allPracticed = false) =>
+    bubbleKind({ state, wrong, allPracticed });
+
+  test('the current class: practice first, then the task', () => {
+    assert.equal(kind('current'), 'practice');
+    assert.equal(kind('current', 0, true), 'task');
+  });
+
+  test('mistakes to correct come before anything', () => {
+    assert.equal(kind('needs-fixing', 1), 'fix');
+    assert.equal(kind('current', 1, true), 'fix');
+  });
+
+  test('a done class is to review', () => {
+    assert.equal(kind('reviewed'), 'review');
+    assert.equal(kind('not-reviewed'), 'review');
+  });
+
+  test('a future class is locked', () => {
+    assert.equal(kind('future'), 'locked');
+  });
+});
+
+describe('pathState', () => {
+  test('a class after the one to do now stays locked, to keep the order', () => {
+    assert.equal(pathState('pending'), 'future');
+  });
+
+  test('the others do not change', () => {
+    assert.equal(pathState('current'), 'current');
+    assert.equal(pathState('needs-fixing'), 'needs-fixing');
   });
 });

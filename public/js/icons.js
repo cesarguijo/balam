@@ -59,13 +59,9 @@ const icons = {
     <path d="M9 12h6" />
     <path d="M9 16h6" />
   `,
-  trophy: html`
-    <path d="M8 21h8" />
-    <path d="M12 17v4" />
-    <path d="M7 4h10" />
-    <path d="M17 4v8a5 5 0 0 1 -10 0v-8" />
-    <path d="M3 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-    <path d="M17 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  flag: html`
+    <path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0z" />
+    <path d="M5 21v-7" />
   `,
   megaphone: /* HTML */ `
     <path d="M18 8a3 3 0 0 1 0 6" />
