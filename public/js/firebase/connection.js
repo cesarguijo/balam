@@ -42,6 +42,7 @@ import {
   connectFirestoreEmulator,
   arrayRemove,
   arrayUnion,
+  runTransaction,
   writeBatch,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
@@ -141,6 +142,7 @@ export {
   deleteUser,
   doc,
   getDoc,
+  runTransaction,
   signInWithEmailAndPassword,
   writeBatch,
   collection,

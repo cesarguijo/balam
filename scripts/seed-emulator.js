@@ -27,6 +27,8 @@
  *   last four school days; Iván Discua (7-2) is already withdrawn.
  * - To try the monthly report's enrollment (ADR 0048), in 7-1: Beto Martínez
  *   entered three school days ago; Carla Reyes withdrew last month.
+ * - Every `students` record has this `schoolYear` (ADR 0049), except Mateo:
+ *   he is an old record, without it.
  * - Grades of all subjects (ADR 0044) for the first 15 students of each
  *   group, all four partials. The others have none, to see the math
  *   suggestion and the "incomplete grades" note in the report.
@@ -37,6 +39,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { dayFromDate } from '../public/js/dates.js';
 import { CLASSES } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
+import { SCHOOL_YEAR } from '../public/js/school-year.js';
 import { schoolDaysOfMonth } from '../public/admin/js/attendance-report.js';
 import { SUBJECTS } from '../public/admin/js/grades.js';
 import { classPoints } from '../public/progress/js/review-state.js';
@@ -51,6 +54,9 @@ initializeApp({ projectId: 'balam-math' });
 /** Same domain as `public/js/firebase/session-adapter.js`. */
 const EMAIL_DOMAIN = 'balam.local';
 const PASSWORD = 'secret123';
+
+/** The school year of the sample students, e.g. 2027 (ADR 0049). */
+const schoolYear = Number(SCHOOL_YEAR.lastDay.slice(0, 4));
 
 /**
  * Creates the Auth user with a fixed uid; if it already exists, leaves it.
@@ -355,6 +361,7 @@ for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
       familyUid,
       guardian: null,
       enrolledOn: data.enrolledOn ?? null,
+      schoolYear,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
       deletedAt: null,
@@ -553,6 +560,8 @@ const students = [
 for (const { id, ...data } of students) {
   await db.doc(`students/${id}`).set({
     ...data,
+    // Mateo is an old record: it has no school year
+    ...(id !== 'old-student' && { schoolYear }),
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
     deletedAt: null,

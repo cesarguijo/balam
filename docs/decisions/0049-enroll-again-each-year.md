@@ -19,7 +19,7 @@ Other conditions:
 2. **One short form**, with suggestions the admin can change:
    - **Grade and section:** the next grade, if the last enrollment was the year before. After a longer absence, the admin chooses.
    - **Date:** today.
-   - **First math class:** the one where the student stopped. Only special cases change it, and only forward.
+   - **First math class:** the one where the student stopped: the first class the teacher has not fully reviewed (`reviewedUpTo`), not the one after the last mastered in a quiz. Quizzes come days after the review, so using them would repeat reviewed classes. Only special cases change it, and only forward.
 3. **Saving reuses the same student**, in one transaction:
    - `students` and `progress`: new `groupId`, `enrolledOn`, and `withdrawnOn: null`. `students` also gets `schoolYear` (e.g. `2028`).
    - `progress`: `yearStartMastered` = length of `masteredClasses`.
@@ -33,7 +33,7 @@ Other conditions:
 
 | Student                                     | Suggested              | The admin                                 |
 | ------------------------------------------- | ---------------------- | ----------------------------------------- |
-| Luis, 7-1 in 2027, mastered up to class 58  | 8-1, class 59 of 7.º   | accepts                                   |
+| Luis, 7-1 in 2027, reviewed up to class 58  | 8-1, class 59 of 7.º   | accepts                                   |
 | Ana, 7-1 in 2027, back in 2029              | no grade, class 59 of 7.º | chooses 9-1, and class 1 of 9.º        |
 | Pedro, 7-1 in 2027, does not come           | —                      | does nothing                              |
 
@@ -49,7 +49,7 @@ Ana's 7.º and 8.º classes count as known. Her path for the year is the 125 cla
 
 - One form covers moving up, repeating and returning. It costs a few reads and three writes per student.
 - A student nobody enrolls disappears from the lists, with nothing to do.
-- The rules need two more cases for admins: in `progress`, the fields above; in `families`, changing `children` and `groupIds` without adding or removing children.
+- The rules need two more cases for admins: in `progress`, the fields above; in `families`, changing `children` and `groupIds` without adding or removing children. An admin can also read one family by its id (not list them): the transaction needs it.
 - The apps must use `families.groupIds`, not the children's groups, for notices and notifications: a sibling may not be enrolled yet.
 - The families' attendance screen must show only absences since `startDate`.
 - Last year's reports can no longer be seen by group after closing, so they must be printed first. SACE keeps the official record.

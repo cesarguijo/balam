@@ -229,10 +229,16 @@ describe('checkEnrollment', () => {
 describe('toEnrollmentDocs', () => {
   const result = checkEnrollment(goodForm);
   if (!result.valid) throw new Error('goodForm must be valid');
-  const docs = toEnrollmentDocs(result.enrollment, 'uid1', 'kid1', {
-    username: 'marialopez2026',
-    password: 'lopez2026',
-  });
+  const docs = toEnrollmentDocs(
+    result.enrollment,
+    'uid1',
+    'kid1',
+    {
+      username: 'marialopez2026',
+      password: 'lopez2026',
+    },
+    '2026-10-30',
+  );
 
   test('the account record has the username and the initial password', () => {
     assert.deepEqual(docs.account, {
@@ -260,6 +266,7 @@ describe('toEnrollmentDocs', () => {
       sex: 'F',
       birthDate: '2014-03-09',
       enrolledOn: '2026-02-02',
+      schoolYear: 2026,
       familyUid: 'uid1',
       idNumber: null,
       guardian: { name: 'María López', phone: '7123 4567', idNumber: null },
@@ -293,7 +300,13 @@ describe('toEnrollmentDocs without a guardian (ADR 0040)', () => {
     idNumber: '0801-2014-12345',
   });
   if (!result.valid) throw new Error('the form must be valid');
-  const docs = toEnrollmentDocs(result.enrollment, null, 'kid1', null);
+  const docs = toEnrollmentDocs(
+    result.enrollment,
+    null,
+    'kid1',
+    null,
+    '2026-01-30',
+  );
 
   test('there is no account and no family', () => {
     assert.equal(docs.account, null);
@@ -302,6 +315,8 @@ describe('toEnrollmentDocs without a guardian (ADR 0040)', () => {
 
   test('the student has no family or guardian but keeps the identity number', () => {
     assert.equal(docs.student.familyUid, null);
+    // Enrolled after the last day: it is for the next year (ADR 0049)
+    assert.equal(docs.student.schoolYear, 2027);
     assert.equal(docs.student.guardian, null);
     assert.equal(docs.student.idNumber, '0801-2014-12345');
     assert.equal(docs.student.deletedAt, null);
@@ -356,7 +371,7 @@ describe('toChildDocs', () => {
     enrolledOn: '2026-02-02',
   };
   const guardian = { name: 'María López', phone: '7123 4567', idNumber: null };
-  const docs = toChildDocs(child, 'uid1', 'kid2', guardian);
+  const docs = toChildDocs(child, 'uid1', 'kid2', guardian, '2026-10-30');
 
   test('the family gets the child and its group', () => {
     assert.equal(docs.groupId, '5-2');
@@ -375,6 +390,7 @@ describe('toChildDocs', () => {
       sex: 'M',
       birthDate: '2016-04-10',
       enrolledOn: '2026-02-02',
+      schoolYear: 2026,
       idNumber: null,
       familyUid: 'uid1',
       guardian: { name: 'María López', phone: '7123 4567', idNumber: null },

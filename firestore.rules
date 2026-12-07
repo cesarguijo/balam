@@ -34,8 +34,33 @@ service cloud.firestore {
     // before their declaration.
     match /families/{uid} {
       allow read: if (request.auth != null && request.auth.uid==uid);
-      allow create: if isAdmin();
-      allow update: if isAdmin() && adminAddsChild();
+      // To enroll a student again, the admin reads that family (ADR 0049)
+      allow get, create: if isAdmin();
+      allow update: if isAdmin() && (adminAddsChild() || adminMovesChild());
+    }
+
+    // Enrolling a student again (ADR 0049): only children and groupIds
+    // change, and at most one child's grade and group. removeAll leaves the
+    // children that are different before and after; they must be the same
+    // child, so no child is added, removed, replaced or renamed.
+    function adminMovesChild() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let old = before.children.removeAll(after.children);
+      let moved = after.children.removeAll(before.children);
+      return (
+      after.diff(before).affectedKeys().hasOnly(['children', 'groupIds']) &&
+      after.groupIds is list &&
+      after.children.size() == before.children.size() &&
+      old.size() == moved.size() &&
+      (
+      moved.size() == 0 ||
+      (
+      moved.size() == 1 &&
+      moved[0].diff(old[0]).affectedKeys().hasOnly(['grade', 'groupId'])
+      )
+      )
+      );
     }
 
     // Adding a child to a family that exists (ADR 0039): only children and
@@ -106,7 +131,8 @@ service cloud.firestore {
       teacherRemovesMasteredClass() ||
       adminLinksFamily() ||
       adminSetsDates() ||
-      adminWithdraws()
+      adminWithdraws() ||
+      adminReEnrolls()
       );
       // Only an admin creates it, when enrolling a student (ADR 0038)
       allow create: if isAdmin();
@@ -157,6 +183,30 @@ service cloud.firestore {
       isAdmin() &&
       after.diff(resource.data).affectedKeys().hasOnly(['withdrawnOn', 'updatedAt']) &&
       after.withdrawnOn is string &&
+      stampsUpdate()
+      );
+    }
+
+    // An admin enrolls the student again (ADR 0049): a new group and date, no
+    // withdrawal, and maybe a later first class. No mastered class is lost,
+    // and the year starts counting from all of them.
+    function adminReEnrolls() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return (
+      isAdmin() &&
+      after.diff(before).affectedKeys().hasOnly(['groupId', 'enrolledOn',
+        'withdrawnOn', 'reviewedUpTo', 'wrongExercises', 'masteredClasses',
+        'yearStartMastered', 'updatedAt']) &&
+      after.groupId is string &&
+      after.enrolledOn is string &&
+      after.withdrawnOn == null &&
+      (after.reviewedUpTo == null || after.reviewedUpTo is string) &&
+      after.wrongExercises is list &&
+      after.masteredClasses is list &&
+      after.masteredClasses.hasAll(before.get('masteredClasses', [])) &&
+      after.masteredClasses.toSet().size() == after.masteredClasses.size() &&
+      after.yearStartMastered == after.masteredClasses.size() &&
       stampsUpdate()
       );
     }

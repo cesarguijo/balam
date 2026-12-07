@@ -23,7 +23,9 @@
  * - `masteredClasses` (string[]): classes the student remembered in a weekly
  *   quiz (ADR 0020), e.g. `['g7-c001']`. Only the teacher writes it.
  * - `yearStartMastered` (number): how many classes were mastered at
- *   enrollment (ADR 0032). Only the scripts write it.
+ *   enrollment (ADR 0032). The scripts and Balam Admin write it.
+ *   Enrolling again (`admin/js/re-enroll-adapter.js`, ADR 0049) also writes
+ *   the group and the teacher's fields above.
  * - `lastQuizReviewedUpTo` (string | null): the `reviewedUpTo` on the day of
  *   the last weekly quiz (ADR 0033). Only the teacher writes it.
  *

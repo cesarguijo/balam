@@ -7,6 +7,7 @@
  * folder and stops it.
  */
 
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, afterEach, before, describe, test } from 'node:test';
 import {
@@ -25,12 +26,14 @@ import {
   limit,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { toReEnrollUpdates } from '../../public/admin/js/re-enroll.js';
 
 /** @type {import('@firebase/rules-unit-testing').RulesTestEnvironment} */
 let testEnv;
@@ -1337,4 +1340,175 @@ describe('linking a family to a student (ADR 0040)', () => {
       }),
     );
   });
+});
+
+describe('enrolling again (ADR 0049)', () => {
+  const luis = { id: 'kid1', name: 'Luis', grade: 7, groupId: '7-1' };
+  const eva = { id: 'kid2', name: 'Eva', grade: 8, groupId: '8-2' };
+  const movedLuis = { ...luis, grade: 8, groupId: '8-1' };
+
+  /** Luis withdrew from 7-1; his family `ana` has another child, Eva. */
+  async function seedStudent() {
+    await seed({
+      'admins/cesar': {},
+      'teachers/teacher': { groupIds: ['7-1', '8-1'] },
+      'families/ana': {
+        name: 'María López',
+        children: [luis, eva],
+        groupIds: ['7-1', '8-2'],
+      },
+      'students/kid1': { name: 'Luis', groupId: '7-1', familyUid: 'ana' },
+      'progress/kid1': {
+        groupId: '7-1',
+        familyUids: ['ana'],
+        name: 'Luis',
+        withdrawnOn: '2027-06-15',
+        markedUpTo: 1,
+        reviewedUpTo: 'g7-c001',
+        wrongExercises: ['g7-c001'],
+        masteredClasses: ['g7-c001'],
+        yearStartMastered: 0,
+        deletedAt: null,
+      },
+    });
+  }
+
+  /**
+   * Enrolls Luis in 8-1, as the reEnroll adapter does.
+   * @param {string} uid - Who signs in.
+   * @param {string | null} firstClass - The class the admin chose.
+   */
+  function reEnroll(uid, firstClass = null) {
+    const db = signedIn(uid);
+    const studentRef = doc(db, 'students/kid1');
+    const progressRef = doc(db, 'progress/kid1');
+    const familyRef = doc(db, 'families/ana');
+    return runTransaction(db, async (transaction) => {
+      await transaction.get(studentRef);
+      const progress = await transaction.get(progressRef);
+      const family = await transaction.get(familyRef);
+      const updates = toReEnrollUpdates({
+        studentId: 'kid1',
+        placement: { grade: 8, section: 1, enrolledOn: '2027-12-01' },
+        firstClass,
+        progress: /** @type {any} */ (progress.data()),
+        family: /** @type {any} */ (family.data()),
+        classes: [{ id: 'g7-c001' }, { id: 'g7-c002' }, { id: 'g8-c001' }],
+        lastDay: '2027-10-30',
+      });
+      const stamp = { updatedAt: serverTimestamp() };
+      transaction.update(studentRef, { ...updates.studentUpdate, ...stamp });
+      transaction.update(progressRef, { ...updates.progressUpdate, ...stamp });
+      transaction.update(familyRef, updates.familyUpdate);
+    });
+  }
+
+  /** What `progress` gets, to change one field at a time. */
+  const progressChange = {
+    groupId: '8-1',
+    enrolledOn: '2027-12-01',
+    withdrawnOn: null,
+    reviewedUpTo: 'g7-c001',
+    wrongExercises: ['g7-c001'],
+    masteredClasses: ['g7-c001'],
+    yearStartMastered: 1,
+    updatedAt: serverTimestamp(),
+  };
+
+  test('An admin enrolls a student again', async () => {
+    await seedStudent();
+    await assertSucceeds(reEnroll('cesar'));
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const snapshot = await getDoc(doc(context.firestore(), 'families/ana'));
+      assert.deepEqual(snapshot.data(), {
+        name: 'María López',
+        children: [movedLuis, eva],
+        groupIds: ['8-2', '8-1'],
+      });
+    });
+  });
+
+  test('An admin enrolls a student again from a later class', async () => {
+    await seedStudent();
+    await assertSucceeds(reEnroll('cesar', 'g8-c001'));
+  });
+
+  test('Saving the same enrollment twice works', async () => {
+    await seedStudent();
+    await assertSucceeds(reEnroll('cesar'));
+    await assertSucceeds(reEnroll('cesar'));
+  });
+
+  test('Only an admin writes each of the three documents', async () => {
+    await seedStudent();
+    for (const uid of ['teacher', 'ana']) {
+      const db = signedIn(uid);
+      await assertFails(
+        updateDoc(doc(db, 'students/kid1'), { groupId: '8-1' }),
+      );
+      await assertFails(updateDoc(doc(db, 'progress/kid1'), progressChange));
+      await assertFails(
+        updateDoc(doc(db, 'families/ana'), {
+          children: [movedLuis, eva],
+          groupIds: ['8-1', '8-2'],
+        }),
+      );
+    }
+  });
+
+  test('A teacher cannot read a family, and an admin cannot list them', async () => {
+    await seedStudent();
+    await assertFails(getDoc(doc(signedIn('teacher'), 'families/ana')));
+    await assertFails(
+      getDocs(query(collection(signedIn('cesar'), 'families'), limit(1))),
+    );
+  });
+
+  for (const [what, change] of [
+    ['remove a child', { children: [movedLuis] }],
+    ['add two children', { children: [movedLuis, eva, luis, luis] }],
+    ['replace a child', { children: [luis, { ...eva, id: 'kid9' }] }],
+    ['repeat a child in place of another', { children: [luis, luis] }],
+    ['rename a child', { children: [{ ...movedLuis, name: 'Leo' }, eva] }],
+    [
+      'move two children at once',
+      { children: [movedLuis, { ...eva, grade: 9, groupId: '9-1' }] },
+    ],
+    ['change the family name', { children: [movedLuis, eva], name: 'Otro' }],
+    ['break the groups', { children: [movedLuis, eva], groupIds: '8-1' }],
+  ]) {
+    test(`In families, an admin cannot ${what}`, async () => {
+      await seedStudent();
+      await assertFails(
+        updateDoc(doc(signedIn('cesar'), 'families/ana'), change),
+      );
+    });
+  }
+
+  test('In progress, the base change is valid', async () => {
+    await seedStudent();
+    await assertSucceeds(
+      updateDoc(doc(signedIn('cesar'), 'progress/kid1'), progressChange),
+    );
+  });
+
+  for (const [what, change] of [
+    ['change another field', { markedUpTo: 5 }],
+    ['change the families', { familyUids: ['ana', 'luis'] }],
+    ['lose a mastered class', { masteredClasses: [], yearStartMastered: 0 }],
+    ['count the mastered classes wrong', { yearStartMastered: 0 }],
+    ['keep the student withdrawn', { withdrawnOn: '2027-06-15' }],
+    ['leave the student without a group', { groupId: null }],
+    ['skip updatedAt', { updatedAt: new Date(0) }],
+  ]) {
+    test(`In progress, an admin cannot ${what}`, async () => {
+      await seedStudent();
+      await assertFails(
+        updateDoc(doc(signedIn('cesar'), 'progress/kid1'), {
+          ...progressChange,
+          ...change,
+        }),
+      );
+    });
+  }
 });

@@ -7,6 +7,7 @@
  */
 
 import { dayFromText, isRealDay } from '../../js/dates.js';
+import { SCHOOL_YEAR } from '../../js/school-year.js';
 
 /**
  * The form as `FormData` gives it: every value is text, and a field nobody
@@ -285,6 +286,33 @@ export function checkChild(form) {
 }
 
 /**
+ * Checks the fields to enroll a student again (ADR 0049): only the group and
+ * the date, because the personal data is already saved.
+ * @param {EnrollmentForm} form - The values as they came from the form.
+ * @returns {{ valid: true, placement: { grade: number, section: number, enrolledOn: string } }
+ *   | { valid: false, errors: FieldErrors }} The clean data, or the error of each wrong field.
+ */
+export function checkPlacement(form) {
+  const errors = checkFields(form, ['grade', 'section', 'enrolledOn']);
+  if (Object.keys(errors).length > 0) return { valid: false, errors };
+  const { grade, section, enrolledOn } = toChild(form);
+  return { valid: true, placement: { grade, section, enrolledOn } };
+}
+
+/**
+ * Gives the school year of an enrollment. After the last day of classes,
+ * it is for the next year.
+ * @param {string} enrolledOn - `YYYY-MM-DD`.
+ * @param {string} lastDay - Last day of the school year, as `YYYY-MM-DD`.
+ * @returns {number} e.g. `2028`.
+ * @example schoolYearOf('2027-12-01', '2027-10-30') // 2028
+ */
+export function schoolYearOf(enrolledOn, lastDay) {
+  const year = Number(lastDay.slice(0, 4));
+  return enrolledOn > lastDay ? year + 1 : year;
+}
+
+/**
  * Builds what one child adds to the database: its entry in
  * `families/{uid}.children`, its group, its `students` record and its empty
  * `progress`. Personal data (phone, birth date, sex) goes only in
@@ -298,8 +326,15 @@ export function checkChild(form) {
  * @param {string | null} uid - The family account's id (Firebase Auth), or `null`.
  * @param {string} childId - The child's id, shared by `students` and `progress`.
  * @param {Guardian | null} guardian - Who the school calls about the child, or `null`.
+ * @param {string} [lastDay] - Last day of the school year, as `YYYY-MM-DD`.
  */
-export function toChildDocs(child, uid, childId, guardian) {
+export function toChildDocs(
+  child,
+  uid,
+  childId,
+  guardian,
+  lastDay = SCHOOL_YEAR.lastDay,
+) {
   const { childName, grade, section } = child;
   const groupId = toGroupId(grade, section);
   return {
@@ -312,6 +347,7 @@ export function toChildDocs(child, uid, childId, guardian) {
       sex: child.sex,
       birthDate: child.birthDate,
       enrolledOn: child.enrolledOn,
+      schoolYear: schoolYearOf(child.enrolledOn, lastDay),
       familyUid: uid,
       guardian,
       deletedAt: null,
@@ -372,11 +408,24 @@ function toFamilyDocs(guardianName, credentials, child) {
  * @param {string | null} uid - The new family account's id (Firebase Auth), or `null` without a guardian.
  * @param {string} childId - The new child's id, shared by `students` and `progress`.
  * @param {{ username: string, password: string } | null} credentials - What the family uses to log in, or `null` without a guardian.
+ * @param {string} [lastDay] - Last day of the school year, as `YYYY-MM-DD`.
  */
-export function toEnrollmentDocs(enrollment, uid, childId, credentials) {
+export function toEnrollmentDocs(
+  enrollment,
+  uid,
+  childId,
+  credentials,
+  lastDay = SCHOOL_YEAR.lastDay,
+) {
   const { guardian } = enrollment;
   if (!guardian || !uid || !credentials) {
-    const { student, progress } = toChildDocs(enrollment, null, childId, null);
+    const { student, progress } = toChildDocs(
+      enrollment,
+      null,
+      childId,
+      null,
+      lastDay,
+    );
     return { account: null, family: null, student, progress };
   }
   const guardianName = `${guardian.firstName} ${guardian.lastName}`;
@@ -385,6 +434,7 @@ export function toEnrollmentDocs(enrollment, uid, childId, credentials) {
     uid,
     childId,
     { name: guardianName, phone: guardian.phone, idNumber: guardian.idNumber },
+    lastDay,
   );
   return {
     ...toFamilyDocs(guardianName, credentials, familyChild),
