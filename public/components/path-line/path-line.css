@@ -1,0 +1,15 @@
+/* Starts at the top middle of its container, which must be positioned. The
+   line goes outside this small box. */
+.path-line {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--gray-200);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 9 9;
+}

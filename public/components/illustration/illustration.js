@@ -115,8 +115,106 @@ export function clockRow(minutesList) {
     `;
   });
 
-  return /* HTML */ `<ul class="clock-row">${clocks.join('')}</ul>`;
+  return /* HTML */ `<ul class="clock-row">
+    ${clocks.join('')}
+  </ul>`;
 }
+
+/**
+ * Draws a number line with arrows over some numbers. Only 0 and +1 have a
+ * label: writing them all would give the answer away.
+ * @param {object} line
+ * @param {number} line.from - First number, e.g. -5.
+ * @param {number} line.to - Last number, e.g. 5.
+ * @param {{ at: number, label?: string }[]} line.arrows - Where each arrow points.
+ * @returns {string} SVG of the line.
+ * @example
+ * numberLineArrows({ from: -5, to: 5, arrows: [{ at: -2 }] });
+ */
+export function numberLineArrows({ from, to, arrows }) {
+  const step = 22; // space between two numbers
+  const width = (to - from + 2) * step;
+  const x = (number) => (number - from + 1) * step;
+
+  const ticks = [];
+  for (let n = from; n <= to; n += 1) ticks.push(`M${x(n)} 54v12`);
+  const drawnArrows = arrows
+    .map(
+      ({ at, label = '' }) => /* HTML */ `
+        <path
+          class="illustration__line-arrow"
+          d="M${x(at)} 24v22m-6 -7l6 7l6 -7"
+        />
+        <text class="illustration__line-label" x="${x(at)}" y="18">
+          ${label}
+        </text>
+      `,
+    )
+    .join('');
+
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${width} 92"
+      role="img"
+      aria-label="${t('illustration.number-line')}"
+    >
+      <path
+        class="illustration__line"
+        d="M4 60H${width - 4}${ticks.join('')}"
+      />
+      <text class="illustration__line-label" x="${x(0)}" y="86">0</text>
+      <text class="illustration__line-label" x="${x(1)}" y="86">+1</text>
+      ${drawnArrows}
+    </svg>
+  `;
+}
+
+/**
+ * Draws dots in rows, to see a multiplication or a division: 3 rows of 4
+ * are 12. Dots keep their size, so fewer columns leave space at the sides.
+ * @param {object} array
+ * @param {number} array.rows - e.g. 3.
+ * @param {number} array.columns - Dots in each row, e.g. 4; at most 9.
+ * @returns {string} SVG of the dots.
+ * @example
+ * dotArray({ rows: 3, columns: 4 });
+ */
+export function dotArray({ rows, columns }) {
+  const gap = 24; // space between two dots
+  const width = 9 * gap;
+  const left = (width - columns * gap) / 2;
+  const dots = [];
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const x = left + (column + 0.5) * gap;
+      const y = (row + 0.5) * gap;
+      dots.push(
+        `<circle class="illustration__dot" cx="${x}" cy="${y}" r="8" />`,
+      );
+    }
+  }
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${width} ${rows * gap}"
+      role="img"
+      aria-label="${rows} ${t('illustration.rows-of')} ${columns}"
+    >
+      ${dots.join('')}
+    </svg>
+  `;
+}
+
+/** The number line of the worked example, which the lesson calls by name. */
+const EXAMPLE_LINE = {
+  from: -5,
+  to: 5,
+  arrows: [
+    { at: -4, label: 'A' },
+    { at: 3, label: 'C' },
+  ],
+};
 
 /**
  * Each illustration named in the lesson files and how to draw it.
@@ -124,18 +222,21 @@ export function clockRow(minutesList) {
  */
 const drawings = {
   'clocks-before-after': () => clockRow([-20, 0, 15]),
+  'dot-array': (data) => dotArray(data),
+  'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),
 };
 
 /**
- * Draws the illustration with the given name, as the lesson files call it.
- * @param {string} name Name of the illustration, such as
+ * Draws an illustration, as the lesson files call it: by its name, or by its
+ * name and data.
+ * @param {string | { name: string, [data: string]: any }} value - e.g.
  * 'clocks-before-after'.
  * @returns {string} HTML of the drawing, or empty if it is not drawn yet.
  * @example
  * illustration('clocks-before-after');
+ * illustration({ name: 'number-line-arrows', from: -5, to: 5, arrows: [{ at: -2 }] });
  */
-export function illustration(name) {
-  const draw = drawings[name];
-  if (!draw) return '';
-  return draw();
+export function illustration(value) {
+  if (typeof value === 'string') return drawings[value]?.() ?? '';
+  return drawings[value.name]?.(value) ?? '';
 }

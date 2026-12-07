@@ -9,7 +9,9 @@ import { BalamButton } from '../../../components/button/button.js';
 import { card } from '../../../components/card/card.js';
 import { list } from '../../../components/list/list.js';
 import { t } from '../../../js/i18n/es.js';
+import { drawSwitch } from '../../../components/switch/switch.js';
 import { icon } from '../../../js/icons.js';
+import { isSoundOn, playSound, setSound } from '../../../js/sound.js';
 import { familySession } from '../../js/family-session.js';
 import { formatLastRefresh } from './last-refresh.js';
 
@@ -71,6 +73,13 @@ export async function showAccount(app) {
 
   /** @type {import('../../../components/list/list.js').ListItemOptions[]} */
   const appItemOption = [
+    {
+      leading: icon('volume'),
+      content: t('account.sound'),
+      trailing: drawSwitch(isSoundOn(), false),
+      tag: 'label',
+      selector: 'data-account-sound',
+    },
     {
       leading: icon('brand-whatsapp'),
       content: `${t('account.whatsapp')}`,
@@ -134,6 +143,13 @@ export async function showAccount(app) {
       refreshButton.classList.remove('account__refresh--loading');
       refreshButton.disabled = false;
     }
+  });
+
+  const sound = app.querySelector('[data-account-sound] input');
+  sound?.addEventListener('change', () => {
+    const on = sound instanceof HTMLInputElement && sound.checked;
+    setSound(on);
+    if (on) playSound('right'); // so the family hears what it turned on
   });
 
   const logoutButton = app.querySelector('[data-logout]');

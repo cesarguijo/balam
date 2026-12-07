@@ -1,0 +1,139 @@
+/* The two grades on top of the path and the panel that explains them. */
+.grades__button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: var(--class-marker-size); /* 48px, easy to tap */
+  min-height: var(--size-control);
+  padding: 0;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+/* A line under the number being explained */
+.grades__button[aria-expanded='true'] {
+  border-bottom-color: var(--maya-500);
+}
+
+.grades__button .icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--icon-inactive);
+}
+
+/* The star inside its ring */
+.grades__points {
+  --progress-ring-color: var(--blue-800);
+
+  display: grid;
+  place-items: center;
+  width: var(--size-icon);
+}
+
+.grades__points > * {
+  grid-area: 1 / 1;
+}
+
+.grades__points .icon {
+  width: var(--space-12);
+  height: var(--space-12);
+  color: var(--icon-primary);
+}
+
+/* Darkens everything below the top. It also cuts the panel while it comes
+   down, so the panel never goes over the top. */
+.grades__cover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: calc(100vh - var(--_top-height)); /* older browsers */
+  height: calc(100dvh - var(--_top-height));
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--gray-800) 60%, transparent);
+  touch-action: none; /* the path does not scroll behind */
+}
+
+.grades__cover[hidden] {
+  display: none;
+}
+
+.grades__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-height: 100%;
+  padding: var(--space-24) var(--margin-screen);
+  overflow-y: auto;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--space-24) var(--space-24);
+  background-color: var(--surface-raised);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  touch-action: pan-y;
+  animation: grades-down calc(3 * var(--duration-fast)) ease-out;
+}
+
+@keyframes grades-down {
+  from {
+    translate: 0 -100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grades__panel {
+    animation: none;
+  }
+}
+
+.grades__title {
+  color: var(--text-primary);
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
+}
+
+/* The bar with a line at the lowest grade that passes, and its name below */
+.grades__bar {
+  position: relative;
+  padding-bottom: var(--font-line-height-label);
+}
+
+.grades__bar balam-progress-bar {
+  display: block;
+}
+
+.grades__mark {
+  position: absolute;
+  bottom: 0;
+  left: var(--_mark);
+  translate: -50% 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+  white-space: nowrap;
+}
+
+.grades__mark::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 1px);
+  width: 3px;
+  height: var(--space-16);
+  border-radius: var(--radius-full);
+  background-color: var(--amber-800);
+}
+
+.grades__value strong {
+  color: var(--text-primary);
+  font-size: var(--font-size-display);
+  line-height: var(--font-line-height-display);
+}

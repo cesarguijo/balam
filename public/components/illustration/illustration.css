@@ -43,6 +43,30 @@
   fill: var(--illustration-clock-now);
 }
 
+/* Number line with arrows. The arrow has one color: a color per sign would
+   give the answer away. */
+.illustration__line {
+  stroke: var(--illustration-clock-rim);
+  stroke-width: 3;
+}
+
+.illustration__line-arrow {
+  stroke: var(--illustration-clock-after);
+  stroke-width: 5;
+}
+
+.illustration__line-label {
+  fill: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-anchor: middle;
+}
+
+/* Dots in rows */
+.illustration__dot {
+  fill: var(--illustration-clock-after);
+}
+
 /* Clocks side by side, each with its label below */
 .clock-row {
   display: grid;

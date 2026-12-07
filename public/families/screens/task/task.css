@@ -1,5 +1,4 @@
-/* The child's task: the book exercises, what the child learns, the guide
-   button and "Ana terminó esta tarea". */
+/* One exercise of the task: what to do in the notebook and the buttons. */
 .task {
   display: flex;
   flex-direction: column;
@@ -22,42 +21,84 @@
   line-height: var(--font-line-height-body);
 }
 
-/* "Ana aprende a:" and the class objective, after a divider */
-.task__goal {
+/* The green card: what to do in the notebook */
+.task__card {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding-top: var(--spacing-groups);
-  border-top: 1px solid var(--border-subtle);
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--feedback-correct);
+  border-radius: var(--radius-12);
+  background-color: var(--alert-success-background);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
 }
 
-.task__goal-title {
+.task__card .icon {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--text-primary);
+}
+
+.task__card-title {
   margin: 0;
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
+}
+
+/* "EJERCICIO A PRESENTAR    1 de 3" */
+.task__position {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
   color: var(--text-secondary);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+.task__position span:first-child {
   font-weight: var(--font-weight-bold);
-  line-height: var(--font-line-height-body);
+  text-transform: uppercase;
 }
 
-.task__goal-text {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-body);
-  line-height: var(--font-line-height-body);
+/* Each item to copy, in its own card */
+.task .exercise-block__items {
+  padding: 0;
+  border: none;
+  background: none;
 }
 
-/* "Ayuda con la tarea" and "Ana terminó esta tarea" */
-.task__actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
+.task .exercise-block__item {
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
 }
 
-/* The "Ana terminó esta tarea" button and its error message (mark-done.js). */
+/* The "Ya lo hizo" button and its error message (mark-done.js). */
 .mark-done {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+}
+
+/* The question before finishing the task */
+.mark-done__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-24) var(--margin-screen) var(--space-16);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+.mark-done__question {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
 }
 
 .mark-done__error {

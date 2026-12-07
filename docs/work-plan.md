@@ -52,6 +52,11 @@ we start a new piece.
 | 35  | ✅ **Monthly report with enrollment** (ADR 0048) | The report shows initial enrollment, entries, withdrawals and final enrollment by sex, and attendance counts only each student's days in the group. |
 | 36  | ✅ **Fair math grade for late students** (ADR 0048) | The expected classes count only from the enrollment date, for teachers and families. |
 | 37  | ✅ **Enroll again each year** (ADR 0049) | The admin searches a student from an earlier year and enrolls them again, choosing grade, section and first math class; a script closes the year, and `npm run test:rules` proves only an admin can do it. |
+| 38  | ✅ **Open earlier classes** (ADR 0050) | From the path, a family opens any class except the future ones; "terminó esta tarea" appears only on the task to do now. |
+| 39  | ✅ **Learn, then do** (ADR 0054) | Tapping a class opens one exercise at a time: practice, notebook and "Ya lo hizo", with a ring on the path (ADR 0053). The "Avance" tab is the path (ADR 0055). |
+| 40  | **Practice in every exercise** | Every Lesson 1 exercise has two questions (only 1.13 is missing: moving a point on the number line), and the teacher has checked the 48 written ones. |
+| 41  | **Try the help with families** | Two or three families used it, and what they did not understand is fixed. |
+| 42  | **Lesson 2 of 7.º** | The apps load more than one lesson, and Unit 1 Lesson 2 is in, with its help and practice. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 

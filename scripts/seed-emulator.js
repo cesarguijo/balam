@@ -18,6 +18,8 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - familia3: Elena, from last school year.
+ * - familia4: Lucía (7-1), who has not done any task, to try the app from
+ *   the start.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -135,6 +137,13 @@ await createUser('family-3', 'familia3');
 await db.doc('families/family-3').set({
   username: 'familia3',
   children: [{ id: 'last-year', name: 'Elena', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
+await createUser('family-4', 'familia4');
+await db.doc('families/family-4').set({
+  username: 'familia4',
+  children: [{ id: 'first-day', name: 'Lucía', grade: 7, groupId: '7-1' }],
   groupIds: ['7-1'],
 });
 
@@ -526,6 +535,7 @@ for (const { id, days, ...data } of notices) {
 //   fill in with "Editar".
 // - Carlos: no family account yet, to try "Crear cuenta a un alumno".
 // - Elena: enrolled last school year, to try "Matricular".
+// - Lucía: has not done any task yet.
 // - Pedro: last year is closed, so he has no group ("Sin matrícula").
 const guardianMaria = {
   name: 'María López',
@@ -599,6 +609,16 @@ const students = [
     schoolYear: schoolYear - 1,
   },
   {
+    id: 'first-day',
+    name: 'Lucía Rivas',
+    groupId: '7-1',
+    idNumber: null,
+    sex: 'F',
+    birthDate: '2014-04-18',
+    familyUid: 'family-4',
+    guardian: { name: 'Marta Rivas', phone: '7444 5555', idNumber: null },
+  },
+  {
     id: 'closed-year',
     name: 'Pedro Núñez',
     groupId: null,
@@ -621,12 +641,13 @@ for (const { id, ...data } of students) {
     deletedAt: null,
   });
 }
-// Mateo, Carlos, Elena and Pedro need their progress (the others already have one)
+// The students that are not in the `progress` list above need theirs
 const classTwoEnd = classPoints(CLASSES[1]).at(-1);
 for (const [id, name, groupId, familyUids, reviewedUpTo] of [
   ['old-student', 'Mateo', '7-1', ['family-demo'], null],
   ['no-family', 'Carlos Mejía', '7-2', [], null],
   ['last-year', 'Elena Soto', '7-1', ['family-3'], classTwoEnd],
+  ['first-day', 'Lucía Rivas', '7-1', ['family-4'], null],
   ['closed-year', 'Pedro Núñez', null, [], classTwoEnd],
 ]) {
   await db.doc(`progress/${id}`).set({
@@ -647,5 +668,5 @@ for (const [id, name, groupId, familyUids, reviewedUpTo] of [
 }
 
 console.log(
-  `Emulator ready. Users: profe, familia1, familia2, familia3 / secret123. ${progress.length} students.`,
+  `Emulator ready. Users: profe, familia1, familia2, familia3, familia4 / secret123. ${progress.length} students.`,
 );

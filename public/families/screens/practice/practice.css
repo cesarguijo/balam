@@ -1,21 +1,26 @@
-/* The practice: the question, its hint, the options and the feedback. */
+/* The practice: the question, the options, the answer's panel and the
+   example. The panel sits at the bottom of the screen. */
 .practice {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-groups);
-  padding: var(--space-16) var(--margin-screen) var(--spacing-groups);
+  gap: var(--spacing-elements);
+  min-height: calc(100vh - 7rem); /* older browsers */
+  min-height: calc(100dvh - 7rem);
+  padding: var(--space-16) var(--margin-screen) 0;
 }
 
-/* "2 de 3", at the end of the app bar */
-.practice__count {
+/* A short word of encouragement, or "Calentamiento" */
+.practice__detail {
   margin: 0;
+  color: var(--text-primary);
   font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
   font-weight: var(--font-weight-bold);
 }
 
 .practice__prompt {
   margin: 0;
-  color: var(--text-primary);
+  color: var(--text-body);
   font-size: var(--font-size-title);
   line-height: var(--font-line-height-title);
   font-weight: var(--font-weight-bold);
@@ -27,29 +32,119 @@
   gap: var(--space-16);
 }
 
-.practice__detail {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-label);
-  line-height: var(--font-line-height-label);
+/* The panel with what to know after answering, edge to edge */
+.practice__feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: auto calc(-1 * var(--margin-screen)) 0;
+  padding: var(--space-16) var(--margin-screen);
+  border-top: 2px solid var(--_accent);
+  background-color: var(--_background);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
 }
 
-/* The check at the end: the same green as a right answer */
-.practice__done {
-  display: grid;
-  place-items: center;
-  width: var(--size-control);
-  height: var(--size-control);
-  border: 2px solid var(--callout-success-accent);
-  border-radius: var(--radius-12);
-  background-color: var(--alert-success-background);
-  color: var(--callout-success-accent);
+.practice__feedback--right {
+  --_accent: var(--feedback-correct);
+  --_background: var(--alert-success-background);
 }
 
-/* Takes the green of the box. The global .icon rule in text-field.css would
-   paint it brown. */
-.practice__done-icon {
+.practice__feedback--wrong {
+  --_accent: var(--gray-600);
+  --_background: var(--cream-100);
+}
+
+.practice__verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--_accent);
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.practice__feedback--wrong .practice__verdict {
+  color: var(--text-body);
+}
+
+.practice__verdict .icon {
+  flex: none;
   width: var(--size-icon);
   height: var(--size-icon);
   color: inherit;
+}
+
+/* What Balam says, aligned with the title's text */
+.practice__balam {
+  padding-left: calc(var(--size-icon) + var(--space-8));
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* At the bottom of the screen, away from the options */
+.practice__skip {
+  margin-block: auto var(--spacing-groups);
+}
+
+/* ---------- The sheet that the bulb opens ---------- */
+.practice__sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--margin-screen);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+.practice__sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.practice__sheet-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font-size: var(--font-size-label-large);
+  line-height: var(--font-line-height-label-large);
+}
+
+.practice__idea,
+.practice__solved {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-radius: var(--radius-12);
+}
+
+.practice__idea {
+  background-color: var(--cream-100);
+}
+
+.practice__idea strong {
+  color: var(--text-primary);
+}
+
+.practice__solved {
+  border: 1px solid var(--border-subtle);
+}
+
+/* Fractions as big as the text: by default the browser shrinks them. The
+   margin keeps the fractions of two lines apart. */
+.practice math {
+  margin-block: var(--space-8);
+  font-family: inherit;
+  math-style: normal;
+}
+
+.practice__sheet .icon-button .icon {
+  color: var(--text-primary);
 }

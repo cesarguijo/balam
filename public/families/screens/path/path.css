@@ -1,7 +1,139 @@
-/* The path screen: the course bar, then the lesson with its classes. */
-.path {
+/* With the path, the family layout fills the phone: the app bar, the lesson
+   banner and the nav stay still, and only the classes scroll. */
+.family_path {
+  --_top-height: calc(var(--size-control) + var(--space-16));
+
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-elements);
-  padding: var(--space-16) var(--margin-screen) var(--spacing-groups);
+  height: 100vh; /* older browsers */
+  height: 100dvh; /* without the browser's own bar */
+  min-height: 0;
+  padding-bottom: var(--nav-bar-height);
+}
+
+/* The path has its own top, with the child and the grades. The notices tab
+   has the menu and offers to turn the notifications on. */
+.family_path .app-bar,
+.family_path .family__tabs,
+.family_path balam-push-banner {
+  display: none;
+}
+
+/* The only part that moves. The lesson banner is sticky inside it. */
+.family_path .family__tabpanel {
+  flex: 1;
+  min-height: 0; /* lets it be shorter than the path, so it scrolls */
+  overflow-y: auto;
+  overscroll-behavior: contain; /* pulling down does not reload the page */
+}
+
+/* ---------- The top: the child, the grades, the arrows ---------- */
+.path__top {
+  position: sticky;
+  z-index: 2; /* over the lesson banner */
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--_top-height);
+  padding-inline: var(--space-12);
+  background-color: var(--surface-primary);
+}
+
+/* The lesson banner stays right below the top */
+.path .lesson-block__sticky {
+  top: var(--_top-height);
+}
+
+.path__child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0; /* lets a long name be cut */
+  min-height: var(--size-control);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.path__child .avatar {
+  flex: none;
+}
+
+.path__name {
+  overflow: hidden;
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path__refresh,
+.path__swap {
+  flex: none;
+  width: var(--class-marker-size); /* 48px, still easy to tap */
+}
+
+.path__refresh .icon,
+.path__swap .icon {
+  color: var(--icon-primary);
+}
+
+/* The arrows turn while the progress is read again */
+.path__refresh_busy .icon {
+  animation: path-spin var(--icon-spin-duration) linear infinite;
+}
+
+@keyframes path-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* On a very narrow phone with siblings the name does not fit: the circle with
+   the initial, in the child's color, says who it is */
+@media (width < 360px) {
+  .path__top:has(.path__swap) .path__name {
+    display: none;
+  }
+}
+
+/* ---------- The path ---------- */
+.path {
+  padding-inline: var(--margin-screen);
+}
+
+/* It opens with the current class in view: this leaves room above it for the
+   lesson banner, which would cover it. */
+.path .path-node--current {
+  scroll-margin-top: calc(4 * var(--size-control));
+}
+
+/* Loading and messages ("no internet") sit in the middle. */
+.path_centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-groups);
+  padding-block: var(--space-32);
+  text-align: center;
+}
+
+.path__message {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* Shown above the path when it comes from the copy on the phone. */
+.path__warning {
+  margin: var(--space-8) 0 0;
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-secondary);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
 }

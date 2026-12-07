@@ -11,11 +11,11 @@ import { showNotices } from '../screens/notices/notices.js';
 import { showFamily } from '../screens/family/family.js';
 import { showProgress } from '../screens/progress/progress.js';
 import { showPath } from '../screens/path/path.js';
+import { showGuide } from '../screens/guide/guide.js';
 import { showAttendance } from '../screens/attendance/attendance.js';
 import { showAccount } from '../screens/account/account.js';
 import { showInstall } from '../screens/install/install.js';
 import { showTask } from '../screens/task/task.js';
-import { showHelp } from '../screens/help/help.js';
 import { showPractice } from '../screens/practice/practice.js';
 import { familySession } from './family-session.js';
 
@@ -40,13 +40,23 @@ export const routes = {
   },
   '#/login': showLogin,
   '#/notices': (app) => showFamily(app, showNotices),
-  '#/progress': (app) => showFamily(app, showProgress),
-  '#/path': showPath,
+  // With `child`, it comes back from an inner screen: that child is selected
+  // and its copy on the phone is used, with no read.
+  '#/path': (app, params) => {
+    const childId = params?.get('child') ?? null;
+    showFamily(
+      app,
+      (container, family, child) =>
+        showPath(container, family, child, child.id === childId),
+      childId,
+    );
+  },
+  '#/progress': showProgress,
+  '#/guide': showGuide,
   '#/attendance': (app) => showFamily(app, showAttendance),
   '#/account': showAccount,
   '#/install': showInstall,
   '#/task': showTask,
-  '#/help': showHelp,
   '#/practice': showPractice,
 };
 

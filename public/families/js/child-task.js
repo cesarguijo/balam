@@ -15,8 +15,19 @@ import { UNITS_7 } from '../../js/catalog/grade-7.js';
 import { expectedLesson } from '../../js/lessons.js';
 import { SCHOOL_CALENDAR } from '../../js/school-calendar.js';
 import { today } from '../../js/today.js';
-import { classTasks, oldestPendingTask } from '../../progress/js/task-state.js';
+import {
+  canMarkDone,
+  classTasks,
+  oldestPendingTask,
+} from '../../progress/js/task-state.js';
 import { familySession } from './family-session.js';
+import {
+  countDone,
+  learnKind,
+  learnSteps,
+  reviewedExercises,
+} from './learn.js';
+import { getSteps } from './saved-steps.js';
 
 /**
  * @typedef {import('../../progress/js/task-state.js').ClassTask} ClassTask
@@ -52,16 +63,38 @@ export function buildTasks(progress) {
 }
 
 /**
- * Finds one class task in the copy saved on the phone, with no read. For
- * the screens opened after the task screen, which just saved the copy.
+ * Finds the exercises of a class and how far the family is (ADR 0054), from
+ * what is saved on the phone, with no read.
  * @param {string} childId - The child's id, e.g. `'ana-123'`.
  * @param {string} classId - The class id, e.g. `'g7-c003'`.
- * @returns {ClassTask | undefined} The task, or `undefined` if there is no copy.
+ * @returns The class, what the family does in it (`kind`), its exercises
+ * (`steps`), the ids of the ones done (`doneIds`: marked by the family or
+ * reviewed by the teacher) and how many of the steps that is; `null` if there
+ * are none.
  */
-export function findSavedTask(childId, classId) {
+export function findLearn(childId, classId) {
+  const lessonClass = CLASSES.find(({ id }) => id === classId);
   const progress = getSavedProgress(childId);
-  if (!progress) return undefined;
-  return buildTasks(progress).find((task) => task.classId === classId);
+  if (!lessonClass || !progress) return null;
+
+  const tasks = buildTasks(progress);
+  const state = tasks.find((task) => task.classId === classId)?.state;
+  const kind = learnKind(state, canMarkDone(tasks, classId));
+  const reviewed = reviewedExercises(
+    CLASSES,
+    lessonClass,
+    progress.reviewedUpTo,
+  );
+  const steps = learnSteps(
+    lessonClass,
+    kind,
+    progress.wrongExercises,
+    reviewed,
+  );
+  if (steps.length === 0) return null;
+  const doneIds = [...getSteps('done', childId), ...reviewed];
+  const done = countDone(steps, doneIds);
+  return { lessonClass, kind, steps, doneIds, done };
 }
 
 /**

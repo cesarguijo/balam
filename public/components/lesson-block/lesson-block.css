@@ -1,150 +1,116 @@
-/* The card */
+/* The lesson has no frame: its header is a banner, and the path runs below.
+   The banner's color says the state. */
 .lesson-block {
-  border: 1px solid var(--lesson-block-border);
-  border-radius: var(--radius-12);
-  background-color: var(--surface-raised);
-  overflow: hidden;
+  --_banner: var(--maya-500);
+  --_lip: var(--maya-700);
+  --_banner-text: var(--white);
 }
 
 .lesson-block--done {
-  background-color: var(--lesson-block-done-background);
+  --_banner: var(--blue-800);
+  --_lip: var(--gray-800);
 }
 
 .lesson-block--coming-soon {
-  background-color: var(--surface-secondary);
+  --_banner: var(--surface-secondary);
+  --_lip: var(--gray-200);
+  --_banner-text: var(--text-secondary);
 }
 
-/* The header: the part you tap to open or close */
+/* Stays at the top while its classes scroll below. The background hides
+   them around the banner's corners. */
+.lesson-block__sticky {
+  position: sticky;
+  z-index: 1; /* over the classes */
+  top: 0;
+  padding-block: var(--space-8) var(--space-12);
+  background-color: var(--surface-primary);
+}
+
+/* The banner: the name of the lesson and the book */
 .lesson-block__header {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-text-icon);
-  min-height: var(--size-control);
-  padding: var(--spacing-row) var(--spacing-elements);
-  list-style: none; /* hides the browser's own triangle */
-  cursor: pointer;
-}
-
-.lesson-block__header::-webkit-details-marker {
-  display: none; /* the same, for older Android browsers */
-}
-
-.lesson-block--coming-soon .lesson-block__header {
-  cursor: default;
+  overflow: hidden; /* what is inside keeps the round corners */
+  border-bottom: var(--space-4) solid var(--_lip);
+  border-radius: var(--space-24);
+  background-color: var(--_banner);
+  color: var(--_banner-text);
 }
 
 .lesson-block__heading {
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: var(--size-control);
+  padding: var(--spacing-row) var(--spacing-elements);
+  color: inherit;
+  text-decoration: none;
 }
 
 .lesson-block__unit {
-  color: var(--action-default-tertiary-text);
-  font-size: var(--font-size-body);
-  line-height: var(--font-line-height-body);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
 }
 
 .lesson-block__title {
-  color: var(--text-primary);
-  font-size: var(--font-size-label-large);
-  line-height: var(--font-line-height-label-large);
+  font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-body);
 }
 
-.lesson-block__summary {
-  color: var(--status-mastered);
-  font-size: var(--font-size-label);
-  line-height: var(--font-line-height-label);
-  font-weight: var(--font-weight-bold);
+.lesson-block__guide {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--size-control) + var(--space-8));
+  border-left: 1px solid var(--_lip);
+  color: inherit;
 }
 
-/* Coming soon: everything gray */
-.lesson-block--coming-soon .lesson-block__unit,
-.lesson-block--coming-soon .lesson-block__title,
-.lesson-block--coming-soon .lesson-block__summary {
-  color: var(--text-secondary);
+.lesson-block__guide .icon {
+  width: calc(var(--size-icon) + var(--space-4));
+  height: calc(var(--size-icon) + var(--space-4));
+  color: inherit;
 }
 
-.lesson-block--coming-soon .lesson-block__summary {
-  font-weight: var(--font-weight-regular);
+/* Tapped */
+a.lesson-block__heading:active,
+a.lesson-block__guide:active {
+  background-color: var(--_lip);
 }
 
-/* The arrow points down when closed and up when open */
-.lesson-block__header .icon {
-  width: var(--size-icon);
-  height: var(--size-icon);
-  color: var(--text-primary);
-  transition: rotate var(--duration-fast);
+/* The classes. The sides are hidden so the path cannot widen the screen. */
+.lesson-block__classes {
+  position: relative; /* for the dashed line */
+  padding-block: var(--space-16) var(--spacing-groups);
+  overflow-x: clip;
 }
 
-.lesson-block[open] .lesson-block__header .icon {
-  rotate: 180deg;
-}
-
-/* ---------- The goal at the end: pyramid, title and count ---------- */
+/* ---------- The goal at the end: the last class of the year ---------- */
 .lesson-block__goal {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-8);
-  padding-top: var(--spacing-row);
-  border-top: 1px solid var(--lesson-block-border);
-  color: var(--text-secondary);
+  color: var(--text-body);
   font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
   line-height: var(--font-line-height-label);
-  text-align: center;
-
-  /* Open: a gray pyramid, not reached yet */
-  --_goal-line: var(--text-secondary);
-  --_goal-detail: var(--lesson-block-goal-pending);
-  --_goal-fill: var(--surface-secondary);
-  --_goal-stairs: var(--surface-primary);
-  --_goal-temple: var(--action-disabled-background);
 }
 
-/* Done: the pyramid turns purple and gets the ek-star on top */
-.lesson-block--done .lesson-block__goal {
-  color: var(--status-mastered);
-
-  --_goal-line: var(--status-mastered);
-  --_goal-detail: var(--status-mastered);
-  --_goal-fill: var(--surface-raised);
-  --_goal-stairs: var(--lesson-block-done-background);
-  --_goal-temple: var(--status-mastered);
+.lesson-block__trophy {
+  display: grid;
+  place-items: center;
+  width: calc(var(--size-control) + var(--space-8));
+  height: calc(var(--size-control) + var(--space-8));
+  border: 2px solid var(--amber-800);
+  border-radius: 50%;
+  background-color: var(--amber-100);
 }
 
-.lesson-block__goal .icon {
+.lesson-block__trophy .icon {
   width: var(--size-icon);
   height: var(--size-icon);
-  color: var(--status-mastered);
-}
-
-.lesson-block__pyramid-body {
-  fill: var(--_goal-fill);
-  stroke: var(--_goal-line);
-}
-
-.lesson-block__pyramid-steps {
-  stroke: var(--_goal-detail);
-}
-
-.lesson-block__pyramid-stairs {
-  fill: var(--_goal-stairs);
-  stroke: var(--_goal-line);
-}
-
-.lesson-block__pyramid-temple {
-  fill: var(--_goal-temple);
-  stroke: var(--_goal-line);
-}
-
-.lesson-block__goal-title {
-  font-weight: var(--font-weight-bold);
-}
-
-/* The path rows */
-.lesson-block__classes {
-  padding: var(--spacing-elements) var(--spacing-elements) var(--spacing-groups);
+  color: var(--brown-800);
 }

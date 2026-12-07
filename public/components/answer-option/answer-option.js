@@ -19,14 +19,17 @@ const iconNames = {
  * @param {'default'|'correct'|'wrong'|'disabled'} [state] `correct` and
  * `wrong` show an icon and say it to screen readers. `disabled` is an answer
  * that can no longer be picked.
+ * @param {string} [letter] The option's letter, e.g. "A".
  * @returns {string} HTML of the answer.
  * @example
  * answerOption('-25');
  * answerOption('+25', 'wrong');
  */
-export function answerOption(text, state = 'default') {
+export function answerOption(text, state = 'default', letter = '') {
   const iconName = iconNames[state];
-  const label = iconName ? `aria-label="${text}, ${t(`answer-option.${state}`)}"` : '';
+  const label = iconName
+    ? `aria-label="${text}, ${t(`answer-option.${state}`)}"`
+    : '';
   const canTap = state === 'default';
   // The ripple only on an answer that can be tapped: it would wave on a
   // disabled one too.
@@ -41,10 +44,9 @@ export function answerOption(text, state = 'default') {
       ${label}
       ${disabled}
     >
-      <span class="answer-option__text">
-        ${iconName ? icon(iconName, { className: 'answer-option__icon' }) : ''}
-        ${text}
-      </span>
+      ${letter ? `<span class="answer-option__letter">${letter}</span>` : ''}
+      <span class="answer-option__text">${text}</span>
+      ${iconName ? icon(iconName, { className: 'answer-option__icon' }) : ''}
     </button>
   `;
 }

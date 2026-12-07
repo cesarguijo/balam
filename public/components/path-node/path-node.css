@@ -1,0 +1,219 @@
+/* ---------- The winding path: each class moves to one side ---------- */
+balam-path-node {
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--space-24);
+  translate: calc(var(--_side, 0) * var(--space-16)) 0;
+}
+
+balam-path-node:nth-of-type(8n + 2),
+balam-path-node:nth-of-type(8n + 4) {
+  --_side: 2;
+}
+
+balam-path-node:nth-of-type(8n + 3) {
+  --_side: 3;
+}
+
+balam-path-node:nth-of-type(8n + 6),
+balam-path-node:nth-of-type(8n + 8) {
+  --_side: -2;
+}
+
+balam-path-node:nth-of-type(8n + 7) {
+  --_side: -3;
+}
+
+/* ---------- One class: the circle, its ring, its badge and its text ---------- */
+.path-node {
+  --_disc: var(--class-marker-size);
+  --_ring: calc(var(--_disc) + var(--space-16));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-body);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Its background hides the dashed line between the circle and the ring */
+.path-node__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--_ring);
+  height: var(--_ring);
+  border-radius: 50%;
+  background-color: var(--surface-primary);
+  transition: scale var(--duration-fast);
+}
+
+/* Tapped: it gets a little smaller */
+a.path-node:active .path-node__button {
+  scale: 0.94;
+}
+
+.path-node .progress-ring {
+  --progress-ring-color: var(--_color);
+
+  position: absolute;
+  inset: 0;
+}
+
+.path-node__disc {
+  display: grid;
+  place-items: center;
+  width: var(--_disc);
+  height: var(--_disc);
+  border: 2px solid var(--_border, var(--_color));
+  border-radius: 50%;
+  background-color: var(--_fill, var(--_color));
+  color: var(--_number, var(--white));
+  font-size: var(--font-size-label-large);
+}
+
+/* The badge, cut out of the ring by a border of the screen's color */
+.path-node__badge {
+  position: absolute;
+  top: calc(-1 * var(--space-4));
+  right: calc(-1 * var(--space-4));
+  display: grid;
+  place-items: center;
+  width: calc(var(--size-icon) + 2px);
+  height: calc(var(--size-icon) + 2px);
+  border: 3px solid var(--surface-primary);
+  border-radius: 50%;
+  background-color: var(--_badge);
+}
+
+.path-node__badge .icon {
+  width: var(--space-12);
+  height: var(--space-12);
+  color: var(--_color);
+  stroke-width: 2.5;
+}
+
+/* Over the dashed line, so it does not cross the words */
+.path-node__label {
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-primary);
+}
+
+/* ---------- The current class: bigger, with a star ---------- */
+.path-node--current {
+  --_disc: var(--size-control);
+  --_ring: calc(var(--_disc) + var(--space-24));
+}
+
+.path-node--current .path-node__disc {
+  box-shadow: 0 0 0 var(--space-4) var(--_badge);
+}
+
+.path-node--current .path-node__label {
+  color: var(--maya-700);
+  font-size: var(--font-size-body);
+}
+
+/* The star inside the circle hops and turns again and again: "tap here" */
+.path-node__star {
+  display: grid;
+  /* The center of the star is a little below the center of its box */
+  transform-origin: 50% 52%;
+  animation: path-node-hop calc(2 * var(--icon-spin-duration)) ease-in-out
+    infinite;
+}
+
+.path-node__star .icon {
+  width: var(--space-32);
+  height: var(--space-32);
+  fill: var(--amber-300);
+  color: var(--amber-300);
+}
+
+/* It jumps, turns a fifth of a circle (72deg) and lands on other "feet",
+   then rests. A five-pointed star looks the same after that
+   turn, so starting again is not noticed. Only translate and rotate change,
+   which cheap phones draw without effort. */
+@keyframes path-node-hop {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  25% {
+    translate: 0 calc(-1 * var(--space-8));
+    rotate: 36deg;
+  }
+
+  50%,
+  100% {
+    translate: 0 0;
+    rotate: 72deg;
+  }
+}
+
+/* A phone set to reduce motion gets a still star */
+@media (prefers-reduced-motion: reduce) {
+  .path-node__star {
+    animation: none;
+  }
+}
+
+/* ---------- One color per state ---------- */
+.path-node--mastered {
+  --_color: var(--blue-800);
+  --_badge: var(--amber-100);
+}
+
+.path-node--reviewed {
+  --_color: var(--green-600);
+  --_badge: var(--green-50);
+}
+
+.path-node--not-reviewed {
+  --_color: var(--purple-700);
+  --_badge: var(--purple-50);
+}
+
+.path-node--needs-fixing {
+  --_color: var(--gray-800);
+  --_badge: var(--gray-200);
+  --_fill: var(--white);
+  --_number: var(--gray-800);
+}
+
+.path-node--needs-fixing .path-node__disc {
+  border-style: dashed;
+}
+
+.path-node--current {
+  --_color: var(--maya-500);
+  --_badge: var(--maya-100);
+}
+
+.path-node--pending {
+  --_color: var(--blue-800);
+  --_badge: var(--blue-100);
+  --_fill: var(--white);
+  --_number: var(--blue-800);
+}
+
+.path-node--future {
+  --_color: var(--gray-600);
+  --_badge: var(--cream-100);
+  --_fill: var(--cream-100);
+  --_number: var(--gray-600);
+
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+.path-node--future .path-node__disc {
+  font-weight: var(--font-weight-bold);
+}

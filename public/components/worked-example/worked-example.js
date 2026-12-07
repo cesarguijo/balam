@@ -12,7 +12,7 @@ import { illustration } from '../illustration/illustration.js';
  * Draws a worked example: a title, the solved example and its drawing.
  * @param {string} text The solved example. It may have `<b>` tags to mark
  * the answer in bold; it comes from the lesson files, never from a user.
- * @param {string} [illustrationName] Drawing that goes below the text, as
+ * @param {string | { name: string }} [illustrationName] Drawing that goes below the text, as
  * the lesson files name it. Without one, only the text shows.
  * @returns {string} HTML of the worked example.
  * @example

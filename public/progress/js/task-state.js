@@ -17,6 +17,8 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
  * @typedef {object} ClassTask
  * @property {string} classId - e.g. "g7-c001".
  * @property {TaskState} state - e.g. "pending".
+ * @property {true} [unfinished] - A class to fix that still has work to do:
+ *   the teacher has not reviewed all of it and the family has not marked it.
  */
 
 /**
@@ -83,31 +85,56 @@ export function classTasks({ classes, progress, expected }) {
   );
   const shown = Math.max(expected, progress.markedUpTo, lastReviewed + 1);
 
-  return classes.slice(0, shown).map((lessonClass, index) => ({
-    classId: lessonClass.id,
-    state: stateOfClass({
+  return classes.slice(0, shown).map((lessonClass, index) => {
+    const points = pointsByClass[index];
+    const state = stateOfClass({
       classId: lessonClass.id,
       classNumber: index + 1,
-      points: pointsByClass[index],
+      points,
       reviewed,
       progress,
-    }),
-  }));
+    });
+    const unfinished =
+      state === 'needsFixing' &&
+      index + 1 > progress.markedUpTo &&
+      points.some((id) => !reviewed.has(id));
+    return {
+      classId: lessonClass.id,
+      state,
+      ...(unfinished && { unfinished }),
+    };
+  });
 }
 
 /**
- * Gives the task the family should do now: the first class that is pending
- * or half reviewed. A class to fix is not one: the family sees what to fix,
- * and the teacher checks it in class (ADR 0028).
+ * Says whether the family still has something to do in a class.
+ * @param {ClassTask} task
+ * @returns {boolean}
+ */
+function hasWorkLeft({ state, unfinished }) {
+  return state === 'pending' || state === 'inProgress' || unfinished === true;
+}
+
+/**
+ * Gives the task the family should do now: the first class that is pending,
+ * half reviewed or to fix with work left. A finished class to fix is not one:
+ * the family sees what to fix, and the teacher checks it in class (ADR 0028).
  * @param {ClassTask[]} tasks - The student's tasks, in class order.
  * @returns {ClassTask | null} The oldest pending task, or null when the child is up to date.
  */
 export function oldestPendingTask(tasks) {
-  return (
-    tasks.find(
-      (task) => task.state === 'pending' || task.state === 'inProgress',
-    ) ?? null
-  );
+  return tasks.find(hasWorkLeft) ?? null;
+}
+
+/**
+ * Says whether a class is the one the family can mark as done: only the
+ * oldest pending one. The others open just to review them (ADR 0050).
+ * @param {ClassTask[]} tasks - The student's tasks, in class order.
+ * @param {string} classId - The class to check, e.g. 'g7-c003'.
+ * @returns {boolean}
+ */
+export function canMarkDone(tasks, classId) {
+  return oldestPendingTask(tasks)?.classId === classId;
 }
 
 /**
@@ -120,17 +147,13 @@ export function tasksToFix(tasks) {
 }
 
 /**
- * Gives the number of the class where the student is: the class of the
- * oldest pending task, or the last task when the student is up to date.
- * Tasks start at class 1 and go in class order, so the position in the list
- * plus one is the class number.
+ * Counts the classes whose task the student already did, even if the teacher
+ * has not reviewed it or there is something to fix.
  * @param {ClassTask[]} tasks - The student's tasks, from `classTasks`.
- * @returns {number} The class number, e.g. 5.
+ * @returns {number} e.g. 0 for a student who is just starting.
  */
-export function currentClassNumber(tasks) {
-  const current = oldestPendingTask(tasks);
-  if (current === null) return tasks.length;
-  return tasks.indexOf(current) + 1;
+export function countDoneClasses(tasks) {
+  return tasks.filter((task) => !hasWorkLeft(task)).length;
 }
 
 /**
@@ -145,21 +168,6 @@ export function currentClassNumber(tasks) {
 export function markDone(progress, classNumber) {
   if (classNumber <= progress.markedUpTo) return progress;
   return { ...progress, markedUpTo: classNumber };
-}
-
-/**
- * Gives the tasks the progress summary shows, in class order: the oldest
- * pending task ("what to do now") and the newest task, the class the group is
- * on. When they are the same task, or the child is up to date, it is one.
- * @param {ClassTask[]} tasks - The student's tasks, from `classTasks`.
- * @returns {ClassTask[]} One or two tasks; empty when there are no tasks yet.
- */
-export function summaryTasks(tasks) {
-  const now = oldestPendingTask(tasks);
-  const newest = tasks.at(-1);
-  if (newest === undefined) return [];
-  if (now === null || now === newest) return [newest];
-  return [now, newest];
 }
 
 /**

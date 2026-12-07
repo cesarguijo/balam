@@ -1,6 +1,6 @@
 /**
  * @file Family layout: draws the frame shared by the family's sections
- * (notices, progress, attendance) and lets each section fill its middle.
+ * (notices, path, attendance) and lets each section fill its middle.
  */
 
 import { icon } from '../../../js/icons.js';
@@ -41,12 +41,13 @@ function showInstallMessage(app) {
 /**
  * Draws the family layout (header, child tabs and nav) and asks the section
  * to draw itself in the middle. The layout does not know which section it
- * is: the router passes it, so notices, progress and attendance share the
+ * is: the router passes it, so notices, the path and attendance share the
  * same frame.
  * @param {HTMLElement} app - Container where the screen is drawn.
  * @param {(container: HTMLElement, family: Family, child: Child) => void} section - Function that draws the section of the selected child inside the layout's `<main>`, e.g. `showNotices`.
+ * @param {string | null} [childId] - The child to select, e.g. `'ana-123'`. By default, the first one.
  */
-export async function showFamily(app, section) {
+export async function showFamily(app, section, childId = null) {
   let family = await familySession.getSession();
 
   if (!family) {
@@ -55,6 +56,10 @@ export async function showFamily(app, section) {
   }
 
   const tabs = getNoticeTabs(family.children);
+  const selected = Math.max(
+    family.children.findIndex((child) => child.id === childId),
+    0, // not found: the first child
+  );
   // With a single child there is nothing to choose: show just the name, not
   // a tab that does nothing when touched.
   const hasTabs = tabs.length > 1;
@@ -68,12 +73,12 @@ export async function showFamily(app, section) {
     `;
   } else {
     tabs.forEach((tab, index) => {
-      const classSelected = index === 0 ? 'family__tab_selected' : '';
+      const classSelected = index === selected ? 'family__tab_selected' : '';
       htmlTabs += /* HTML */ `
         <button
           class="family__tab ${classSelected}"
           role="tab"
-          aria-selected="${index === 0}"
+          aria-selected="${index === selected}"
           data-child-index="${index}"
         >
           ${avatar({ text: getInitial(tab.label), order: index + 1 })}
@@ -143,14 +148,14 @@ export async function showFamily(app, section) {
    */
   const navItems = [
     {
-      href: '#/notices',
-      icon: 'megaphone',
-      label: t('family.navbar.notices'),
+      href: '#/path',
+      icon: 'route',
+      label: t('family.navbar.progress'),
     },
     {
-      href: '#/progress',
-      icon: 'clipboard-check',
-      label: t('family.navbar.progress'),
+      href: '#/notices',
+      icon: 'bell',
+      label: t('family.navbar.notices'),
     },
     {
       href: '#/attendance',
@@ -183,7 +188,7 @@ export async function showFamily(app, section) {
         <main class="family__content"></main>
       </div>
 
-      ${drawNavbar(navItems)}
+      ${drawNavbar(navItems, location.hash.split('?')[0], true)}
     </div>
   `;
 
@@ -205,7 +210,7 @@ export async function showFamily(app, section) {
     throw new Error('main not found in app');
   }
 
-  section(main, family, family.children[0]);
+  section(main, family, family.children[selected]);
 
   // A tab shows the same section for another child
   app.querySelectorAll('[data-child-index]').forEach((tab) => {

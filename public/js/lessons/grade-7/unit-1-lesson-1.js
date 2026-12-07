@@ -1,6 +1,8 @@
 // Unit 1, Lesson 1: everything the lesson-block needs.
 // Help (skill, worked example, key idea, practice) lives in each exercise.
 // "Source" comments point to the example in the teacher guide it comes from.
+import { FRACTION_AS_DIVISION } from '../warm-ups.js';
+
 export const CLASSES = [
   {
     id: 'g7-c001',
@@ -35,34 +37,52 @@ export const CLASSES = [
         },
         keyIdea:
           'Más alta que 0 °C es positivo (+). Más baja que 0 °C es negativo (-).',
+        // Practice from a template (ADR 0022): one question per case
+        practiceTemplate: {
+          type: 'sign',
+          template: 'Expresa {n} °C {phrase} que 0 °C con un número con signo.',
+          cases: [
+            {
+              phrase: 'más baja',
+              sign: '-',
+              ifRight: '¡Correcto! Más baja que 0 °C va con signo negativo.',
+              solution:
+                '{n} °C más baja que 0 °C se escribe <b>-{n}</b>.',
+            },
+            {
+              phrase: 'más alta',
+              sign: '+',
+              ifRight: '¡Correcto! Más alta que 0 °C va con signo positivo.',
+              solution:
+                '{n} °C más alta que 0 °C se escribe <b>+{n}</b>.',
+            },
+          ],
+        },
         practice: [
           {
             prompt: 'Expresa 30 °C más baja que 0 °C con un número con signo.',
-            hint: 'Más baja que 0 °C → signo negativo',
             options: ['+30', '-30', '30'],
             answer: '-30',
             ifRight: '¡Correcto! Más baja que 0 °C va con signo negativo.',
-            ifWrong:
-              'Más baja que 0 °C va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              '30 °C más baja que 0 °C se escribe <b>-30 °C</b>.',
           },
           {
             prompt: 'Expresa 10 °C más alta que 0 °C con un número con signo.',
-            hint: 'Más alta que 0 °C → signo positivo',
             options: ['+10', '-10'],
             answer: '+10',
             ifRight: '¡Correcto! Más alta que 0 °C va con signo positivo.',
-            ifWrong:
-              'Más alta que 0 °C va con signo positivo (+). Inténtalo otra vez.',
+            solution:
+              '10 °C más alta que 0 °C se escribe <b>+10 °C</b>.',
           },
           {
             // Source: Ejercicios adicionales
             prompt: 'Expresa 19 °C más baja que 0 °C con un número con signo.',
-            hint: 'Más baja que 0 °C → signo negativo',
             options: ['+19', '-19', '19'],
             answer: '-19',
             ifRight: '¡Correcto! Más baja que 0 °C va con signo negativo.',
-            ifWrong:
-              'Más baja que 0 °C va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              '19 °C más baja que 0 °C se escribe <b>-19 °C</b>.',
           },
         ],
       },
@@ -118,33 +138,30 @@ export const CLASSES = [
           {
             prompt:
               'Un buzo está a 15 m bajo el nivel del mar. Expresa su posición.',
-            hint: 'Bajo el nivel del mar → signo negativo',
             options: ['+15 m', '-15 m', '15 m'],
             answer: '-15 m',
             ifRight: '¡Correcto! Bajo el nivel del mar va con signo negativo.',
-            ifWrong:
-              'Bajo el nivel del mar va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              'Bajo el nivel del mar es negativo. 15 m bajo el nivel del mar se escribe <b>-15 m</b>.',
           },
           {
             prompt:
               'Un avión vuela a 3000 m sobre el nivel del mar. Expresa su altura.',
-            hint: 'Sobre el nivel del mar → signo positivo',
             options: ['+3000 m', '-3000 m'],
             answer: '+3000 m',
             ifRight: '¡Correcto! Sobre el nivel del mar va con signo positivo.',
-            ifWrong:
-              'Sobre el nivel del mar va con signo positivo (+). Inténtalo otra vez.',
+            solution:
+              'Sobre el nivel del mar es positivo. 3000 m sobre el nivel del mar se escribe <b>+3000 m</b>.',
           },
           {
             prompt:
               'Un submarino está en -200 m. ¿Está sobre o bajo el nivel del mar?',
-            hint: 'Signo negativo → bajo el nivel del mar',
             options: ['Sobre el nivel del mar', 'Bajo el nivel del mar'],
             answer: 'Bajo el nivel del mar',
             ifRight:
               '¡Correcto! El signo negativo indica bajo el nivel del mar.',
-            ifWrong:
-              'El signo negativo (-) indica bajo el nivel del mar. Inténtalo otra vez.',
+            solution:
+              'El signo de -200 m es negativo, así que el submarino está <b>bajo el nivel del mar</b>.',
           },
         ],
       },
@@ -190,30 +207,27 @@ export const CLASSES = [
         practice: [
           {
             prompt: 'Un punto está 20 km al Oeste de O. Expresa su posición.',
-            hint: 'Oeste → signo negativo',
             options: ['+20 km', '-20 km', '20 km'],
             answer: '-20 km',
             ifRight: '¡Correcto! Hacia el Oeste va con signo negativo.',
-            ifWrong:
-              'Hacia el Oeste va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              'Hacia el Oeste es negativo. 20 km al Oeste de O se escribe <b>-20 km</b>.',
           },
           {
             prompt: 'Un punto está 7 km al Este de O. Expresa su posición.',
-            hint: 'Este → signo positivo',
             options: ['+7 km', '-7 km'],
             answer: '+7 km',
             ifRight: '¡Correcto! Hacia el Este va con signo positivo.',
-            ifWrong:
-              'Hacia el Este va con signo positivo (+). Inténtalo otra vez.',
+            solution:
+              'Hacia el Este es positivo. 7 km al Este de O se escribe <b>+7 km</b>.',
           },
           {
             prompt: 'Un punto está en -12 km. ¿Hacia dónde está de O?',
-            hint: 'Signo negativo → Oeste',
             options: ['Al Este', 'Al Oeste'],
             answer: 'Al Oeste',
             ifRight: '¡Correcto! El signo negativo indica el Oeste.',
-            ifWrong:
-              'El signo negativo (-) indica el Oeste. Inténtalo otra vez.',
+            solution:
+              'El signo de -12 km es negativo, así que el punto está <b>al Oeste</b> de O.',
           },
         ],
       },
@@ -259,25 +273,22 @@ export const CLASSES = [
         practice: [
           {
             prompt: 'El punto C está 6 km al Sur de O. Expresa su posición.',
-            hint: 'Sur → signo negativo',
             options: ['+6 km', '-6 km', '6 km'],
             answer: '-6 km',
             ifRight: '¡Correcto! Hacia el Sur va con signo negativo.',
-            ifWrong:
-              'Hacia el Sur va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              'Hacia el Sur es negativo. 6 km al Sur de O se escribe <b>-6 km</b>.',
           },
           {
             prompt: 'El punto D está 9 km al Norte de O. Expresa su posición.',
-            hint: 'Norte → signo positivo',
             options: ['+9 km', '-9 km'],
             answer: '+9 km',
             ifRight: '¡Correcto! Hacia el Norte va con signo positivo.',
-            ifWrong:
-              'Hacia el Norte va con signo positivo (+). Inténtalo otra vez.',
+            solution:
+              'Hacia el Norte es positivo. 9 km al Norte de O se escribe <b>+9 km</b>.',
           },
           {
             prompt: 'El punto E está en -4 km. ¿Dónde está?',
-            hint: 'El signo dice la dirección. El número dice la distancia.',
             options: [
               '4 km al Norte de O',
               '4 km al Sur de O',
@@ -286,8 +297,8 @@ export const CLASSES = [
             answer: '4 km al Sur de O',
             ifRight:
               '¡Correcto! El signo negativo indica el Sur y el 4, la distancia.',
-            ifWrong:
-              'El signo negativo (-) indica el Sur y el número, la distancia. Inténtalo otra vez.',
+            solution:
+              'En -4 km, el signo dice Sur y el número dice la distancia: <b>4 km al Sur de O</b>.',
           },
         ],
       },
@@ -316,10 +327,10 @@ export const CLASSES = [
           '-1 km',
         ],
         skill: 'Usar signos para el movimiento',
-        // Source: Ejemplo 1.6
+        // Source: Ejemplo 1.6, moved to North-South to match the exercise
         workedExample: {
-          text: 'En una carretera de Oeste a Este, moverse 4 km hacia el Este se escribe <b>+4 km</b>. Entonces moverse 3 km hacia el Oeste se escribe <b>-3 km</b>.',
-          illustration: 'road-west-east',
+          text: 'Si el Norte es positivo, moverse 4 km hacia el Norte se escribe <b>+4 km</b>. Entonces moverse 6 km hacia el Sur se escribe <b>-6 km</b>.',
+          illustration: 'road-north-south',
         },
         keyIdea:
           'El signo dice hacia dónde se mueve. El número dice cuántos km.',
@@ -327,31 +338,28 @@ export const CLASSES = [
           {
             prompt:
               'Si el Norte es positivo, ¿cómo se expresa moverse 3 km hacia el Sur?',
-            hint: 'Sur → signo negativo',
             options: ['+3 km', '-3 km', '3 km'],
             answer: '-3 km',
             ifRight: '¡Correcto! Moverse hacia el Sur va con signo negativo.',
-            ifWrong:
-              'Moverse hacia el Sur va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              'Si el Norte es positivo, el Sur es negativo. Moverse 3 km hacia el Sur se escribe <b>-3 km</b>.',
           },
           {
             prompt:
               'Si el Norte es positivo, ¿hacia dónde va un carro que se mueve +5 km?',
-            hint: 'Signo positivo → Norte',
             options: ['Hacia el Norte', 'Hacia el Sur'],
             answer: 'Hacia el Norte',
             ifRight: '¡Correcto! El signo positivo indica el Norte.',
-            ifWrong:
-              'El signo positivo (+) indica el Norte. Inténtalo otra vez.',
+            solution:
+              'El signo de +5 km es positivo, así que el carro va <b>hacia el Norte</b>.',
           },
           {
             prompt:
               'Si el Norte es positivo, ¿hacia dónde va un carro que se mueve -2 km?',
-            hint: 'Signo negativo → Sur',
             options: ['Hacia el Norte', 'Hacia el Sur'],
             answer: 'Hacia el Sur',
             ifRight: '¡Correcto! El signo negativo indica el Sur.',
-            ifWrong: 'El signo negativo (-) indica el Sur. Inténtalo otra vez.',
+            solution: 'El signo de -2 km es negativo, así que el carro va <b>hacia el Sur</b>.',
           },
         ],
       },
@@ -383,53 +391,49 @@ export const CLASSES = [
           'Después de ahora es positivo (+). Antes de ahora es negativo (-).',
         // Practice from a template (ADR 0022): one question per case
         practiceTemplate: {
+          type: 'sign',
           template: 'Expresa {n} minutos {phrase} de ahora.',
           cases: [
             {
               phrase: 'antes',
               sign: '-',
-              hint: 'Antes de ahora → signo negativo',
               ifRight: '¡Correcto! Antes de ahora va con signo negativo.',
-              ifWrong:
-                'Antes de ahora va con signo negativo (-). Inténtalo otra vez.',
+              solution:
+                '{n} minutos antes de ahora se escribe <b>-{n}</b>.',
             },
             {
               phrase: 'después',
               sign: '+',
-              hint: 'Después de ahora → signo positivo',
               ifRight: '¡Correcto! Después de ahora va con signo positivo.',
-              ifWrong:
-                'Después de ahora va con signo positivo (+). Inténtalo otra vez.',
+              solution:
+                '{n} minutos después de ahora se escribe <b>+{n}</b>.',
             },
           ],
         },
         practice: [
           {
             prompt: 'Expresa 25 minutos antes de ahora.',
-            hint: 'Antes de ahora → signo negativo',
             options: ['+25', '-25', '25'],
             answer: '-25',
             ifRight: '¡Correcto! Antes de ahora va con signo negativo.',
-            ifWrong:
-              'Antes de ahora va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              '25 minutos antes de ahora se escribe <b>-25</b>.',
           },
           {
             prompt: 'Expresa 40 minutos después de ahora.',
-            hint: 'Después de ahora → signo positivo',
             options: ['+40', '-40'],
             answer: '+40',
             ifRight: '¡Correcto! Después de ahora va con signo positivo.',
-            ifWrong:
-              'Después de ahora va con signo positivo (+). Inténtalo otra vez.',
+            solution:
+              '40 minutos después de ahora se escribe <b>+40</b>.',
           },
           {
             prompt: 'Expresa 35 minutos antes de ahora.',
-            hint: 'Antes de ahora → signo negativo',
             options: ['+35', '-35', '35'],
             answer: '-35',
             ifRight: '¡Correcto! Antes de ahora va con signo negativo.',
-            ifWrong:
-              'Antes de ahora va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              '35 minutos antes de ahora se escribe <b>-35</b>.',
           },
         ],
       },
@@ -471,30 +475,27 @@ export const CLASSES = [
         practice: [
           {
             prompt: 'Expresa el número 6 menor que cero.',
-            hint: 'Menor que cero → signo negativo',
             options: ['+6', '-6', '6'],
             answer: '-6',
             ifRight: '¡Correcto! Menor que cero va con signo negativo.',
-            ifWrong:
-              'Menor que cero va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              'Menor que cero es negativo. El número 6 menor que cero se escribe <b>-6</b>.',
           },
           {
             prompt: 'Expresa el número 9 mayor que cero.',
-            hint: 'Mayor que cero → signo positivo',
             options: ['+9', '-9'],
             answer: '+9',
             ifRight: '¡Correcto! Mayor que cero va con signo positivo.',
-            ifWrong:
-              'Mayor que cero va con signo positivo (+). Inténtalo otra vez.',
+            solution:
+              'Mayor que cero es positivo. El número 9 mayor que cero se escribe <b>+9</b>.',
           },
           {
             prompt: 'Expresa el número 3 menor que cero.',
-            hint: 'Menor que cero → signo negativo',
             options: ['+3', '-3', '3'],
             answer: '-3',
             ifRight: '¡Correcto! Menor que cero va con signo negativo.',
-            ifWrong:
-              'Menor que cero va con signo negativo (-). Inténtalo otra vez.',
+            solution:
+              'Menor que cero es negativo. El número 3 menor que cero se escribe <b>-3</b>.',
           },
         ],
       },
@@ -516,30 +517,27 @@ export const CLASSES = [
         practice: [
           {
             prompt: '¿Cuál de estos números es entero?',
-            hint: 'Busca el número sin decimales.',
             options: ['-0.8', '-9', '0.4'],
             answer: '-9',
             ifRight: '¡Correcto! -9 es un entero negativo.',
-            ifWrong:
-              'Los números con decimales no son enteros. Inténtalo otra vez.',
+            solution:
+              '-0.8 y 0.4 tienen decimales. <b>-9</b> no tiene, así que es entero.',
           },
           {
             prompt: '¿Cuál de estos números es entero?',
-            hint: 'El cero también cuenta.',
             options: ['0', '+1.3', '0.5'],
             answer: '0',
             ifRight: '¡Correcto! El cero es entero.',
-            ifWrong:
-              'Los números con decimales no son enteros, pero el cero sí. Inténtalo otra vez.',
+            solution:
+              '+1.3 y 0.5 tienen decimales. <b>0</b> no tiene, así que es entero.',
           },
           {
             prompt: '¿Cuál de estos números NO es entero?',
-            hint: 'Busca el número con decimales.',
             options: ['-7', '4', '-0.6'],
             answer: '-0.6',
             ifRight: '¡Correcto! -0.6 tiene decimales, no es entero.',
-            ifWrong:
-              'Los negativos y positivos sin decimales sí son enteros. Inténtalo otra vez.',
+            solution:
+              '-7 y 4 no tienen decimales. <b>-0.6</b> sí tiene, así que no es entero.',
           },
         ],
       },
@@ -567,34 +565,32 @@ export const CLASSES = [
         },
         keyIdea:
           'Todo número que se puede escribir como fracción es racional. Todo entero es racional.',
+        warmUp: FRACTION_AS_DIVISION,
         practice: [
           {
             prompt: '¿Qué es <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>?',
-            hint: 'Divide: 3 ÷ 4. ¿Da un número sin decimales?',
             options: ['Racional, pero no entero', 'Entero y racional'],
             answer: 'Racional, pero no entero',
-            ifRight: '¡Correcto! 3 ÷ 4 = 0.75, no es entero.',
-            ifWrong:
-              'Si la división no da un número sin decimales, no es entero. Inténtalo otra vez.',
+            ifRight: '¡Correcto! <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math> es 3 ÷ 4, y ningún entero multiplicado por 4 da 3.',
+            solution:
+              '<math><mfrac><mn>3</mn><mn>4</mn></mfrac></math> es 3 ÷ 4. ¿Qué número multiplicado por 4 da 3? Ningún entero. Por eso <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math> es <b>racional, pero no entero</b>.',
           },
           {
             prompt: '¿Qué es <math><mfrac><mn>8</mn><mn>4</mn></mfrac></math>?',
-            hint: 'Divide: 8 ÷ 4.',
             options: ['Racional, pero no entero', 'Entero y racional'],
             answer: 'Entero y racional',
-            ifRight: '¡Correcto! 8 ÷ 4 = 2, así que también es entero.',
-            ifWrong:
-              'Si la división da un número sin decimales, también es entero. Inténtalo otra vez.',
+            ifRight: '¡Correcto! <math><mfrac><mn>8</mn><mn>4</mn></mfrac></math> es 8 ÷ 4 = 2, un entero.',
+            solution:
+              '<math><mfrac><mn>8</mn><mn>4</mn></mfrac></math> es 8 ÷ 4. ¿Qué número multiplicado por 4 da 8? El 2, que es entero. Por eso <math><mfrac><mn>8</mn><mn>4</mn></mfrac></math> es <b>entero y racional</b>.',
           },
           {
             prompt: '¿-5 es un número racional?',
-            hint: '¿Se puede escribir como fracción?',
             options: ['Sí', 'No'],
             answer: 'Sí',
             ifRight:
               '¡Correcto! -5 = -<math><mfrac><mn>5</mn><mn>1</mn></mfrac></math>. Todo entero es racional.',
-            ifWrong:
-              'Todo entero se puede escribir como fracción, así que es racional. Inténtalo otra vez.',
+            solution:
+              '-5 se puede escribir como fracción: -<math><mfrac><mn>5</mn><mn>1</mn></mfrac></math>. <b>Sí</b> es racional.',
           },
         ],
       },
@@ -618,7 +614,6 @@ export const CLASSES = [
         practice: [
           {
             prompt: 'Escribe 0.4 como fracción.',
-            hint: 'Una cifra decimal → sobre 10, y luego simplifica.',
             options: [
               '<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>',
               '<math><mfrac><mn>4</mn><mn>100</mn></mfrac></math>',
@@ -627,12 +622,11 @@ export const CLASSES = [
             answer: '<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>',
             ifRight:
               '¡Correcto! 0.4 = <math><mfrac><mn>4</mn><mn>10</mn></mfrac></math> = <math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>.',
-            ifWrong:
-              'Una cifra decimal va sobre 10, y luego se simplifica. Inténtalo otra vez.',
+            solution:
+              '0.4 tiene una cifra decimal: <math><mfrac><mn>4</mn><mn>10</mn></mfrac></math>. Se simplifica entre 2 y queda <b><math><mfrac><mn>2</mn><mn>5</mn></mfrac></math></b>.',
           },
           {
             prompt: 'Escribe -0.5 como fracción.',
-            hint: 'Una cifra decimal → sobre 10. No olvides el signo.',
             options: [
               '-<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>',
               '-<math><mfrac><mn>5</mn><mn>100</mn></mfrac></math>',
@@ -641,12 +635,11 @@ export const CLASSES = [
             answer: '-<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>',
             ifRight:
               '¡Correcto! -0.5 = -<math><mfrac><mn>5</mn><mn>10</mn></mfrac></math> = -<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>.',
-            ifWrong:
-              'Una cifra decimal va sobre 10 y el signo se queda. Inténtalo otra vez.',
+            solution:
+              '-0.5 tiene una cifra decimal: -<math><mfrac><mn>5</mn><mn>10</mn></mfrac></math>. Se simplifica entre 5 y queda <b>-<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math></b>.',
           },
           {
             prompt: 'Escribe 0.25 como fracción.',
-            hint: 'Dos cifras decimales → sobre 100, y luego simplifica.',
             options: [
               '<math><mfrac><mn>1</mn><mn>4</mn></mfrac></math>',
               '<math><mfrac><mn>25</mn><mn>10</mn></mfrac></math>',
@@ -655,8 +648,8 @@ export const CLASSES = [
             answer: '<math><mfrac><mn>1</mn><mn>4</mn></mfrac></math>',
             ifRight:
               '¡Correcto! 0.25 = <math><mfrac><mn>25</mn><mn>100</mn></mfrac></math> = <math><mfrac><mn>1</mn><mn>4</mn></mfrac></math>.',
-            ifWrong:
-              'Dos cifras decimales van sobre 100, y luego se simplifica. Inténtalo otra vez.',
+            solution:
+              '0.25 tiene dos cifras decimales: <math><mfrac><mn>25</mn><mn>100</mn></mfrac></math>. Se simplifica entre 25 y queda <b><math><mfrac><mn>1</mn><mn>4</mn></mfrac></math></b>.',
           },
         ],
       },
@@ -680,30 +673,27 @@ export const CLASSES = [
         practice: [
           {
             prompt: '¿En qué caja va -8?',
-            hint: 'Es negativo y no tiene decimales.',
             options: ['Naturales', 'Enteros', 'Racionales'],
             answer: 'Enteros',
             ifRight: '¡Correcto! Los negativos sin decimales van en Enteros.',
-            ifWrong:
-              'Los negativos no son naturales, pero si no tienen decimales son enteros. Inténtalo otra vez.',
+            solution:
+              '-8 es negativo y no tiene decimales: va en <b>Enteros</b>.',
           },
           {
             prompt: '¿En qué caja va 9?',
-            hint: '¿Sirve para contar?',
             options: ['Naturales', 'Enteros', 'Racionales'],
             answer: 'Naturales',
             ifRight: '¡Correcto! 9 sirve para contar, así que va en Naturales.',
-            ifWrong:
-              'Los números que sirven para contar van en la caja más pequeña: Naturales. Inténtalo otra vez.',
+            solution:
+              '9 sirve para contar: va en <b>Naturales</b>.',
           },
           {
             prompt: '¿En qué caja va -1.4?',
-            hint: 'Tiene decimales.',
             options: ['Naturales', 'Enteros', 'Racionales'],
             answer: 'Racionales',
             ifRight: '¡Correcto! Los números con decimales van en Racionales.',
-            ifWrong:
-              'Los números con decimales no son enteros: van en Racionales. Inténtalo otra vez.',
+            solution:
+              '-1.4 tiene decimales: va en <b>Racionales</b>.',
           },
         ],
       },
@@ -753,12 +743,11 @@ export const CLASSES = [
               to: 5,
               arrows: [{ at: -2 }],
             },
-            hint: 'Izquierda del 0 → negativo',
             options: ['+2', '-2', '0'],
             answer: '-2',
             ifRight: '¡Correcto! A la izquierda del 0 están los negativos.',
-            ifWrong:
-              'A la izquierda del 0 están los negativos (-). Inténtalo otra vez.',
+            solution:
+              'La flecha está 2 lugares a la izquierda del 0: marca <b>-2</b>.',
           },
           {
             prompt: '¿Qué número marca la flecha?',
@@ -768,12 +757,11 @@ export const CLASSES = [
               to: 5,
               arrows: [{ at: 5 }],
             },
-            hint: 'Derecha del 0 → positivo',
             options: ['+5', '-5'],
             answer: '+5',
             ifRight: '¡Correcto! A la derecha del 0 están los positivos.',
-            ifWrong:
-              'A la derecha del 0 están los positivos (+). Inténtalo otra vez.',
+            solution:
+              'La flecha está 5 lugares a la derecha del 0: marca <b>+5</b>.',
           },
           {
             prompt: '¿Qué número marca la flecha?',
@@ -783,12 +771,11 @@ export const CLASSES = [
               to: 5,
               arrows: [{ at: -3 }],
             },
-            hint: 'Izquierda del 0 → negativo. Luego cuenta los lugares.',
             options: ['+3', '-3', '-2'],
             answer: '-3',
             ifRight: '¡Correcto! Está 3 lugares a la izquierda del 0: -3.',
-            ifWrong:
-              'Cuenta los lugares desde el 0 hasta la flecha. Inténtalo otra vez.',
+            solution:
+              'La flecha está 3 lugares a la izquierda del 0: marca <b>-3</b>.',
           },
         ],
       },
@@ -837,11 +824,10 @@ export const CLASSES = [
               to: 3,
               step: 0.5,
             },
-            hint: 'Positivo → a la derecha del 0',
             answer: 2.5,
             ifRight: '¡Correcto! +2.5 está a la mitad entre +2 y +3.',
-            ifWrong:
-              'Mira el signo y luego cuenta los saltos de ½ desde el 0. Inténtalo otra vez.',
+            solution:
+              '+2.5 es positivo: a la derecha del 0, a la mitad entre +2 y +3.',
           },
           {
             prompt: 'Mueve el punto hasta -1.5.',
@@ -852,11 +838,10 @@ export const CLASSES = [
               to: 3,
               step: 0.5,
             },
-            hint: 'Negativo → a la izquierda del 0',
             answer: -1.5,
             ifRight: '¡Correcto! -1.5 está a la mitad entre -2 y -1.',
-            ifWrong:
-              'Mira el signo y luego cuenta los saltos de ½ desde el 0. Inténtalo otra vez.',
+            solution:
+              '-1.5 es negativo: a la izquierda del 0, a la mitad entre -2 y -1.',
           },
           {
             prompt:
@@ -868,12 +853,11 @@ export const CLASSES = [
               to: 3,
               step: 0.5,
             },
-            hint: '<math><mfrac><mn>5</mn><mn>2</mn></mfrac></math> son cinco medios: 5 saltos de ½',
             answer: -2.5,
             ifRight:
               '¡Correcto! -<math><mfrac><mn>5</mn><mn>2</mn></mfrac></math> = -2 ½, entre -3 y -2.',
-            ifWrong:
-              'Negativo → a la izquierda. Da 5 saltos de ½ desde el 0. Inténtalo otra vez.',
+            solution:
+              '-<math><mfrac><mn>5</mn><mn>2</mn></mfrac></math> son cinco medios: 5 saltos de ½ a la izquierda del 0, hasta -2.5.',
           },
         ],
       },
@@ -927,31 +911,28 @@ export const CLASSES = [
           {
             // Source: Ejercicios adicionales
             prompt: '-5 ___ +3',
-            hint: '¿Cuál está más a la derecha?',
             options: ['<', '>'],
             answer: '<',
             ifRight: '¡Correcto! +3 está más a la derecha, así que -5 < +3.',
-            ifWrong:
-              'El que está más a la derecha en la recta es el mayor. Inténtalo otra vez.',
+            solution:
+              '+3 está más a la derecha que -5, así que <b>-5 &lt; +3</b>.',
           },
           {
             // Source: Ejercicios adicionales
             prompt: '-2 ___ +1',
-            hint: '¿Cuál está más a la derecha?',
             options: ['<', '>'],
             answer: '<',
             ifRight: '¡Correcto! +1 está más a la derecha, así que -2 < +1.',
-            ifWrong:
-              'El que está más a la derecha en la recta es el mayor. Inténtalo otra vez.',
+            solution:
+              '+1 está más a la derecha que -2, así que <b>-2 &lt; +1</b>.',
           },
           {
             prompt: '-3 ___ -7',
-            hint: 'Entre negativos, también gana el de más a la derecha.',
             options: ['<', '>'],
             answer: '>',
             ifRight: '¡Correcto! -3 está más a la derecha, así que -3 > -7.',
-            ifWrong:
-              'Fíjate en el signo, no solo en el número: -3 está más a la derecha que -7. Inténtalo otra vez.',
+            solution:
+              '-3 está más a la derecha que -7, así que <b>-3 > -7</b>.',
           },
         ],
       },
@@ -1002,32 +983,29 @@ export const CLASSES = [
           {
             // Source: Ejercicios adicionales
             prompt: 'Encuentra |-12|.',
-            hint: '¿A cuántos lugares del 0 está -12?',
             options: ['12', '-12', '0'],
             answer: '12',
             ifRight: '¡Correcto! -12 está a 12 lugares del 0.',
-            ifWrong:
-              'El valor absoluto es la distancia al 0 y nunca es negativo. Inténtalo otra vez.',
+            solution:
+              '-12 está a 12 lugares del 0, así que <b>|-12| = 12</b>.',
           },
           {
             // Source: Ejercicios adicionales
             prompt: 'Encuentra |+4|.',
-            hint: '¿A cuántos lugares del 0 está +4?',
             options: ['4', '-4'],
             answer: '4',
             ifRight: '¡Correcto! +4 está a 4 lugares del 0.',
-            ifWrong:
-              'El valor absoluto es la distancia al 0 y nunca es negativo. Inténtalo otra vez.',
+            solution:
+              '+4 está a 4 lugares del 0, así que <b>|+4| = 4</b>.',
           },
           {
             // Source: Ejercicios adicionales
             prompt: 'Encuentra |-9|.',
-            hint: '¿A cuántos lugares del 0 está -9?',
             options: ['9', '-9', '0'],
             answer: '9',
             ifRight: '¡Correcto! -9 está a 9 lugares del 0.',
-            ifWrong:
-              'El valor absoluto es la distancia al 0 y nunca es negativo. Inténtalo otra vez.',
+            solution:
+              '-9 está a 9 lugares del 0, así que <b>|-9| = 9</b>.',
           },
         ],
       },
@@ -1068,30 +1046,27 @@ export const CLASSES = [
         practice: [
           {
             prompt: '-6 ___ -1',
-            hint: 'Entre negativos, el de mayor valor absoluto es el menor.',
             options: ['<', '>'],
             answer: '<',
             ifRight: '¡Correcto! |-6| es mayor, así que -6 es el menor.',
-            ifWrong:
-              'Entre negativos, el que tiene mayor valor absoluto es el menor. Inténtalo otra vez.',
+            solution:
+              'Entre negativos, el de mayor valor absoluto es el menor: <b>-6 &lt; -1</b>.',
           },
           {
             prompt: '|-6| ___ |-1|',
-            hint: 'Primero quita el signo: compara 6 y 1.',
             options: ['<', '>'],
             answer: '>',
             ifRight: '¡Correcto! |-6| = 6 y |-1| = 1, así que 6 > 1.',
-            ifWrong:
-              'El valor absoluto quita el signo: compara 6 y 1. Inténtalo otra vez.',
+            solution:
+              '|-6| = 6 y |-1| = 1, así que <b>|-6| > |-1|</b>.',
           },
           {
             prompt: '+4 ___ +9',
-            hint: 'Entre positivos, el de mayor valor absoluto es el mayor.',
             options: ['<', '>'],
             answer: '<',
             ifRight: '¡Correcto! +9 es mayor, así que +4 < +9.',
-            ifWrong:
-              'Entre positivos, el que tiene mayor valor absoluto es el mayor. Inténtalo otra vez.',
+            solution:
+              'Entre positivos, el de mayor valor absoluto es el mayor: <b>+4 &lt; +9</b>.',
           },
         ],
       },

@@ -1,7 +1,7 @@
 /**
  * @file Today's date, with a way to pretend another day while developing:
  * open the app with `?today=2027-02-22` before the `#`, e.g.
- * `http://127.0.0.1:5500/public/families/?today=2027-02-22#/progress`.
+ * `http://127.0.0.1:5500/public/families/?today=2027-02-22#/path`.
  * It only works on this computer (localhost), like the emulators, so a
  * family can never see the path on a wrong day.
  */

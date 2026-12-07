@@ -1,0 +1,45 @@
+/* A flat, full width button, for the lesson screens. Style-only: use it on a
+   <button>. */
+.flat-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--size-control);
+  padding: var(--space-8) var(--space-16);
+  border: none;
+  border-radius: var(--radius-12);
+  background-color: var(--blue-800);
+  color: var(--white);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.flat-button--success {
+  background-color: var(--green-600);
+}
+
+.flat-button:active {
+  filter: brightness(1.2);
+}
+
+.flat-button:disabled {
+  background-color: var(--action-disabled-background);
+  color: var(--action-disabled-text);
+}
+
+.flat-button .icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: inherit;
+}
+
+/* For minor actions, e.g. "Saltar preguntas": pale, with a thin border */
+.flat-button--secondary {
+  border: 1px solid var(--blue-200);
+  background-color: color-mix(in srgb, var(--blue-100) 50%, var(--white));
+  color: var(--text-primary);
+  font-size: var(--font-size-label);
+}

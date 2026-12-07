@@ -11,6 +11,8 @@ Families saw the grade of the current partial (ADR 0032, point 6). When a new pa
 
 ## Decision
 
+_Point 3 changed by ADR 0055: families also see the open partial, "so far"._
+
 1. **Two halves, same path.** The path and the classes expected by each partial stay as in ADR 0032. Each half is `finished ÷ expected × 50`, never above 50 and rounded to a whole number. The grade is the sum of the two rounded halves, so the breakdown always adds up.
    - **Homework:** classes reviewed by the teacher **with nothing wrong**. A class with a wrong item does not count until the student fixes it and the teacher reviews it again; otherwise students would not care about quality.
    - **Mastery:** classes mastered in a weekly quiz, as before.

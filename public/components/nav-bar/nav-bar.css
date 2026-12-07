@@ -58,3 +58,18 @@
 .nav-bar .nav-bar__item_active .nav-bar__icon .icon {
   color: var(--icon-on-selection);
 }
+
+/* Only icons: a flat bar, and each icon fills a comfortable touch area */
+.nav-bar_icons {
+  border-radius: 0;
+}
+
+.nav-bar_icons .nav-bar__icon {
+  align-items: center;
+  height: var(--size-control);
+  padding-inline: var(--space-24);
+}
+
+.nav-bar_icons .nav-bar__item_active .nav-bar__icon {
+  background-color: var(--blue-100);
+}

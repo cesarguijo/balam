@@ -1,29 +1,38 @@
 /**
- * @file Task screen: the child's oldest pending task (ADR 0019). It shows the
- * book exercises, what the child learns, the button to the guide and "Ana
- * terminó esta tarea".
+ * @file Task screen (ADR 0054): one exercise of the class, to do in the
+ * notebook. The first time it goes to the practice, which comes back here.
+ * "Ya lo hizo" celebrates, returns to the path and fills the ring; on the last
+ * exercise it marks the whole task as done.
  */
 
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import '../../../components/page-title/page-title.js';
-import '../../../components/button/button.js';
+import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
 import { loader } from '../../../components/loader/loader.js';
 import { exerciseBlock } from '../../../components/exercise-block/exercise-block.js';
 import { t } from '../../../js/i18n/es.js';
-import { getChildProgress } from '../../../js/progress.js';
-import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { icon } from '../../../js/icons.js';
+import { playSound } from '../../../js/sound.js';
+import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { bookNumber } from '../../../js/lessons.js';
+import { hasPractice } from '../../../progress/js/practice.js';
 import {
-  findToFix,
+  countDoneClasses,
   oldestPendingTask,
 } from '../../../progress/js/task-state.js';
-import { buildTasks, findChild, LESSON_NUMBER } from '../../js/child-task.js';
+import {
+  buildTasks,
+  findChild,
+  findLearn,
+  LESSON_NUMBER,
+  markClassDone,
+} from '../../js/child-task.js';
+import { countDone, currentStep, exerciseId } from '../../js/learn.js';
+import { getSteps, saveStep } from '../../js/saved-steps.js';
+import { drawComplete, drawExerciseDone } from './complete.js';
 import { drawMarkDone, listenMarkDone } from './mark-done.js';
 
-/**
- * @typedef {import('../../../js/lessons.js').Lesson} Lesson
- * @typedef {import('../../js/family-session.js').Child} Child
- */
+/** @typedef {import('../../js/family-session.js').Child} Child */
 
 /**
  * Draws a short message in the middle, e.g. "Cargando la tarea".
@@ -41,17 +50,16 @@ function drawMessage(text, extra = '') {
 }
 
 /**
- * Draws the app bar: "Tarea de Ana" and, once the class is known, its book
- * page under it.
- * @param {Child} child - The selected child.
- * @param {string} [detail] - E.g. "Temperatura con signos".
- * @param {string} [back] - Route of the back arrow, e.g. "#/path?child=ana-123".
+ * Draws the app bar.
+ * @param {string} text - The title, e.g. "Ejercicio 1 de 3".
+ * @param {string} detail - The line below, e.g. "Altura y direcciones", or "".
+ * @param {string} back - Route of the back arrow, e.g. "#/path?child=ana-123".
  * @returns {string} HTML of the app bar.
  */
-function drawTitle(child, detail = '', back = '#/progress') {
+function drawTitle(text, detail, back) {
   return drawAppBar(/* HTML */ `
     <balam-page-title
-      text="${t('task.title')} ${child.name}"
+      text="${text}"
       ${detail ? `detail="${detail}"` : ''}
       back="${back}"
     ></balam-page-title>
@@ -59,133 +67,213 @@ function drawTitle(child, detail = '', back = '#/progress') {
 }
 
 /**
- * Draws the exercise blocks: only what is wrong when the teacher marked it,
- * or every exercise of the class.
- * @param {Lesson} lessonClass - The class of the task.
- * @param {string[] | null} wrongItems - The wrong entries when the task is to
- * fix, e.g. ["g7-c003-e1-b"]; `null` when it is not.
- * @returns {string} HTML of the blocks.
+ * Draws the green card that says what to do in the notebook.
+ * @param {string} title
+ * @param {string} text
+ * @returns {string} HTML of the card.
  */
-function drawExercises(lessonClass, wrongItems) {
-  const exercises = lessonClass.exercises ?? [];
-  const withBookNumber = (exercise) => ({
-    ...exercise,
-    number: bookNumber(LESSON_NUMBER, exercise.number),
-  });
-  const toFix = wrongItems
-    ? findToFix({ id: lessonClass.id, exercises }, wrongItems)
-    : [];
-
-  // Nothing marked: the whole task, as the book has it
-  if (toFix.length === 0) {
-    return exercises
-      .map((exercise) => exerciseBlock(withBookNumber(exercise)))
-      .join('');
-  }
-  // A whole wrong exercise has no items to list, so it shows its prompt
-  return toFix
-    .map(({ exercise, items }) =>
-      exerciseBlock(
-        withBookNumber(exercise),
-        items.length > 0 ? items : undefined,
-      ),
-    )
-    .join('');
-}
-
-/**
- * Draws the task: its book exercises, what the child learns, the guide
- * button (only when an exercise has a worked example) and "Ana terminó esta
- * tarea". A task to fix has no button: the teacher checks the fix in class
- * (ADR 0028), so it says so instead.
- * @param {Lesson} lessonClass - The class of the task.
- * @param {Child} child - The selected child.
- * @param {string[] | null} wrongItems - The wrong entries when the teacher
- * asked to fix the task; `null` when it is not to fix.
- * @returns {string} HTML of the task.
- */
-function drawTask(lessonClass, child, wrongItems) {
-  const exercises = lessonClass.exercises ?? [];
-  const guided = exercises.find((exercise) => exercise.workedExample);
-
-  const help = guided
-    ? /* HTML */ `
-        <balam-button
-          class="task__help"
-          text="${t('help.title')}"
-          data-help-route="#/help?child=${child.id}&class=${lessonClass.id}&exercise=${guided.number}"
-        ></balam-button>
-      `
-    : '';
-
+function drawCard(title, text) {
   return /* HTML */ `
-    <main class="task">
-      ${drawExercises(lessonClass, wrongItems)}
-      <section class="task__goal">
-        <h2 class="task__goal-title">${child.name} ${t('task.learns')}</h2>
-        <p class="task__goal-text">${lessonClass.objective}</p>
-      </section>
-      <div class="task__actions">
-        ${help}
-        ${wrongItems === null
-          ? drawMarkDone(child.name)
-          : `<p class="task__message">${t('task.fix-note')}</p>`}
+    <div class="task__card">
+      ${icon('edit')}
+      <div>
+        <h1 class="task__card-title">${title}</h1>
+        <p>${text}</p>
       </div>
-    </main>
+    </div>
   `;
 }
 
 /**
- * Shows the task of the child named in the route: `#/task?child=ana-123`.
- * It reads the child's progress (one read, or the copy on the phone).
+ * Makes a route with the same parameters, plus some changes.
+ * @param {'task' | 'practice'} screen
+ * @param {URLSearchParams} params - The route's parameters.
+ * @param {Record<string, string>} changes - e.g. `{ exercise: '3' }`.
+ * @returns {string} e.g. "#/practice?child=ana&class=g7-c002&exercise=3".
+ */
+function routeTo(screen, params, changes) {
+  const all = new URLSearchParams(params);
+  for (const [name, value] of Object.entries(changes)) all.set(name, value);
+  return `#/${screen}?${all}`;
+}
+
+/**
+ * Gets the child's progress: the saved copy when coming back from the
+ * practice, which costs no read; otherwise, from the server.
+ * @param {string} childId
+ * @param {boolean} isBack - True when coming back from the practice.
+ */
+async function readProgress(childId, isBack) {
+  const saved = isBack ? getSavedProgress(childId) : null;
+  return saved ?? (await getChildProgress(childId)).progress;
+}
+
+/**
+ * Shows one exercise of the child's task: `#/task?child=ana-123`.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {URLSearchParams} [params] - `child` from the route, and `from=path`
- * when it opens from the path, so back returns there, e.g.
- * `#/task?child=ana-123&from=path`.
+ * @param {URLSearchParams} [params] - `child`; `class` (without it, the task
+ * to do now); `exercise` (without it, the next one); `step=do` when the
+ * practice is over. E.g. `#/task?child=ana-123&class=g7-c002`.
  */
 export async function showTask(app, params = new URLSearchParams()) {
   const child = await findChild(params);
   if (!child) {
-    location.replace('#/progress');
+    location.replace('#/path');
     return;
   }
-  // Back goes where the family came from: the path or the progress tab
-  const back =
-    params.get('from') === 'path' ? `#/path?child=${child.id}` : '#/progress';
-  app.innerHTML =
-    drawTitle(child, '', back) + drawMessage(t('task.loading'), loader());
+  const pathRoute = `#/path?child=${child.id}`;
+  const isBack = params.get('step') === 'do';
 
-  /** @type {Lesson | undefined} */
-  let lessonClass;
-  let html;
+  /** Shows a message instead of the exercise. */
+  const showMessage = (text, extra = '') => {
+    const title = drawTitle(`${t('task.title')} ${child.name}`, '', pathRoute);
+    app.innerHTML = title + drawMessage(text, extra);
+  };
+
+  showMessage(t('task.loading'), loader());
+  let progress;
   try {
-    const { progress } = await getChildProgress(child.id);
-    const tasks = buildTasks(progress);
-    const task =
-      tasks.find((value) => value.classId === params.get('class')) ??
-      oldestPendingTask(tasks);
-    lessonClass = CLASSES.find((value) => value.id === task?.classId);
-    if (!task) html = drawMessage(`${child.name} ${t('task.up-to-date')}`);
-    else if (!lessonClass) html = drawMessage(t('task.error'));
-    else
-      html = drawTask(
-        lessonClass,
-        child,
-        task.state === 'needsFixing' ? progress.wrongExercises : null,
-      );
+    progress = await readProgress(child.id, isBack);
   } catch (error) {
     // The screen only says "it failed"; the console keeps the real cause
     console.warn(error.cause ?? error);
-    html = drawMessage(
-      t(error.type === 'offline' ? 'task.offline' : 'task.error'),
-    );
+    showMessage(t(error.type === 'offline' ? 'task.offline' : 'task.error'));
+    return;
   }
 
-  const detail = lessonClass ? lessonClass.shortName : '';
-  app.innerHTML = drawTitle(child, detail, back) + html;
-  const help = app.querySelector('.task__help');
-  help?.addEventListener('click', () => {
-    location.hash = help.getAttribute('data-help-route') ?? '#/progress';
+  const tasks = buildTasks(progress);
+  const task =
+    tasks.find((value) => value.classId === params.get('class')) ??
+    oldestPendingTask(tasks);
+  if (!task) {
+    showMessage(`${child.name} ${t('task.up-to-date')}`);
+    return;
+  }
+  const { classId } = task;
+  const learn = findLearn(child.id, classId);
+  if (!learn) {
+    showMessage(t('task.error'));
+    return;
+  }
+
+  const { kind, steps, doneIds } = learn;
+  const index = currentStep({
+    kind,
+    steps,
+    done: doneIds,
+    wanted: Number(params.get('exercise')),
   });
-  if (lessonClass) listenMarkDone(app, child.id, lessonClass.id);
+  const { exercise, items, id, fix } = steps[index];
+  const canPractice = hasPractice(exercise);
+  /** Route of this exercise's practice, or of the notebook if it has none. */
+  const practiceRoute = routeTo('practice', params, {
+    class: classId,
+    exercise: String(exercise.number),
+  });
+
+  // Practice comes first. While learning, only once: closing the app while
+  // writing in the notebook does not repeat the questions.
+  const isPracticed =
+    kind === 'learn' &&
+    getSteps('practiced', child.id).includes(
+      exerciseId(classId, exercise.number),
+    );
+  if (canPractice && !isBack && !isPracticed) {
+    location.replace(practiceRoute);
+    return;
+  }
+
+  const isLast = index === steps.length - 1;
+  // What to do in the notebook; a correction says so, also while learning
+  let card = '';
+  if (fix) {
+    card = drawCard(t('task.fix-notebook'), t('task.fix-note'));
+  } else if (kind === 'learn') {
+    const text = canPractice
+      ? `${child.name} ${t('task.practiced')}`
+      : t('task.notebook');
+    card = drawCard(t('task.notebook-title'), text);
+  }
+  // The only exercise left: marking it finishes the task
+  const finishes = steps.every(
+    (step) => step.id === id || doneIds.includes(step.id),
+  );
+  // Learning says when it is done; the others only walk through the exercises
+  const mainButton =
+    kind === 'learn'
+      ? drawMarkDone(finishes, child.name)
+      : `<button class="flat-button task__next">${t(isLast ? 'task.to-path' : 'task.next')}</button>`;
+
+  app.innerHTML = /* HTML */ `
+    ${lessonTop({
+      close: pathRoute,
+      value: 1,
+      max: 1,
+      done: true,
+      status: canPractice ? t('task.practice-done') : '',
+      end: `<span class="lesson-top__end">${icon('circle-check')}</span>`,
+    })}
+    <main class="task">
+      ${card}
+      <p class="task__position">
+        <span>${t('task.to-present')}</span>
+        <span>${index + 1} ${t('practice.of')} ${steps.length}</span>
+      </p>
+      ${exerciseBlock(
+        { ...exercise, number: bookNumber(LESSON_NUMBER, exercise.number) },
+        items.length > 0 ? items : undefined,
+      )}
+      ${mainButton}
+      ${
+        canPractice
+          ? `<button class="flat-button flat-button--secondary task__again">${t('task.practice-again')}</button>`
+          : ''
+      }
+    </main>
+  `;
+  window.scrollTo(0, 0);
+
+  app.querySelector('.task__again')?.addEventListener('click', () => {
+    location.hash = practiceRoute;
+  });
+  app.querySelector('.task__next')?.addEventListener('click', () => {
+    if (isLast) {
+      location.replace(pathRoute);
+      return;
+    }
+    const next = steps[index + 1].exercise;
+    const changes = { class: classId, exercise: String(next.number) };
+    location.replace(
+      hasPractice(next)
+        ? routeTo('practice', params, changes)
+        : routeTo('task', params, { ...changes, step: 'do' }),
+    );
+  });
+  listenMarkDone(app, async () => {
+    // The last one saves the task first: if it fails, it can be tapped again
+    if (finishes) await markClassDone(child.id, classId);
+    saveStep('done', child.id, id);
+    playSound(finishes ? 'task' : 'exercise');
+    if (finishes) {
+      // The copy on the phone already has this class as done
+      const now = getSavedProgress(child.id) ?? progress;
+      const classesDone = countDoneClasses(buildTasks(now));
+      showEnd(drawComplete(steps.length, classesDone));
+    } else {
+      const done = countDone(steps, [...doneIds, id]);
+      showEnd(drawExerciseDone(done, steps.length));
+    }
+  });
+
+  /**
+   * Celebrates and goes back to the path.
+   * @param {string} html - The screen, from complete.js.
+   */
+  function showEnd(html) {
+    app.innerHTML = html;
+    window.scrollTo(0, 0);
+    app.querySelector('.complete__next')?.addEventListener('click', () => {
+      location.replace(pathRoute);
+    });
+  }
 }

@@ -9,6 +9,64 @@ import { html } from '../teachers/js/html.js';
  * all of them and icon() adds it.
  */
 const icons = {
+  // The families' path
+  route: html`
+    <path d="M3 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+    <path d="M17 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+    <path d="M5 7v10.5a3.5 3.5 0 0 0 7 0v-11a3.5 3.5 0 0 1 7 0v10.5" />
+  `,
+  star: html`
+    <path
+      d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"
+    />
+  `,
+  'file-pencil': html`
+    <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+    <path
+      d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"
+    />
+    <path d="M10 18l5 -5a1.414 1.414 0 0 0 -2 -2l-5 5v2h2" />
+  `,
+  'arrows-exchange': html`
+    <path d="M7 10h14l-4 -4" />
+    <path d="M17 14h-14l4 4" />
+  `,
+  book: html`
+    <path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
+    <path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
+    <path d="M3 6v13" />
+    <path d="M12 6v13" />
+    <path d="M21 6v13" />
+  `,
+  hourglass: html`
+    <path d="M6.5 7h11" />
+    <path d="M6.5 17h11" />
+    <path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1" />
+    <path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1" />
+  `,
+  play: html` <path d="M7 4v16l13 -8z" /> `,
+  pencil: html`
+    <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+    <path d="M13.5 6.5l4 4" />
+  `,
+  'clipboard-text': html`
+    <path
+      d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"
+    />
+    <path
+      d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"
+    />
+    <path d="M9 12h6" />
+    <path d="M9 16h6" />
+  `,
+  trophy: html`
+    <path d="M8 21h8" />
+    <path d="M12 17v4" />
+    <path d="M7 4h10" />
+    <path d="M17 4v8a5 5 0 0 1 -10 0v-8" />
+    <path d="M3 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+    <path d="M17 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  `,
   megaphone: /* HTML */ `
     <path d="M18 8a3 3 0 0 1 0 6" />
     <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
@@ -208,6 +266,14 @@ const icons = {
     <path d="M18 6l-12 12" />
     <path d="M6 6l12 12" />
   `,
+  volume: html`
+    <path d="M15 8a5 5 0 0 1 0 8" />
+    <path d="M17.7 5a9 9 0 0 1 0 14" />
+    <path
+      d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"
+    />
+  `,
+  'arrow-right': html`<path d="M5 12h14m-6 6l6 -6m-6 -6l6 6" />`,
   'arrow-left': /* HTML */ `
     <path d="M5 12l14 0" />
     <path d="M5 12l6 6" />

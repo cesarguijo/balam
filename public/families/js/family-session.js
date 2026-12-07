@@ -8,6 +8,7 @@
 import { toFamily } from '../js/to-family.js';
 import { clearNotices } from '../../js/notices.js';
 import { clearProgress } from '../../js/progress.js';
+import { clearSteps } from './saved-steps.js';
 import { createSession } from '../../js/create-session.js';
 
 /**
@@ -43,5 +44,6 @@ export const familySession = createSession({
   onLogOut: () => {
     clearNotices();
     clearProgress();
+    clearSteps();
   },
 });

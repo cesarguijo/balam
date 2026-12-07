@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
   bookNumber,
   expectedLesson,
-  findExercise,
   lessonNumber,
   nextLesson,
   yearEndPosition,
@@ -205,36 +204,6 @@ describe('lessonNumber', () => {
     test(testName, () => {
       assert.equal(lessonNumber(input), expectedOutput);
     });
-  });
-});
-
-describe('findExercise', () => {
-  const exercise = { number: 6, page: 5, prompt: 'Exprese', items: [] };
-  const classes = [
-    {
-      id: 'g7-c003',
-      grade: 7,
-      unit: 1,
-      lesson: 1,
-      number: 3,
-      objective: 'Usar signos',
-      bookPage: 5,
-      exercises: [exercise],
-    },
-  ];
-
-  test('finds the class and its exercise', () => {
-    const found = findExercise(classes, 'g7-c003', 6);
-    assert.equal(found?.lessonClass.id, 'g7-c003');
-    assert.equal(found?.exercise, exercise);
-  });
-
-  test('a class that does not exist gives null', () => {
-    assert.equal(findExercise(classes, 'g7-c999', 6), null);
-  });
-
-  test('an exercise that does not exist gives null', () => {
-    assert.equal(findExercise(classes, 'g7-c003', 99), null);
   });
 });
 

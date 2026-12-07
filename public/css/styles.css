@@ -28,6 +28,8 @@
 @import url('../components/card/card.css') layer(components);
 @import url('../components/callout/callout.css') layer(components);
 @import url('../components/answer-option/answer-option.css') layer(components);
+@import url('../components/lesson-top/lesson-top.css') layer(components);
+@import url('../components/flat-button/flat-button.css') layer(components);
 @import url('../components/exercise-block/exercise-block.css') layer(components);
 @import url('../components/illustration/illustration.css') layer(components);
 @import url('../components/worked-example/worked-example.css') layer(components);
@@ -45,6 +47,7 @@ layer(components);
 @import url('../components/notice-editor/notice-editor.css') layer(components);
 @import url('../components/push-banner/push-banner.css') layer(components);
 @import url('../components/update-banner/update-banner.css') layer(components);
+@import url('../components/path-line/path-line.css') layer(components);
 @import url('../components/status-label/status-label.css') layer(components);
 @import url('../components/status-badge/status-badge.css') layer(components);
 @import url('../components/withdrawn-label/withdrawn-label.css')
@@ -53,6 +56,8 @@ layer(components);
 @import url('../components/path-row/path-row.css') layer(components);
 @import url('../components/lesson-block/lesson-block.css') layer(components);
 @import url('../components/progress-bar/progress-bar.css') layer(components);
+@import url('../components/progress-ring/progress-ring.css') layer(components);
+@import url('../components/path-node/path-node.css') layer(components);
 
 /**
  * App screens
@@ -75,6 +80,8 @@ layer(screens);
 @import url('../families/screens/progress/progress.css') layer(screens);
 @import url('../families/screens/attendance/attendance.css') layer(screens);
 @import url('../families/screens/path/path.css') layer(screens);
+@import url('../families/screens/path/grades.css') layer(screens);
+@import url('../families/screens/guide/guide.css') layer(screens);
 @import url('../admin/screens/home/home.css') layer(screens);
 @import url('../admin/screens/enroll/enroll.css') layer(screens);
 @import url('../admin/screens/accounts/accounts.css') layer(screens);
@@ -95,7 +102,7 @@ layer(screens);
 @import url('../admin/screens/withdraw/withdraw.css') layer(screens);
 @import url('../admin/screens/re-enroll/re-enroll.css') layer(screens);
 @import url('../families/screens/task/task.css') layer(screens);
-@import url('../families/screens/help/help.css') layer(screens);
+@import url('../families/screens/task/complete.css') layer(screens);
 @import url('../families/screens/practice/practice.css') layer(screens);
 @import url('../teachers/screens/attendance/attendance.css') layer(screens);
 @import url('../teachers/screens/finals/finals.css') layer(screens);

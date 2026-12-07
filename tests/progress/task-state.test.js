@@ -1,12 +1,12 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  canMarkDone,
   oldestPendingTask,
   tasksToFix,
   classTasks,
-  currentClassNumber,
+  countDoneClasses,
   markDone,
-  summaryTasks,
   findToFix,
 } from '../../public/progress/js/task-state.js';
 
@@ -170,23 +170,25 @@ describe('tasksToFix', () => {
   });
 });
 
-describe('currentClassNumber', () => {
-  test('is the number of the oldest pending task', () => {
+describe('countDoneClasses', () => {
+  test('is 0 when the student has not done any task', () => {
     /** @type {ClassTask[]} */
     const tasks = [
-      { classId: 'g7-c001', state: 'reviewed' },
+      { classId: 'g7-c001', state: 'inProgress' },
       { classId: 'g7-c002', state: 'pending' },
     ];
-    assert.equal(currentClassNumber(tasks), 2);
+    assert.equal(countDoneClasses(tasks), 0);
   });
 
-  test('is the last task when the student is up to date', () => {
+  test('counts the done classes, reviewed or not, or with something to fix', () => {
     /** @type {ClassTask[]} */
     const tasks = [
       { classId: 'g7-c001', state: 'reviewed' },
-      { classId: 'g7-c002', state: 'notReviewed' },
+      { classId: 'g7-c002', state: 'needsFixing' },
+      { classId: 'g7-c003', state: 'notReviewed' },
+      { classId: 'g7-c004', state: 'pending' },
     ];
-    assert.equal(currentClassNumber(tasks), 2);
+    assert.equal(countDoneClasses(tasks), 3);
   });
 });
 
@@ -227,40 +229,6 @@ describe('markDone', () => {
   });
 });
 
-describe('summaryTasks', () => {
-  test('gives the task to do now and the newest class', () => {
-    /** @type {ClassTask[]} */
-    const tasks = [
-      { classId: 'g7-c001', state: 'reviewed' },
-      { classId: 'g7-c002', state: 'inProgress' },
-      { classId: 'g7-c003', state: 'pending' },
-    ];
-    assert.deepEqual(summaryTasks(tasks), [tasks[1], tasks[2]]);
-  });
-
-  test('gives one task when the task to do now is the newest', () => {
-    /** @type {ClassTask[]} */
-    const tasks = [
-      { classId: 'g7-c001', state: 'reviewed' },
-      { classId: 'g7-c002', state: 'pending' },
-    ];
-    assert.deepEqual(summaryTasks(tasks), [tasks[1]]);
-  });
-
-  test('gives the newest class when the child is up to date', () => {
-    /** @type {ClassTask[]} */
-    const tasks = [
-      { classId: 'g7-c001', state: 'reviewed' },
-      { classId: 'g7-c002', state: 'notReviewed' },
-    ];
-    assert.deepEqual(summaryTasks(tasks), [tasks[1]]);
-  });
-
-  test('gives nothing when there are no tasks yet', () => {
-    assert.deepEqual(summaryTasks([]), []);
-  });
-});
-
 describe('findToFix', () => {
   const first = { number: 1, items: ['a', 'b', 'c', 'd'] };
   const second = { number: 2 };
@@ -287,5 +255,50 @@ describe('findToFix', () => {
 
   test('gives an empty list when nothing went wrong', () => {
     assert.deepEqual(findToFix(lessonClass, []), []);
+  });
+});
+
+describe('canMarkDone', () => {
+  /** @type {ClassTask[]} */
+  const tasks = [
+    { classId: 'g7-c001', state: 'needsFixing' },
+    { classId: 'g7-c002', state: 'notReviewed' },
+    { classId: 'g7-c003', state: 'pending' },
+    { classId: 'g7-c004', state: 'pending' },
+  ];
+
+  test('is true for the oldest pending class', () => {
+    assert.equal(canMarkDone(tasks, 'g7-c003'), true);
+  });
+
+  test('is false for earlier classes and for later pending ones', () => {
+    assert.equal(canMarkDone(tasks, 'g7-c001'), false);
+    assert.equal(canMarkDone(tasks, 'g7-c002'), false);
+    assert.equal(canMarkDone(tasks, 'g7-c004'), false);
+  });
+
+  test('is false when the child is up to date', () => {
+    assert.equal(canMarkDone(tasks.slice(0, 2), 'g7-c002'), false);
+  });
+});
+
+describe('a class to fix that is only half reviewed', () => {
+  // Item a) of class 1 is wrong; the teacher has not reached item b)
+  const half = progressWith({
+    reviewedUpTo: 'g7-c001-e1-a',
+    wrongExercises: ['g7-c001-e1-a'],
+  });
+  const tasksOf = (progress) =>
+    classTasks({ classes: CLASSES, progress, expected: 1 });
+
+  test('is still the task to do now', () => {
+    assert.equal(oldestPendingTask(tasksOf(half))?.classId, 'g7-c001');
+    assert.equal(countDoneClasses(tasksOf(half)), 0);
+  });
+
+  test('is only to fix once the family marks it', () => {
+    const marked = tasksOf({ ...half, markedUpTo: 1 });
+    assert.equal(oldestPendingTask(marked), null);
+    assert.equal(marked[0].state, 'needsFixing');
   });
 });

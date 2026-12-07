@@ -6,7 +6,7 @@
 
 import { drawCode } from '../js/catalog.js';
 import '../../components/lesson-block/lesson-block.js';
-import '../../components/path-row/path-row.js';
+import '../../components/path-node/path-node.js';
 
 /** Sample classes of Unit 1, Lesson 1, as in the Figma variant. */
 const classes = [
@@ -31,10 +31,11 @@ const code = `import '../../../components/lesson-block/lesson-block.js';
   unit="1"
   lesson="1"
   name="Números positivos y negativos"
-  mastered="1"
-  total="8"
+  goal="Clase 115"
+  href="#/progress?child=ana-123"
+  guide="#/guide?child=ana-123"
 >
-  <balam-path-row state="mastered" number="1" …></balam-path-row>
+  <balam-path-node state="mastered" number="1" …></balam-path-node>
 </balam-lesson-block>`;
 
 /**
@@ -46,13 +47,14 @@ function drawRows(lessonClasses) {
   return lessonClasses
     .map(
       (lessonClass, index) => /* HTML */ `
-        <balam-path-row
+        <balam-path-node
           state="${lessonClass.state}"
           number="${index + 1}"
           name="${lessonClass.name}"
           href="${lessonClass.state === 'future' ? '' : '#/lesson-block'}"
-          student="Ana"
-        ></balam-path-row>
+          exercises="3"
+          done="2"
+        ></balam-path-node>
       `,
     )
     .join('');
@@ -73,27 +75,27 @@ export function showLessonBlock(app) {
     <section class="playground__section">
       <h2 class="text-title">Lesson block</h2>
       <div class="playground__sample">
-        <h3>Open: tap the header to close it</h3>
+        <h3>Open: the name and the book are links</h3>
         <balam-lesson-block
           state="open"
           unit="1"
           lesson="1"
           name="Números positivos y negativos"
-          mastered="1"
-          total="8"
+          goal="Clase 115"
+          href="#/lesson-block"
+          guide="#/lesson-block"
         >
           ${rows}
         </balam-lesson-block>
       </div>
       <div class="playground__sample">
-        <h3>Done: closed, tap to see its classes</h3>
+        <h3>Done</h3>
         <balam-lesson-block
           state="done"
           unit="1"
           lesson="1"
           name="Números positivos y negativos"
-          mastered="8"
-          total="8"
+          goal="Clase 115"
         >
           ${masteredRows}
         </balam-lesson-block>

@@ -44,6 +44,9 @@ One practice runs like this:
 So a practice has at most 2 questions per template plus one per mistake, and
 there is always some time between a mistake and its retry.
 
+Each template says its `type` (e.g. `'sign'`), and `fillTemplate` picks the
+function that fills it. A new kind of question adds a type and its function.
+
 ## Alternatives considered
 
 - **Fixed questions:** simple, but a retry repeats the same numbers, so it

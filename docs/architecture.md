@@ -89,9 +89,9 @@ server, Firestore refuses the whole query (`not-allowed`), so the screens use
 
 ```mermaid
 flowchart TD
-  Screen[families/screens/progress/progress.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
-  Path[families/screens/path/path.js] -- "getSavedProgress(childId)" --> Progress
-  Screen -. "classTasks()" .-> Tasks[progress/js/task-state.js]
+  Path[families/screens/path/path.js] -- "getChildProgress(childId)" --> Progress[js/progress.js]
+  Screen[families/screens/progress/progress.js] -- "getSavedProgress(childId)" --> Progress
+  Path -. "classTasks()" .-> Tasks[progress/js/task-state.js]
   Screen -. "currentPartial(), studentGrade()" .-> Grade[progress/js/current-partial.js<br/>progress/js/student-grade.js]
   Tasks -. "classPoints(), reviewedCount()" .-> Review[progress/js/review-state.js]
   Progress -. "markDone()" .-> Tasks
@@ -107,29 +107,35 @@ items in `wrongExercises`. `classTasks` turns them into a state per class:
 to fix, reviewed, not reviewed, in progress or pending. Each app writes only
 its own fields.
 
-The progress tab costs one read per child. The tab shows a summary
-(`#/progress`): the current class, the grade of the current partial (ADR
-0032; it comes from the same document, so it costs no extra read), what the
-teacher asked to fix, the one
-task to do now and "Ver camino". The path (`#/path?child=<id>`) and the help
-screen use the copy with `getSavedProgress`, so they cost no read; the path
-goes back to the summary if there is no copy. `getChildProgress` saves a copy
+The "Avance" tab is the path (`#/path`, ADR 0055) and costs one read per
+child. Coming back to it from an inner screen (`#/path?child=<id>`) uses the
+copy on the phone, with no read. Tapping the lesson's banner opens the progress
+screen (`#/progress?child=<id>`): the course bar, the grade of each finished
+partial and of the open one so far (ADR 0055) and what the teacher asked to fix. The banner's book opens the
+guide (`#/guide?child=<id>`), which needs no data. The progress and the practice
+screens use the copy with `getSavedProgress`, so they cost no read. `getChildProgress` saves a copy
 on the phone; with no internet it returns the copy with `offline: true`. The
 attendance tab (`#/attendance`) reads the same document with
 `getChildProgress` and shows its `absences` (ADR 0031) newest first, with
 `absenceDays` (`families/js/absences.js`); it costs one read, like the
-progress tab. The document is created empty by `scripts/create-family.js`: the rules refuse a
+path. The document is created empty by `scripts/create-family.js`: the rules refuse a
 missing document, because there is no `familyUids` to check. Logging out
 erases the copy.
 
-The task in the summary and the current class on the path open the task screen
-(`#/task?child=<id>`), which shows the oldest pending task. "Ana terminó
-esta tarea" (`families/screens/task/mark-done.js`) is shown wherever the task
-is shown: the task screen and the end of the practice. It reads the progress
-again, `markDone` moves `markedUpTo` to that class, and the adapter saves it
-(one read, one write); then the path shows the next task. Without internet
-it fails right away with a message. A class to fix shows what to fix and no
-button: the teacher checks it in class.
+Every class on the path, except the future ones, and each class to fix in the
+progress screen open the task screen (`#/task?child=<id>&class=<id>`; without `class`, the
+oldest pending task). It shows one exercise at a time (ADR 0054): the first
+time it goes to its practice (`#/practice`), which comes back with `step=do`
+and costs no read. The pure `families/js/learn.js` decides which exercise is
+next; `progress/js/practice.js`, the questions. What was practiced and done is
+saved only on the phone (`families/js/saved-steps.js`).
+
+"Ya lo hizo" (`families/screens/task/mark-done.js`) is shown only on the oldest
+pending task (`canMarkDone`). On the last exercise it reads the progress again,
+`markDone` moves `markedUpTo` to that class, and the adapter saves it (one
+read, one write). Without internet it fails right away with a message. The
+other classes open just to review them (ADR 0050), and a class to fix shows
+what to fix: the teacher checks it in class.
 
 ## Teacher's progress (review in class)
 

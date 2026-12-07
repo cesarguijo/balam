@@ -1,0 +1,116 @@
+/* The end of a task: everything in the middle, and the button at the bottom. */
+.complete {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* older browsers */
+  min-height: 100dvh;
+  padding: var(--spacing-groups) var(--margin-screen);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  text-align: center;
+}
+
+.complete__middle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  padding-bottom: var(--spacing-groups);
+}
+
+/* The jaguar in an amber circle: it lands with a jump, once */
+.complete__jaguar {
+  width: calc(3 * var(--size-control));
+  height: calc(3 * var(--size-control));
+  padding: var(--space-32);
+  border-radius: 50%;
+  background-color: var(--amber-500);
+  animation: complete-jump calc(0.8 * var(--icon-spin-duration)) ease-out;
+}
+
+@keyframes complete-jump {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+    translate: 0 calc(-1 * var(--space-24));
+    scale: 1.05;
+  }
+
+  75% {
+    translate: 0 0;
+    scale: 1.05 0.95; /* squashed on landing */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .complete__jaguar {
+    animation: none;
+  }
+}
+
+.complete__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  line-height: var(--font-line-height-title);
+}
+
+/* What Balam says */
+.complete__message {
+  color: var(--amber-800);
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label-large);
+}
+
+.complete__cards {
+  display: flex;
+  gap: var(--space-12);
+  width: 100%;
+}
+
+/* A colored card with a white inside, for the number */
+.complete__card {
+  flex: 1;
+  padding: 2px;
+  border-radius: var(--radius-12);
+  background-color: var(--_color);
+}
+
+.complete__card:first-child {
+  --_color: var(--green-600);
+}
+
+.complete__card:last-child:not(:first-child) {
+  --_color: var(--maya-500);
+}
+
+.complete__card-title {
+  padding: var(--space-4);
+  color: var(--white);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-label);
+}
+
+.complete__card-value {
+  padding: var(--space-12) var(--space-4);
+  border-radius: calc(var(--radius-12) - 2px);
+  background-color: var(--surface-raised);
+  color: var(--_color);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-title);
+}
+
+.complete__card-value small {
+  font-size: var(--font-size-label);
+  line-height: 1; /* keeps both cards the same height */
+}

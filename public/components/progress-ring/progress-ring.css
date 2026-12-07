@@ -1,0 +1,17 @@
+.progress-ring {
+  display: block;
+  width: 100%;
+  height: auto;
+  rotate: -90deg; /* it starts filling at the top, like a clock */
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.progress-ring__track {
+  stroke: var(--gray-200);
+}
+
+.progress-ring__done {
+  stroke: var(--progress-ring-color, var(--amber-500));
+}

@@ -85,7 +85,7 @@
 .family .family__tab_selected {
   background-color: var(--selection-indicator);
   border-color: var(--selection-indicator);
-  color: var(--text-on-selection);
+  color: var(--text-primary);
   font-weight: var(--font-weight-bold);
 }
 

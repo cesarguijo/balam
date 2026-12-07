@@ -191,10 +191,9 @@ function drawQuestion(key, question, index) {
       ${check(key, `Question ${index + 1}`)}
       <p class="review__prompt">${question.prompt}</p>
       ${illustration}
-      <p class="review__hint">💡 ${question.hint ?? MISSING}</p>
       <ul class="review__options">${options}</ul>
       <p class="review__feedback">✓ ${question.ifRight ?? MISSING}</p>
-      <p class="review__feedback">↻ ${question.ifWrong ?? MISSING}</p>
+      <p class="review__feedback">↻ ${question.solution ?? MISSING}</p>
     </div>`;
 }
 

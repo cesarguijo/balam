@@ -24,7 +24,7 @@ const iconNames = {
  * @example
  * callout(t('practice.tip'));
  * callout(t('practice.wrong'), 'retry');
- * callout(exercise.keyIdea, 'neutral', t('help.key-idea'));
+ * callout(exercise.keyIdea, 'neutral', t('practice.key-idea'));
  */
 export function callout(text, tone = 'neutral', title = '') {
   if (title) {
