@@ -30,9 +30,10 @@ const GUARDIAN_FIELDS = [
 
 /**
  * The app bar with the back arrow and the screen title.
+ * @param {string} [title] - "Inscribir alumno" when not given.
  * @returns {string} HTML.
  */
-function appBar() {
+function appBar(title = t('admin.enroll.title')) {
   return drawAppBar(/* HTML */ `
     <button
       class="icon-button ripple"
@@ -41,7 +42,7 @@ function appBar() {
     >
       ${icon('arrow-left')}
     </button>
-    <h1>${t('admin.enroll.title')}</h1>
+    <h1>${title}</h1>
   `);
 }
 
@@ -83,7 +84,12 @@ export function showEnroll(app, onBack) {
             ${studentFields()}
           </div>
 
-          <div class="enroll__panel" id="enroll-guardian" role="tabpanel" hidden>
+          <div
+            class="enroll__panel"
+            id="enroll-guardian"
+            role="tabpanel"
+            hidden
+          >
             <p class="text-body">${t('admin.enroll.guardian-hint')}</p>
             <balam-text-field
               name="guardianFirstName"
@@ -157,7 +163,9 @@ export function showEnroll(app, onBack) {
         if (!goOn) return undefined;
         return enroll(check.enrollment).then((account) =>
           account
-            ? showAccount(app, account, onBack, () => showEnroll(app, onBack))
+            ? showAccount(app, account, onBack, {
+                onAnother: () => showEnroll(app, onBack),
+              })
             : showEnrolledWithoutFamily(app, onBack),
         );
       })
@@ -255,10 +263,12 @@ function showEnrolledWithoutFamily(app, onBack) {
  * @param {HTMLElement} app
  * @param {NewAccount} account
  * @param {() => void} onBack
- * @param {() => void} [onAnother] - Runs on "Inscribir otro alumno". Without
- * it (the "link a family" screen), the screen keeps its "Volver" button.
+ * @param {object} [options]
+ * @param {() => void} [options.onAnother] - Runs on "Inscribir otro alumno".
+ * Without it (the "link a family" screen), the screen keeps its "Volver" button.
+ * @param {string} [options.title] - Title of the app bar.
  */
-export function showAccount(app, account, onBack, onAnother) {
+export function showAccount(app, account, onBack, { onAnother, title } = {}) {
   const username = escapeHtml(account.username);
   const password = escapeHtml(account.password);
   const text = /* HTML */ `
@@ -267,7 +277,7 @@ export function showAccount(app, account, onBack, onAnother) {
   `;
   app.innerHTML = /* HTML */ `
     <div class="enroll">
-      ${appBar()}
+      ${appBar(title)}
       <main class="enroll__content">
         ${callout(text, 'success', t('admin.enroll.done.title'))}
         <balam-button

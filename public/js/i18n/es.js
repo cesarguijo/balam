@@ -436,7 +436,8 @@ export const messages = {
   'admin.link.student': 'Alumno:',
   'admin.link.submit': 'Crear cuenta',
   'admin.link.submitting': 'Creando cuenta…',
-  'admin.link.change-student': 'Elegir otro alumno',
+  'admin.link.change-student': 'Cambiar',
+  'admin.link.search.example': 'Ej. Carlos Mejía',
   'admin.link.error.offline': 'Sin internet. Conéctate para crear la cuenta.',
   'admin.link.error.username-taken':
     'Ya existe una familia con ese usuario. Revisa si ya tiene cuenta.',

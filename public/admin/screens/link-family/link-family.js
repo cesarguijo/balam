@@ -6,8 +6,11 @@
  * Firebase.
  */
 
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
+import { card } from '../../../components/card/card.js';
 import '../../../components/text-field/text-field.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkGuardian, EnrollError } from '../../js/enroll.js';
@@ -29,11 +32,12 @@ import { showFieldErrors } from '../enroll/student-fields.js';
 export function showLinkFamily(app, onBack) {
   app.innerHTML = /* HTML */ `
     <div class="add-child">
-      <h1 class="text-title">${t('admin.link.title')}</h1>
-      <p class="add-child__message" role="status" data-link-message>
-        ${t('admin.students.loading')}
-      </p>
-      ${backButton()}
+      ${appBar()}
+      <main class="add-child__content">
+        <p class="add-child__message" role="status" data-link-message>
+          ${t('admin.students.loading')}
+        </p>
+      </main>
     </div>
   `;
   listenBack(app, onBack);
@@ -65,13 +69,15 @@ export function showLinkFamily(app, onBack) {
 function showStudentsWithoutFamily(app, students, onBack) {
   app.innerHTML = /* HTML */ `
     <div class="add-child">
-      <h1 class="text-title">${t('admin.link.title')}</h1>
-      <balam-text-field
-        data-link-search
-        label="${t('admin.students.search')}"
-      ></balam-text-field>
-      <ul class="add-child__families" data-link-students></ul>
-      ${backButton()}
+      ${appBar()}
+      <main class="add-child__content">
+        <balam-text-field
+          data-link-search
+          label="${t('admin.students.search')}"
+          placeholder="${t('admin.link.search.example')}"
+        ></balam-text-field>
+        <ul class="add-child__families" data-link-students></ul>
+      </main>
     </div>
   `;
   listenBack(app, onBack);
@@ -123,12 +129,15 @@ function drawStudents(students) {
             class="add-child__family"
             data-id="${escapeHtml(student.id)}"
           >
-            <strong>${escapeHtml(student.name)}</strong>
-            <span class="add-child__username">
-              ${t('admin.students.grade')} ${escapeHtml(student.groupId)} ·
-              ${t('admin.students.year')}
-              ${new Date(student.createdAt).getFullYear()}
+            <span class="add-child__family-text">
+              <strong>${escapeHtml(student.name)}</strong>
+              <span class="add-child__username">
+                ${t('admin.students.grade')} ${escapeHtml(student.groupId)} ·
+                ${t('admin.students.year')}
+                ${new Date(student.createdAt).getFullYear()}
+              </span>
             </span>
+            ${icon('chevron-right')}
           </button>
         </li>
       `,
@@ -146,43 +155,61 @@ function drawStudents(students) {
 function showGuardianForm(app, student, onBack, onChangeStudent) {
   app.innerHTML = /* HTML */ `
     <div class="add-child">
-      <h1 class="text-title">${t('admin.link.title')}</h1>
-      <p class="add-child__chosen">
-        ${t('admin.link.student')} <strong>${escapeHtml(student.name)}</strong>
-        (${t('admin.students.grade')} ${escapeHtml(student.groupId)})
-      </p>
-      <form class="enroll__form" novalidate data-link-form>
-        <balam-text-field
-          name="guardianFirstName"
-          label="${t('admin.enroll.guardian-first-name')}"
-          placeholder="${t('admin.enroll.guardian-first-name.example')}"
-        ></balam-text-field>
-        <balam-text-field
-          name="guardianLastName"
-          label="${t('admin.enroll.guardian-last-name')}"
-          placeholder="${t('admin.enroll.guardian-last-name.example')}"
-        ></balam-text-field>
-        <balam-text-field
-          name="guardianPhone"
-          type="tel"
-          label="${t('admin.enroll.guardian-phone')}"
-        ></balam-text-field>
-        <balam-text-field
-          name="guardianIdNumber"
-          label="${t('admin.enroll.guardian-id-number')}"
-        ></balam-text-field>
-        <p class="enroll__banner" role="alert" data-link-banner hidden></p>
-        <balam-button
-          data-link-submit
-          text="${t('admin.link.submit')}"
-          loading-text="${t('admin.link.submitting')}"
-        ></balam-button>
-      </form>
-      <balam-button
-        data-link-change
-        text="${t('admin.link.change-student')}"
-        variant="tertiary"
-      ></balam-button>
+      ${appBar()}
+      <main class="add-child__content">
+        ${card(/* HTML */ `
+          <div class="add-child__chosen">
+            <p class="add-child__chosen-text">
+              <span class="add-child__username">
+                ${t('admin.link.student')}
+              </span>
+              <strong>${escapeHtml(student.name)}</strong>
+              <span class="add-child__username">
+                ${t('admin.students.grade')} ${escapeHtml(student.groupId)}
+              </span>
+            </p>
+            <balam-button
+              data-link-change
+              text="${t('admin.link.change-student')}"
+              variant="secondary"
+            ></balam-button>
+          </div>
+        `)}
+        <form class="enroll__form" novalidate data-link-form>
+          ${card(/* HTML */ `
+            <div class="add-child__card">
+              <h2 class="text-label-large">
+                ${t('admin.enroll.tab.guardian')}
+              </h2>
+              <balam-text-field
+                name="guardianFirstName"
+                label="${t('admin.enroll.guardian-first-name')}"
+                placeholder="${t('admin.enroll.guardian-first-name.example')}"
+              ></balam-text-field>
+              <balam-text-field
+                name="guardianLastName"
+                label="${t('admin.enroll.guardian-last-name')}"
+                placeholder="${t('admin.enroll.guardian-last-name.example')}"
+              ></balam-text-field>
+              <balam-text-field
+                name="guardianPhone"
+                type="tel"
+                label="${t('admin.enroll.guardian-phone')}"
+              ></balam-text-field>
+              <balam-text-field
+                name="guardianIdNumber"
+                label="${t('admin.enroll.guardian-id-number')}"
+              ></balam-text-field>
+            </div>
+          `)}
+          <p class="enroll__banner" role="alert" data-link-banner hidden></p>
+          <balam-button
+            data-link-submit
+            text="${t('admin.link.submit')}"
+            loading-text="${t('admin.link.submitting')}"
+          ></balam-button>
+        </form>
+      </main>
     </div>
   `;
 
@@ -193,6 +220,7 @@ function showGuardianForm(app, student, onBack, onChangeStudent) {
     'click',
     onChangeStudent,
   );
+  listenBack(app, onChangeStudent);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -206,7 +234,9 @@ function showGuardianForm(app, student, onBack, onChangeStudent) {
 
     submitButton.loading = true;
     linkFamily(student, check.guardian)
-      .then((account) => showAccount(app, account, onBack))
+      .then((account) =>
+        showAccount(app, account, onBack, { title: t('admin.link.title') }),
+      )
       .catch((error) => {
         const type = error instanceof EnrollError ? error.type : 'unknown';
         banner.textContent = t(`admin.link.error.${type}`);
@@ -219,26 +249,29 @@ function showGuardianForm(app, student, onBack, onChangeStudent) {
 }
 
 /**
- * The button that goes back to the home screen.
+ * The app bar with the back arrow and the screen title.
  * @returns {string} HTML.
  */
-function backButton() {
-  return /* HTML */ `
-    <balam-button
+function appBar() {
+  return drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
       data-link-back
-      text="${t('admin.enroll.back')}"
-      variant="tertiary"
-    ></balam-button>
-  `;
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.link.title')}</h1>
+  `);
 }
 
 /**
- * Connects the back button drawn by `backButton`.
+ * Connects the arrow drawn by `appBar`.
  * @param {HTMLElement} app
- * @param {() => void} onBack
+ * @param {() => void} onBack - Runs when the admin taps the arrow.
  */
 function listenBack(app, onBack) {
-  requireElement(app, '[data-link-back]', BalamButton).addEventListener(
+  requireElement(app, '[data-link-back]', HTMLElement).addEventListener(
     'click',
     onBack,
   );
