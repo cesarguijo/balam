@@ -10,6 +10,7 @@ import { illustration } from '../../../components/illustration/illustration.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { playSound } from '../../../js/sound.js';
+import { canSpeak, speak, stopSpeaking } from '../../../js/speech.js';
 import { findChild, findLearn } from '../../js/child-task.js';
 import { messageAt, momentOf } from '../../js/balam-messages.js';
 import { exerciseId } from '../../js/learn.js';
@@ -218,6 +219,11 @@ export async function showPractice(app, params = new URLSearchParams()) {
     const isRight = chosen === question.answer;
     // A wrong retry is not sent to the end again: the child corrects it now
     const canTryAgain = Boolean(chosen) && !isRight && Boolean(isRetry);
+    const cheer = t(
+      source.isWarmUp ? 'practice.warm-up' : CHEERS[done % CHEERS.length],
+    );
+    // What the voice reads: the encouragement first, then the question
+    const aloud = `${cheer} ${question.prompt}`;
 
     app.innerHTML = /* HTML */ `
       ${lessonTop({
@@ -229,9 +235,14 @@ export async function showPractice(app, params = new URLSearchParams()) {
       })}
       <main class="practice">
         <p class="practice__detail">
-          ${t(source.isWarmUp ? 'practice.warm-up' : CHEERS[done % CHEERS.length])}
+          ${cheer}
         </p>
         <h1 class="practice__prompt">${question.prompt}</h1>
+        ${
+          canSpeak()
+            ? `<button class="icon-button icon-button--outline ripple practice__listen" type="button" aria-label="${t('practice.listen')}">${icon('volume')}</button>`
+            : ''
+        }
         ${question.illustration ? illustration(question.illustration) : ''}
         <div class="practice__options">
           ${drawOptions(question, chosen, canTryAgain)}
@@ -253,6 +264,12 @@ export async function showPractice(app, params = new URLSearchParams()) {
     } else {
       window.scrollTo(0, 0);
     }
+
+    // The voice only reads when asked; any redraw silences it
+    stopSpeaking();
+    app
+      .querySelector('.practice__listen')
+      ?.addEventListener('click', () => speak(aloud));
 
     const sheet = app.querySelector('dialog');
     app
@@ -285,5 +302,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
     });
   }
 
+  // Leaving the practice, by any way, silences the voice
+  window.addEventListener('hashchange', stopSpeaking, { once: true });
   drawQuestion();
 }

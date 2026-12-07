@@ -26,6 +26,10 @@
   font-weight: var(--font-weight-bold);
 }
 
+.practice__listen {
+  align-self: flex-start;
+}
+
 .practice__options {
   display: flex;
   flex-direction: column;
