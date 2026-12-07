@@ -25,6 +25,18 @@ import { schoolYearOf, toGroupId } from './enroll.js';
  */
 
 /**
+ * Tells if there is nothing to enroll: the student already is in that school
+ * year. Saving again would restart their year. A withdrawn student can enroll
+ * again to come back.
+ * @param {{ schoolYear: number | null, withdrawnOn: string | null }} last - The last enrollment.
+ * @param {number} newYear - The school year to enroll in, e.g. `2028`.
+ * @returns {boolean}
+ */
+export function isEnrolled(last, newYear) {
+  return last.schoolYear === newYear && last.withdrawnOn === null;
+}
+
+/**
  * Suggests the next grade, in the same section, if the last enrollment was
  * the year before. Otherwise the admin chooses.
  * @param {{ groupId: string, schoolYear: number | null }} last - The last enrollment; `schoolYear` is `null` in old records.
@@ -56,6 +68,21 @@ export function suggestFirstClass(classes, reviewedUpTo) {
     reviewedUpTo === current.id || reviewedUpTo === classPoints(current).at(-1);
   if (!isWhole) return current.id;
   return classes[index + 1]?.id ?? null;
+}
+
+/**
+ * The classes the admin can choose as the first one: the suggested one and
+ * those after it.
+ * @template {ReviewClass} T
+ * @param {T[]} classes - Every class of every grade, in teaching order.
+ * @param {string | null} reviewedUpTo - The teacher's marker.
+ * @returns {T[]} The first one is the suggested one; empty if every class is reviewed.
+ * @throws {TypeError} If the marker's class is not in `classes`.
+ */
+export function firstClassChoices(classes, reviewedUpTo) {
+  const suggested = suggestFirstClass(classes, reviewedUpTo);
+  if (suggested === null) return [];
+  return classes.slice(positionOf(classes, suggested));
 }
 
 /**

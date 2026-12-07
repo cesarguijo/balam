@@ -17,6 +17,7 @@
  * - familia1: one child (Ana, 7-1).
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
+ * - familia3: Elena, from last school year.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -29,6 +30,9 @@
  *   entered three school days ago; Carla Reyes withdrew last month.
  * - Every `students` record has this `schoolYear` (ADR 0049), except Mateo:
  *   he is an old record, without it.
+ * - To try "Matricular" (ADR 0049): Elena Soto (familia3) was in 7-1 last
+ *   school year and stopped after class 2.
+ * - `families/family-demo` holds the demo students and Mateo. It has no login.
  * - Grades of all subjects (ADR 0044) for the first 15 students of each
  *   group, all four partials. The others have none, to see the math
  *   suggestion and the "incomplete grades" note in the report.
@@ -123,6 +127,13 @@ await db.doc('families/family-2').set({
     { id: 'child-3', name: 'Sofía', grade: 7, groupId: '7-2' },
   ],
   groupIds: ['7-1', '7-2'],
+});
+
+await createUser('family-3', 'familia3');
+await db.doc('families/family-3').set({
+  username: 'familia3',
+  children: [{ id: 'last-year', name: 'Elena', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
 });
 
 // Progress of each child (ADR 0028), one case each. Lesson 1 of 7th grade:
@@ -383,6 +394,22 @@ for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
   });
 }
 
+// The demo students and Mateo share a family without a login. Enrolling one
+// again updates this document, so it must exist (ADR 0049)
+await db.doc('families/family-demo').set({
+  username: 'familia-demo',
+  children: [
+    ...progress.filter((student) => student.familyUid === 'family-demo'),
+    { childId: 'old-student', name: 'Mateo', groupId: '7-1' },
+  ].map(({ childId, name, groupId }) => ({
+    id: childId,
+    name,
+    grade: 7,
+    groupId,
+  })),
+  groupIds: ['7-1', '7-2'],
+});
+
 // Grades of all subjects (ADR 0044): one document per group and year, with
 // complete grades for the first 15 students of each group
 const gradesYear = new Date().getFullYear();
@@ -496,6 +523,7 @@ for (const { id, days, ...data } of notices) {
 // - Mateo: an old record, without sex, birth date or identity number, to
 //   fill in with "Editar".
 // - Carlos: no family account yet, to try "Crear cuenta a un alumno".
+// - Elena: enrolled last school year, to try "Matricular".
 const guardianMaria = {
   name: 'María López',
   phone: '7123 4567',
@@ -556,21 +584,34 @@ const students = [
     // Arrived in the middle of the year (ADR 0048)
     enrolledOn: LATE_ENTRY,
   },
+  {
+    id: 'last-year',
+    name: 'Elena Soto',
+    groupId: '7-1',
+    idNumber: null,
+    sex: 'F',
+    birthDate: '2013-08-04',
+    familyUid: 'family-3',
+    guardian: { name: 'Julia Soto', phone: '7222 3333', idNumber: null },
+    schoolYear: schoolYear - 1,
+  },
 ];
 for (const { id, ...data } of students) {
   await db.doc(`students/${id}`).set({
-    ...data,
     // Mateo is an old record: it has no school year
     ...(id !== 'old-student' && { schoolYear }),
+    ...data,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
     deletedAt: null,
   });
 }
-// Mateo and Carlos need their progress (the family's one already exists for the others)
-for (const [id, name, groupId, familyUids] of [
-  ['old-student', 'Mateo', '7-1', ['family-demo']],
-  ['no-family', 'Carlos Mejía', '7-2', []],
+// Mateo, Carlos and Elena need their progress (the others already have one)
+const classTwoEnd = classPoints(CLASSES[1]).at(-1);
+for (const [id, name, groupId, familyUids, reviewedUpTo] of [
+  ['old-student', 'Mateo', '7-1', ['family-demo'], null],
+  ['no-family', 'Carlos Mejía', '7-2', [], null],
+  ['last-year', 'Elena Soto', '7-1', ['family-3'], classTwoEnd],
 ]) {
   await db.doc(`progress/${id}`).set({
     ...(id === 'no-family' && { enrolledOn: LATE_ENTRY }),
@@ -578,7 +619,7 @@ for (const [id, name, groupId, familyUids] of [
     groupId,
     familyUids,
     markedUpTo: 0,
-    reviewedUpTo: null,
+    reviewedUpTo,
     wrongExercises: [],
     masteredClasses: [],
     yearStartMastered: 0,
@@ -590,5 +631,5 @@ for (const [id, name, groupId, familyUids] of [
 }
 
 console.log(
-  `Emulator ready. Users: profe, familia1, familia2 / secret123. ${progress.length} students.`,
+  `Emulator ready. Users: profe, familia1, familia2, familia3 / secret123. ${progress.length} students.`,
 );

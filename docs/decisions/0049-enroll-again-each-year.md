@@ -16,7 +16,7 @@ Other conditions:
 ## Decision
 
 1. **The action is called "Matricular"**, not "Promover": it is the same for a student who moves up, repeats or comes back. The admin searches the student, sees the last enrollment ("7-1 · 2027") and taps "Matricular".
-2. **One short form**, with suggestions the admin can change:
+2. **One short form** (none if the student is already enrolled in that school year and not withdrawn: saving again would restart their year), with suggestions the admin can change:
    - **Grade and section:** the next grade, if the last enrollment was the year before. After a longer absence, the admin chooses.
    - **Date:** today.
    - **First math class:** the one where the student stopped: the first class the teacher has not fully reviewed (`reviewedUpTo`), not the one after the last mastered in a quiz. Quizzes come days after the review, so using them would repeat reviewed classes. Only special cases change it, and only forward.

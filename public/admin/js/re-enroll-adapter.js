@@ -7,6 +7,7 @@
 import {
   doc,
   getConnection,
+  getDoc,
   runTransaction,
   serverTimestamp,
 } from '../../js/firebase/connection.js';
@@ -16,6 +17,45 @@ import { EnrollError } from './enroll.js';
 import { toReEnrollUpdates } from './re-enroll.js';
 
 /** @typedef {import('../../progress/js/review-state.js').ReviewClass} ReviewClass */
+
+/**
+ * What the "Matricular" form needs from a student.
+ * @typedef {object} ReEnrollRecord
+ * @property {string} groupId - The group of the last enrollment, e.g. `'7-1'`.
+ * @property {number | null} schoolYear - Its school year, or `null` in old records.
+ * @property {string | null} withdrawnOn - Last day attended, or `null` if the student was not withdrawn.
+ * @property {string | null} reviewedUpTo - The teacher's marker.
+ */
+
+/**
+ * Reads the last enrollment and the math marker (two reads).
+ * @param {string} studentId
+ * @returns {Promise<ReEnrollRecord>}
+ * @throws {EnrollError} If there is no internet, the server refuses it, or a document is missing.
+ */
+export async function readReEnroll(studentId) {
+  const { db } = getConnection();
+  try {
+    const [student, progress] = await Promise.all([
+      getDoc(doc(db, 'students', studentId)),
+      getDoc(doc(db, 'progress', studentId)),
+    ]);
+    if (!student.exists() || !progress.exists()) {
+      throw new EnrollError('unknown');
+    }
+    const data = student.data();
+    return {
+      // After the year is closed, the group is kept in `lastGroupId`
+      groupId: data.groupId ?? data.lastGroupId,
+      schoolYear: data.schoolYear ?? null,
+      withdrawnOn: data.withdrawnOn ?? null,
+      reviewedUpTo: progress.data().reviewedUpTo ?? null,
+    };
+  } catch (error) {
+    if (error instanceof EnrollError) throw error;
+    throw new EnrollError(translateEnrollError(error.code), { cause: error });
+  }
+}
 
 /**
  * Enrolls a student again. It costs three reads and three writes (two of each

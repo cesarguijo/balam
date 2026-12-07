@@ -93,6 +93,7 @@ layer(screens);
 @import url('../admin/screens/add-child/add-child.css') layer(screens);
 @import url('../admin/screens/edit-student/edit-student.css') layer(screens);
 @import url('../admin/screens/withdraw/withdraw.css') layer(screens);
+@import url('../admin/screens/re-enroll/re-enroll.css') layer(screens);
 @import url('../families/screens/task/task.css') layer(screens);
 @import url('../families/screens/help/help.css') layer(screens);
 @import url('../families/screens/practice/practice.css') layer(screens);

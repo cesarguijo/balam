@@ -176,6 +176,15 @@ The monthly report is different: `monthReport()` in
 `admin/js/attendance-report.js` receives the withdrawn students too and uses
 `enrolledOn` and `withdrawnOn` to know in which months and days they count.
 
+There too, "Matricular" opens `admin/screens/re-enroll/` (ADR 0049).
+`readReEnroll()` reads `students` and `progress` (two reads); if
+`isEnrolled()` says the student is already in that year, there is no form.
+Otherwise
+`suggestGroup()` and `firstClassChoices()` in `admin/js/re-enroll.js` fill
+the form and `checkPlacement()` checks it. `reEnroll()` saves `students`,
+`progress` and the family in one transaction. For now the screen passes only
+the 7.º classes.
+
 To close a partial, "Cerrar parcial: personalidad" opens
 `admin/screens/personality/`. It reads the tags and notes from the phone, the
 progress of the group (absences and the homework half of the math grade) with

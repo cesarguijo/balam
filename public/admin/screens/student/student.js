@@ -1,7 +1,7 @@
 /**
  * @file Balam Admin's student screen: opens from a row of the search and
  * offers what the admin can do with that child. It is only a menu: the
- * edit, notes and withdrawal screens do the work.
+ * edit, notes, enrollment and withdrawal screens do the work.
  */
 
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
@@ -14,6 +14,7 @@ import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { describeStudent } from '../../js/students.js';
 import { showEditStudent } from '../edit-student/edit-student.js';
 import { showNotes } from '../notes/notes.js';
+import { showReEnroll } from '../re-enroll/re-enroll.js';
 import { showWithdraw } from '../withdraw/withdraw.js';
 
 /** @typedef {import('../../js/students.js').Student} Student */
@@ -82,6 +83,13 @@ export function showStudent(app, student, onBack) {
     },
     {
       tag: 'button',
+      selector: 'data-student-re-enroll',
+      leading: icon('user-plus'),
+      content: t('admin.re-enroll.title'),
+      trailing: icon('chevron-right'),
+    },
+    {
+      tag: 'button',
       selector: 'data-student-withdraw',
       leading: icon('user-off'),
       content: t(
@@ -115,6 +123,16 @@ export function showStudent(app, student, onBack) {
   requireElement(app, '[data-student-notes]', HTMLElement).addEventListener(
     'click',
     () => showNotes(app, student, showAgain),
+  );
+  requireElement(app, '[data-student-re-enroll]', HTMLElement).addEventListener(
+    'click',
+    () =>
+      showReEnroll(app, student, {
+        onBack: showAgain,
+        // A student who enrolls again is no longer withdrawn
+        onSaved: (groupId) =>
+          showStudent(app, { ...student, groupId, withdrawnOn: null }, onBack),
+      }),
   );
   requireElement(app, '[data-student-withdraw]', HTMLElement).addEventListener(
     'click',

@@ -1,0 +1,28 @@
+/* App bar on top, then one column. The layout comes from edit-student. */
+.re-enroll__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.re-enroll__field {
+  display: grid;
+  gap: var(--space-4);
+  font-weight: var(--font-weight-bold);
+}
+
+/* As tall as any control; long class names are cut by the phone, not us. */
+.re-enroll__select {
+  width: 100%;
+  height: var(--size-control);
+  padding-inline: var(--space-16);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: normal;
+}
+
+.re-enroll__select:focus-visible {
+  border: 2px solid var(--focus-ring);
+}

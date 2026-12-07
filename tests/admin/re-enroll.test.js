@@ -2,6 +2,8 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPlacement, schoolYearOf } from '../../public/admin/js/enroll.js';
 import {
+  firstClassChoices,
+  isEnrolled,
   moveChild,
   startYearAt,
   suggestFirstClass,
@@ -219,4 +221,31 @@ describe('toReEnrollUpdates', () => {
     const { familyUpdate } = toReEnrollUpdates({ ...input, family: null });
     assert.equal(familyUpdate, null);
   });
+});
+
+describe('firstClassChoices', () => {
+  test('starts where the student stopped and only goes forward', () => {
+    assert.deepEqual(
+      firstClassChoices(classes, 'g7-c002-e1-b').map(({ id }) => id),
+      ['g8-c001', 'g8-c002'],
+    );
+  });
+
+  test('is empty if every class is reviewed', () => {
+    assert.deepEqual(firstClassChoices(classes, 'g8-c002'), []);
+  });
+});
+
+describe('isEnrolled', () => {
+  for (const [schoolYear, withdrawnOn, expected] of [
+    [2028, null, true],
+    [2027, null, false],
+    [null, null, false],
+    // A withdrawn student can come back the same year
+    [2028, '2028-03-01', false],
+  ]) {
+    test(`with year ${schoolYear} and withdrawal ${withdrawnOn} is ${expected}`, () => {
+      assert.equal(isEnrolled({ schoolYear, withdrawnOn }, 2028), expected);
+    });
+  }
 });
