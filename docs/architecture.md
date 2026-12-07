@@ -254,6 +254,11 @@ comes from `masteredClasses` and `yearStartMastered`, which live inside
 `student.progress` (`toProgress` reads them); a copy without them counts
 as 0. Students are sorted by name, like the report card.
 
+A late student is expected less (ADR 0048): `student.progress.enrolledOn`
+makes `entryPoint` lower the grade's expected classes, and makes
+`expectedLesson` count only the weeks since entering. A partial that ended
+before entering has no grade (`studentGrade` returns `null`).
+
 The list (`teachers/screens/progress/`) shows one tab per group and a
 carousel with one panel per group (CSS scroll snap: the browser does the
 swipe; `panelIndex` marks the tab in view). Each panel has the students

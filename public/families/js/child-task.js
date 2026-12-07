@@ -46,6 +46,7 @@ export function buildTasks(progress) {
       ...SCHOOL_CALENDAR,
       today: today(),
       totalLessons: TOTAL_CLASSES,
+      enrolledOn: progress.enrolledOn,
     }),
   });
 }

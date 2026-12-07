@@ -46,6 +46,23 @@ describe('partialGrade', () => {
     assert.equal(grade.total, 26);
   });
 
+  test('expects only the time since entering (ADR 0048)', () => {
+    // 115 × (3 − 2.5) ÷ 4 ≈ 14 classes
+    const grade = partialGrade({
+      homework: 14,
+      mastery: 7,
+      pathLength: 115,
+      partial: 3,
+      entryPoint: 2.5,
+    });
+    assert.deepEqual(grade, { homework: 50, mastery: 25, total: 75 });
+  });
+
+  test('has no grade for a partial that ended before entering', () => {
+    const input = { homework: 5, mastery: 5, pathLength: 115, entryPoint: 2.5 };
+    assert.equal(partialGrade({ ...input, partial: 2 }), null);
+  });
+
   test('expects a growing share of the path in each partial', () => {
     // Luis in 8.º (ADR 0032): path 175, expected 44, 88, 131, 175
     for (const [partial, finished] of [

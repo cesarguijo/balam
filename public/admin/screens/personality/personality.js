@@ -274,26 +274,27 @@ export function showPersonality(app, onBack) {
           ),
         );
         const studentProgress = progress[student.id];
+        const grade =
+          studentProgress &&
+          studentGrade(studentProgress, {
+            yearEndPosition: GRADE_7_YEAR_END,
+            partial,
+            classes: CLASSES,
+          });
         const suggestions = suggestTraits({
           absences: countInPartial(
             studentProgress?.absences ?? [],
             partial,
             offWeeks,
           ),
-          homeworkPoints:
-            studentProgress === undefined
-              ? 0
-              : studentGrade(studentProgress, {
-                  yearEndPosition: GRADE_7_YEAR_END,
-                  partial,
-                  classes: CLASSES,
-                }).homework,
+          homeworkPoints: grade?.homework ?? 0,
           tags,
           notes: notesOf[student.id].length,
         });
-        // A withdrawn student gets no suggestions: "save and next" would save them
+        // No suggestions for a withdrawn student, or for a partial before they
+        // entered: "save and next" would save them
         choices[student.id] = {
-          ...(student.withdrawnOn
+          ...(student.withdrawnOn || grade === null
             ? Object.fromEntries(TRAITS.map((trait) => [trait, null]))
             : suggestions),
           ...(saved[student.id]?.[`p${partial}`] ?? {}),

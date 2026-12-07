@@ -175,6 +175,7 @@ export async function readMathProgress(groupId) {
         reviewedUpTo: data.reviewedUpTo ?? null,
         wrongExercises: data.wrongExercises ?? [],
         absences: data.absences ?? [],
+        enrolledOn: data.enrolledOn ?? null,
       };
     }
     return byStudent;

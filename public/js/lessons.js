@@ -1,3 +1,4 @@
+import { toDay } from './school-calendar.js';
 import { countBusinessDays, isAfterDay } from './utils.js';
 
 /**
@@ -92,7 +93,35 @@ export function yearEndPosition({ catalog, grade }) {
  * @property {Date} today - The date to check.
  * @property {number} totalLessons - Lessons in the grade; the result never
  *   goes above it.
+ * @property {string | null} [enrolledOn] - `YYYY-MM-DD` when a student entered;
+ *   only the weeks since then count (ADR 0048).
  */
+
+/**
+ * Lessons the class should have finished by a day, with no top limit.
+ * @param {Date} startDate - Monday of the first week of classes.
+ * @param {Date[]} offWeeks - Mondays of the weeks without classes.
+ * @param {Date} day - The date to check.
+ * @returns {number}
+ */
+function lessonsDueBy(startDate, offWeeks, day) {
+  const businessDays = countBusinessDays(startDate, day);
+  if (businessDays === 0) return 0;
+
+  // A week counts as finished from the next Monday, so that day's week is left out.
+  const finishedWeeks = Math.floor((businessDays - 1) / 5);
+
+  const finishedOffWeeks = offWeeks.filter((monday) => {
+    const sunday = new Date(
+      monday.getFullYear(),
+      monday.getMonth(),
+      monday.getDate() + 6,
+    );
+    return isAfterDay(day, sunday);
+  }).length;
+
+  return 4 * (finishedWeeks - finishedOffWeeks);
+}
 
 /**
  * Counts how many lessons the class should have finished by today, at 4
@@ -102,23 +131,17 @@ export function yearEndPosition({ catalog, grade }) {
  * @returns {number} Lessons that should be finished; `0` before the first
  *   week ends and at most `totalLessons`.
  */
-export function expectedLesson({ startDate, offWeeks, today, totalLessons }) {
-  const businessDays = countBusinessDays(startDate, today);
-  if (businessDays === 0) return 0;
-
-  // A week counts as finished from the next Monday, so today's week is left out.
-  const finishedWeeks = Math.floor((businessDays - 1) / 5);
-
-  const finishedOffWeeks = offWeeks.filter((monday) => {
-    const sunday = new Date(
-      monday.getFullYear(),
-      monday.getMonth(),
-      monday.getDate() + 6,
-    );
-    return isAfterDay(today, sunday);
-  }).length;
-
-  const lessons = 4 * (finishedWeeks - finishedOffWeeks);
+export function expectedLesson({
+  startDate,
+  offWeeks,
+  today,
+  totalLessons,
+  enrolledOn = null,
+}) {
+  const dueBy = (day) => lessonsDueBy(startDate, offWeeks, day);
+  // Due today, minus what was already due when the student entered
+  const before = enrolledOn ? dueBy(toDay(enrolledOn)) : 0;
+  const lessons = Math.max(dueBy(today) - before, 0);
   return Math.min(lessons, totalLessons);
 }
 

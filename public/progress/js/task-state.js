@@ -28,6 +28,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
  * @property {string[]} [masteredClasses] - Classes remembered in a weekly quiz (ADR 0032), e.g. ["g7-c001"]. Missing in a copy saved before the grade existed.
  * @property {number} [yearStartMastered] - Classes mastered at enrollment (ADR 0032). Missing in a copy saved before the grade existed.
  * @property {string[]} [absences] - Days the child missed class, as `YYYY-MM-DD` (ADR 0031). Only the families read it here; the teachers' app uses `Student.absences`. Missing in a copy saved before the families saw absences.
+ * @property {string | null} [enrolledOn] - First day in the group, `YYYY-MM-DD` (ADR 0048). `null` or missing counts from the start of the year.
  */
 
 /**

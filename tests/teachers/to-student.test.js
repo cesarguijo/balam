@@ -26,6 +26,7 @@ describe('toStudent', () => {
         masteredClasses: [],
         yearStartMastered: 0,
         absences: [],
+        enrolledOn: null,
       },
       absences: [],
       lastQuizReviewedUpTo: null,

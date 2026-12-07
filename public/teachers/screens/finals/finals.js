@@ -117,12 +117,16 @@ async function fillList(box, groupId, partial) {
         <li class="partial-grades__row">
           <span class="partial-grades__name">
             ${student.name} ${withdrawnLabel(student.withdrawnOn)}
-            <small class="partial-grades__parts">
-              ${t('progress.homework')} ${grade.homework} ·
-              ${t('progress.mastery')} ${grade.mastery}
-            </small>
+            ${
+              grade
+                ? `<small class="partial-grades__parts">
+                  ${t('progress.homework')} ${grade.homework} ·
+                  ${t('progress.mastery')} ${grade.mastery}
+                </small>`
+                : ''
+            }
           </span>
-          <span class="partial-grades__grade">${grade.total}</span>
+          <span class="partial-grades__grade">${grade?.total ?? '—'}</span>
         </li>
       `;
     })

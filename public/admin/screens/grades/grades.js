@@ -243,8 +243,9 @@ export function showGrades(app, onBack) {
         yearEndPosition: GRADE_7_YEAR_END,
         partial,
         classes: CLASSES,
-      }).total;
-      return { value, suggested: true };
+      })?.total;
+      // No grade if the partial ended before they entered (ADR 0048)
+      if (value !== undefined) return { value, suggested: true };
     }
     return { value: null, suggested: false };
   }

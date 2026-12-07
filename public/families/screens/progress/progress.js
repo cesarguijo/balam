@@ -164,24 +164,26 @@ function drawGrade(progress) {
   const finished = [1, 2, 3, 4].filter(
     (partial) => partial < open || (partial === 4 && yearOver),
   );
-  if (finished.length === 0) {
-    return `<p class="progress__detail">${t('progress.grade-later')}</p>`;
-  }
-  const grades = finished.map((partial) =>
-    studentGrade(progress, {
+  // A late student has no grade for the partials before entering (ADR 0048)
+  const graded = finished.flatMap((partial) => {
+    const grade = studentGrade(progress, {
       yearEndPosition: TOTAL_CLASSES,
       partial,
       classes: CLASSES,
-    }),
-  );
-  const accumulated = grades.reduce((sum, g) => sum + g.total, 0);
+    });
+    return grade ? [{ partial, ...grade }] : [];
+  });
+  if (graded.length === 0) {
+    return `<p class="progress__detail">${t('progress.grade-later')}</p>`;
+  }
+  const accumulated = graded.reduce((sum, g) => sum + g.total, 0);
   const remaining = Math.max(280 - accumulated, 0);
-  const gradeRows = grades
-    .map((grade, index) => {
-      const partial = finished[index];
+  const gradeRows = graded
+    .map((grade) => {
       return /* HTML */ `
         <p class="progress__detail">
-          ${t('progress.grade')} ${partial}: <strong>${grade.total}</strong>
+          ${t('progress.grade')} ${grade.partial}:
+          <strong>${grade.total}</strong>
           (${t('progress.homework')} ${grade.homework} ·
           ${t('progress.mastery')} ${grade.mastery})
         </p>
@@ -194,7 +196,8 @@ function drawGrade(progress) {
       ${t('progress.remaining')}: <strong>${remaining}</strong>
     </p>
   `;
-  return gradeRows + summary;
+  // The target of 280 only makes sense with every partial
+  return graded.length === finished.length ? gradeRows + summary : gradeRows;
 }
 
 /**

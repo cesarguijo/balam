@@ -153,6 +153,25 @@ describe('expectedLesson', () => {
 });
 
 /** @typedef {import('../public/js/lessons.js').GradeProgress} GradeProgress */
+describe('expectedLesson for a late student', () => {
+  const calendar = {
+    startDate: new Date(2027, 1, 8),
+    offWeeks: [],
+    today: new Date(2027, 2, 8), // 4 finished weeks: 16 lessons
+    totalLessons: 115,
+  };
+
+  test('counts only the weeks since entering (ADR 0048)', () => {
+    const input = { ...calendar, enrolledOn: '2027-02-22' };
+    assert.equal(expectedLesson(input), 8);
+  });
+
+  test('expects nothing from a student who entered today', () => {
+    const input = { ...calendar, enrolledOn: '2027-03-08' };
+    assert.equal(expectedLesson(input), 0);
+  });
+});
+
 describe('lessonNumber', () => {
   /** @type {TestCase<GradeProgress, number>[]} */
   const cases = [

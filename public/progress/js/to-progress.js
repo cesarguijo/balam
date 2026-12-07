@@ -31,7 +31,7 @@ function assertTexts(value, message) {
  * weekly quiz), and missing `absences` means no absences (ADR 0031): a new
  * student's document may not have them.
  * @param {unknown} data - E.g. `snapshot.data()` from Firestore or what the phone stored.
- * @returns {TaskProgress} Only the student's marks, the fields of the grade (ADR 0032) and the absences (ADR 0031); the fields for the rules (`groupId`, `familyUids`) are left out.
+ * @returns {TaskProgress} Only the student's marks, the fields of the grade (ADR 0032) the absences (ADR 0031) and the enrollment date (ADR 0048); the fields for the rules (`groupId`, `familyUids`) are left out.
  * @throws {TypeError} If the data does not have the shape of a TaskProgress.
  */
 export function toProgress(data) {
@@ -59,6 +59,11 @@ export function toProgress(data) {
   const absences = data.absences ?? [];
   assertTexts(absences, 'The progress has a bad absences list');
 
+  const enrolledOn = data.enrolledOn ?? null;
+  if (enrolledOn !== null && typeof enrolledOn !== 'string') {
+    throw new TypeError('The progress has an enrolledOn that is not a text');
+  }
+
   return {
     markedUpTo: data.markedUpTo,
     reviewedUpTo,
@@ -66,5 +71,6 @@ export function toProgress(data) {
     masteredClasses: [...masteredClasses],
     yearStartMastered,
     absences: [...absences],
+    enrolledOn,
   };
 }

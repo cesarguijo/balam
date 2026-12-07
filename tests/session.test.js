@@ -268,6 +268,7 @@ describe('getSavedProgress (progress.js)', () => {
     assert.deepEqual(getSavedProgress('test-ana'), {
       ...progress,
       absences: [],
+      enrolledOn: null,
     });
   });
 

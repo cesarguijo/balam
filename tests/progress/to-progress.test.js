@@ -13,6 +13,7 @@ describe('toProgress', () => {
       masteredClasses: ['g7-c001'],
       yearStartMastered: 0,
       absences: ['2026-12-02'],
+      enrolledOn: '2026-12-01',
     };
 
     assert.deepEqual(toProgress(data), {
@@ -22,6 +23,7 @@ describe('toProgress', () => {
       masteredClasses: ['g7-c001'],
       yearStartMastered: 0,
       absences: ['2026-12-02'],
+      enrolledOn: '2026-12-01',
     });
   });
 
@@ -39,6 +41,7 @@ describe('toProgress', () => {
       masteredClasses: [],
       yearStartMastered: 0,
       absences: [],
+      enrolledOn: null,
     });
   });
 
@@ -55,6 +58,7 @@ describe('toProgress', () => {
       'masteredClasses',
       'yearStartMastered',
       'absences',
+      'enrolledOn',
     ]);
   });
 

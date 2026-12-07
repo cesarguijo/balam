@@ -273,15 +273,18 @@ async function fillPanel(panel, groupId) {
     return;
   }
 
-  const expected = expectedLesson({
-    ...SCHOOL_CALENDAR,
-    today: today(),
-    totalLessons: classes.length,
-  });
   const seenIds = getSeenToday();
   /** @param {import('../../js/to-student.js').Student} student */
-  const toSummary = (student) =>
-    summarize(student, { classes, expected, seenIds });
+  const toSummary = (student) => {
+    // Each student has their own: a late one is expected less (ADR 0048)
+    const expected = expectedLesson({
+      ...SCHOOL_CALENDAR,
+      today: today(),
+      totalLessons: classes.length,
+      enrolledOn: student.progress.enrolledOn,
+    });
+    return summarize(student, { classes, expected, seenIds });
+  };
   const active = students.filter((student) => !student.withdrawnOn);
   // Withdrawn students go last: nobody has to call them (ADR 0048)
   const withdrawn = students

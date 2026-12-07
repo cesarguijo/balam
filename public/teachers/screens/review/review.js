@@ -73,6 +73,7 @@ export async function showReview(box, params = new URLSearchParams()) {
     ...SCHOOL_CALENDAR,
     today: today(),
     totalLessons: classes.length,
+    enrolledOn: student.progress.enrolledOn,
   });
   const summary = summarize(student, { classes, expected, seenIds: [] });
 
