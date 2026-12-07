@@ -47,6 +47,10 @@ we start a new piece.
 | 30  | ✅ **Enroll screen redesign**                                | Two tabs (student first, then optional guardian, with a dot on the tab that has an error), an app bar with a back arrow, "Niña / Niño", and one "Inscribir otro alumno" button after saving. Designs in `docs/design/screens/admin-enroll/`. |
 | 31  | ✅ **Add a student to a family redesign**                  | App bar with back arrow, family search with icon and rows with arrow, chosen-family card with "Cambiar", student card, and one "Agregar a otra familia" button after saving. Designs in `docs/design/screens/admin-add-child/`. |
 | 32  | ✅ **Personality grades redesign**                        | App bar with back arrow, partial rows, one card with the five traits and B / MB / S buttons, and a missing trait marked in place. Designs in `docs/design/screens/admin-personality/`. |
+| 33  | ✅ **Enrollment date** (ADR 0048) | Enrolling asks for the date, today by default; editing a student can change it. It is saved in `students` and `progress`. |
+| 34  | **Withdraw a student** (ADR 0048) | Balam Admin suggests the last day attended and the admin confirms it; the student leaves the daily lists and nothing is deleted. `npm run test:rules` proves only an admin can do it. |
+| 35  | **Monthly report with enrollment** (ADR 0048) | The report shows initial enrollment, entries, withdrawals and final enrollment by sex, and attendance counts only each student's days in the group. |
+| 36  | **Fair math grade for late students** (ADR 0048) | The expected classes count only from the enrollment date, for teachers and families. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 

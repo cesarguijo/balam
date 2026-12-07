@@ -15,7 +15,11 @@ import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkChild, EnrollError, filterAccounts } from '../../js/enroll.js';
 import { addChild, listAccounts } from '../../js/enroll-adapter.js';
 import { confirmNoDuplicates } from '../enroll/duplicate-warning.js';
-import { showFieldErrors, studentFields } from '../enroll/student-fields.js';
+import {
+  fillEnrolledToday,
+  showFieldErrors,
+  studentFields,
+} from '../enroll/student-fields.js';
 
 /** @typedef {import('../../js/enroll-adapter.js').CreatedAccount} CreatedAccount */
 
@@ -164,7 +168,12 @@ function showChildForm(app, family, onChangeFamily) {
             </div>
           `)}
           <div class="enroll__panel" data-add-child-duplicates hidden></div>
-          <p class="enroll__banner" role="alert" data-add-child-banner hidden></p>
+          <p
+            class="enroll__banner"
+            role="alert"
+            data-add-child-banner
+            hidden
+          ></p>
           <balam-button
             data-add-child-submit
             text="${t('admin.addChild.submit')}"
@@ -176,6 +185,7 @@ function showChildForm(app, family, onChangeFamily) {
   `;
 
   const form = requireElement(app, '[data-add-child-form]', HTMLFormElement);
+  fillEnrolledToday(form);
   const submitButton = requireElement(
     app,
     '[data-add-child-submit]',

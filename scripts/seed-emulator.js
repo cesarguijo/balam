@@ -121,6 +121,9 @@ await db.doc('families/family-2').set({
 // - Luis: the teacher reviewed item a) of class 2 in class; the family has
 //   not marked anything, so class 2 is in progress.
 // - Sofía: just starting.
+/** The enrollment date of the one student who arrived late. */
+const LATE_ENTRY = `${new Date().getFullYear()}-08-17`;
+
 const progress = [
   {
     childId: 'child-1',
@@ -328,6 +331,7 @@ for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
       birthDate: `${2013 + (position % 2)}-0${1 + (position % 9)}-15`,
       familyUid,
       guardian: null,
+      enrolledOn: data.enrolledOn ?? null,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
       deletedAt: null,
@@ -514,6 +518,8 @@ const students = [
     birthDate: '2014-01-15',
     familyUid: null,
     guardian: null,
+    // Arrived in the middle of the year (ADR 0048)
+    enrolledOn: LATE_ENTRY,
   },
 ];
 for (const { id, ...data } of students) {
@@ -530,6 +536,7 @@ for (const [id, name, groupId, familyUids] of [
   ['no-family', 'Carlos Mejía', '7-2', []],
 ]) {
   await db.doc(`progress/${id}`).set({
+    ...(id === 'no-family' && { enrolledOn: LATE_ENTRY }),
     name,
     groupId,
     familyUids,

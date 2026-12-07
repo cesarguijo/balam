@@ -1,11 +1,15 @@
 /**
- * @file The "Alumno" fields (name, grade, section, sex and birth date),
+ * @file The "Alumno" fields (name, grade, section, sex, birth date and
+ * enrollment date),
  * shared by the "new family" and "add a child" screens, so both ask the
  * same way and show errors the same way.
  */
 
 import '../../../components/text-field/text-field.js';
+import { dayFromDate, textFromDay } from '../../../js/dates.js';
 import { t } from '../../../js/i18n/es.js';
+import { today } from '../../../js/today.js';
+import { requireElement } from '../../../js/utils.js';
 
 /** @typedef {import('../../js/enroll.js').FieldErrors} FieldErrors */
 /** @typedef {import('../../js/enroll.js').EnrollmentField} EnrollmentField */
@@ -43,7 +47,35 @@ export function studentFields() {
       type="date"
       label="${t('admin.enroll.birth-date')}"
     ></balam-text-field>
+    ${enrolledOnField()}
   `;
+}
+
+/**
+ * The enrollment date, shared with the "edit a student" screen.
+ * @returns {string} HTML.
+ */
+export function enrolledOnField() {
+  return /* HTML */ `
+    <balam-text-field
+      name="enrolledOn"
+      type="date"
+      label="${t('admin.enroll.enrolled-on')}"
+    ></balam-text-field>
+  `;
+}
+
+/**
+ * Writes today in the enrollment date, so most of the time nobody types it.
+ * @param {HTMLElement} container - Holds the fields, already drawn.
+ */
+export function fillEnrolledToday(container) {
+  const input = requireElement(
+    container,
+    'input[name="enrolledOn"]',
+    HTMLInputElement,
+  );
+  input.value = textFromDay(dayFromDate(today()));
 }
 
 /**

@@ -104,7 +104,8 @@ service cloud.firestore {
       teacherTakesAttendance() ||
       teacherGradesQuiz() ||
       teacherRemovesMasteredClass() ||
-      adminLinksFamily()
+      adminLinksFamily() ||
+      adminSetsDates()
       );
       // Only an admin creates it, when enrolling a student (ADR 0038)
       allow create: if isAdmin();
@@ -132,6 +133,18 @@ service cloud.firestore {
       after.diff(before).affectedKeys().hasOnly(['familyUids', 'updatedAt']) &&
       after.familyUids.size() == before.familyUids.size() + 1 &&
       after.familyUids.hasAll(before.familyUids) &&
+      stampsUpdate()
+      );
+    }
+
+    // An admin corrects the enrollment date (ADR 0048): only enrolledOn and
+    // updatedAt change.
+    function adminSetsDates() {
+      let after = request.resource.data;
+      return (
+      isAdmin() &&
+      after.diff(resource.data).affectedKeys().hasOnly(['enrolledOn', 'updatedAt']) &&
+      after.enrolledOn is string &&
       stampsUpdate()
       );
     }

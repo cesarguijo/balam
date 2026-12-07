@@ -305,6 +305,7 @@ async function readGuardian(familyUid) {
  * @property {string | null} idNumber
  * @property {'F' | 'M' | null} sex - `null` in records made before it was asked.
  * @property {string | null} birthDate - `YYYY-MM-DD`, or `null` in old records.
+ * @property {string | null} enrolledOn - `YYYY-MM-DD`, or `null` in old records.
  * @property {{ phone: string, idNumber: string | null } | null} guardian - `null` without a family.
  * @property {string | null} familyUid
  */
@@ -326,6 +327,7 @@ export async function readStudentRecord(studentId) {
       idNumber: data.idNumber ?? null,
       sex: data.sex ?? null,
       birthDate: data.birthDate ?? null,
+      enrolledOn: data.enrolledOn ?? null,
       guardian: data.guardian
         ? {
             phone: data.guardian.phone,
@@ -353,7 +355,8 @@ export async function readStudentRecord(studentId) {
  */
 export async function saveStudentEdit(studentId, familyUid, edit) {
   const { db } = getConnection();
-  const { studentUpdate, guardianUpdate } = toStudentUpdate(edit);
+  const { studentUpdate, progressUpdate, guardianUpdate } =
+    toStudentUpdate(edit);
   try {
     const batch = writeBatch(db);
     batch.update(doc(db, 'students', studentId), {
@@ -361,6 +364,12 @@ export async function saveStudentEdit(studentId, familyUid, edit) {
       ...guardianUpdate,
       updatedAt: serverTimestamp(),
     });
+    if (progressUpdate) {
+      batch.update(doc(db, 'progress', studentId), {
+        ...progressUpdate,
+        updatedAt: serverTimestamp(),
+      });
+    }
     if (guardianUpdate && familyUid) {
       const siblings = await getDocs(
         query(

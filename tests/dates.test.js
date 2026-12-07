@@ -7,6 +7,7 @@ import {
   isRealDay,
   maskDayText,
   textFromDay,
+  dayFromDate,
 } from '../public/js/dates.js';
 
 describe('formatDayLongMonth', () => {
@@ -71,4 +72,8 @@ describe('isRealDay', () => {
     assert.equal(isRealDay('2026-02-30'), false);
     assert.equal(isRealDay('04/12/2026'), false);
   });
+});
+
+test('dayFromDate uses the local day, also late in the evening', () => {
+  assert.equal(dayFromDate(new Date(2026, 1, 3, 23, 30)), '2026-02-03');
 });

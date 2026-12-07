@@ -15,7 +15,11 @@ import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkEnrollment, EnrollError } from '../../js/enroll.js';
 import { enroll } from '../../js/enroll-adapter.js';
 import { confirmNoDuplicates } from './duplicate-warning.js';
-import { showFieldErrors, studentFields } from './student-fields.js';
+import {
+  fillEnrolledToday,
+  showFieldErrors,
+  studentFields,
+} from './student-fields.js';
 
 /** @typedef {import('../../js/enroll.js').FieldErrors} FieldErrors */
 /** @typedef {import('../../js/enroll-adapter.js').NewAccount} NewAccount */
@@ -123,6 +127,7 @@ export function showEnroll(app, onBack) {
       </main>
     </div>
   `;
+  fillEnrolledToday(app);
 
   const form = requireElement(app, '[data-enroll-form]', HTMLFormElement);
   const submitButton = requireElement(app, '[data-enroll-submit]', BalamButton);

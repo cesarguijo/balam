@@ -22,14 +22,14 @@ import { dayFromText, isRealDay } from '../../js/dates.js';
 /**
  * The fields about the child: the "Alumno" tab. `idNumber` is optional.
  * @typedef {'childName' | 'idNumber' | 'grade' | 'section' | 'sex'
- *   | 'birthDate'} ChildField
+ *   | 'birthDate' | 'enrolledOn'} ChildField
  */
 
 /**
  * What can be wrong with a field. The screen turns it into a message with
  * `t('admin.enroll.error.<type>')`.
  * @typedef {'empty' | 'phone' | 'grade' | 'section' | 'sex'
- *   | 'birth-date'} EnrollmentError
+ *   | 'birth-date' | 'date'} EnrollmentError
  */
 
 /**
@@ -42,6 +42,7 @@ import { dayFromText, isRealDay } from '../../js/dates.js';
  * @property {number} section - 1 or more.
  * @property {'F' | 'M'} sex - Only for statistics.
  * @property {string} birthDate - `YYYY-MM-DD`, only for the monthly report.
+ * @property {string} enrolledOn - `YYYY-MM-DD`, first day in the group (ADR 0048).
  */
 
 /**
@@ -112,6 +113,7 @@ const CHILD_FIELDS = /** @type {const} */ ([
   'section',
   'sex',
   'birthDate',
+  'enrolledOn',
 ]);
 
 /** The guardian's fields that go together: all filled or all empty (ADR 0040). */
@@ -187,6 +189,7 @@ function fieldError(field, value) {
   }
   if (field === 'sex' && value !== 'F' && value !== 'M') return 'sex';
   if (field === 'birthDate' && !isRealDay(value)) return 'birth-date';
+  if (field === 'enrolledOn' && !isRealDay(value)) return 'date';
   return null;
 }
 
@@ -221,6 +224,7 @@ function toChild(form) {
     section: Number(clean(form, 'section')),
     sex: /** @type {'F' | 'M'} */ (clean(form, 'sex')),
     birthDate: clean(form, 'birthDate'),
+    enrolledOn: clean(form, 'enrolledOn'),
   };
 }
 
@@ -232,8 +236,9 @@ function toChild(form) {
  */
 function clean(form, field) {
   const text = (form[field] ?? '').trim();
-  // The admin types the birth date as dd/mm/aaaa; we check and save YYYY-MM-DD.
-  return field === 'birthDate' ? dayFromText(text) : text;
+  // The admin types dates as dd/mm/aaaa; we check and save YYYY-MM-DD.
+  const isDate = field === 'birthDate' || field === 'enrolledOn';
+  return isDate ? dayFromText(text) : text;
 }
 
 /**
@@ -306,6 +311,7 @@ export function toChildDocs(child, uid, childId, guardian) {
       groupId,
       sex: child.sex,
       birthDate: child.birthDate,
+      enrolledOn: child.enrolledOn,
       familyUid: uid,
       guardian,
       deletedAt: null,
@@ -315,6 +321,7 @@ export function toChildDocs(child, uid, childId, guardian) {
       groupId,
       familyUids: uid ? [uid] : [],
       name: childName,
+      enrolledOn: child.enrolledOn,
       markedUpTo: 0,
       reviewedUpTo: null,
       wrongExercises: [],
@@ -415,13 +422,15 @@ export function checkGuardian(form) {
  * @property {string | null} idNumber - As typed, or `null` if none.
  * @property {'F' | 'M'} sex
  * @property {string} birthDate - `YYYY-MM-DD`.
+ * @property {string | null} enrolledOn - `YYYY-MM-DD`, or `null` if left blank.
  * @property {{ phone: string, idNumber: string | null } | null} guardian
  */
 
 /**
  * Checks the "edit a student" form (ADR 0041). Sex and birth date are
  * required, so old records get filled in. The guardian's phone is required
- * only if the student has a guardian.
+ * only if the student has a guardian. The enrollment date may stay blank:
+ * the student then counts from the start of the year (ADR 0048).
  * @param {EnrollmentForm} form - The values as they came from the form.
  * @param {boolean} hasGuardian - `true` if the student has a family account.
  * @returns {{ valid: true, edit: StudentEdit }
@@ -432,6 +441,8 @@ export function checkStudentEdit(form, hasGuardian) {
     ? /** @type {const} */ (['sex', 'birthDate', 'guardianPhone'])
     : /** @type {const} */ (['sex', 'birthDate']);
   const errors = checkFields(form, required);
+  const enrolledOn = clean(form, 'enrolledOn');
+  if (enrolledOn !== '' && !isRealDay(enrolledOn)) errors.enrolledOn = 'date';
   if (Object.keys(errors).length > 0) return { valid: false, errors };
   return {
     valid: true,
@@ -439,6 +450,7 @@ export function checkStudentEdit(form, hasGuardian) {
       idNumber: clean(form, 'idNumber') || null,
       sex: /** @type {'F' | 'M'} */ (clean(form, 'sex')),
       birthDate: clean(form, 'birthDate'),
+      enrolledOn: enrolledOn || null,
       guardian: hasGuardian
         ? {
             phone: clean(form, 'guardianPhone'),
@@ -453,15 +465,21 @@ export function checkStudentEdit(form, hasGuardian) {
  * Builds what saving an edit writes (ADR 0041). The guardian is copied in
  * every sibling's `students` record, so `guardianUpdate` is written to all
  * of them; the name stays as it was. The paths with a dot change only that
- * field inside `guardian`.
+ * field inside `guardian`. The enrollment date also goes to `progress`; a
+ * blank one writes nothing (`progressUpdate` is `null`).
  * @param {StudentEdit} edit - Already checked by `checkStudentEdit`.
  */
 export function toStudentUpdate(edit) {
+  const progressUpdate = edit.enrolledOn
+    ? { enrolledOn: edit.enrolledOn }
+    : null;
   return {
+    progressUpdate,
     studentUpdate: {
       idNumber: edit.idNumber,
       sex: edit.sex,
       birthDate: edit.birthDate,
+      ...progressUpdate,
     },
     guardianUpdate: edit.guardian
       ? {

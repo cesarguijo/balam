@@ -25,6 +25,7 @@ const goodForm = {
   section: '1',
   sex: 'F',
   birthDate: '2014-03-09',
+  enrolledOn: '2026-02-02',
 };
 
 describe('toGroupId', () => {
@@ -81,6 +82,7 @@ describe('checkEnrollment', () => {
           section: 1,
           sex: 'F',
           birthDate: '2014-03-09',
+          enrolledOn: '2026-02-02',
         },
       });
     });
@@ -107,6 +109,7 @@ describe('checkEnrollment', () => {
         section: '1',
         sex: 'F',
         birthDate: '2014-03-09',
+        enrolledOn: '2026-02-02',
       };
       assert.equal(checkEnrollment(child).valid, true);
     });
@@ -212,6 +215,7 @@ describe('checkEnrollment', () => {
     assert.deepEqual(Object.keys(result.valid ? {} : result.errors).sort(), [
       'birthDate',
       'childName',
+      'enrolledOn',
       'grade',
       'guardianFirstName',
       'guardianLastName',
@@ -255,6 +259,7 @@ describe('toEnrollmentDocs', () => {
       groupId: '7-1',
       sex: 'F',
       birthDate: '2014-03-09',
+      enrolledOn: '2026-02-02',
       familyUid: 'uid1',
       idNumber: null,
       guardian: { name: 'María López', phone: '7123 4567', idNumber: null },
@@ -267,6 +272,7 @@ describe('toEnrollmentDocs', () => {
       groupId: '7-1',
       familyUids: ['uid1'],
       name: 'Ana López',
+      enrolledOn: '2026-02-02',
       markedUpTo: 0,
       reviewedUpTo: null,
       wrongExercises: [],
@@ -313,6 +319,7 @@ describe('checkChild', () => {
     section: '2',
     sex: 'M',
     birthDate: '2016-04-10',
+    enrolledOn: '2026-02-02',
   };
 
   test('accepts a child without guardian fields', () => {
@@ -325,6 +332,7 @@ describe('checkChild', () => {
         section: 2,
         sex: 'M',
         birthDate: '2016-04-10',
+        enrolledOn: '2026-02-02',
       },
     });
   });
@@ -345,6 +353,7 @@ describe('toChildDocs', () => {
     section: 2,
     sex: /** @type {const} */ ('M'),
     birthDate: '2016-04-10',
+    enrolledOn: '2026-02-02',
   };
   const guardian = { name: 'María López', phone: '7123 4567', idNumber: null };
   const docs = toChildDocs(child, 'uid1', 'kid2', guardian);
@@ -365,6 +374,7 @@ describe('toChildDocs', () => {
       groupId: '5-2',
       sex: 'M',
       birthDate: '2016-04-10',
+      enrolledOn: '2026-02-02',
       idNumber: null,
       familyUid: 'uid1',
       guardian: { name: 'María López', phone: '7123 4567', idNumber: null },
@@ -483,6 +493,7 @@ describe('checkStudentEdit (ADR 0041)', () => {
     idNumber: ' 0801-2014-12345 ',
     sex: 'F',
     birthDate: '2014-03-09',
+    enrolledOn: '2026-02-02',
     guardianPhone: ' 7123 4567 ',
     guardianIdNumber: '',
   };
@@ -495,6 +506,7 @@ describe('checkStudentEdit (ADR 0041)', () => {
         idNumber: '0801-2014-12345',
         sex: 'F',
         birthDate: '2014-03-09',
+        enrolledOn: '2026-02-02',
         guardian: { phone: '7123 4567', idNumber: null },
       },
     });
@@ -526,17 +538,52 @@ describe('checkStudentEdit (ADR 0041)', () => {
   });
 });
 
+describe('enrollment date (ADR 0048)', () => {
+  test('is required and typed as dd/mm/aaaa when enrolling', () => {
+    const typed = checkEnrollment({ ...goodForm, enrolledOn: '15/06/2026' });
+    assert.equal(typed.valid && typed.enrollment.enrolledOn, '2026-06-15');
+    const blank = checkEnrollment({ ...goodForm, enrolledOn: '' });
+    assert.deepEqual(blank.valid ? {} : blank.errors, { enrolledOn: 'empty' });
+  });
+
+  test('may stay blank when editing an old record, and writes nothing', () => {
+    const result = checkStudentEdit(
+      { sex: 'F', birthDate: '2014-03-09', enrolledOn: '' },
+      false,
+    );
+    if (!result.valid) throw new Error('the form must be valid');
+    const update = toStudentUpdate(result.edit);
+    assert.equal(update.progressUpdate, null);
+    assert.equal('enrolledOn' in update.studentUpdate, false);
+  });
+
+  test('refuses a day that does not exist when editing', () => {
+    const result = checkStudentEdit(
+      { sex: 'F', birthDate: '2014-03-09', enrolledOn: '30/02/2026' },
+      false,
+    );
+    assert.deepEqual(result.valid ? {} : result.errors, { enrolledOn: 'date' });
+  });
+});
+
 describe('toStudentUpdate (ADR 0041)', () => {
   const edit = {
     idNumber: null,
     sex: /** @type {'F'} */ ('F'),
     birthDate: '2014-03-09',
+    enrolledOn: '2026-02-02',
     guardian: { phone: '7123 4567', idNumber: null },
   };
 
   test('changes only the edited fields of the student and of the guardian', () => {
     assert.deepEqual(toStudentUpdate(edit), {
-      studentUpdate: { idNumber: null, sex: 'F', birthDate: '2014-03-09' },
+      studentUpdate: {
+        idNumber: null,
+        sex: 'F',
+        birthDate: '2014-03-09',
+        enrolledOn: '2026-02-02',
+      },
+      progressUpdate: { enrolledOn: '2026-02-02' },
       guardianUpdate: {
         'guardian.phone': '7123 4567',
         'guardian.idNumber': null,

@@ -122,6 +122,18 @@ export function dayFromText(text) {
 }
 
 /**
+ * Turns a `Date` into the day we save (`YYYY-MM-DD`), with the phone's own
+ * time. `toISOString` would use UTC and give tomorrow in the evening.
+ * @param {Date} date
+ * @returns {string} e.g. `2026-12-04`.
+ */
+export function dayFromDate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
  * Turns a saved day (`YYYY-MM-DD`) into the text people read (`dd/mm/aaaa`).
  * Text of another shape comes back unchanged.
  * @param {string} day - e.g. `2026-12-04`.

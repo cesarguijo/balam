@@ -1252,6 +1252,17 @@ describe('linking a family to a student (ADR 0040)', () => {
     );
   });
 
+  test('Only an admin changes the enrollment date (ADR 0048)', async () => {
+    await seedStudentWithoutFamily();
+    const change = (uid) =>
+      updateDoc(doc(signedIn(uid), 'progress/kid1'), {
+        enrolledOn: '2026-06-15',
+        updatedAt: serverTimestamp(),
+      });
+    await assertFails(change('teacher'));
+    await assertSucceeds(change('cesar'));
+  });
+
   test('An admin cannot add two families at once', async () => {
     await seedStudentWithoutFamily();
     await assertFails(

@@ -1,6 +1,7 @@
 /**
  * @file Balam Admin's "edit a student" screen (ADR 0041): the admin changes
- * the identity number, sex, birth date and, if the student has a family,
+ * the identity number, sex, birth date,
+ * enrollment date and, if the student has a family,
  * the guardian's phone and identity number. It reads the full record when
  * it opens (one read) and does not know Firebase. The layout reuses the
  * classes of the "add a child" screen.
@@ -22,7 +23,11 @@ import {
   savePhoto,
   shrinkImage,
 } from '../../js/photos-store.js';
-import { showFieldErrors, sexField } from '../enroll/student-fields.js';
+import {
+  enrolledOnField,
+  showFieldErrors,
+  sexField,
+} from '../enroll/student-fields.js';
 
 /** @typedef {import('../../js/students.js').Student} Student */
 /** @typedef {import('../../js/enroll-adapter.js').StudentRecord} StudentRecord */
@@ -114,6 +119,7 @@ function showForm(app, student, record, onBack) {
         type="date"
         label="${t('admin.enroll.birth-date')}"
       ></balam-text-field>
+      ${enrolledOnField()}
     </div>
   `);
 
@@ -179,6 +185,7 @@ function showForm(app, student, record, onBack) {
   fillIn(form, {
     idNumber: record.idNumber ?? '',
     birthDate: textFromDay(record.birthDate ?? ''),
+    enrolledOn: textFromDay(record.enrolledOn ?? ''),
     guardianPhone: guardian?.phone ?? '',
     guardianIdNumber: guardian?.idNumber ?? '',
   });

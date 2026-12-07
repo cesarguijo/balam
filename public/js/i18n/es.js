@@ -395,6 +395,7 @@ export const messages = {
   'admin.enroll.sex.female': 'Niña',
   'admin.enroll.sex.male': 'Niño',
   'admin.enroll.birth-date': 'Fecha de nacimiento',
+  'admin.enroll.enrolled-on': 'Fecha de matrícula',
   'admin.enroll.submit': 'Inscribir alumno',
   'admin.enroll.submitting': 'Inscribiendo…',
   'admin.enroll.back': 'Volver',
@@ -416,6 +417,7 @@ export const messages = {
   'admin.enroll.error.section': 'Escribe una sección: 1, 2, 3…',
   'admin.enroll.error.sex': 'Elige una opción.',
   'admin.enroll.error.birth-date': 'Esa fecha no existe.',
+  'admin.enroll.error.date': 'Esa fecha no existe.',
   'admin.enroll.error.offline': 'Sin internet. Conéctate para crear la cuenta.',
   'admin.enroll.error.username-taken':
     'Ya existe una familia con ese usuario. Revisa si ya está inscrita.',
