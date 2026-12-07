@@ -155,6 +155,28 @@ const progress = [
 // different item, so the list has students behind, up to date and ahead,
 // with and without items to fix. With the calendar's dates the group is on
 // class 4, which ends at item 21.
+// The list in Balam Admin's "Usuarios y claves" screen. The last name is
+// long on purpose, to see how it wraps.
+const ACCOUNTS = [
+  ['family-1', 'familia1', 'María López', 'Ana López'],
+  [
+    'family-2',
+    'familia2',
+    'Carmen Castellanos',
+    'José Alejandro Guadalupe Hernández Castellanos',
+  ],
+];
+for (const [uid, username, guardianName, childName] of ACCOUNTS) {
+  await db.doc(`createdAccounts/${uid}`).set({
+    username,
+    initialPassword: PASSWORD,
+    guardianName,
+    childName,
+    grade: 7,
+    createdAt: FieldValue.serverTimestamp(),
+  });
+}
+
 const POINTS = CLASSES.flatMap(classPoints);
 const REACHED = [
   0, 2, 4, 7, 10, 13, 16, 18, 21, 21, 21, 25, 30, 4, 10, 16, 21, 8, 0, 39,
