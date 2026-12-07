@@ -6,6 +6,7 @@
  */
 
 import '../../../components/button/button.js';
+import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-label.js';
 import { t } from '../../../js/i18n/es.js';
 import { today } from '../../../js/today.js';
 import { SCHOOL_YEAR } from '../../../js/school-calendar.js';
@@ -115,7 +116,7 @@ async function fillList(box, groupId, partial) {
       return /* HTML */ `
         <li class="partial-grades__row">
           <span class="partial-grades__name">
-            ${student.name}
+            ${student.name} ${withdrawnLabel(student.withdrawnOn)}
             <small class="partial-grades__parts">
               ${t('progress.homework')} ${grade.homework} ·
               ${t('progress.mastery')} ${grade.mastery}

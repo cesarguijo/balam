@@ -7,6 +7,7 @@
 
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
+import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-label.js';
 import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { getAllNotes, getAllTags } from '../../../js/personality-store.js';
@@ -290,8 +291,11 @@ export function showPersonality(app, onBack) {
           tags,
           notes: notesOf[student.id].length,
         });
+        // A withdrawn student gets no suggestions: "save and next" would save them
         choices[student.id] = {
-          ...suggestions,
+          ...(student.withdrawnOn
+            ? Object.fromEntries(TRAITS.map((trait) => [trait, null]))
+            : suggestions),
           ...(saved[student.id]?.[`p${partial}`] ?? {}),
         };
       }
@@ -329,6 +333,7 @@ export function showPersonality(app, onBack) {
           </p>
         </div>
         <h2 class="personality__name">${escapeHtml(student.name)}</h2>
+        ${withdrawnLabel(student.withdrawnOn)}
         <div class="personality__card">${rows}</div>
         <balam-button
           data-next
@@ -378,7 +383,9 @@ export function showPersonality(app, onBack) {
       const missingRows = TRAITS.filter((trait) => chosen[trait] === null).map(
         (trait) => requireElement(app, `[data-trait="${trait}"]`, HTMLElement),
       );
-      if (missingRows.length > 0) {
+      // Nothing chosen for a withdrawn student means "skip"
+      const skip = student.withdrawnOn && missingRows.length === TRAITS.length;
+      if (missingRows.length > 0 && !skip) {
         missingRows.forEach((row) => markMissing(row, true));
         missingRows[0].scrollIntoView({ block: 'center' });
         return;
@@ -386,13 +393,15 @@ export function showPersonality(app, onBack) {
       saving = true;
       next.setAttribute('text', t('admin.personality.saving'));
       try {
-        await savePersonality({
-          groupId,
-          year,
-          studentId: student.id,
-          partial,
-          traits: /** @type {Record<string, string>} */ (chosen),
-        });
+        if (!skip) {
+          await savePersonality({
+            groupId,
+            year,
+            studentId: student.id,
+            partial,
+            traits: /** @type {Record<string, string>} */ (chosen),
+          });
+        }
       } catch (error) {
         showError(error);
         return;

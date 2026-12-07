@@ -68,7 +68,7 @@ export async function readGroupAttendance(groupId) {
     let withoutSex = 0;
     for (const document of studentDocs.docs) {
       const data = document.data();
-      if (data.deletedAt) continue;
+      if (data.deletedAt || data.withdrawnOn) continue;
       if (data.sex !== 'F' && data.sex !== 'M') {
         withoutSex += 1;
         continue;

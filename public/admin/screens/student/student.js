@@ -1,18 +1,20 @@
 /**
  * @file Balam Admin's student screen: opens from a row of the search and
  * offers what the admin can do with that child. It is only a menu: the
- * edit and notes screens do the work.
+ * edit, notes and withdrawal screens do the work.
  */
 
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { card } from '../../../components/card/card.js';
 import { list } from '../../../components/list/list.js';
+import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-label.js';
 import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { describeStudent } from '../../js/students.js';
 import { showEditStudent } from '../edit-student/edit-student.js';
 import { showNotes } from '../notes/notes.js';
+import { showWithdraw } from '../withdraw/withdraw.js';
 
 /** @typedef {import('../../js/students.js').Student} Student */
 
@@ -78,12 +80,24 @@ export function showStudent(app, student, onBack) {
       content: t('admin.students.notes'),
       trailing: icon('chevron-right'),
     },
+    {
+      tag: 'button',
+      selector: 'data-student-withdraw',
+      leading: icon('user-off'),
+      content: t(
+        student.withdrawnOn
+          ? 'admin.withdraw.correct'
+          : 'admin.students.withdraw',
+      ),
+      trailing: icon('chevron-right'),
+    },
   ]);
 
   app.innerHTML = /* HTML */ `
     <div class="student">
       ${drawAppBar(start)}
       <main class="student__content">
+        ${withdrawnLabel(student.withdrawnOn)}
         ${card(`<dl class="student__data">${data}</dl>`)}
         <div class="student__options">${card(rows)}</div>
       </main>
@@ -101,5 +115,14 @@ export function showStudent(app, student, onBack) {
   requireElement(app, '[data-student-notes]', HTMLElement).addEventListener(
     'click',
     () => showNotes(app, student, showAgain),
+  );
+  requireElement(app, '[data-student-withdraw]', HTMLElement).addEventListener(
+    'click',
+    () =>
+      showWithdraw(app, student, {
+        onBack: showAgain,
+        onSaved: (withdrawnOn) =>
+          showStudent(app, { ...student, withdrawnOn }, onBack),
+      }),
   );
 }

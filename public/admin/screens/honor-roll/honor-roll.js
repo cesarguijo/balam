@@ -12,6 +12,7 @@ import { EnrollError } from '../../js/enroll.js';
 import { readGrades } from '../../js/grades-adapter.js';
 import { PARTIALS } from '../../js/grades.js';
 import { HONOR_ROLL_MIN, honorRoll } from '../../js/partial-reports.js';
+import { isActive } from '../../js/students.js';
 import { getStudents } from '../../js/students-list.js';
 
 /**
@@ -152,7 +153,7 @@ export function showHonorRoll(app, onBack) {
         try {
           const { students } = await getStudents();
           const group = students.filter(
-            (s) => s.deletedAt === null && s.groupId === groupId,
+            (s) => isActive(s) && s.groupId === groupId,
           );
           const grades = await readGrades(groupId, year);
           const { honored, missing } = honorRoll(group, grades, partial);

@@ -16,8 +16,20 @@
  * @property {boolean} hasFamily - `true` if the student has a family account.
  * @property {number} createdAt - Enrollment date; the year tells two children with the same name apart.
  * @property {number} updatedAt - Last change; decides what to download next time.
- * @property {number | null} deletedAt - When the student left, or `null`.
+ * @property {number | null} deletedAt - When the record was removed, or `null`. A withdrawn student keeps `null`.
+ * @property {string | null} [withdrawnOn] - Last day attended, as `YYYY-MM-DD`, or `null` while the student is here (ADR 0048).
  */
+
+/**
+ * Says whether a student is in the school now. Lists of names show the
+ * withdrawn students too, with a label; reports count only these (ADR 0048).
+ * @param {Student} student
+ * @returns {boolean}
+ */
+export function isActive(student) {
+  // A copy saved on the device before ADR 0048 has no withdrawnOn
+  return student.deletedAt === null && !student.withdrawnOn;
+}
 
 /**
  * Lowercase and without accents, to compare names as people type them.

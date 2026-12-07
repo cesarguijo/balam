@@ -12,7 +12,9 @@
  * - `createdAt`, `updatedAt` (Timestamp) and `deletedAt` (Timestamp | null):
  *   set by the server (ADR 0030). Every write sets `updatedAt`, so the
  *   teacher's phone downloads only what changed; `deletedAt` takes a student
- *   out of the group lists. Only the scripts set `createdAt` and `deletedAt`.
+ *   out of the group lists. Only the scripts set `deletedAt`.
+ * - `withdrawnOn` (string | null): last day attended, set by Balam Admin. The
+ *   student stays in the lists with a label (ADR 0048).
  * - `markedUpTo` (number): the family marked classes 1 to this one. Only the
  *   family writes it.
  * - `reviewedUpTo` (string | null) and `wrongExercises` (string[]): the

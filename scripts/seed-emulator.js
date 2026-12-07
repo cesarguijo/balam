@@ -23,6 +23,8 @@
  *   All students have sample absences in this and the last month.
  *   One in three had a weekly quiz a week ago; the
  *   rest have not had their first quiz yet (ADR 0033).
+ * - To try withdrawals (ADR 0048): Dani López (7-1) stopped coming on the
+ *   last four school days; Iván Discua (7-2) is already withdrawn.
  * - Grades of all subjects (ADR 0044) for the first 15 students of each
  *   group, all four partials. The others have none, to see the math
  *   suggestion and the "incomplete grades" note in the report.
@@ -31,6 +33,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { dayFromDate } from '../public/js/dates.js';
 import { CLASSES } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
 import { schoolDaysOfMonth } from '../public/admin/js/attendance-report.js';
 import { SUBJECTS } from '../public/admin/js/grades.js';
@@ -319,6 +322,13 @@ for (const groupId of ['7-1', '7-2']) {
   });
 }
 
+// Withdrawals (ADR 0048): one student who stopped coming, ready to withdraw,
+// and one already withdrawn
+const STOPPED_COMING = 'demo-7-1-1';
+const WITHDRAWN = 'demo-7-2-20';
+const pastDays = sampleDays.filter((day) => day <= dayFromDate(now));
+const withdrawal = { withdrawnOn: pastDays.at(-1) ?? dayFromDate(now) };
+
 for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
   // Demo students have no `students` record yet: Balam Admin needs one
   // (with sex) to build the attendance report
@@ -335,16 +345,21 @@ for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
       deletedAt: null,
+      ...(childId === WITHDRAWN && withdrawal),
     });
   }
   await db.doc(`progress/${childId}`).set({
     ...data,
-    absences: sampleAbsences(position),
+    absences:
+      childId === STOPPED_COMING
+        ? pastDays.slice(-4)
+        : sampleAbsences(position),
     familyUids: [familyUid],
     // Set by the server, so the teacher's phone downloads it (ADR 0030)
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
     deletedAt: null,
+    ...(childId === WITHDRAWN && withdrawal),
   });
 }
 

@@ -20,6 +20,7 @@ import {
   subjectAverage,
 } from '../../js/grades.js';
 import { EnrollError } from '../../js/enroll.js';
+import { isActive } from '../../js/students.js';
 import { getStudents } from '../../js/students-list.js';
 
 /** @typedef {import('../../js/grades.js').Range} Range */
@@ -194,7 +195,7 @@ export function showGradesReport(app, onBack) {
       try {
         const { students } = await getStudents();
         const ids = students
-          .filter((s) => s.deletedAt === null && s.groupId === groupId)
+          .filter((s) => isActive(s) && s.groupId === groupId)
           .map((s) => s.id);
         const grades = await readGrades(groupId, year);
         message.textContent = `${groupId} · ${ids.length} ${t('admin.gradesReport.students')}`;

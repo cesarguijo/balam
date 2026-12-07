@@ -15,7 +15,7 @@ import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { checkGuardian, EnrollError } from '../../js/enroll.js';
 import { linkFamily } from '../../js/enroll-adapter.js';
-import { findStudents } from '../../js/students.js';
+import { findStudents, isActive } from '../../js/students.js';
 import { getStudents } from '../../js/students-list.js';
 import { showAccount } from '../enroll/enroll.js';
 import { showFieldErrors } from '../enroll/student-fields.js';
@@ -46,7 +46,7 @@ export function showLinkFamily(app, onBack) {
     .then(({ students }) =>
       showStudentsWithoutFamily(
         app,
-        students.filter((student) => !student.hasFamily),
+        students.filter((student) => !student.hasFamily && isActive(student)),
         onBack,
       ),
     )

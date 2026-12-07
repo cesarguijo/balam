@@ -12,6 +12,7 @@ import { EnrollError } from '../../js/enroll.js';
 import { readGrades } from '../../js/grades-adapter.js';
 import { PARTIALS } from '../../js/grades.js';
 import { failingList } from '../../js/partial-reports.js';
+import { isActive } from '../../js/students.js';
 import { getStudents } from '../../js/students-list.js';
 
 /**
@@ -166,7 +167,7 @@ export function showFailingList(app, onBack) {
         try {
           const { students } = await getStudents();
           const group = students.filter(
-            (s) => s.deletedAt === null && s.groupId === groupId,
+            (s) => isActive(s) && s.groupId === groupId,
           );
           const grades = await readGrades(groupId, year);
           const { failing, missing } = failingList(group, grades, partial);

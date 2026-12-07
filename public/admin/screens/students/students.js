@@ -7,6 +7,7 @@
 
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { card } from '../../../components/card/card.js';
+import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-label.js';
 import '../../../components/text-field/text-field.js';
 import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
@@ -40,6 +41,7 @@ function drawRows(students) {
                 <span class="students__name text-label">
                   ${escapeHtml(student.name)}
                 </span>
+                ${withdrawnLabel(student.withdrawnOn)}
                 <span class="students__detail text-body">
                   ${t('admin.students.grade')} ${escapeHtml(student.groupId)} ·
                   ${t('admin.students.year')}

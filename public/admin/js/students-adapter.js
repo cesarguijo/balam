@@ -72,5 +72,6 @@ function toStudent(id, data) {
     createdAt: data.createdAt.toMillis(),
     updatedAt: data.updatedAt.toMillis(),
     deletedAt: data.deletedAt ? data.deletedAt.toMillis() : null,
+    withdrawnOn: data.withdrawnOn ?? null,
   };
 }

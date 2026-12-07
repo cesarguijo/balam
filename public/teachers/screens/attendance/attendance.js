@@ -6,6 +6,7 @@
 
 import '../../../components/button/button.js';
 import { drawSwitch } from '../../../components/switch/switch.js';
+import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-label.js';
 import { t } from '../../../js/i18n/es.js';
 import { today } from '../../../js/today.js';
 import { formatDayLongMonth } from '../../../js/dates.js';
@@ -111,6 +112,18 @@ async function fillList(box, groupId) {
   const absent = absentIds(students, dayKey(today()));
   const rows = students
     .map((student) => {
+      if (student.withdrawnOn) {
+        // Stays in the list, with no switch: there is nothing to mark
+        return /* HTML */ `
+          <li>
+            <div class="attendance__label attendance__label_withdrawn">
+              <span class="attendance__name">
+                ${student.name} ${withdrawnLabel(student.withdrawnOn)}
+              </span>
+            </div>
+          </li>
+        `;
+      }
       const isAbsent = absent.includes(student.id);
       return /* HTML */ `
         <li>

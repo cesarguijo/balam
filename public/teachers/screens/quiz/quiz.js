@@ -50,9 +50,10 @@ export async function showQuiz(box, params = new URLSearchParams()) {
   const back = `#/progress?group=${groupId}`;
   const classes = classesForGroup(groupId);
   const { students } = await getGroup(groupId).catch(() => ({ students: [] }));
-  const ordered = students.toSorted((a, b) =>
-    a.name.localeCompare(b.name, 'es'),
-  );
+  // Withdrawn students take no quiz (ADR 0048)
+  const ordered = students
+    .filter((item) => !item.withdrawnOn)
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
   const asked = ordered.findIndex((item) => item.id === params.get('child'));
   const index = Math.max(asked, 0);
   const student = ordered[index];

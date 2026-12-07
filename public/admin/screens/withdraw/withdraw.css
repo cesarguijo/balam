@@ -1,0 +1,32 @@
+/* App bar on top, then one column. The layout comes from edit-student. */
+.withdraw__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.withdraw__days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.withdraw__day {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding-block: var(--space-8);
+}
+
+.withdraw__day + .withdraw__day {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Absent: bold word + color, never color alone. */
+.withdraw__day--absent .withdraw__state {
+  color: var(--status-needs-fixing);
+  font-weight: var(--font-weight-bold);
+}
+
+.withdraw [hidden] {
+  display: none;
+}

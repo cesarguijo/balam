@@ -4,6 +4,7 @@ import {
   describeStudent,
   findDuplicates,
   findStudents,
+  isActive,
   mergeStudents,
   newestUpdate,
 } from '../../public/admin/js/students.js';
@@ -54,6 +55,23 @@ describe('findStudents', () => {
   test('leaves out students who left', () => {
     const gone = makeStudent({ id: 'c3', name: 'Ana Gómez', deletedAt: 5000 });
     assert.deepEqual(findStudents([ana, gone], 'ana'), [ana]);
+  });
+});
+
+describe('isActive (ADR 0048)', () => {
+  test('is true while the student is here, also in old copies', () => {
+    assert.equal(isActive(makeStudent({ withdrawnOn: null })), true);
+    assert.equal(isActive(makeStudent({})), true);
+  });
+
+  test('is false for a withdrawn or removed student', () => {
+    assert.equal(isActive(makeStudent({ withdrawnOn: '2027-03-05' })), false);
+    assert.equal(isActive(makeStudent({ deletedAt: 5000 })), false);
+  });
+
+  test('a withdrawn student stays in the search', () => {
+    const withdrawn = makeStudent({ withdrawnOn: '2027-03-05' });
+    assert.deepEqual(findStudents([withdrawn], 'ana'), [withdrawn]);
   });
 });
 
@@ -154,11 +172,16 @@ describe('describeStudent', () => {
   });
 
   test('keeps a missing identity number as null', () => {
-    assert.equal(describeStudent(makeStudent({ idNumber: null })).idNumber, null);
+    assert.equal(
+      describeStudent(makeStudent({ idNumber: null })).idNumber,
+      null,
+    );
   });
 
   test('the year is the one of the enrollment date', () => {
-    const student = makeStudent({ createdAt: new Date(2025, 11, 31).getTime() });
+    const student = makeStudent({
+      createdAt: new Date(2025, 11, 31).getTime(),
+    });
     assert.equal(describeStudent(student).year, 2025);
   });
 });

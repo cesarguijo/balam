@@ -5,6 +5,10 @@
   margin-inline: auto;
 }
 
+.student__content > .withdrawn-label {
+  margin-bottom: var(--space-12);
+}
+
 /* The data card: each label has its value right under it. */
 .student__data {
   margin: 0;

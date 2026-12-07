@@ -31,6 +31,7 @@ describe('toStudent', () => {
       lastQuizReviewedUpTo: null,
       updatedAt: 2000,
       deletedAt: null,
+      withdrawnOn: null,
     });
   });
 
@@ -43,6 +44,18 @@ describe('toStudent', () => {
       deletedAt: 5,
     };
     assert.equal(toStudent('child-1', data).deletedAt, 5);
+  });
+
+  test('keeps the day a student withdrew (ADR 0048)', () => {
+    const data = {
+      name: 'Ana',
+      groupId: '7-1',
+      markedUpTo: 0,
+      updatedAt: 5,
+      withdrawnOn: '2027-03-05',
+    };
+    assert.equal(toStudent('child-1', data).withdrawnOn, '2027-03-05');
+    assert.throws(() => toStudent('child-1', { ...data, withdrawnOn: 5 }));
   });
 
   test('fails without updatedAt or with a deletedAt that is not a date', () => {

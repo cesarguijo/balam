@@ -167,6 +167,12 @@ opens `admin/screens/notes/`, where the admin writes notes (`newNote()` in
 all tags and notes (`admin/js/personality-backup.js`). Importing adds only
 what the phone lacks (`onlyMissing()`); it never deletes or replaces.
 
+In the same place, "Retirar" opens `admin/screens/withdraw/` (ADR 0048).
+`suggestLastDay()` in `admin/js/withdraw.js` suggests the last day attended;
+the admin confirms it and `saveWithdrawal()` sets `withdrawnOn` in
+`students` and `progress`. The student stays in every list of names with
+`withdrawnLabel()`; reports count only students who pass `isActive()`.
+
 To close a partial, "Cerrar parcial: personalidad" opens
 `admin/screens/personality/`. It reads the tags and notes from the phone, the
 progress of the group (absences and the homework half of the math grade) with

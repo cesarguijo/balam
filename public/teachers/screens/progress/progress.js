@@ -11,6 +11,7 @@
 import { avatar } from '../../../components/avatar/avatar.js';
 import { loader } from '../../../components/loader/loader.js';
 import '../../../components/button/button.js';
+import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-label.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { expectedLesson } from '../../../js/lessons.js';
@@ -79,9 +80,10 @@ function drawDetail(student) {
  * (behind, to fix, up to date), so it does not compete with them.
  * @param {StudentSummary} student
  * @param {string} groupId - E.g. `'7-1'`.
+ * @param {string | null} [withdrawnOn] - Last day attended, if they withdrew.
  * @returns {string} HTML of the row.
  */
-function drawRow(student, groupId) {
+function drawRow(student, groupId, withdrawnOn = null) {
   const seen = student.seen
     ? /* HTML */ `<span class="group-progress__seen">
         ${icon('check')} ${t('teachers.progress.seen')}
@@ -96,7 +98,9 @@ function drawRow(student, groupId) {
         ${avatar({ text: initials(student.name), order: 1 })}
         <span class="group-progress__text">
           <span class="group-progress__name">${student.name}</span>
-          <span class="group-progress__detail">${drawDetail(student)}</span>
+          <span class="group-progress__detail">
+            ${withdrawnLabel(withdrawnOn) || drawDetail(student)}
+          </span>
         </span>
         ${seen}
       </a>
@@ -275,19 +279,30 @@ async function fillPanel(panel, groupId) {
     totalLessons: classes.length,
   });
   const seenIds = getSeenToday();
+  /** @param {import('../../js/to-student.js').Student} student */
+  const toSummary = (student) =>
+    summarize(student, { classes, expected, seenIds });
+  const active = students.filter((student) => !student.withdrawnOn);
+  // Withdrawn students go last: nobody has to call them (ADR 0048)
+  const withdrawn = students
+    .filter((student) => student.withdrawnOn)
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
   const sorted = callOrder(
-    students.map((student) =>
-      summarize(student, { classes, expected, seenIds }),
-    ),
-    absentIds(students, dayKey(today())),
+    active.map(toSummary),
+    absentIds(active, dayKey(today())),
   );
   const count = sorted.length;
   const countText = `${count} ${t(count === 1 ? 'teachers.progress.student' : 'teachers.progress.students')}`;
-  const rows = sorted.map((student) => drawRow(student, groupId)).join('');
+  const rows = [
+    ...sorted.map((student) => drawRow(student, groupId)),
+    ...withdrawn.map((student) =>
+      drawRow(toSummary(student), groupId, student.withdrawnOn),
+    ),
+  ].join('');
   panel.innerHTML = /* HTML */ `
     <p class="group-progress__count">${countText}</p>
     ${
-      count > 0
+      students.length > 0
         ? `<ul class="group-progress__list">${rows}</ul>`
         : `<p class="group-progress__message">${t('teachers.progress.empty')}</p>`
     }

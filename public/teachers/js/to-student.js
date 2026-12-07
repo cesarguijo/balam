@@ -26,6 +26,7 @@ import { toProgress } from '../../progress/js/to-progress.js';
  * @property {string | null} [lastQuizReviewedUpTo] - `reviewedUpTo` on the day of the last quiz (ADR 0033); `null` before the first one.
  * @property {number} updatedAt - Last change on the server, in milliseconds (ADR 0030).
  * @property {number | null} deletedAt - When the student was taken out, in milliseconds; `null` while they are in the group.
+ * @property {string | null} [withdrawnOn] - Last day attended, as `YYYY-MM-DD`; `null` while they are here (ADR 0048). Copies saved before have none.
  */
 
 /**
@@ -46,6 +47,10 @@ export function toStudent(id, data) {
   const deletedAt = data.deletedAt ?? null;
   if (deletedAt !== null) {
     assertInteger(deletedAt, `The progress of ${id} has a bad deletedAt`);
+  }
+  const withdrawnOn = data.withdrawnOn ?? null;
+  if (withdrawnOn !== null) {
+    assertText(withdrawnOn, `The progress of ${id} has a bad withdrawnOn`);
   }
   const absences = data.absences ?? [];
   // A non-list fails too: assertTextItems throws for it
@@ -68,5 +73,6 @@ export function toStudent(id, data) {
     lastQuizReviewedUpTo,
     updatedAt: data.updatedAt,
     deletedAt,
+    withdrawnOn,
   };
 }

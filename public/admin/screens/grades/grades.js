@@ -8,6 +8,7 @@
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
 import '../../../components/text-field/text-field.js';
+import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-label.js';
 import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
@@ -68,7 +69,7 @@ export function showGrades(app, onBack) {
   let groupId = '';
   let subject = '';
   let partial = 0;
-  /** @type {{ id: string, name: string }[]} */
+  /** @type {import('../../js/students.js').Student[]} */
   let students = [];
   /** @type {Record<string, import('../../js/grades.js').StudentGrades>} */
   let grades = {};
@@ -227,15 +228,17 @@ export function showGrades(app, onBack) {
   }
 
   /**
-   * The grade already saved, or for math the suggestion from progress.
-   * @param {string} studentId
+   * The grade already saved, or for math the suggestion from progress. A
+   * withdrawn student gets no suggestion: "save and next" would save it.
+   * @param {import('../../js/students.js').Student} student
    * @returns {{ value: number | null, suggested: boolean }}
    */
-  function gradeFor(studentId) {
+  function gradeFor(student) {
+    const studentId = student.id;
     const saved = grades[studentId]?.[subject]?.[`p${partial}`];
     if (saved !== undefined) return { value: saved, suggested: false };
     const progress = mathProgress[studentId];
-    if (subject === 'math' && progress !== undefined) {
+    if (subject === 'math' && progress !== undefined && !student.withdrawnOn) {
       const value = studentGrade(progress, {
         yearEndPosition: GRADE_7_YEAR_END,
         partial,
@@ -252,7 +255,7 @@ export function showGrades(app, onBack) {
    */
   function drawStudent(groups) {
     const student = students[position];
-    const { value, suggested } = gradeFor(student.id);
+    const { value, suggested } = gradeFor(student);
     app.innerHTML = /* HTML */ `
       ${appBar(t('admin.grades.title'))}
       <div class="grades">
@@ -265,6 +268,7 @@ export function showGrades(app, onBack) {
           </p>
         </div>
         <h2 class="grades__name">${escapeHtml(student.name)}</h2>
+        ${withdrawnLabel(student.withdrawnOn)}
         <div class="grades__card">
           <balam-text-field
             data-grade

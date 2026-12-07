@@ -52,6 +52,12 @@
   white-space: nowrap;
 }
 
+/* Withdrawn: two lines and nothing to tap */
+.attendance__label_withdrawn {
+  padding-block: var(--space-8);
+  cursor: default;
+}
+
 /* Absent: pink row and bold name, the same pink as the switch */
 .attendance__label_absent {
   background-color: var(--status-needs-fixing-background);

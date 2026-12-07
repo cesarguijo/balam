@@ -1263,6 +1263,60 @@ describe('linking a family to a student (ADR 0040)', () => {
     await assertSucceeds(change('cesar'));
   });
 
+  /**
+   * Withdraws the student, as the adapter does.
+   * @param {string} uid - Who signs in.
+   * @param {object} [extra] - Fields to add or replace in `progress`.
+   */
+  function withdrawBatch(uid, extra = {}) {
+    const db = signedIn(uid);
+    const change = {
+      withdrawnOn: '2026-06-15',
+      updatedAt: serverTimestamp(),
+    };
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'students/kid1'), change);
+    batch.update(doc(db, 'progress/kid1'), { ...change, ...extra });
+    return batch.commit();
+  }
+
+  test('An admin withdraws a student and corrects the date later (ADR 0048)', async () => {
+    await seedStudentWithoutFamily();
+    await seed({ 'students/kid1': { name: 'Ana', deletedAt: null } });
+    await assertSucceeds(withdrawBatch('cesar'));
+    await assertSucceeds(withdrawBatch('cesar', { withdrawnOn: '2026-06-12' }));
+  });
+
+  test('Only an admin withdraws a student, in both documents', async () => {
+    await seedStudentWithoutFamily();
+    await seed({
+      'students/kid1': { name: 'Ana', deletedAt: null },
+      'progress/kid2': {
+        groupId: '7-1',
+        familyUids: ['ana'],
+        name: 'Luis',
+        deletedAt: null,
+      },
+    });
+    const change = {
+      withdrawnOn: '2026-06-15',
+      updatedAt: serverTimestamp(),
+    };
+    for (const uid of ['teacher', 'ana']) {
+      const db = signedIn(uid);
+      await assertFails(updateDoc(doc(db, 'students/kid1'), change));
+      await assertFails(updateDoc(doc(db, 'progress/kid2'), change));
+    }
+  });
+
+  test('Withdrawing changes nothing else and needs the date', async () => {
+    await seedStudentWithoutFamily();
+    await seed({ 'students/kid1': { name: 'Ana', deletedAt: null } });
+    await assertFails(withdrawBatch('cesar', { markedUpTo: 5 }));
+    await assertFails(withdrawBatch('cesar', { withdrawnOn: null }));
+    await assertFails(withdrawBatch('cesar', { deletedAt: serverTimestamp() }));
+  });
+
   test('An admin cannot add two families at once', async () => {
     await seedStudentWithoutFamily();
     await assertFails(

@@ -22,7 +22,7 @@ const MAX_STUDENTS = 200;
 
 /**
  * Reads the students of all the given groups in one query (`in`), one read
- * per document. Students who left (`deletedAt`) are skipped.
+ * per document. Removed and withdrawn students are skipped.
  * @param {string[]} groupIds - e.g. `['7-1', '7-2']`; at most 30 (Firestore).
  * @returns {Promise<AgeStudent[]>}
  * @throws {EnrollError} If there is no internet or the server refuses it.
@@ -41,7 +41,7 @@ export async function readGroupsAges(groupIds) {
     const students = [];
     for (const document of snapshot.docs) {
       const data = document.data();
-      if (data.deletedAt) continue;
+      if (data.deletedAt || data.withdrawnOn) continue;
       students.push({
         groupId: data.groupId,
         sex: data.sex ?? null,

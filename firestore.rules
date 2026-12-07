@@ -105,7 +105,8 @@ service cloud.firestore {
       teacherGradesQuiz() ||
       teacherRemovesMasteredClass() ||
       adminLinksFamily() ||
-      adminSetsDates()
+      adminSetsDates() ||
+      adminWithdraws()
       );
       // Only an admin creates it, when enrolling a student (ADR 0038)
       allow create: if isAdmin();
@@ -145,6 +146,17 @@ service cloud.firestore {
       isAdmin() &&
       after.diff(resource.data).affectedKeys().hasOnly(['enrolledOn', 'updatedAt']) &&
       after.enrolledOn is string &&
+      stampsUpdate()
+      );
+    }
+
+    // An admin withdraws a student, or corrects the date later (ADR 0048).
+    function adminWithdraws() {
+      let after = request.resource.data;
+      return (
+      isAdmin() &&
+      after.diff(resource.data).affectedKeys().hasOnly(['withdrawnOn', 'updatedAt']) &&
+      after.withdrawnOn is string &&
       stampsUpdate()
       );
     }
