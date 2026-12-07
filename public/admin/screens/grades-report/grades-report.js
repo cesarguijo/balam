@@ -20,7 +20,7 @@ import {
   subjectAverage,
 } from '../../js/grades.js';
 import { EnrollError } from '../../js/enroll.js';
-import { isActive } from '../../js/students.js';
+import { isActive, listGroups } from '../../js/students.js';
 import { getStudents } from '../../js/students-list.js';
 
 /** @typedef {import('../../js/grades.js').Range} Range */
@@ -226,11 +226,7 @@ export function showGradesReport(app, onBack) {
 
   getStudents()
     .then(({ students }) => {
-      const groupIds = [
-        ...new Set(
-          students.filter((s) => s.deletedAt === null).map((s) => s.groupId),
-        ),
-      ].sort();
+      const groupIds = listGroups(students);
       if (groupIds.length === 0) {
         drawMessage(t('admin.gradesReport.empty'));
         return;

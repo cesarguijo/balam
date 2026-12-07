@@ -12,7 +12,7 @@
  * @property {string} id - Shared by `students/{id}` and `progress/{id}`.
  * @property {string} name - e.g. `Ana López`.
  * @property {string | null} idNumber - As typed, e.g. `0801-2014-12345`, or `null`.
- * @property {string} groupId - e.g. `7-1`.
+ * @property {string | null} groupId - e.g. `7-1`, or `null` while not enrolled (ADR 0049).
  * @property {boolean} hasFamily - `true` if the student has a family account.
  * @property {number} createdAt - Enrollment date; the year tells two children with the same name apart.
  * @property {number} updatedAt - Last change; decides what to download next time.
@@ -21,14 +21,31 @@
  */
 
 /**
- * Says whether a student is in the school now. Lists of names show the
+ * Says whether a student is enrolled and in the school now. Lists of names show the
  * withdrawn students too, with a label; reports count only these (ADR 0048).
  * @param {Student} student
  * @returns {boolean}
  */
 export function isActive(student) {
   // A copy saved on the device before ADR 0048 has no withdrawnOn
-  return student.deletedAt === null && !student.withdrawnOn;
+  return (
+    student.deletedAt === null &&
+    Boolean(student.groupId) &&
+    !student.withdrawnOn
+  );
+}
+
+/**
+ * The groups that have students, for the buttons of grades and reports.
+ * Students without enrollment add no group (ADR 0049).
+ * @param {Student[]} students
+ * @returns {string[]} Sorted, e.g. `['7-1', '8-1']`.
+ */
+export function listGroups(students) {
+  const groups = students
+    .filter((student) => student.deletedAt === null && student.groupId)
+    .map((student) => /** @type {string} */ (student.groupId));
+  return [...new Set(groups)].sort();
 }
 
 /**
@@ -143,7 +160,7 @@ export function newestUpdate(students) {
 /**
  * The facts the student screen shows in its data card.
  * @param {Student} student
- * @returns {{ idNumber: string | null, groupId: string, year: number, hasFamily: boolean }}
+ * @returns {{ idNumber: string | null, groupId: string | null, year: number, hasFamily: boolean }}
  * `year` is the enrollment year, e.g. `2026`.
  */
 export function describeStudent(student) {

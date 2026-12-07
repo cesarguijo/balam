@@ -175,6 +175,7 @@ export const messages = {
   'admin.students.error.offline':
     'Sin internet y sin lista guardada. Conéctate una vez para descargarla.',
   'admin.students.grade': 'Grupo',
+  'admin.students.not-enrolled': 'Sin matrícula',
   'admin.students.year': 'Inscrito en',
   'admin.students.with-family': 'Con cuenta de familia',
   'admin.students.without-family': 'Sin cuenta de familia',

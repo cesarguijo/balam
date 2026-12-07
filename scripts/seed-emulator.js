@@ -32,6 +32,8 @@
  *   he is an old record, without it.
  * - To try "Matricular" (ADR 0049): Elena Soto (familia3) was in 7-1 last
  *   school year and stopped after class 2.
+ * - To see "Sin matrícula" (ADR 0049): search Pedro Núñez, whose year is
+ *   already closed.
  * - `families/family-demo` holds the demo students and Mateo. It has no login.
  * - Grades of all subjects (ADR 0044) for the first 15 students of each
  *   group, all four partials. The others have none, to see the math
@@ -524,6 +526,7 @@ for (const { id, days, ...data } of notices) {
 //   fill in with "Editar".
 // - Carlos: no family account yet, to try "Crear cuenta a un alumno".
 // - Elena: enrolled last school year, to try "Matricular".
+// - Pedro: last year is closed, so he has no group ("Sin matrícula").
 const guardianMaria = {
   name: 'María López',
   phone: '7123 4567',
@@ -595,6 +598,18 @@ const students = [
     guardian: { name: 'Julia Soto', phone: '7222 3333', idNumber: null },
     schoolYear: schoolYear - 1,
   },
+  {
+    id: 'closed-year',
+    name: 'Pedro Núñez',
+    groupId: null,
+    lastGroupId: '7-1',
+    idNumber: null,
+    sex: 'M',
+    birthDate: '2013-05-12',
+    familyUid: null,
+    guardian: null,
+    schoolYear: schoolYear - 1,
+  },
 ];
 for (const { id, ...data } of students) {
   await db.doc(`students/${id}`).set({
@@ -606,12 +621,13 @@ for (const { id, ...data } of students) {
     deletedAt: null,
   });
 }
-// Mateo, Carlos and Elena need their progress (the others already have one)
+// Mateo, Carlos, Elena and Pedro need their progress (the others already have one)
 const classTwoEnd = classPoints(CLASSES[1]).at(-1);
 for (const [id, name, groupId, familyUids, reviewedUpTo] of [
   ['old-student', 'Mateo', '7-1', ['family-demo'], null],
   ['no-family', 'Carlos Mejía', '7-2', [], null],
   ['last-year', 'Elena Soto', '7-1', ['family-3'], classTwoEnd],
+  ['closed-year', 'Pedro Núñez', null, [], classTwoEnd],
 ]) {
   await db.doc(`progress/${id}`).set({
     ...(id === 'no-family' && { enrolledOn: LATE_ENTRY }),

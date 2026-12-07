@@ -12,7 +12,7 @@ import { EnrollError } from '../../js/enroll.js';
 import { readGrades } from '../../js/grades-adapter.js';
 import { PARTIALS } from '../../js/grades.js';
 import { HONOR_ROLL_MIN, honorRoll } from '../../js/partial-reports.js';
-import { isActive } from '../../js/students.js';
+import { isActive, listGroups } from '../../js/students.js';
 import { getStudents } from '../../js/students-list.js';
 
 /**
@@ -200,11 +200,7 @@ export function showHonorRoll(app, onBack) {
 
   getStudents()
     .then(({ students }) => {
-      const groupIds = [
-        ...new Set(
-          students.filter((s) => s.deletedAt === null).map((s) => s.groupId),
-        ),
-      ].sort();
+      const groupIds = listGroups(students);
       if (groupIds.length === 0) {
         showMessage(app, t('admin.honorRoll.empty'), onBack);
         return;

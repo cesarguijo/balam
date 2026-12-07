@@ -67,7 +67,7 @@ function toStudent(id, data) {
     id,
     name: data.name,
     idNumber: data.idNumber ?? null,
-    groupId: data.groupId,
+    groupId: data.groupId ?? null,
     hasFamily: data.familyUid != null,
     createdAt: data.createdAt.toMillis(),
     updatedAt: data.updatedAt.toMillis(),

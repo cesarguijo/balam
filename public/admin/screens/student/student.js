@@ -45,7 +45,12 @@ export function showStudent(app, student, onBack) {
         ? escapeHtml(facts.idNumber)
         : `<span class="student__missing">${t('admin.student.no-id')}</span>`,
     ],
-    [t('admin.students.grade'), escapeHtml(facts.groupId)],
+    [
+      t('admin.students.grade'),
+      facts.groupId
+        ? escapeHtml(facts.groupId)
+        : `<span class="student__missing">${t('admin.students.not-enrolled')}</span>`,
+    ],
     [t('admin.students.year'), String(facts.year)],
     [
       t('admin.student.family'),
@@ -88,17 +93,22 @@ export function showStudent(app, student, onBack) {
       content: t('admin.re-enroll.title'),
       trailing: icon('chevron-right'),
     },
-    {
-      tag: 'button',
-      selector: 'data-student-withdraw',
-      leading: icon('user-off'),
-      content: t(
-        student.withdrawnOn
-          ? 'admin.withdraw.correct'
-          : 'admin.students.withdraw',
-      ),
-      trailing: icon('chevron-right'),
-    },
+    // Without a group there is nothing to withdraw from (ADR 0049)
+    ...(student.groupId
+      ? [
+          {
+            tag: 'button',
+            selector: 'data-student-withdraw',
+            leading: icon('user-off'),
+            content: t(
+              student.withdrawnOn
+                ? 'admin.withdraw.correct'
+                : 'admin.students.withdraw',
+            ),
+            trailing: icon('chevron-right'),
+          },
+        ]
+      : []),
   ]);
 
   app.innerHTML = /* HTML */ `
@@ -134,13 +144,11 @@ export function showStudent(app, student, onBack) {
           showStudent(app, { ...student, groupId, withdrawnOn: null }, onBack),
       }),
   );
-  requireElement(app, '[data-student-withdraw]', HTMLElement).addEventListener(
-    'click',
-    () =>
-      showWithdraw(app, student, {
-        onBack: showAgain,
-        onSaved: (withdrawnOn) =>
-          showStudent(app, { ...student, withdrawnOn }, onBack),
-      }),
+  app.querySelector('[data-student-withdraw]')?.addEventListener('click', () =>
+    showWithdraw(app, student, {
+      onBack: showAgain,
+      onSaved: (withdrawnOn) =>
+        showStudent(app, { ...student, withdrawnOn }, onBack),
+    }),
   );
 }

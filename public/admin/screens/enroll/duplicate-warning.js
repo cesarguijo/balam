@@ -33,8 +33,11 @@ export async function confirmNoDuplicates(container, newChild) {
   const rows = duplicates
     .map(
       (student) =>
-        `<li>${escapeHtml(student.name)} · ${t('admin.students.grade')} ` +
-        `${escapeHtml(student.groupId)} · ${t('admin.students.year')} ` +
+        `<li>${escapeHtml(student.name)} · ` +
+        (student.groupId
+          ? `${t('admin.students.grade')} ${escapeHtml(student.groupId)}`
+          : t('admin.students.not-enrolled')) +
+        ` · ${t('admin.students.year')} ` +
         `${new Date(student.createdAt).getFullYear()}</li>`,
     )
     .join('');

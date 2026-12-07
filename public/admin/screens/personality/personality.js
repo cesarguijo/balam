@@ -33,6 +33,7 @@ import {
   suggestTraits,
 } from '../../js/personality.js';
 import { getStudents } from '../../js/students-list.js';
+import { listGroups } from '../../js/students.js';
 
 /**
  * The app bar with the back arrow and the title of the step.
@@ -450,11 +451,7 @@ export function showPersonality(app, onBack) {
   drawMessage(t('admin.personality.loading'));
   getStudents()
     .then(({ students: all }) => {
-      const groups = [
-        ...new Set(
-          all.filter((s) => s.deletedAt === null).map((s) => s.groupId),
-        ),
-      ].sort();
+      const groups = listGroups(all);
       if (groups.length === 0) {
         drawMessage(t('admin.personality.empty'));
         return;

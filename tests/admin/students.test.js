@@ -5,6 +5,7 @@ import {
   findDuplicates,
   findStudents,
   isActive,
+  listGroups,
   mergeStudents,
   newestUpdate,
 } from '../../public/admin/js/students.js';
@@ -183,5 +184,22 @@ describe('describeStudent', () => {
       createdAt: new Date(2025, 11, 31).getTime(),
     });
     assert.equal(describeStudent(student).year, 2025);
+  });
+});
+
+describe('students without enrollment (ADR 0049)', () => {
+  test('is not active', () => {
+    assert.equal(isActive(makeStudent({ groupId: null })), false);
+  });
+
+  test('listGroups gives each group once, sorted, and skips no group', () => {
+    const students = [
+      makeStudent({ id: 'a', groupId: '8-1' }),
+      makeStudent({ id: 'b', groupId: null }),
+      makeStudent({ id: 'c', groupId: '7-1' }),
+      makeStudent({ id: 'd', groupId: '8-1' }),
+      makeStudent({ id: 'e', groupId: '9-1', deletedAt: 2000 }),
+    ];
+    assert.deepEqual(listGroups(students), ['7-1', '8-1']);
   });
 });

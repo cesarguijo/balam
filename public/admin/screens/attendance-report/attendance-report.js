@@ -22,6 +22,7 @@ import {
 } from '../../js/attendance-report.js';
 import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
+import { listGroups } from '../../js/students.js';
 
 /** @typedef {import('../../js/attendance-report.js').MonthReport} MonthReport */
 /** @typedef {import('../../js/attendance-report.js').SexReport} SexReport */
@@ -287,13 +288,7 @@ export function showAttendanceReport(app, onBack) {
 
   getStudents()
     .then(({ students }) => {
-      const groups = [
-        ...new Set(
-          students
-            .filter((student) => student.deletedAt === null)
-            .map((student) => student.groupId),
-        ),
-      ].sort();
+      const groups = listGroups(students);
       if (groups.length === 0) {
         message.textContent = t('admin.attendance.empty');
         return;

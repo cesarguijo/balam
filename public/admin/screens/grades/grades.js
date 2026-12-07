@@ -25,6 +25,7 @@ import {
 import { PARTIALS, SUBJECTS, parseGrade } from '../../js/grades.js';
 import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
+import { listGroups } from '../../js/students.js';
 
 /**
  * The app bar with the back arrow and the title of the step.
@@ -364,11 +365,7 @@ export function showGrades(app, onBack) {
   drawMessage(t('admin.grades.loading'));
   getStudents()
     .then(({ students: all }) => {
-      const groups = [
-        ...new Set(
-          all.filter((s) => s.deletedAt === null).map((s) => s.groupId),
-        ),
-      ].sort();
+      const groups = listGroups(all);
       if (groups.length === 0) {
         drawMessage(t('admin.grades.empty'));
         return;

@@ -12,6 +12,7 @@ import { readGroupsAges } from '../../js/age-adapter.js';
 import { ageReport, groupByGrade } from '../../js/age-report.js';
 import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
+import { listGroups } from '../../js/students.js';
 
 /** @typedef {import('../../js/age-report.js').AgeReport} AgeReport */
 
@@ -125,13 +126,7 @@ export function showAgeReport(app, onBack) {
 
   getStudents()
     .then(({ students }) => {
-      const groups = [
-        ...new Set(
-          students
-            .filter((student) => student.deletedAt === null)
-            .map((student) => student.groupId),
-        ),
-      ];
+      const groups = listGroups(students);
       if (groups.length === 0) {
         message.textContent = t('admin.ages.empty');
         return null;

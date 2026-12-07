@@ -43,8 +43,12 @@ function drawRows(students) {
                 </span>
                 ${withdrawnLabel(student.withdrawnOn)}
                 <span class="students__detail text-body">
-                  ${t('admin.students.grade')} ${escapeHtml(student.groupId)} ·
-                  ${t('admin.students.year')}
+                  ${
+                    student.groupId
+                      ? `${t('admin.students.grade')} ${escapeHtml(student.groupId)}`
+                      : t('admin.students.not-enrolled')
+                  }
+                  · ${t('admin.students.year')}
                   ${new Date(student.createdAt).getFullYear()}
                   ${student.idNumber ? `· ${escapeHtml(student.idNumber)}` : ''}
                 </span>
