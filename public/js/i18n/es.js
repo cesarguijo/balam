@@ -295,6 +295,8 @@ export const messages = {
   'admin.honorRoll.choose-partial': 'Elige el parcial',
   'admin.honorRoll.partial': 'Parcial',
   'admin.honorRoll.loading': 'Calculando…',
+  'admin.honorRoll.student': 'alumno',
+  'admin.honorRoll.students': 'alumnos',
   'admin.honorRoll.empty': 'Todavía no hay alumnos en la lista.',
   'admin.honorRoll.none': 'Ningún alumno llega a {min} este parcial.',
   'admin.honorRoll.missing': 'Con notas incompletas (no entran): ',

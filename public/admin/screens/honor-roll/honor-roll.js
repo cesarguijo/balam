@@ -4,7 +4,8 @@
  * It does not know Firebase.
  */
 
-import { BalamButton } from '../../../components/button/button.js';
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { EnrollError } from '../../js/enroll.js';
@@ -14,27 +15,68 @@ import { HONOR_ROLL_MIN, honorRoll } from '../../js/partial-reports.js';
 import { getStudents } from '../../js/students-list.js';
 
 /**
- * Draws a screen that only has a title, a message and the back button.
+ * The app bar with the back arrow and the title.
+ * @returns {string} HTML.
+ */
+function appBar() {
+  return drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.honorRoll.title')}</h1>
+  `);
+}
+
+/**
+ * One button of the group or partial selector.
+ * @param {string} data - e.g. `data-group="7A"`.
+ * @param {string} text - Already translated.
+ * @param {boolean} pressed - Whether it is the chosen one.
+ * @returns {string} HTML.
+ */
+function choiceButton(data, text, pressed) {
+  return /* HTML */ `
+    <button
+      type="button"
+      class="honor-roll__choice ripple"
+      ${data}
+      aria-pressed="${pressed}"
+    >
+      ${text}
+    </button>
+  `;
+}
+
+/**
+ * Connects the arrow of the app bar.
+ * @param {HTMLElement} app
+ * @param {() => void} onBack
+ */
+function listenBack(app, onBack) {
+  requireElement(app, '[data-back]', HTMLButtonElement).addEventListener(
+    'click',
+    onBack,
+  );
+}
+
+/**
+ * Draws a screen that only has the app bar and a message.
  * @param {HTMLElement} app
  * @param {string} message - Already translated.
  * @param {() => void} onBack
  */
 function showMessage(app, message, onBack) {
   app.innerHTML = /* HTML */ `
+    ${appBar()}
     <div class="honor-roll">
-      <h1 class="text-title">${t('admin.honorRoll.title')}</h1>
-      <p class="honor-roll__message">${message}</p>
-      <balam-button
-        data-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+      <p class="honor-roll__message" role="status">${message}</p>
     </div>
   `;
-  requireElement(app, '[data-back]', BalamButton).addEventListener(
-    'click',
-    onBack,
-  );
+  listenBack(app, onBack);
 }
 
 /**
@@ -54,40 +96,32 @@ export function showHonorRoll(app, onBack) {
     const groupButtons =
       groupIds.length > 1
         ? groupIds
-            .map(
-              (id) =>
-                `<balam-button data-group="${id}" text="${id}" variant="${id === groupId ? 'primary' : 'secondary'}"></balam-button>`,
-            )
+            .map((id) => choiceButton(`data-group="${id}"`, id, id === groupId))
             .join('')
         : '';
-    const partialButtons = PARTIALS.map(
-      (partial) =>
-        `<balam-button data-partial="${partial}" text="${t('admin.honorRoll.partial')} ${partial}" variant="secondary"></balam-button>`,
+    const partialButtons = PARTIALS.map((partial) =>
+      choiceButton(
+        `data-partial="${partial}"`,
+        `${t('admin.honorRoll.partial')} ${partial}`,
+        false,
+      ),
     ).join('');
     app.innerHTML = /* HTML */ `
+      ${appBar()}
       <div class="honor-roll">
-        <h1 class="text-title">${t('admin.honorRoll.title')}</h1>
-        <div class="honor-roll__buttons" data-groups>${groupButtons}</div>
-        <p class="honor-roll__message">
-          ${t('admin.honorRoll.choose-partial')}
-        </p>
-        <div class="honor-roll__buttons" data-partials>${partialButtons}</div>
-        <p class="honor-roll__message" role="status" data-message></p>
+        <div class="honor-roll__groups" data-groups>${groupButtons}</div>
+        <p class="honor-roll__label">${t('admin.honorRoll.choose-partial')}</p>
+        <div class="honor-roll__partials" data-partials>${partialButtons}</div>
+        <p class="honor-roll__summary" role="status" data-message></p>
         <ol class="honor-roll__list" data-list></ol>
-        <balam-button
-          data-back
-          text="${t('admin.enroll.back')}"
-          variant="tertiary"
-        ></balam-button>
+        <p class="honor-roll__message" data-missing></p>
       </div>
     `;
 
     const message = requireElement(app, '[data-message]', HTMLElement);
+    const missingNote = requireElement(app, '[data-missing]', HTMLElement);
     const list = requireElement(app, '[data-list]', HTMLElement);
-    requireElement(app, '[data-back]', BalamButton).addEventListener(
-      'click',
-      onBack,
-    );
+    listenBack(app, onBack);
 
     requireElement(app, '[data-groups]', HTMLElement).addEventListener(
       'click',
@@ -109,6 +143,10 @@ export function showHonorRoll(app, onBack) {
         );
         if (!button) return;
         const partial = Number(button.getAttribute('data-partial'));
+        for (const option of app.querySelectorAll('[data-partial]')) {
+          option.setAttribute('aria-pressed', String(option === button));
+        }
+        missingNote.textContent = '';
         message.textContent = t('admin.honorRoll.loading');
         list.innerHTML = '';
         try {
@@ -118,21 +156,30 @@ export function showHonorRoll(app, onBack) {
           );
           const grades = await readGrades(groupId, year);
           const { honored, missing } = honorRoll(group, grades, partial);
-          const notes = [
+          const word = t(
+            honored.length === 1
+              ? 'admin.honorRoll.student'
+              : 'admin.honorRoll.students',
+          );
+          message.textContent =
             honored.length === 0
               ? t('admin.honorRoll.none').replace(
                   '{min}',
                   String(HONOR_ROLL_MIN),
                 )
-              : `${t('admin.honorRoll.partial')} ${partial} · ${honored.length}`,
-            missing > 0 ? `${t('admin.honorRoll.missing')}${missing}` : '',
-          ];
-          message.textContent = notes.filter((note) => note !== '').join(' · ');
+              : `${t('admin.honorRoll.partial')} ${partial} · ${honored.length} ${word}`;
+          missingNote.textContent =
+            missing > 0 ? `${t('admin.honorRoll.missing')}${missing}` : '';
           list.innerHTML = honored
             .map(
-              (student) => /* HTML */ `
+              (student, index) => /* HTML */ `
                 <li class="honor-roll__row">
-                  <span>${escapeHtml(student.name)}</span>
+                  <span class="honor-roll__position" aria-hidden="true">
+                    ${index + 1}
+                  </span>
+                  <span class="honor-roll__name"
+                    >${escapeHtml(student.name)}</span
+                  >
                   <strong>${student.average}</strong>
                 </li>
               `,
