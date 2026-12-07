@@ -231,12 +231,10 @@ export const messages = {
   'admin.ages.title': 'Edades del grupo',
   'admin.ages.date': 'Edad cumplida al ',
   'admin.ages.loading': 'Cargando edades…',
-  'admin.ages.grade': 'Grado',
   'admin.ages.age': 'Edad',
+  'admin.ages.years': 'años',
   'admin.ages.girls': 'Niñas',
-  'admin.ages.girls-short': 'N',
   'admin.ages.boys': 'Varones',
-  'admin.ages.boys-short': 'V',
   'admin.ages.total': 'Total',
   'admin.ages.incomplete':
     'Alumnos sin sexo o fecha de nacimiento (no cuentan): ',
@@ -352,6 +350,8 @@ export const messages = {
   'admin.photos.title': 'Respaldo de fotos',
   'admin.photos.note':
     'Las fotos viven solo en este celular. Si lo pierdes o borras los datos del navegador, se pierden. Guarda un respaldo de vez en cuando.',
+  'admin.photos.photos-heading': 'Fotos',
+  'admin.photos.notes-heading': 'Anotaciones y etiquetas',
   'admin.photos.export': 'Guardar respaldo',
   'admin.photos.import': 'Recuperar respaldo',
   'admin.photos.exported': 'Respaldo guardado en tus descargas.',
@@ -359,8 +359,6 @@ export const messages = {
   'admin.photos.none': 'Todavía no hay fotos para respaldar.',
   'admin.photos.error.read': 'Ese archivo no es un respaldo de Balam.',
   'admin.photos.error.unknown': 'No se pudo completar. Reintenta.',
-  'admin.photos.notes-export': 'Guardar respaldo de anotaciones y etiquetas',
-  'admin.photos.notes-import': 'Recuperar anotaciones y etiquetas',
   'admin.photos.notes-none': 'Todavía no hay anotaciones ni etiquetas.',
   'admin.photos.notes-exported': 'Respaldo guardado en tus descargas.',
   'admin.photos.notes-imported':

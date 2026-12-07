@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ageOn, ageReport } from '../../public/admin/js/age-report.js';
+import { ageOn, ageReport, groupByGrade } from '../../public/admin/js/age-report.js';
 
 describe('ageOn', () => {
   test('counts the year once the birthday has passed', () => {
@@ -72,5 +72,21 @@ describe('ageReport', () => {
       boys: 0,
       incomplete: 0,
     });
+  });
+});
+
+describe('groupByGrade', () => {
+  test('puts the rows of each grade together, keeping their order', () => {
+    const first = { grade: 7, age: 12, girls: 1, boys: 0 };
+    const second = { grade: 7, age: 13, girls: 0, boys: 1 };
+    const third = { grade: 8, age: 13, girls: 1, boys: 1 };
+    assert.deepEqual(groupByGrade([first, second, third]), [
+      { grade: 7, rows: [first, second] },
+      { grade: 8, rows: [third] },
+    ]);
+  });
+
+  test('gives no grades when there are no rows', () => {
+    assert.deepEqual(groupByGrade([]), []);
   });
 });

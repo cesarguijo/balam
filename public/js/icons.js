@@ -315,6 +315,7 @@ const icons = {
     <path d="M17 7l-10 10" />
     <path d="M12 12h.01" />
   `,
+  'chevron-left': html` <path d="M15 6l-6 6l6 6" /> `,
   'chevron-right': html` <path d="M9 6l6 6l-6 6" /> `,
   'chevron-down': html` <path d="M6 9l6 6l6 -6" /> `,
   bulb: html`

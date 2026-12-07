@@ -6,8 +6,10 @@
 
 import { BalamButton } from '../../../components/button/button.js';
 import '../../../components/text-field/text-field.js';
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
-import { requireElement } from '../../../js/utils.js';
+import { escapeHtml, requireElement } from '../../../js/utils.js';
 import {
   readGroupAttendance,
   readSchoolDays,
@@ -33,7 +35,7 @@ function drawSex(title, numbers) {
   return /* HTML */ `
     <li class="attendance-report__row">
       <p class="attendance-report__name">${title}</p>
-      <p class="attendance-report__percent text-title">${numbers.percent}%</p>
+      <p class="attendance-report__percent text-display">${numbers.percent}%</p>
       <p class="attendance-report__detail">
         ${numbers.students} ${t('admin.attendance.students')} ·
         ${numbers.absences} ${t('admin.attendance.absences')}
@@ -48,54 +50,71 @@ function drawSex(title, numbers) {
  * @param {() => void} onBack - Runs when the admin goes back to the home screen.
  */
 export function showAttendanceReport(app, onBack) {
+  const appBar = drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.attendance.title')}</h1>
+  `);
+
   app.innerHTML = /* HTML */ `
+    ${appBar}
     <div class="attendance-report">
-      <h1 class="text-title">${t('admin.attendance.title')}</h1>
       <div class="attendance-report__groups" data-groups></div>
       <div class="attendance-report__months">
-        <balam-button
+        <button
+          type="button"
+          class="icon-button ripple"
           data-previous
-          text="${t('admin.attendance.previous')}"
-          variant="tertiary"
-        ></balam-button>
+          aria-label="${t('admin.attendance.previous')}"
+        >
+          ${icon('chevron-left')}
+        </button>
         <p class="attendance-report__month" data-month></p>
-        <balam-button
+        <button
+          type="button"
+          class="icon-button ripple"
           data-next
-          text="${t('admin.attendance.next')}"
-          variant="tertiary"
-        ></balam-button>
-      </div>
-      <div class="attendance-report__days">
-        <balam-text-field
-          data-days
-          type="number"
-          label="${t('admin.attendance.days')}"
-        ></balam-text-field>
-        <balam-button
-          data-days-save
-          text="${t('admin.attendance.days-save')}"
-          variant="secondary"
-        ></balam-button>
+          aria-label="${t('admin.attendance.next')}"
+        >
+          ${icon('chevron-right')}
+        </button>
       </div>
       <p class="attendance-report__message" role="status" data-message>
         ${t('admin.attendance.loading')}
       </p>
       <ul class="attendance-report__list" data-list></ul>
-      <balam-button
-        data-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+      <div class="attendance-report__days">
+        <div class="attendance-report__days-row">
+          <balam-text-field
+            data-days
+            type="number"
+            label="${t('admin.attendance.days')}"
+          ></balam-text-field>
+          <balam-button
+            data-days-save
+            text="${t('admin.attendance.days-save')}"
+            loading-text="${t('admin.attendance.days-saving')}"
+            variant="secondary"
+          ></balam-button>
+        </div>
+        <p class="attendance-report__note" role="status" data-note></p>
+      </div>
     </div>
   `;
 
   const groupsBox = requireElement(app, '[data-groups]', HTMLElement);
   const monthLabel = requireElement(app, '[data-month]', HTMLElement);
   const message = requireElement(app, '[data-message]', HTMLElement);
+  const note = requireElement(app, '[data-note]', HTMLElement);
   const list = requireElement(app, '[data-list]', HTMLElement);
   const daysField = requireElement(app, '[data-days]', HTMLElement);
   const saveButton = requireElement(app, '[data-days-save]', BalamButton);
-  requireElement(app, '[data-back]', BalamButton).addEventListener(
+  requireElement(app, '[data-back]', HTMLButtonElement).addEventListener(
     'click',
     onBack,
   );
@@ -127,11 +146,10 @@ export function showAttendanceReport(app, onBack) {
     const input = daysInput();
     if (input) input.value = String(days);
     const report = monthReport(rows, year, month, days);
+    note.textContent =
+      saved === null ? t('admin.attendance.days-suggested') : '';
     message.textContent =
-      (saved === null ? `${t('admin.attendance.days-suggested')} ` : '') +
-      (withoutSex > 0
-        ? `${t('admin.attendance.without-sex')}${withoutSex}`
-        : '');
+      withoutSex > 0 ? `${t('admin.attendance.without-sex')}${withoutSex}` : '';
     list.innerHTML =
       drawSex(t('admin.attendance.girls'), report.girls) +
       drawSex(t('admin.attendance.boys'), report.boys);
@@ -151,12 +169,13 @@ export function showAttendanceReport(app, onBack) {
   }
 
   /**
-   * Says what went wrong in the message line.
+   * Says what went wrong.
    * @param {unknown} error
+   * @param {HTMLElement} [line] - Where to write it; the message line by default.
    */
-  function showError(error) {
+  function showError(error, line = message) {
     const type = error instanceof EnrollError ? error.type : 'unknown';
-    message.textContent = t(
+    line.textContent = t(
       type === 'offline'
         ? 'admin.attendance.error.offline'
         : 'admin.attendance.error.unknown',
@@ -179,19 +198,19 @@ export function showAttendanceReport(app, onBack) {
   saveButton.addEventListener('click', async () => {
     const days = parseSchoolDays(daysInput()?.value ?? '');
     if (days === null) {
-      message.textContent = t('admin.attendance.days-invalid');
+      note.textContent = t('admin.attendance.days-invalid');
       return;
     }
-    saveButton.setAttribute('text', t('admin.attendance.days-saving'));
+    saveButton.loading = true;
     try {
       await saveSchoolDays(groupId, monthKey(), days);
       savedDays.set(monthKey(), days);
       drawReport();
-      message.textContent = t('admin.attendance.days-saved');
+      note.textContent = t('admin.attendance.days-saved');
     } catch (error) {
-      showError(error);
+      showError(error, note);
     }
-    saveButton.setAttribute('text', t('admin.attendance.days-save'));
+    saveButton.loading = false;
   });
 
   /**
@@ -204,11 +223,11 @@ export function showAttendanceReport(app, onBack) {
     month = moved.getMonth() + 1;
     if (groupId !== '') loadMonth();
   }
-  requireElement(app, '[data-previous]', BalamButton).addEventListener(
+  requireElement(app, '[data-previous]', HTMLButtonElement).addEventListener(
     'click',
     () => moveMonth(-1),
   );
-  requireElement(app, '[data-next]', BalamButton).addEventListener(
+  requireElement(app, '[data-next]', HTMLButtonElement).addEventListener(
     'click',
     () => moveMonth(1),
   );
@@ -226,22 +245,35 @@ export function showAttendanceReport(app, onBack) {
         message.textContent = t('admin.attendance.empty');
         return;
       }
-      // One button per group; usually there is only one (the homeroom)
-      groupsBox.innerHTML = groups
-        .map(
-          (id) =>
-            `<balam-button data-group="${id}" text="${id}" variant="secondary"></balam-button>`,
-        )
-        .join('');
+      groupId = groups[0];
+      // With only one group there is nothing to choose
+      if (groups.length > 1) {
+        groupsBox.innerHTML = groups
+          .map(
+            (id) => /* HTML */ `
+              <button
+                type="button"
+                class="attendance-report__group ripple"
+                data-group="${escapeHtml(id)}"
+                aria-pressed="${id === groupId}"
+              >
+                ${escapeHtml(id)}
+              </button>
+            `,
+          )
+          .join('');
+      }
       groupsBox.addEventListener('click', (event) => {
         const button = /** @type {HTMLElement} */ (event.target).closest(
           '[data-group]',
         );
         if (!button) return;
         groupId = button.getAttribute('data-group') ?? '';
+        for (const other of groupsBox.querySelectorAll('[data-group]')) {
+          other.setAttribute('aria-pressed', String(other === button));
+        }
         loadGroup();
       });
-      groupId = groups[0];
       loadGroup();
     })
     .catch(() => {

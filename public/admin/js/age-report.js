@@ -77,3 +77,16 @@ export function ageReport(students, today) {
     incomplete,
   };
 }
+
+/**
+ * Splits the rows by grade, so the screen can draw one card for each.
+ * @param {AgeRow[]} rows - Already sorted by grade.
+ * @returns {{ grade: number, rows: AgeRow[] }[]}
+ */
+export function groupByGrade(rows) {
+  const grades = [...new Set(rows.map((row) => row.grade))];
+  return grades.map((grade) => ({
+    grade,
+    rows: rows.filter((row) => row.grade === grade),
+  }));
+}

@@ -5,6 +5,8 @@
  */
 
 import { BalamButton } from '../../../components/button/button.js';
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { requireElement } from '../../../js/utils.js';
 import { buildBackup, readBackup } from '../../js/photos.js';
@@ -26,47 +28,70 @@ import {
  * @param {() => void} onBack - Runs when the admin goes back to the home.
  */
 export function showPhotosBackup(app, onBack) {
+  const appBar = drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.photos.title')}</h1>
+  `);
+
   app.innerHTML = /* HTML */ `
-    <div class="add-child">
-      <h1 class="text-title">${t('admin.photos.title')}</h1>
-      <p class="add-child__message">${t('admin.photos.note')}</p>
-      <balam-button
-        data-export
-        text="${t('admin.photos.export')}"
-      ></balam-button>
-      <balam-button
-        data-import
-        text="${t('admin.photos.import')}"
-        variant="secondary"
-      ></balam-button>
-      <input type="file" accept="application/json,.json" data-file hidden />
-      <balam-button
-        data-notes-export
-        text="${t('admin.photos.notes-export')}"
-      ></balam-button>
-      <balam-button
-        data-notes-import
-        text="${t('admin.photos.notes-import')}"
-        variant="secondary"
-      ></balam-button>
-      <input
-        type="file"
-        accept="application/json,.json"
-        data-notes-file
-        hidden
-      />
-      <p class="add-child__message" role="status" data-message></p>
-      <balam-button
-        data-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+    ${appBar}
+    <div class="photos">
+      <p class="photos__note">${t('admin.photos.note')}</p>
+      <section class="photos__card">
+        <h2 class="photos__heading">${t('admin.photos.photos-heading')}</h2>
+        <balam-button
+          data-export
+          text="${t('admin.photos.export')}"
+        ></balam-button>
+        <balam-button
+          data-import
+          text="${t('admin.photos.import')}"
+          variant="secondary"
+        ></balam-button>
+        <input type="file" accept="application/json,.json" data-file hidden />
+      </section>
+      <section class="photos__card">
+        <h2 class="photos__heading">${t('admin.photos.notes-heading')}</h2>
+        <balam-button
+          data-notes-export
+          text="${t('admin.photos.export')}"
+        ></balam-button>
+        <balam-button
+          data-notes-import
+          text="${t('admin.photos.import')}"
+          variant="secondary"
+        ></balam-button>
+        <input
+          type="file"
+          accept="application/json,.json"
+          data-notes-file
+          hidden
+        />
+      </section>
+      <p class="photos__status" role="status" data-message></p>
     </div>
   `;
 
   const message = requireElement(app, '[data-message]', HTMLElement);
   const fileInput = requireElement(app, '[data-file]', HTMLInputElement);
-  requireElement(app, '[data-back]', BalamButton).addEventListener(
+
+  /**
+   * Writes the status message; the green box is only for what went well.
+   * @param {string} key - Text key.
+   * @param {boolean} [done] - `true` when the action worked.
+   */
+  function say(key, done = false) {
+    message.textContent = t(key);
+    message.classList.toggle('photos__status--done', done);
+  }
+
+  requireElement(app, '[data-back]', HTMLButtonElement).addEventListener(
     'click',
     onBack,
   );
@@ -77,14 +102,14 @@ export function showPhotosBackup(app, onBack) {
       getAllPhotos()
         .then((photos) => {
           if (Object.keys(photos).length === 0) {
-            message.textContent = t('admin.photos.none');
+            say('admin.photos.none');
             return;
           }
           download(buildBackup(photos));
-          message.textContent = t('admin.photos.exported');
+          say('admin.photos.exported', true);
         })
         .catch(() => {
-          message.textContent = t('admin.photos.error.unknown');
+          say('admin.photos.error.unknown');
         });
     },
   );
@@ -102,17 +127,17 @@ export function showPhotosBackup(app, onBack) {
       Promise.all([getAllTags(), getAllNotes()])
         .then(([tags, notes]) => {
           if (tags.length === 0 && notes.length === 0) {
-            message.textContent = t('admin.photos.notes-none');
+            say('admin.photos.notes-none');
             return;
           }
           download(
             buildPersonalityBackup({ tags, notes }),
             'balam-personality',
           );
-          message.textContent = t('admin.photos.notes-exported');
+          say('admin.photos.notes-exported', true);
         })
         .catch(() => {
-          message.textContent = t('admin.photos.error.unknown');
+          say('admin.photos.error.unknown');
         });
     },
   );
@@ -136,13 +161,14 @@ export function showPhotosBackup(app, onBack) {
           tags: onlyMissing(tags, incoming.tags),
           notes: onlyMissing(notes, incoming.notes),
         });
-        message.textContent = t('admin.photos.notes-imported');
+        say('admin.photos.notes-imported', true);
       })
       .catch((error) => {
-        message.textContent =
+        say(
           error instanceof Error && error.message.startsWith('not a Balam')
-            ? t('admin.photos.error.read')
-            : t('admin.photos.error.unknown');
+            ? 'admin.photos.error.read'
+            : 'admin.photos.error.unknown',
+        );
       });
   });
 
@@ -154,13 +180,14 @@ export function showPhotosBackup(app, onBack) {
       .text()
       .then((text) => savePhotos(readBackup(text)))
       .then(() => {
-        message.textContent = t('admin.photos.imported');
+        say('admin.photos.imported', true);
       })
       .catch((error) => {
-        message.textContent =
+        say(
           error instanceof Error && error.message.startsWith('not a Balam')
-            ? t('admin.photos.error.read')
-            : t('admin.photos.error.unknown');
+            ? 'admin.photos.error.read'
+            : 'admin.photos.error.unknown',
+        );
       });
   });
 }

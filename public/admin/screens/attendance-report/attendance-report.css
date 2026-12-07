@@ -1,62 +1,119 @@
-/* Same column as the students screen. */
+/* The app bar on top, then one column like the other admin screens. */
 .attendance-report {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   max-width: 25rem;
   margin-inline: auto;
-  padding: var(--space-32) var(--space-16);
+  padding: var(--space-24) var(--space-16);
 }
 
-.attendance-report__groups,
-.attendance-report__months {
+.attendance-report p {
+  margin: 0;
+}
+
+/* An empty line must not leave a gap. */
+.attendance-report p:empty,
+.attendance-report__groups:empty,
+.attendance-report__list:empty {
+  display: none;
+}
+
+.attendance-report__groups {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.attendance-report__group {
+  flex: 1;
+  min-height: var(--size-control);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  cursor: pointer;
+}
+
+.attendance-report__group[aria-pressed='true'] {
+  background-color: var(--selection-indicator);
+  border: 2px solid var(--text-primary);
+}
+
+.attendance-report__group[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+/* Arrow, month, arrow: one row. */
+.attendance-report__months {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-8);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
 }
 
-.attendance-report__month,
-.attendance-report__message {
-  margin: 0;
+/* "Marzo de 2027": capital letter only at the start. */
+.attendance-report__month::first-letter {
+  text-transform: uppercase;
+}
+
+.attendance-report__message,
+.attendance-report__note,
+.attendance-report__detail {
   color: var(--text-secondary);
-  text-transform: capitalize;
-}
-
-.attendance-report__message {
-  text-transform: none;
 }
 
 .attendance-report__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-12);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .attendance-report__row {
-  padding: var(--space-12) var(--space-16);
+  padding: var(--space-16);
   background-color: var(--surface-raised);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-12);
 }
 
-.attendance-report__name,
+.attendance-report__name {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 .attendance-report__percent {
-  margin: 0;
   color: var(--text-primary);
 }
 
-.attendance-report__detail {
-  margin: var(--space-4) 0 0;
-  color: var(--text-secondary);
+/* Secondary section: a darker box, below the results. */
+.attendance-report__days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
 }
 
-.attendance-report__days {
+.attendance-report__days-row {
   display: flex;
   align-items: flex-end;
   gap: var(--space-8);
+}
+
+/* The number takes the space the button leaves, even at 320 px. */
+.attendance-report__days-row balam-text-field,
+.attendance-report__days-row input {
+  min-width: 0;
+  width: 100%;
 }

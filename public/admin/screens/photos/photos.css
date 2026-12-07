@@ -1,0 +1,49 @@
+/* The app bar on top, then one card per kind of backup. */
+.photos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 25rem;
+  margin-inline: auto;
+  padding: var(--space-24) var(--space-16);
+}
+
+.photos p,
+.photos__heading {
+  margin: 0;
+}
+
+.photos__note {
+  color: var(--text-secondary);
+}
+
+.photos__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-12);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.photos__heading {
+  color: var(--text-primary);
+  font-size: inherit;
+}
+
+.photos__status {
+  color: var(--text-primary);
+}
+
+.photos__status:empty {
+  display: none;
+}
+
+.photos__status--done {
+  padding: var(--space-16);
+  font-weight: var(--font-weight-bold);
+  background-color: var(--alert-success-background);
+  border: 1px solid var(--feedback-correct);
+  border-radius: var(--radius-12);
+}

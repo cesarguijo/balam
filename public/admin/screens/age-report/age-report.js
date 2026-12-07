@@ -4,11 +4,12 @@
  * the student list kept on the device. It does not know Firebase.
  */
 
-import { BalamButton } from '../../../components/button/button.js';
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { requireElement } from '../../../js/utils.js';
 import { readGroupsAges } from '../../js/age-adapter.js';
-import { ageReport } from '../../js/age-report.js';
+import { ageReport, groupByGrade } from '../../js/age-report.js';
 import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
 
@@ -26,48 +27,61 @@ function todayText() {
 }
 
 /**
- * Draws the table: one row per grade and age, and the totals at the end.
+ * Draws the card with the totals of all grades.
  * @param {AgeReport} report
  * @returns {string} HTML.
  */
-function drawTable(report) {
-  const rows = report.rows
+function drawTotals(report) {
+  return /* HTML */ `
+    <p class="age-report__card age-report__totals">
+      <span>${t('admin.ages.total')}</span>
+      <span>${t('admin.ages.girls')} ${report.girls}</span>
+      <span>${t('admin.ages.boys')} ${report.boys}</span>
+    </p>
+  `;
+}
+
+/**
+ * Draws one card for a grade: one row per age.
+ * @param {{ grade: number, rows: AgeReport['rows'] }} group
+ * @returns {string} HTML.
+ */
+function drawGrade({ grade, rows }) {
+  const lines = rows
     .map(
       (row) => /* HTML */ `
         <tr>
-          <td class="age-report__cell">${row.grade}.º</td>
-          <td class="age-report__cell">${row.age}</td>
-          <td class="age-report__cell age-report__cell--number">${row.girls}</td>
+          <th class="age-report__cell" scope="row">
+            ${row.age} ${t('admin.ages.years')}
+          </th>
+          <td class="age-report__cell age-report__cell--number">
+            ${row.girls}
+          </td>
           <td class="age-report__cell age-report__cell--number">${row.boys}</td>
         </tr>
       `,
     )
     .join('');
   return /* HTML */ `
-    <table class="age-report__table">
-      <thead>
-        <tr>
-          <th class="age-report__cell" scope="col">${t('admin.ages.grade')}</th>
-          <th class="age-report__cell" scope="col">${t('admin.ages.age')}</th>
-          <th class="age-report__cell age-report__cell--number" scope="col">
-            <abbr title="${t('admin.ages.girls')}">${t('admin.ages.girls-short')}</abbr>
-          </th>
-          <th class="age-report__cell age-report__cell--number" scope="col">
-            <abbr title="${t('admin.ages.boys')}">${t('admin.ages.boys-short')}</abbr>
-          </th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-      <tfoot>
-        <tr>
-          <th class="age-report__cell" scope="row" colspan="2">
-            ${t('admin.ages.total')}
-          </th>
-          <td class="age-report__cell age-report__cell--number">${report.girls}</td>
-          <td class="age-report__cell age-report__cell--number">${report.boys}</td>
-        </tr>
-      </tfoot>
-    </table>
+    <section class="age-report__card">
+      <h2 class="age-report__grade">${grade}.º</h2>
+      <table class="age-report__table">
+        <thead>
+          <tr>
+            <th class="age-report__cell" scope="col">${t('admin.ages.age')}</th>
+            <th class="age-report__cell age-report__cell--number" scope="col">
+              ${t('admin.ages.girls')}
+            </th>
+            <th class="age-report__cell age-report__cell--number" scope="col">
+              ${t('admin.ages.boys')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          ${lines}
+        </tbody>
+      </table>
+    </section>
   `;
 }
 
@@ -78,27 +92,33 @@ function drawTable(report) {
  */
 export function showAgeReport(app, onBack) {
   const today = todayText();
+  const appBar = drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${t('admin.ages.title')}</h1>
+  `);
+
   app.innerHTML = /* HTML */ `
+    ${appBar}
     <div class="age-report">
-      <h1 class="text-title">${t('admin.ages.title')}</h1>
       <p class="age-report__message" data-date>
         ${t('admin.ages.date')}${new Date().toLocaleDateString('es')}
       </p>
       <p class="age-report__message" role="status" data-message>
         ${t('admin.ages.loading')}
       </p>
-      <div class="age-report__box" data-table></div>
-      <balam-button
-        data-back
-        text="${t('admin.enroll.back')}"
-        variant="tertiary"
-      ></balam-button>
+      <div class="age-report__list" data-list></div>
     </div>
   `;
 
   const message = requireElement(app, '[data-message]', HTMLElement);
-  const tableBox = requireElement(app, '[data-table]', HTMLElement);
-  requireElement(app, '[data-back]', BalamButton).addEventListener(
+  const list = requireElement(app, '[data-list]', HTMLElement);
+  requireElement(app, '[data-back]', HTMLButtonElement).addEventListener(
     'click',
     onBack,
   );
@@ -121,7 +141,8 @@ export function showAgeReport(app, onBack) {
     .then((rows) => {
       if (rows === null) return;
       const report = ageReport(rows, today);
-      tableBox.innerHTML = drawTable(report);
+      list.innerHTML =
+        drawTotals(report) + groupByGrade(report.rows).map(drawGrade).join('');
       message.textContent =
         report.incomplete > 0
           ? `${t('admin.ages.incomplete')}${report.incomplete}`
