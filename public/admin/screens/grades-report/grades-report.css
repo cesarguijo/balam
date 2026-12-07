@@ -1,29 +1,65 @@
-/* Same column as the other admin screens. */
+/* The app bar on top, then one column like the other admin screens. */
 .grades-report {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   max-width: 25rem;
   margin-inline: auto;
-  padding: var(--space-32) var(--space-16);
+  padding: var(--space-24) var(--space-16);
 }
 
 .grades-report__groups {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
+  gap: var(--space-12);
 }
 
-.grades-report__label,
+.grades-report__group {
+  flex: 1;
+  min-height: var(--size-control);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  cursor: pointer;
+}
+
+.grades-report__group[aria-pressed='true'] {
+  background-color: var(--selection-indicator);
+  border: 2px solid var(--text-primary);
+}
+
+.grades-report__card,
+.grades-report__table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.grades-report__label {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 .grades-report__message,
 .grades-report__note {
   margin: 0;
   color: var(--text-secondary);
 }
 
+.grades-report__message:empty {
+  display: none;
+}
+
 .grades-report__ranges {
   padding: var(--space-12) var(--space-16);
-  color: var(--text-primary);
+  color: var(--text-body);
   font: inherit;
   background-color: var(--surface-raised);
   border: 1px solid var(--border-subtle);
@@ -31,27 +67,72 @@
 }
 
 .grades-report__table {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
   margin-block-end: var(--space-16);
+}
+
+.grades-report__table--final {
+  border: 2px solid var(--text-primary);
+}
+
+.grades-report__subject {
+  margin: 0;
+  padding-block-end: var(--space-12);
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  border-block-end: 1px solid var(--border-subtle);
 }
 
 .grades-report__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-16);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Name and count on one line; the bar takes the whole line below. */
 .grades-report__row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  padding: var(--space-12) var(--space-16);
+  gap: var(--space-4) var(--space-8);
+  color: var(--text-body);
+}
+
+.grades-report__row strong {
   color: var(--text-primary);
-  background-color: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
+}
+
+.grades-report__track {
+  inline-size: 100%;
+  block-size: var(--progress-bar-height-course);
+  overflow: hidden;
+  background-color: var(--surface-secondary);
   border-radius: var(--radius-12);
+}
+
+.grades-report__bar {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+}
+
+.grades-report__bar--low {
+  background-color: var(--status-needs-fixing);
+}
+
+.grades-report__bar--middle {
+  background-color: var(--status-pending);
+}
+
+.grades-report__bar--high {
+  background-color: var(--status-reviewed);
+}
+
+/* Summary line above the report, e.g. "7A · 32 alumnos". */
+.grades-report [data-message] {
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
 }

@@ -6,6 +6,8 @@ import {
   finalAverage,
   parseGrade,
   parseRanges,
+  rangeShare,
+  rangeTone,
   subjectAverage,
 } from '../../public/admin/js/grades.js';
 
@@ -110,5 +112,28 @@ describe('countByRanges', () => {
   test('counts averages in no range and students with missing grades apart', () => {
     const result = countByRanges([95, null, 50], ranges);
     assert.deepEqual(result, { counts: [1, 0], noRange: 1, missing: 1 });
+  });
+});
+
+describe('rangeShare', () => {
+  test('gives the percentage of the group', () => {
+    assert.equal(rangeShare(8, 32), 25);
+  });
+
+  test('is 0 when the group has no students', () => {
+    assert.equal(rangeShare(0, 0), 0);
+  });
+});
+
+describe('rangeTone', () => {
+  test('marks the lowest, the middle and the highest range', () => {
+    assert.deepEqual(
+      [0, 1, 2].map((index) => rangeTone(index, 3)),
+      ['low', 'middle', 'high'],
+    );
+  });
+
+  test('a single range is high', () => {
+    assert.equal(rangeTone(0, 1), 'high');
   });
 });

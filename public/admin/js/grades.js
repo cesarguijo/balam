@@ -128,3 +128,24 @@ export function countByRanges(averages, ranges) {
   }
   return { counts, noRange, missing };
 }
+
+/**
+ * Percentage of the group inside one range: the length of its bar.
+ * @param {number} count - Students in the range.
+ * @param {number} total - Students in the group.
+ * @returns {number} From 0 to 100.
+ */
+export function rangeShare(count, total) {
+  return total === 0 ? 0 : (count / total) * 100;
+}
+
+/**
+ * Which color a range takes, by its place from lowest to highest.
+ * @param {number} index - Place of the range, starting at 0.
+ * @param {number} total - How many ranges there are.
+ * @returns {'low' | 'middle' | 'high'}
+ */
+export function rangeTone(index, total) {
+  if (index === total - 1) return 'high';
+  return index === 0 ? 'low' : 'middle';
+}
