@@ -1,6 +1,6 @@
 /**
  * @file Balam Admin's monthly attendance report (ADR 0042): the group's
- * attendance for one month, split by girls and boys. The group comes from
+ * attendance and enrollment (ADR 0048) for one month, split by girls and boys. The group comes from
  * the student list kept on the device. It does not know Firebase.
  */
 
@@ -23,6 +23,7 @@ import {
 import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
 
+/** @typedef {import('../../js/attendance-report.js').MonthReport} MonthReport */
 /** @typedef {import('../../js/attendance-report.js').SexReport} SexReport */
 
 /**
@@ -37,9 +38,60 @@ function drawSex(title, numbers) {
       <p class="attendance-report__name">${title}</p>
       <p class="attendance-report__percent text-display">${numbers.percent}%</p>
       <p class="attendance-report__detail">
-        ${numbers.students} ${t('admin.attendance.students')} ·
         ${numbers.absences} ${t('admin.attendance.absences')}
       </p>
+    </li>
+  `;
+}
+
+/**
+ * Draws the enrollment table, in the order of the paper report.
+ * @param {MonthReport} report
+ * @returns {string} HTML.
+ */
+function drawEnrollment({ girls, boys }) {
+  const rows = /** @type {const} */ ([
+    'initial',
+    'entered',
+    'withdrew',
+    'final',
+  ]);
+  const lines = rows
+    .map(
+      (row) => /* HTML */ `
+        <tr>
+          <th class="attendance-report__cell" scope="row">
+            ${t(`admin.attendance.${row}`)}
+          </th>
+          <td class="attendance-report__cell">${girls[row]}</td>
+          <td class="attendance-report__cell">${boys[row]}</td>
+        </tr>
+      `,
+    )
+    .join('');
+  return /* HTML */ `
+    <li class="attendance-report__row">
+      <table class="attendance-report__table">
+        <thead>
+          <tr>
+            <th
+              class="attendance-report__cell attendance-report__name"
+              scope="col"
+            >
+              ${t('admin.attendance.enrollment')}
+            </th>
+            <th class="attendance-report__cell" scope="col">
+              ${t('admin.attendance.girls')}
+            </th>
+            <th class="attendance-report__cell" scope="col">
+              ${t('admin.attendance.boys')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          ${lines}
+        </tbody>
+      </table>
     </li>
   `;
 }
@@ -152,7 +204,8 @@ export function showAttendanceReport(app, onBack) {
       withoutSex > 0 ? `${t('admin.attendance.without-sex')}${withoutSex}` : '';
     list.innerHTML =
       drawSex(t('admin.attendance.girls'), report.girls) +
-      drawSex(t('admin.attendance.boys'), report.boys);
+      drawSex(t('admin.attendance.boys'), report.boys) +
+      drawEnrollment(report);
   }
 
   /** Reads the month's school days if they are not known yet, then draws. */

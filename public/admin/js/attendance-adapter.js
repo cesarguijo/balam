@@ -1,6 +1,6 @@
 /**
- * @file Admin's attendance adapter (ADR 0008, ADR 0042): reads the sex of
- * the students of a group, their absences and the school days the principal
+ * @file Admin's attendance adapter (ADR 0008, ADR 0042): reads the sex and
+ * dates (ADR 0048) of the students of a group, their absences and the school days the principal
  * gave for each month. It is the only file of the
  * attendance report that knows Firebase.
  */
@@ -28,7 +28,7 @@ const MAX_STUDENTS = 100;
 /**
  * What the report needs from one group.
  * @typedef {object} GroupAttendance
- * @property {ReportStudent[]} students - Those still in the group with a sex.
+ * @property {ReportStudent[]} students - Those with a sex, also the withdrawn ones (ADR 0048).
  * @property {number} withoutSex - Students left out because their record has no sex yet.
  */
 
@@ -68,7 +68,7 @@ export async function readGroupAttendance(groupId) {
     let withoutSex = 0;
     for (const document of studentDocs.docs) {
       const data = document.data();
-      if (data.deletedAt || data.withdrawnOn) continue;
+      if (data.deletedAt) continue;
       if (data.sex !== 'F' && data.sex !== 'M') {
         withoutSex += 1;
         continue;
@@ -77,6 +77,8 @@ export async function readGroupAttendance(groupId) {
         id: document.id,
         sex: data.sex,
         absences: absencesById.get(document.id) ?? [],
+        enrolledOn: data.enrolledOn ?? null,
+        withdrawnOn: data.withdrawnOn ?? null,
       });
     }
     return { students, withoutSex };

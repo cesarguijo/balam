@@ -94,6 +94,34 @@
   color: var(--text-primary);
 }
 
+/* Enrollment: names on the left, girls and boys on the right. */
+.attendance-report__table {
+  width: 100%;
+  color: var(--text-primary);
+  border-collapse: collapse;
+}
+
+.attendance-report__cell {
+  padding: var(--space-8) 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.attendance-report__cell:first-child {
+  text-align: start;
+}
+
+tbody th.attendance-report__cell {
+  font-weight: normal;
+}
+
+/* The last line is the result: final enrollment. */
+tbody tr:last-child .attendance-report__cell {
+  font-weight: var(--font-weight-bold);
+  border-bottom: 0;
+}
+
 /* Secondary section: a darker box, below the results. */
 .attendance-report__days {
   display: flex;

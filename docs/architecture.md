@@ -172,6 +172,9 @@ In the same place, "Retirar" opens `admin/screens/withdraw/` (ADR 0048).
 the admin confirms it and `saveWithdrawal()` sets `withdrawnOn` in
 `students` and `progress`. The student stays in every list of names with
 `withdrawnLabel()`; reports count only students who pass `isActive()`.
+The monthly report is different: `monthReport()` in
+`admin/js/attendance-report.js` receives the withdrawn students too and uses
+`enrolledOn` and `withdrawnOn` to know in which months and days they count.
 
 To close a partial, "Cerrar parcial: personalidad" opens
 `admin/screens/personality/`. It reads the tags and notes from the phone, the

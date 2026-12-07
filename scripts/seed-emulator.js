@@ -25,6 +25,8 @@
  *   rest have not had their first quiz yet (ADR 0033).
  * - To try withdrawals (ADR 0048): Dani López (7-1) stopped coming on the
  *   last four school days; Iván Discua (7-2) is already withdrawn.
+ * - To try the monthly report's enrollment (ADR 0048), in 7-1: Beto Martínez
+ *   entered three school days ago; Carla Reyes withdrew last month.
  * - Grades of all subjects (ADR 0044) for the first 15 students of each
  *   group, all four partials. The others have none, to see the math
  *   suggestion and the "incomplete grades" note in the report.
@@ -328,6 +330,17 @@ const STOPPED_COMING = 'demo-7-1-1';
 const WITHDRAWN = 'demo-7-2-20';
 const pastDays = sampleDays.filter((day) => day <= dayFromDate(now));
 const withdrawal = { withdrawnOn: pastDays.at(-1) ?? dayFromDate(now) };
+/**
+ * The dates of the students who entered late or withdrew.
+ * @type {Record<string, { enrolledOn?: string | null, withdrawnOn?: string | null }>}
+ */
+const dates = {
+  [WITHDRAWN]: withdrawal,
+  'demo-7-1-2': { enrolledOn: pastDays.at(-3) ?? null },
+  'demo-7-1-3': {
+    withdrawnOn: pastDays.findLast((day) => day.startsWith(lastMonth)) ?? null,
+  },
+};
 
 for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
   // Demo students have no `students` record yet: Balam Admin needs one
@@ -345,7 +358,7 @@ for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
       deletedAt: null,
-      ...(childId === WITHDRAWN && withdrawal),
+      ...dates[childId],
     });
   }
   await db.doc(`progress/${childId}`).set({
@@ -359,7 +372,7 @@ for (const [position, { childId, familyUid, ...data }] of progress.entries()) {
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
     deletedAt: null,
-    ...(childId === WITHDRAWN && withdrawal),
+    ...dates[childId],
   });
 }
 
