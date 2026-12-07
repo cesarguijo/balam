@@ -308,6 +308,8 @@ export const messages = {
   'admin.failingList.choose-partial': 'Elige el parcial',
   'admin.failingList.partial': 'Parcial',
   'admin.failingList.loading': 'Calculando…',
+  'admin.failingList.one': '1 alumno reprueba',
+  'admin.failingList.many': '{count} alumnos reprueban',
   'admin.failingList.empty': 'Todavía no hay alumnos en la lista.',
   'admin.failingList.none': 'Ningún alumno reprueba materias este parcial.',
   'admin.failingList.missing': 'Con notas incompletas (no entran): ',
