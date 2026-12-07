@@ -1,24 +1,124 @@
-/* Same column as the other admin screens. */
+/* The app bar on top, then one column like the other admin screens. */
 .grades {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   max-width: 25rem;
   margin-inline: auto;
-  padding: var(--space-32) var(--space-16);
+  padding: var(--space-24) var(--space-16);
 }
 
-.grades__choices {
+.grades p,
+.grades h2 {
+  margin: 0;
+}
+
+.grades__message,
+.grades__hint {
+  color: var(--text-secondary);
+}
+
+.grades__hint {
+  font-size: var(--font-size-label);
+}
+
+.grades__label {
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.grades__name {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.grades__groups {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
+  gap: var(--space-12);
+  margin-block-start: var(--space-8);
 }
 
-.grades__choices--column {
+.grades__options {
+  display: flex;
   flex-direction: column;
+  gap: var(--space-12);
 }
 
-.grades__message {
-  margin: 0;
-  color: var(--text-secondary);
+/* Group chips and options are cards that can be tapped. */
+.grades__group,
+.grades__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-control);
+  padding: var(--space-8) var(--space-16);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.grades__group {
+  flex: 1;
+  justify-content: center;
+}
+
+.grades__group[aria-pressed='true'] {
+  background-color: var(--selection-indicator);
+  border: 2px solid var(--text-primary);
+}
+
+.grades__group .icon {
+  color: inherit;
+}
+
+.grades__option {
+  justify-content: space-between;
+  text-align: left;
+}
+
+.grades__context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  font-weight: var(--font-weight-bold);
+}
+
+.grades__position {
+  flex-shrink: 0;
+  padding: var(--space-4) var(--space-12);
+  background-color: var(--selection-indicator);
+  border-radius: var(--radius-12);
+  color: var(--text-primary);
+}
+
+.grades__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+/* The grade is the one thing typed here, so it is bigger. */
+.grades__card .text-field__input {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.grades__card .text-field__error {
+  padding-inline: 0;
+}
+
+.grades__card .border-error {
+  background-color: var(--status-needs-fixing-background);
 }

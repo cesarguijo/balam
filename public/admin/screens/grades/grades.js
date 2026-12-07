@@ -5,8 +5,10 @@
  * know Firebase.
  */
 
+import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import { BalamButton } from '../../../components/button/button.js';
 import '../../../components/text-field/text-field.js';
+import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
@@ -22,6 +24,39 @@ import {
 import { PARTIALS, SUBJECTS, parseGrade } from '../../js/grades.js';
 import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
+
+/**
+ * The app bar with the back arrow and the title of the step.
+ * @param {string} title - Already translated.
+ * @returns {string} HTML.
+ */
+function appBar(title) {
+  return drawAppBar(/* HTML */ `
+    <button
+      class="icon-button ripple"
+      data-back
+      aria-label="${t('admin.enroll.back')}"
+    >
+      ${icon('arrow-left')}
+    </button>
+    <h1>${title}</h1>
+  `);
+}
+
+/**
+ * One option of a list: a card that is a button, with an arrow at the end.
+ * @param {string} attribute - Data attribute, to know which one was tapped.
+ * @param {string} label - Already translated.
+ * @returns {string} HTML.
+ */
+function option(attribute, label) {
+  return /* HTML */ `
+    <button type="button" class="grades__option ripple" ${attribute}>
+      <span>${label}</span>
+      ${icon('chevron-right')}
+    </button>
+  `;
+}
 
 /**
  * Shows the grades screen inside the container.
@@ -42,25 +77,28 @@ export function showGrades(app, onBack) {
   let position = 0;
 
   /**
-   * Draws a message and a back button, e.g. while loading or after an error.
+   * Connects the arrow of the app bar.
+   * @param {() => void} action - Runs when the arrow is tapped.
+   */
+  function connectBack(action) {
+    requireElement(app, '[data-back]', HTMLButtonElement).addEventListener(
+      'click',
+      action,
+    );
+  }
+
+  /**
+   * Draws a message, e.g. while loading or after an error.
    * @param {string} text
    */
   function drawMessage(text) {
     app.innerHTML = /* HTML */ `
+      ${appBar(t('admin.grades.title'))}
       <div class="grades">
-        <h1 class="text-title">${t('admin.grades.title')}</h1>
         <p class="grades__message" role="status">${text}</p>
-        <balam-button
-          data-back
-          text="${t('admin.enroll.back')}"
-          variant="tertiary"
-        ></balam-button>
       </div>
     `;
-    requireElement(app, '[data-back]', BalamButton).addEventListener(
-      'click',
-      onBack,
-    );
+    connectBack(onBack);
   }
 
   /**
@@ -83,37 +121,39 @@ export function showGrades(app, onBack) {
    * @param {string[]} groups
    */
   function drawSubjects(groups) {
-    const groupButtons =
-      groups.length > 1
-        ? groups
-            .map(
-              (id) =>
-                `<balam-button data-group="${id}" text="${id}" variant="${id === groupId ? 'primary' : 'secondary'}"></balam-button>`,
-            )
-            .join('')
-        : '';
-    const subjectButtons = SUBJECTS.map(
-      (key) =>
-        `<balam-button data-subject="${key}" text="${t(`subject.${key}`)}" variant="secondary"></balam-button>`,
-    ).join('');
-    app.innerHTML = /* HTML */ `
-      <div class="grades">
-        <h1 class="text-title">${t('admin.grades.choose-subject')}</h1>
-        <div class="grades__choices">${groupButtons}</div>
-        <div class="grades__choices grades__choices--column">
-          ${subjectButtons}
-        </div>
-        <balam-button
-          data-back
-          text="${t('admin.enroll.back')}"
-          variant="tertiary"
-        ></balam-button>
+    const groupButtons = groups
+      .map(
+        (id) => /* HTML */ `
+          <button
+            type="button"
+            class="grades__group ripple"
+            data-group="${escapeHtml(id)}"
+            aria-pressed="${id === groupId}"
+          >
+            ${id === groupId ? icon('check') : ''} ${escapeHtml(id)}
+          </button>
+        `,
+      )
+      .join('');
+    const groupChooser = /* HTML */ `
+      <div role="group" aria-labelledby="grades-group">
+        <p class="grades__label" id="grades-group">
+          ${t('admin.grades.group')}
+        </p>
+        <div class="grades__groups">${groupButtons}</div>
       </div>
     `;
-    requireElement(app, '[data-back]', BalamButton).addEventListener(
-      'click',
-      onBack,
-    );
+    const subjectOptions = SUBJECTS.map((key) =>
+      option(`data-subject="${key}"`, t(`subject.${key}`)),
+    ).join('');
+    app.innerHTML = /* HTML */ `
+      ${appBar(t('admin.grades.choose-subject'))}
+      <div class="grades">
+        ${groups.length > 1 ? groupChooser : ''}
+        <div class="grades__options">${subjectOptions}</div>
+      </div>
+    `;
+    connectBack(onBack);
     requireElement(app, '.grades', HTMLElement).addEventListener(
       'click',
       (event) => {
@@ -136,28 +176,25 @@ export function showGrades(app, onBack) {
    * @param {string[]} groups
    */
   function drawPartials(groups) {
-    const buttons = PARTIALS.map(
-      (number) =>
-        `<balam-button data-partial="${number}" text="${t('admin.grades.partial')} ${number}" variant="secondary"></balam-button>`,
+    const options = PARTIALS.map((number) =>
+      option(
+        `data-partial="${number}"`,
+        `${t('admin.grades.partial')} ${number}`,
+      ),
     ).join('');
     app.innerHTML = /* HTML */ `
+      ${appBar(t('admin.grades.choose-partial'))}
       <div class="grades">
-        <h1 class="text-title">${t('admin.grades.choose-partial')}</h1>
-        <p class="grades__message">${t(`subject.${subject}`)}</p>
-        <div class="grades__choices grades__choices--column">${buttons}</div>
-        <balam-button
-          data-back
-          text="${t('admin.grades.change')}"
-          variant="tertiary"
-        ></balam-button>
+        <div>
+          <p class="grades__message">${t('admin.grades.subject')}</p>
+          <p class="grades__name">${t(`subject.${subject}`)}</p>
+        </div>
+        <div class="grades__options">${options}</div>
       </div>
     `;
-    requireElement(app, '[data-back]', BalamButton).addEventListener(
-      'click',
-      () => drawSubjects(groups),
-    );
+    connectBack(() => drawSubjects(groups));
     app
-      .querySelector('.grades__choices')
+      .querySelector('.grades__options')
       ?.addEventListener('click', (event) => {
         const button = /** @type {HTMLElement} */ (event.target).closest(
           '[data-partial]',
@@ -217,22 +254,29 @@ export function showGrades(app, onBack) {
     const student = students[position];
     const { value, suggested } = gradeFor(student.id);
     app.innerHTML = /* HTML */ `
+      ${appBar(t('admin.grades.title'))}
       <div class="grades">
-        <p class="grades__message">
-          ${t(`subject.${subject}`)} · ${t('admin.grades.partial')} ${partial}
-        </p>
-        <h1 class="text-title">${escapeHtml(student.name)}</h1>
-        <balam-text-field
-          data-grade
-          type="number"
-          label="${t('admin.grades.field')}"
-        ></balam-text-field>
-        <p class="grades__message" role="status" data-message>
-          ${suggested ? t('admin.grades.suggested') : ''}
-        </p>
-        <p class="grades__message">
-          ${position + 1} ${t('admin.grades.number')} ${students.length}
-        </p>
+        <div class="grades__context">
+          <p class="grades__message">
+            ${t(`subject.${subject}`)} · ${t('admin.grades.partial')} ${partial}
+          </p>
+          <p class="grades__position">
+            ${position + 1} ${t('admin.grades.number')} ${students.length}
+          </p>
+        </div>
+        <h2 class="grades__name">${escapeHtml(student.name)}</h2>
+        <div class="grades__card">
+          <balam-text-field
+            data-grade
+            type="number"
+            label="${t('admin.grades.field')}"
+          ></balam-text-field>
+          ${
+            suggested
+              ? `<p class="grades__hint">${t('admin.grades.suggested')}</p>`
+              : ''
+          }
+        </div>
         <balam-button
           data-next
           text="${t('admin.grades.save-next')}"
@@ -242,23 +286,17 @@ export function showGrades(app, onBack) {
           text="${t('admin.grades.previous')}"
           variant="secondary"
         ></balam-button>
-        <balam-button
-          data-back
-          text="${t('admin.grades.change')}"
-          variant="tertiary"
-        ></balam-button>
       </div>
     `;
-    const input = requireElement(
-      app,
-      '[data-grade]',
-      HTMLElement,
-    ).querySelector('input');
+    const field = requireElement(app, '[data-grade]', HTMLElement);
+    const input = field.querySelector('input');
     if (input) {
       input.value = value === null ? '' : String(value);
       input.focus();
     }
-    const message = requireElement(app, '[data-message]', HTMLElement);
+    input?.addEventListener('input', () =>
+      field.removeAttribute('error-message'),
+    );
     const next = requireElement(app, '[data-next]', BalamButton);
 
     next.addEventListener('click', async () => {
@@ -267,7 +305,7 @@ export function showGrades(app, onBack) {
       if (typed.trim() !== '') {
         const grade = parseGrade(typed);
         if (grade === null) {
-          message.textContent = t('admin.grades.invalid');
+          field.setAttribute('error-message', t('admin.grades.invalid'));
           return;
         }
         next.setAttribute('text', t('admin.grades.saving'));
@@ -302,10 +340,7 @@ export function showGrades(app, onBack) {
         drawStudent(groups);
       },
     );
-    requireElement(app, '[data-back]', BalamButton).addEventListener(
-      'click',
-      () => drawSubjects(groups),
-    );
+    connectBack(() => drawSubjects(groups));
   }
 
   /**

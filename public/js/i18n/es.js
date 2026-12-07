@@ -258,6 +258,8 @@ export const messages = {
   'admin.grades.choose-subject': 'Elige la materia',
   'admin.grades.choose-partial': 'Elige el parcial',
   'admin.grades.partial': 'Parcial',
+  'admin.grades.group': 'Grupo',
+  'admin.grades.subject': 'Materia',
   'admin.grades.loading': 'Cargando notas…',
   'admin.grades.empty': 'Todavía no hay alumnos en la lista.',
   'admin.grades.number': 'de',
