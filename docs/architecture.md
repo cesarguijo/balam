@@ -185,6 +185,10 @@ the form and `checkPlacement()` checks it. `reEnroll()` saves `students`,
 `progress` and the family in one transaction. For now the screen passes only
 the 7.º classes.
 
+Once a year, after the last report, `scripts/close-year.js` closes the school
+year (ADR 0049); `scripts/close-year-plan.js` decides what changes. The apps
+must handle students without a group before it is run for real.
+
 To close a partial, "Cerrar parcial: personalidad" opens
 `admin/screens/personality/`. It reads the tags and notes from the phone, the
 progress of the group (absences and the homework half of the math grade) with
