@@ -11,6 +11,7 @@ import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { playSound } from '../../../js/sound.js';
 import { canSpeak, speak, stopSpeaking } from '../../../js/speech.js';
+import { keepTogether } from '../../../js/utils.js';
 import { findChild, findLearn } from '../../js/child-task.js';
 import { messageAt, momentOf } from '../../js/balam-messages.js';
 import { exerciseId } from '../../js/learn.js';
@@ -342,7 +343,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
     // What the voice reads: the encouragement first, then the question
     const aloud = `${cheer} ${question.prompt} ${question.hint ?? ''}`;
 
-    app.innerHTML = /* HTML */ `
+    const screen = /* HTML */ `
       ${lessonTop({
         close: back,
         value: step,
@@ -370,6 +371,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
         ${drawExampleSheet(question, source)}
       </main>
     `;
+    app.innerHTML = keepTogether(screen);
 
     // Small phones: bring the feedback into view, or go up for a new question
     if (isAnswered) {

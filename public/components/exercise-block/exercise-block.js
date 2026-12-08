@@ -4,6 +4,7 @@
  */
 
 import { t } from '../../js/i18n/es.js';
+import { keepTogether } from '../../js/utils.js';
 
 /**
  * @typedef {object} Exercise
@@ -60,7 +61,7 @@ export function exerciseBlock(exercise, toFix) {
   return /* HTML */ `
     <section class="exercise-block exercise-block--task">
       ${tag}
-      <p class="exercise-block__prompt">${exercise.prompt}</p>
+      <p class="exercise-block__prompt">${keepTogether(exercise.prompt)}</p>
       ${list}
     </section>
   `;

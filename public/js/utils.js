@@ -261,3 +261,13 @@ function getStartOfWeek(date) {
   d.setDate(d.getDate() + diffToMonday);
   return d.getTime();
 }
+
+/**
+ * Keeps an operation such as "(+1) + (+3)" on one line: its spaces become
+ * non-breaking spaces, so the whole operation moves to the next line.
+ * @param {string} html - Text or HTML to show.
+ * @returns {string}
+ */
+export function keepTogether(html) {
+  return html.replace(/\) ([-+−×÷]) (?=\()/g, ')\u00a0$1\u00a0');
+}
