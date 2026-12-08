@@ -1,7 +1,7 @@
 # 0050. Families can open earlier classes
 
 - **Date:** 2026-12-07
-- **Status:** accepted; point 1 changed by 0058
+- **Status:** accepted; point 1 changed by 0058; closed future classes changed by 0069
 
 ## Context
 

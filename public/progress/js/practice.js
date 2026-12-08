@@ -16,7 +16,100 @@
  * @typedef {object} SignTemplate
  * @property {'sign'} type - Which function fills it (`fillTemplate`).
  * @property {string} template - e.g. "Expresa {n} minutos {phrase} de ahora."
+ * @property {string} [unit] - Unit added to the answer, e.g. "km" gives "-3 km".
  * @property {SignCase[]} cases - The ways to fill it.
+ */
+
+/**
+ * A sentence with a value with a sign, and two answers to choose from.
+ * @typedef {object} PickCase
+ * @property {'+' | '-'} sign - Sign of the value, e.g. "-" for -25.
+ * @property {string} answer - The right option, e.g. "Bajo el nivel del mar".
+ * @property {string} other - The wrong option.
+ * @property {string} [ifRight] - Feedback after a right answer.
+ * @property {string} [solution] - The question solved; {value} is the value.
+ */
+
+/**
+ * @typedef {object} PickTemplate
+ * @property {'pick'} type
+ * @property {string} template - e.g. "Un submarino está en {value}. ¿Está sobre o bajo?"
+ * @property {string} [unit] - Unit after the number, e.g. "m".
+ * @property {PickCase[]} cases
+ */
+
+/**
+ * Two signed numbers, or absolute values, and the sign that goes between them.
+ * @typedef {object} CompareSide
+ * @property {'+' | '-'} sign
+ * @property {boolean} [abs] - True for |value|, e.g. |-6|.
+ */
+
+/**
+ * @typedef {object} CompareTemplate
+ * @property {'compare'} type
+ * @property {string} template - Always "{left} ___ {right}".
+ * @property {{ left: CompareSide, right: CompareSide }[]} cases
+ */
+
+/**
+ * The distance to zero of a signed number, e.g. |-12|.
+ * @typedef {object} AbsoluteTemplate
+ * @property {'absolute'} type
+ * @property {string} template - "Encuentra |{value}|."
+ * @property {{ sign: '+' | '-' }[]} cases
+ */
+
+/**
+ * A number asked as "es entero" or "NO es entero", next to a decimal or an
+ * integer for the wrong option.
+ * @typedef {object} IntegerTemplate
+ * @property {'integer'} type
+ * @property {string} template - "¿Cuál de estos números {ask}?"
+ * @property {{ ask: string, sign: '+' | '-', kind: 'integer' | 'decimal' }[]} cases
+ */
+
+/**
+ * An arrow on the number line, from -5 to +5: which number it marks.
+ * @typedef {object} ArrowTemplate
+ * @property {'arrow'} type
+ * @property {string} template - "¿Qué número marca la flecha?"
+ * @property {{ sign: '+' | '-', ifRight: string, solution: string }[]} cases -
+ *   Their texts may use `{value}` (e.g. -2) and `{places}` (e.g. "2 lugares").
+ */
+
+/**
+ * A decimal written as a fraction.
+ * @typedef {object} FractionTemplate
+ * @property {'fraction'} type
+ * @property {string} template - "Escribe {decimal} como fracción."
+ * @property {{ sign: '+' | '-' }[]} cases
+ */
+
+/**
+ * A fraction that is an integer or not.
+ * @typedef {object} RationalTemplate
+ * @property {'rational'} type
+ * @property {string} template - "¿Qué es {fraction}?"
+ * @property {{}[]} cases
+ */
+
+/**
+ * The box where a number goes: natural, integer or rational.
+ * @typedef {object} SetTemplate
+ * @property {'set'} type
+ * @property {string} template - "¿En qué caja va {value}?"
+ * @property {{ kind: 'natural' | 'integer' | 'rational', ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * A fraction that can be simplified, asked in two ways: the number to divide
+ * top and bottom by (`ask: 'factor'`), or the simplest fraction (`ask: 'simple'`).
+ * Its texts may have the blanks {top}, {bottom} (the fraction as given),
+ * {smallTop}, {smallBottom} (simplified), {factor} and {fraction} / {simple}.
+ * @typedef {object} SimplifyTemplate
+ * @property {'simplify'} type
+ * @property {{ ask: 'factor' | 'simple', prompt: string, ifRight: string, solution: string }[]} cases
  */
 
 /**
@@ -28,12 +121,22 @@
  * @property {{ prompt: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {SignTemplate | DivisionTemplate} Template */
+/**
+ * A number to place on the number line, every 0.5 from -3 to +3 (ADR 0066). Its
+ * texts may use `{value}` (e.g. -1.5) and `{where}` (e.g. "a la mitad entre -2 y -1").
+ * @typedef {object} PointTemplate
+ * @property {'point'} type
+ * @property {string} template - "Mueve el punto hasta {value}."
+ * @property {{ sign: '+' | '-', ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
- * What fills a template: a number, or the numbers of an exact division. The
- * quotient is 3 or more: with 2 ÷ 2, two options would be the same.
- * @typedef {number | { divisor: number, quotient: number }} Numbers
+ * What fills a template: a number, or the numbers of an exact division, or
+ * two numbers to compare, or a fraction. The quotient is 3 or more: with 2 ÷ 2,
+ * two options would be the same.
+ * @typedef {number | { divisor: number, quotient: number } | { first: number, second: number, swap?: boolean } | { top: number, bottom: number }} Numbers
  */
 
 /**
@@ -45,40 +148,53 @@
  * A question ready to show.
  * @typedef {object} PracticeQuestion
  * @property {string} prompt - e.g. "Expresa 25 minutos antes de ahora."
- * @property {string} answer - The right option, e.g. "-25".
- * @property {string[]} options - What the child can choose, e.g. ["+25", "-25", "25"].
+ * @property {string | number} answer - The right option, e.g. "-25", or the
+ *   number of the point on a number line, e.g. -1.5.
+ * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
+ *   "25"]. Missing when `input` is used.
+ * @property {'number-line' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
+ *   (ADR 0064), or on paper (ADR 0065).
+ * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
+ *   Texts for a notebook without squares.
+ * @property {boolean} [hasSquares] - True if the child's notebook has squares.
  * @property {string | object} [illustration] - Drawing under the prompt.
+ * @property {string | object} [answeredIllustration] - Replaces it once answered.
  * @property {string} [ifRight] - Feedback from the case after a right answer.
  * @property {string} [solution] - The question solved, shown after a mistake and by the bulb.
  * @property {string | object} [solutionIllustration] - Drawing under the solution.
  */
 
 /**
- * A written question of the lesson file. Without `options` it needs something
- * the app cannot ask yet, like moving a point on the number line.
+ * A written question of the lesson file. Without `options` or `input` it needs
+ * something the app cannot ask yet.
  * @typedef {object} WrittenQuestion
  * @property {string} prompt
  * @property {string[]} [options]
  * @property {string | number} answer
+ * @property {'number-line' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input]
+ * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
+ *   Texts for a notebook without squares.
  * @property {string | object} [illustration] - Drawing under the prompt.
  * @property {string} [ifRight]
  * @property {string} [solution]
  */
 
 /**
- * An exercise of the lesson file, with what the practice needs.
+ * An exercise of the lesson file, with what the practice needs. Its templates
+ * may be one or a list: each one asks its cases.
  * @typedef {object} PracticeExercise
- * @property {Template} [practiceTemplate]
+ * @property {Template | Template[]} [practiceTemplate]
  * @property {PracticeExercise} [warmUp] - Asked before it, from `warm-ups.js`.
  * @property {WrittenQuestion[]} [practice]
+ * @property {boolean} [isWarmUp] - True in a warm-up: all its questions are asked.
  */
 
 /**
  * One step of a practice.
  * @typedef {object} PracticeItem
  * @property {PracticeQuestion} question - The question to show.
- * @property {any} exercise - The exercise or warm-up it comes from: the retry
- *   is made from it.
+ * @property {any} exercise - The exercise or warm-up it comes from.
+ * @property {Template} [template] - The template it comes from; the retry is made from it.
  * @property {number} caseIndex - Which case of the template it uses, to ask
  *   the same kind of question again after a mistake.
  * @property {boolean} [isRetry] - True when it comes back after a mistake.
@@ -89,6 +205,32 @@
 const PER_EXERCISE = 2;
 
 /**
+ * Puts the blanks of a text: {n} becomes the number, and so on. A text that
+ * is missing stays missing.
+ * @param {string | undefined} text - e.g. "{n} m sobre el nivel del mar".
+ * @param {Record<string, string | number>} values - e.g. { n: 25 }.
+ * @returns {string | undefined}
+ */
+function fillBlanks(text, values) {
+  if (text === undefined) return undefined;
+  return Object.entries(values).reduce(
+    (result, [key, value]) => result.replaceAll(`{${key}}`, String(value)),
+    text,
+  );
+}
+
+/**
+ * Turns a list of options, so the right one is not always in the same place.
+ * @param {string[]} options - The right option first.
+ * @param {number} seed - Decides where the list starts.
+ * @returns {string[]}
+ */
+function turnOptions(options, seed) {
+  const turn = seed % options.length;
+  return [...options.slice(turn), ...options.slice(0, turn)];
+}
+
+/**
  * Fills a sign template with a number and one of its cases.
  * @param {SignTemplate} template - The template to fill.
  * @param {number} number - Number for the {n} blank.
@@ -97,17 +239,300 @@ const PER_EXERCISE = 2;
  */
 export function fillSignTemplate(template, number, caseIndex) {
   const { phrase, sign, ifRight, solution } = template.cases[caseIndex];
-  const baseCase = [`+${number}`, `-${number}`];
+  const unit = template.unit ? ` ${template.unit}` : '';
+  const baseCase = [`+${number}${unit}`, `-${number}${unit}`];
   // A positive number is the same with or without "+", so "n" would also be right
-  const options = sign === '+' ? baseCase : [...baseCase, `${number}`];
+  const options = sign === '+' ? baseCase : [...baseCase, `${number}${unit}`];
   return {
-    prompt: template.template
-      .replace('{n}', String(number))
-      .replace('{phrase}', phrase),
-    answer: `${sign}${number}`,
+    prompt: fillBlanks(template.template, {
+      n: number,
+      // The key word is marked: it is what decides the sign
+      phrase: `<span class="practice__key">${phrase}</span>`,
+    }),
+    answer: `${sign}${number}${unit}`,
     options,
     ifRight,
-    solution: solution?.replaceAll('{n}', String(number)),
+    solution: fillBlanks(solution, { n: number, phrase }),
+  };
+}
+
+/**
+ * Fills a pick template: a value with a sign and two answers to choose from.
+ * @param {PickTemplate} template - The template to fill.
+ * @param {number} number - The size of the value, e.g. 25 for -25.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillPickTemplate(template, number, caseIndex) {
+  const { sign, answer, other, ifRight, solution } = template.cases[caseIndex];
+  const unit = template.unit ? ` ${template.unit}` : '';
+  const value = `${sign}${number}${unit}`;
+  return {
+    prompt: fillBlanks(template.template, { value }),
+    answer,
+    options: turnOptions([answer, other], number + caseIndex),
+    ifRight,
+    solution: fillBlanks(solution, { value }),
+  };
+}
+
+/**
+ * One side of a comparison, as written and as a number. |-6| is 6.
+ * @param {CompareSide} side
+ * @param {number} size - The size, e.g. 6 for -6.
+ * @returns {{ shown: string, value: number }}
+ */
+function compareSide({ sign, abs = false }, size) {
+  if (abs) return { shown: `|${sign}${size}|`, value: size };
+  return { shown: `${sign}${size}`, value: sign === '-' ? -size : size };
+}
+
+/**
+ * Fills a compare template: the sign that goes between two numbers.
+ * @param {CompareTemplate} template - The template to fill.
+ * @param {{ first: number, second: number, swap?: boolean }} numbers - The sizes
+ *   of both sides, different. `swap` exchanges the sides of the case: without it,
+ *   a negative and a positive would always give "<".
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ * @throws {Error} If both sides are equal, because no sign would be right.
+ */
+export function fillCompareTemplate(template, { first, second, swap }, caseIndex) {
+  const sides = template.cases[caseIndex];
+  const leftSide = swap ? sides.right : sides.left;
+  const rightSide = swap ? sides.left : sides.right;
+  const left = compareSide(leftSide, first);
+  const right = compareSide(rightSide, second);
+  if (left.value === right.value) {
+    throw new Error('A comparison needs two different values');
+  }
+  const answer = left.value < right.value ? '<' : '>';
+  const sentence = `${left.shown} ${answer === '<' ? 'es menor que' : 'es mayor que'} ${right.shown}`;
+  return {
+    prompt: fillBlanks(template.template, {
+      left: left.shown,
+      right: right.shown,
+    }),
+    answer,
+    // Always in this order: the child thinks of the numbers, not of where each sign is
+    options: ['<', '>'],
+    ifRight: `¡Correcto! ${sentence}, así que va <b>${answer}</b>.`,
+    solution: `${sentence}, así que va el signo <b>${answer}</b>.`,
+  };
+}
+
+/**
+ * Fills an absolute value template: the distance to zero.
+ * @param {AbsoluteTemplate} template - The template to fill.
+ * @param {number} number - The size of the value, e.g. 12 for -12.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAbsoluteTemplate(template, number, caseIndex) {
+  const value = `${template.cases[caseIndex].sign}${number}`;
+  const distance = `La distancia de ${value} a cero es`;
+  return {
+    prompt: fillBlanks(template.template, { value }),
+    answer: String(number),
+    options: turnOptions([String(number), `-${number}`], number + caseIndex),
+    ifRight: `¡Correcto! ${distance} ${number}.`,
+    solution: `${distance} <b>${number}</b>.`,
+  };
+}
+
+/**
+ * Fills an arrow template. The wrong options are real mistakes: the other side
+ * of zero, and counting one place wrong.
+ * @param {ArrowTemplate} template - The template to fill.
+ * @param {number} number - Places from zero, 1 to 5.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillArrowTemplate(template, number, caseIndex) {
+  const { sign, ifRight, solution } = template.cases[caseIndex];
+  const value = `${sign}${number}`;
+  const opposite = `${sign === '-' ? '+' : '-'}${number}`;
+  const neighbor = `${sign}${number === 1 ? 2 : number - 1}`;
+  const places = number === 1 ? '1 lugar' : `${number} lugares`;
+  return {
+    prompt: template.template,
+    answer: value,
+    options: turnOptions([value, opposite, neighbor], number + caseIndex),
+    ifRight: fillBlanks(ifRight, { value, places }),
+    solution: fillBlanks(solution, { value, places }),
+    illustration: {
+      name: 'number-line-arrows',
+      from: -5,
+      to: 5,
+      arrows: [{ at: Number(value) }],
+    },
+  };
+}
+
+/**
+ * Says where a number is on the number line.
+ * @param {number} number - A whole number or one ending in .5, e.g. -1.5.
+ * @returns {string} e.g. "a la mitad entre -2 y -1", or "a 2 unidades del 0".
+ */
+function whereIs(number) {
+  if (Number.isInteger(number)) {
+    const size = Math.abs(number);
+    return size === 1 ? 'a 1 unidad del 0' : `a ${size} unidades del 0`;
+  }
+  const withSign = (end) => (end > 0 ? `+${end}` : `${end}`);
+  const low = Math.floor(number);
+  return `a la mitad entre ${withSign(low)} y ${withSign(low + 1)}`;
+}
+
+/**
+ * Fills a point template.
+ * @param {PointTemplate} template - The template to fill.
+ * @param {number} halves - Halves from zero, 1 to 6, e.g. 3 for 1.5.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillPointTemplate(template, halves, caseIndex) {
+  const { sign, ifRight, solution } = template.cases[caseIndex];
+  const value = `${sign}${halves / 2}`;
+  const answer = Number(value);
+  const where = whereIs(answer);
+  return {
+    prompt: fillBlanks(template.template, { value }),
+    input: 'number-line',
+    answer,
+    illustration: { name: 'number-line-points', from: -3, to: 3, step: 0.5 },
+    ifRight: fillBlanks(ifRight, { value, where }),
+    solution: fillBlanks(solution, { value, where }),
+  };
+}
+
+/*
+ * Numbers for the integer question. Both lists have 11 entries, so the 11
+ * numbers the app sends (5, 10… 55) reach every one of them.
+ */
+const WHOLE_SIZES = [0, 1, 3, 4, 7, 8, 9, 12, 2, 6, 15];
+const DECIMAL_SIZES = ['0.4', '1.3', '2.75', '0.8', '3.2', '1.5', '4.6', '0.25', '5.9', '7.1', '12.3'];
+
+/**
+ * Fills an integer template: an integer or a decimal, and whether it is one.
+ * @param {IntegerTemplate} template - The template to fill.
+ * @param {number} number - Chooses the integer and the decimal, e.g. 5.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillIntegerTemplate(template, number, caseIndex) {
+  const { ask, sign, kind } = template.cases[caseIndex];
+  const prefix = sign === '-' ? '-' : '';
+  const whole = WHOLE_SIZES[number % WHOLE_SIZES.length];
+  // Zero has no sign: never "-0"
+  const integer = whole === 0 ? '0' : `${prefix}${whole}`;
+  const decimal = `${prefix}${DECIMAL_SIZES[number % DECIMAL_SIZES.length]}`;
+  const answer = kind === 'integer' ? integer : decimal;
+  const reason =
+    kind === 'integer'
+      ? `${integer} no tiene decimales, así que es entero.`
+      : `${decimal} tiene decimales, así que no es entero.`;
+  return {
+    prompt: fillBlanks(template.template, { ask }),
+    answer,
+    options: turnOptions([answer, kind === 'integer' ? decimal : integer], number + caseIndex),
+    ifRight: `¡Correcto! ${reason}`,
+    solution: reason,
+  };
+}
+
+/**
+ * Writes a fraction as HTML, as the lesson does.
+ * @param {number} top
+ * @param {number} bottom
+ * @returns {string}
+ */
+function fractionHtml(top, bottom) {
+  return `<math><mfrac><mn>${top}</mn><mn>${bottom}</mn></mfrac></math>`;
+}
+
+/**
+ * Fills a fraction template: a decimal and the fraction it is, among two wrong ones.
+ * @param {FractionTemplate} template - The template to fill.
+ * @param {{ top: number, bottom: number }} numbers - The simple fraction, e.g. 2/5 for 0.4.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillFractionTemplate(template, { top, bottom }, caseIndex) {
+  const prefix = template.cases[caseIndex].sign === '-' ? '-' : '';
+  const decimal = `${prefix}${top / bottom}`;
+  // 0.4 has one digit after the point: 4/10, which is then simplified to 2/5
+  const digits = String(top / bottom).split('.')[1];
+  const places = 10 ** digits.length;
+  const answer = `${prefix}${fractionHtml(top, bottom)}`;
+  const raw = `${prefix}${fractionHtml(Number(digits), places)}`;
+  const reversed = `${prefix}${fractionHtml(bottom, top)}`;
+  const reason = `${decimal} = ${raw} = <b>${answer}</b>`;
+  return {
+    prompt: fillBlanks(template.template, { decimal }),
+    answer,
+    options: turnOptions([answer, raw, reversed], top + caseIndex),
+    ifRight: `¡Correcto! ${reason}.`,
+    solution: `${reason}.`,
+  };
+}
+
+/**
+ * Fills a rational template: is the fraction an integer or not.
+ * @param {RationalTemplate} template - The template to fill.
+ * @param {{ top: number, bottom: number }} numbers - e.g. 8 and 4 for 8/4.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillRationalTemplate(template, { top, bottom }, caseIndex) {
+  const fraction = fractionHtml(top, bottom);
+  const whole = top % bottom === 0;
+  const division = `${fraction} es ${top} ÷ ${bottom}`;
+  const reason = whole
+    ? `${division} = ${top / bottom}, un entero. Por eso es <b>entero y racional</b>.`
+    : `${division}. Ningún entero multiplicado por ${bottom} da ${top}. Por eso es <b>racional, pero no entero</b>.`;
+  const answer = whole ? 'Entero y racional' : 'Racional, pero no entero';
+  const other = whole ? 'Racional, pero no entero' : 'Entero y racional';
+  return {
+    prompt: fillBlanks(template.template, { fraction }),
+    answer,
+    options: turnOptions([answer, other], top + caseIndex),
+    ifRight: `¡Correcto! ${reason}`,
+    solution: reason,
+  };
+}
+
+/** The boxes of the lesson, and the answer for each kind of number. */
+const SET_BOXES = ['Naturales', 'Enteros', 'Racionales'];
+const SET_ANSWER = {
+  natural: 'Naturales',
+  integer: 'Enteros',
+  rational: 'Racionales',
+};
+
+/**
+ * Fills a set template: the box where a number goes.
+ * @param {SetTemplate} template - The template to fill.
+ * @param {number} number - Size for the numbers, e.g. 15. A rational is the same with ".5", negative: -15.5.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSetTemplate(template, number, caseIndex) {
+  const { kind, ifRight, solution } = template.cases[caseIndex];
+  const value = {
+    natural: `${number}`,
+    integer: `-${number}`,
+    rational: `-${number}.5`,
+  }[kind];
+  const box = SET_ANSWER[kind];
+  return {
+    prompt: fillBlanks(template.template, { value }),
+    answer: box,
+    options: turnOptions([box, ...SET_BOXES.filter((name) => name !== box)], number + caseIndex),
+    ifRight: fillBlanks(ifRight, { value, box }),
+    solution: fillBlanks(solution, { value, box }),
+    illustration: { name: 'nested-sets' },
+    answeredIllustration: { name: 'nested-sets', value, kind },
   };
 }
 
@@ -134,12 +559,10 @@ export function fillDivisionTemplate(template, numbers, caseIndex) {
   const { prompt, ifRight, solution } = template.cases[caseIndex];
 
   const options = [quotient - 1, quotient, dividend - divisor].map(String);
-  // Turns the list, so the right option is not always in the same place
-  const turn = (divisor + quotient + caseIndex) % options.length;
   return {
     prompt: fill(prompt),
     answer: String(quotient),
-    options: [...options.slice(turn), ...options.slice(0, turn)],
+    options: turnOptions(options, divisor + quotient + caseIndex),
     ifRight: fill(ifRight),
     solution: fill(solution),
     solutionIllustration: {
@@ -150,9 +573,59 @@ export function fillDivisionTemplate(template, numbers, caseIndex) {
   };
 }
 
+/**
+ * Fills a simplify template: a fraction that can be made simpler, asked
+ * for the number to divide by, or for the simplest fraction.
+ * @param {SimplifyTemplate} template - The template to fill.
+ * @param {{ smallTop: number, smallBottom: number, factor: number }} numbers -
+ *   e.g. 2/5 with factor 3, which makes 6/15.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSimplifyTemplate(template, { smallTop, smallBottom, factor }, caseIndex) {
+  const top = smallTop * factor;
+  const bottom = smallBottom * factor;
+  const fill = (text) =>
+    text
+      .replaceAll('{factor}', String(factor))
+      .replaceAll('{top}', String(top))
+      .replaceAll('{bottom}', String(bottom))
+      .replaceAll('{smallTop}', String(smallTop))
+      .replaceAll('{smallBottom}', String(smallBottom))
+      .replaceAll('{fraction}', fractionHtml(top, bottom))
+      .replaceAll('{simple}', fractionHtml(smallTop, smallBottom));
+  const { prompt, ifRight, solution, ask } = template.cases[caseIndex];
+  const isAsk = ask === 'factor';
+  // Numbers that do not divide both top and bottom are the wrong ones
+  const wrong = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12].filter(
+    (n) => n !== factor && !(top % n === 0 && bottom % n === 0),
+  );
+  const answer = isAsk ? String(factor) : fractionHtml(smallTop, smallBottom);
+  const options = isAsk
+    ? [answer, ...wrong.slice(0, 2).map(String)]
+    : [answer, fractionHtml(top, bottom), fractionHtml(smallBottom, smallTop)];
+  return {
+    prompt: fill(prompt),
+    answer,
+    options: turnOptions(options, top + caseIndex),
+    ifRight: fill(ifRight),
+    solution: fill(solution),
+  };
+}
+
 /** The function that fills each type of template. */
 const FILLERS = {
+  absolute: fillAbsoluteTemplate,
+  arrow: fillArrowTemplate,
+  point: fillPointTemplate,
+  simplify: fillSimplifyTemplate,
+  compare: fillCompareTemplate,
   division: fillDivisionTemplate,
+  fraction: fillFractionTemplate,
+  integer: fillIntegerTemplate,
+  pick: fillPickTemplate,
+  rational: fillRationalTemplate,
+  set: fillSetTemplate,
   sign: fillSignTemplate,
 };
 
@@ -172,12 +645,25 @@ export function fillTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * The templates of an exercise, as a list.
+ * @param {PracticeExercise} exercise
+ * @returns {Template[]}
+ */
+function templatesOf(exercise) {
+  const { practiceTemplate } = exercise;
+  if (!practiceTemplate) return [];
+  return Array.isArray(practiceTemplate) ? practiceTemplate : [practiceTemplate];
+}
+
+/**
  * The written questions of an exercise that the app can ask.
  * @param {PracticeExercise} exercise
  * @returns {PracticeQuestion[]}
  */
 function writtenQuestions(exercise) {
-  const questions = (exercise.practice ?? []).filter(({ options }) => options);
+  const questions = (exercise.practice ?? []).filter(
+    ({ options, input }) => options || input,
+  );
   return /** @type {PracticeQuestion[]} */ (questions);
 }
 
@@ -187,30 +673,32 @@ function writtenQuestions(exercise) {
  * @returns {boolean}
  */
 export function hasPractice(exercise) {
-  return (
-    Boolean(exercise.practiceTemplate) || writtenQuestions(exercise).length > 0
-  );
+  return templatesOf(exercise).length > 0 || writtenQuestions(exercise).length > 0;
 }
 
 /**
  * Asks each case of a template once.
  * @param {Template} template
+ * @param {any} exercise - Where the questions come from.
  * @param {NextNumbers} nextNumbers
- * @returns {PracticeQuestion[]}
+ * @returns {PracticeItem[]}
  */
-function templateQuestions(template, nextNumbers) {
+function templateItems(template, exercise, nextNumbers) {
   const next = () => nextNumbers(template.type);
   const isShared = template.type === 'division' && template.sameNumbers;
   const shared = isShared ? next() : null;
-  return template.cases.map((_, index) =>
-    fillTemplate(template, shared ?? next(), index),
-  );
+  return template.cases.map((_, caseIndex) => ({
+    question: fillTemplate(template, shared ?? next(), caseIndex),
+    exercise,
+    template,
+    caseIndex,
+  }));
 }
 
 /**
  * Builds the questions a practice starts with, exercise by exercise: its
- * warm-up, if any, and one question per case of the template or, without a
- * template, the first two written ones. The numbers come from outside, so
+ * warm-up, if any, and one question per case of each template or, without a
+ * template, the first two written ones (a warm-up, all of them). The numbers come from outside, so
  * the function can be tested.
  * @param {PracticeExercise[]} exercises - In book order.
  * @param {NextNumbers} nextNumbers - Gives the numbers of each template question.
@@ -221,14 +709,16 @@ export function startPractice(exercises, nextNumbers) {
     exercise.warmUp ? [exercise.warmUp, exercise] : [exercise],
   );
   return withWarmUps.flatMap((exercise) => {
-    const questions = exercise.practiceTemplate
-      ? templateQuestions(exercise.practiceTemplate, nextNumbers)
-      : writtenQuestions(exercise).slice(0, PER_EXERCISE);
-    return questions.map((question, caseIndex) => ({
-      question,
-      exercise,
-      caseIndex,
-    }));
+    const templates = templatesOf(exercise);
+    if (templates.length > 0) {
+      return templates.flatMap((template) =>
+        templateItems(template, exercise, nextNumbers),
+      );
+    }
+    const written = writtenQuestions(exercise);
+    return written
+      .slice(0, exercise.isWarmUp ? written.length : PER_EXERCISE)
+      .map((question, caseIndex) => ({ question, exercise, caseIndex }));
   });
 }
 
@@ -239,8 +729,7 @@ export function startPractice(exercises, nextNumbers) {
  * @param {NextNumbers} nextNumbers - Gives the new number.
  * @returns {PracticeQuestion}
  */
-function retryQuestion({ exercise, caseIndex, question }, nextNumbers) {
-  const template = exercise.practiceTemplate;
+function retryQuestion({ exercise, template, caseIndex, question }, nextNumbers) {
   if (template) {
     return fillTemplate(template, nextNumbers(template.type), caseIndex);
   }
@@ -251,7 +740,8 @@ function retryQuestion({ exercise, caseIndex, question }, nextNumbers) {
  * Moves the practice on after the child answers the first question.
  * Returns a new practice; the one it receives does not change.
  * @param {PracticeItem[]} practice - The practice now, first question first.
- * @param {string} choice - The option the child chose, e.g. "-25".
+ * @param {string | number} choice - The option the child chose, e.g. "-25", or
+ *   the number of the point.
  * @param {NextNumbers} nextNumbers - Gives a number for the new question if the answer is wrong.
  * @returns {PracticeItem[]} The practice after the answer; empty when it is over.
  */

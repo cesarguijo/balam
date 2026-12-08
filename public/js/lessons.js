@@ -182,3 +182,13 @@ export function lessonNumber({ catalog, lastId, grade }) {
 export function bookNumber(lesson, exercise) {
   return `${lesson}.${exercise}`;
 }
+
+/**
+ * Gives a class's number as families and teachers see it: it keeps counting
+ * from one lesson to the next, like the teacher guide.
+ * @param {string} id - The class id, e.g. `'g7-c009'`.
+ * @returns {number} e.g. `9`.
+ */
+export function classNumber(id) {
+  return Number(id.split('-c')[1]);
+}

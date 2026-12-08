@@ -38,7 +38,8 @@ One practice runs like this:
 2. A wrong answer shows its feedback and is **moved to the end**, as a new
    question from the same template with other numbers.
 3. If that retry at the end is wrong again, the child **can only correct it**:
-   they see the hint and choose again until they get it. Then the practice
+   they see the solution, tap "Volver a intentar" and choose again until they
+   get it. Then the practice
    ends.
 
 So a practice has at most 2 questions per template plus one per mistake, and
@@ -46,6 +47,19 @@ there is always some time between a mistake and its retry.
 
 Each template says its `type` (e.g. `'sign'`), and `fillTemplate` picks the
 function that fills it. A new kind of question adds a type and its function.
+
+An exercise may have **several templates** (a list), because one exercise can
+ask different kinds of question, for example "Expresa 25 m bajo el nivel del
+mar" and "Un submarino está en -25 m. ¿Está sobre o bajo?". Each template
+asks all its cases, and a mistake comes back from the template it came from.
+
+The lesson's written questions are now templates, except the number line where
+the child has to move a point: it keeps its written form. The arrows on the
+number line are a template too, which draws the arrow from its number.
+
+Types in use: `sign`, `pick` (a value with a sign and two words), `compare`
+(`<` or `>`, also with absolute values), `absolute`, `arrow`, `integer`, `fraction`,
+`rational`, `set` (the box of a number), `simplify` (the factor of a fraction and its simplest form), and `division`.
 
 ## Alternatives considered
 

@@ -127,6 +127,19 @@ export function oldestPendingTask(tasks) {
 }
 
 /**
+ * Adds the next class as pending when the student has nothing left to do,
+ * even if the calendar has not reached it (ADR 0069). Only for the families.
+ * @param {{ id: string }[]} classes - The grade's classes, in class order.
+ * @param {ClassTask[]} tasks - The student's tasks, from `classTasks`.
+ * @returns {ClassTask[]} A new list, or the same one if nothing opens.
+ */
+export function openNext(classes, tasks) {
+  const next = classes[tasks.length];
+  if (!next || oldestPendingTask(tasks)) return tasks;
+  return [...tasks, { classId: next.id, state: 'pending' }];
+}
+
+/**
  * Says whether a class is the one the family can mark as done: only the
  * oldest pending one. The others open just to review them (ADR 0050).
  * @param {ClassTask[]} tasks - The student's tasks, in class order.

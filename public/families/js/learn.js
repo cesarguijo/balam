@@ -179,3 +179,42 @@ export function bubbleKind({ state, wrong, allPracticed }) {
 export function pathState(state) {
   return state === 'pending' ? 'future' : state;
 }
+
+/**
+ * Counts the mistakes of an exercise (ADR 0063): a first try that is wrong
+ * adds one; a whole practice without mistakes takes one away.
+ * @param {number} count - Mistakes so far.
+ * @param {boolean} isRight - False for a mistake.
+ * @returns {number} Never below zero.
+ */
+export function updateMistakes(count, isRight) {
+  return isRight ? Math.max(count - 1, 0) : count + 1;
+}
+
+/**
+ * Orders a review: the most missed exercise first, ties in book order.
+ * @param {{ id: string, exercise: { number: number } }[]} steps - From `learnSteps`.
+ * @param {Record<string, number>} mistakes - Count of each exercise id.
+ * @returns {number[]} Exercise numbers, e.g. [8, 9, 5].
+ */
+export function reviewOrder(steps, mistakes) {
+  return [...steps]
+    .sort((a, b) => (mistakes[b.id] ?? 0) - (mistakes[a.id] ?? 0))
+    .map(({ exercise }) => exercise.number);
+}
+
+/**
+ * Puts the steps in the order the route carries, so it does not change in the
+ * middle of a review. Steps the order does not name go at the end.
+ * @template {{ exercise: { number: number } }} T
+ * @param {T[]} steps
+ * @param {number[]} order - From `reviewOrder`.
+ * @returns {T[]}
+ */
+export function inReviewOrder(steps, order) {
+  const place = ({ exercise }) => {
+    const index = order.indexOf(exercise.number);
+    return index === -1 ? order.length : index;
+  };
+  return [...steps].sort((a, b) => place(a) - place(b));
+}

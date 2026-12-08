@@ -26,6 +26,12 @@
   font-weight: var(--font-weight-bold);
 }
 
+/* The key word of a sign question: underlined, since the title is already bold */
+.practice__key {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .practice__listen {
   align-self: flex-start;
 }
@@ -34,6 +40,208 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+}
+
+/* The answer on a number line (ADR 0064) */
+.number-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.number-answer__line {
+  cursor: pointer;
+  touch-action: manipulation; /* two quick taps do not zoom */
+}
+
+/* Read aloud, not seen */
+.number-answer__spoken {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.number-answer__moves {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-32);
+}
+
+.number-answer__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-body);
+  font-size: var(--font-size-label);
+}
+
+.number-answer__key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* The same ring and dot as on the line */
+.number-answer__key::before {
+  content: '';
+  width: var(--space-16);
+  height: var(--space-16);
+  border-radius: var(--radius-full);
+}
+
+.number-answer__key--chosen::before {
+  box-sizing: border-box;
+  border: 3px solid var(--text-body);
+}
+
+.number-answer__key--right::before {
+  background-color: var(--feedback-correct);
+}
+
+/* The paper to draw on (ADR 0065) */
+.paper--active {
+  cursor: crosshair;
+  touch-action: none; /* here the finger draws, it does not scroll */
+}
+
+.paper__sheet {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--illustration-clock-face);
+  fill: none;
+  stroke-linecap: round;
+}
+
+.paper__squares {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.paper__guide {
+  stroke: var(--illustration-clock-after);
+  stroke-width: 3;
+}
+
+.paper__wood {
+  fill: var(--illustration-stone);
+  stroke: var(--illustration-shadow);
+}
+
+.paper__marks {
+  stroke: var(--text-body);
+}
+
+.paper__number {
+  fill: var(--text-body);
+  font-size: var(--font-size-label);
+  text-anchor: middle;
+}
+
+.paper__number--big {
+  fill: var(--text-primary);
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.paper__turn {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  text-align: center;
+}
+
+.paper__turn-number {
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+}
+
+.paper__line {
+  stroke: var(--illustration-clock-rim);
+  stroke-width: 4;
+}
+
+.paper__preview {
+  stroke: var(--illustration-clock-after);
+  stroke-width: 3;
+}
+
+/* The hand that shows what to do after a while without touching */
+.paper__hand {
+  display: none;
+  fill: var(--illustration-clock-face);
+  stroke: var(--text-body);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.paper__hand--idle {
+  display: block;
+  transform: var(--_to);
+  animation: paper-hand 2.5s ease-in-out infinite;
+}
+
+@keyframes paper-hand {
+  0% {
+    opacity: 0;
+    transform: var(--_from);
+  }
+
+  20% {
+    opacity: 1;
+    transform: var(--_from);
+  }
+
+  75% {
+    opacity: 1;
+    transform: var(--_to);
+  }
+
+  100% {
+    opacity: 0;
+    transform: var(--_to);
+  }
+}
+
+.paper__check--idle {
+  animation: paper-check 1.2s ease-in-out infinite;
+}
+
+@keyframes paper-check {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* Without movement, the hand points to where to go */
+@media (prefers-reduced-motion: reduce) {
+  .paper__hand--idle,
+  .paper__check--idle {
+    animation: none;
+  }
+}
+
+.paper__buttons {
+  display: flex;
+  gap: var(--space-16);
+}
+
+.paper__hint {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.paper__hint:empty {
+  display: none;
 }
 
 /* The panel with what to know after answering, edge to edge */

@@ -103,6 +103,59 @@
   padding-inline: var(--margin-screen);
 }
 
+/* The arrow back to the current class, over the nav bar */
+.path__current {
+  position: fixed;
+  z-index: 2;
+  right: var(--margin-screen);
+  bottom: calc(var(--nav-bar-height) + var(--space-16));
+  display: grid;
+  place-items: center;
+  width: calc(var(--size-control) + var(--space-8));
+  height: calc(var(--size-control) + var(--space-8));
+  border: 2px solid var(--gray-200);
+  border-bottom-width: var(--space-4);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-primary);
+}
+
+.path__current[hidden] {
+  display: none;
+}
+
+.path__current .icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--maya-500);
+  rotate: -90deg; /* the right arrow, pointing up */
+}
+
+.path__current_down .icon {
+  rotate: 90deg;
+}
+
+/* Each lesson holds its own dashed line */
+.path__lesson {
+  position: relative;
+}
+
+/* Secondary text where a lesson begins */
+.path__lesson-name {
+  margin: 0;
+  padding: var(--spacing-groups) var(--space-24) var(--space-16);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+}
+
+/* Every other lesson, the banner changes color (ADR 0068) */
+.path .path__block_alternate {
+  --_banner: var(--brown-700);
+  --_lip: var(--brown-800);
+}
+
 /* It opens with the current class in view: this leaves room above it for the
    lesson banner, which would cover it. */
 .path .path-node--current {

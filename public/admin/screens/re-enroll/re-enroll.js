@@ -13,7 +13,10 @@ import { dayFromDate } from '../../../js/dates.js';
 import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 // Only 7.º for now: 8.º and 9.º classes are not loaded yet (ADR 0049)
-import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
+
+const CLASSES = [...LESSON_1, ...LESSON_2];
 import { SCHOOL_YEAR } from '../../../js/school-year.js';
 import { today } from '../../../js/today.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';

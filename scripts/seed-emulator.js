@@ -18,8 +18,7 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - familia3: Elena, from last school year.
- * - familia4: Lucía (7-1), who has not done any task, to try the app from
- *   the start.
+ * - familia4: Lucía (7-1), with all of lesson 1 reviewed, to try lesson 2.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -46,7 +45,10 @@ import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { dayFromDate } from '../public/js/dates.js';
-import { CLASSES } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_1 } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_2 } from '../public/js/lessons/grade-7/unit-1-lesson-2.js';
+
+const CLASSES = [...LESSON_1, ...LESSON_2];
 import { SCHOOL_YEAR } from '../public/js/school-year.js';
 import { schoolDaysOfMonth } from '../public/admin/js/attendance-report.js';
 import { SUBJECTS } from '../public/admin/js/grades.js';
@@ -163,17 +165,17 @@ const progress = [
     name: 'Ana',
     groupId: '7-1',
     familyUid: 'family-1',
-    markedUpTo: 2,
-    reviewedUpTo: 'g7-c001-e1-d',
-    wrongExercises: ['g7-c001-e1-b', 'g7-c001-e1-d'],
+    markedUpTo: 10,
+    reviewedUpTo: 'g7-c009-e1-a',
+    wrongExercises: ['g7-c005-e13-b', 'g7-c007-e14-d'],
   },
   {
     childId: 'child-2',
     name: 'Luis',
     groupId: '7-1',
     familyUid: 'family-2',
-    markedUpTo: 0,
-    reviewedUpTo: 'g7-c002-e2-a',
+    markedUpTo: 8,
+    reviewedUpTo: 'g7-c005-e13-c',
     wrongExercises: [],
   },
   {
@@ -181,8 +183,8 @@ const progress = [
     name: 'Sofía',
     groupId: '7-2',
     familyUid: 'family-2',
-    markedUpTo: 0,
-    reviewedUpTo: null,
+    markedUpTo: 2,
+    reviewedUpTo: 'g7-c002-e2-a',
     wrongExercises: [],
   },
 ];
@@ -643,11 +645,19 @@ for (const { id, ...data } of students) {
 }
 // The students that are not in the `progress` list above need theirs
 const classTwoEnd = classPoints(CLASSES[1]).at(-1);
-for (const [id, name, groupId, familyUids, reviewedUpTo] of [
+const lessonOneEnd = classPoints(LESSON_1.at(-1)).at(-1);
+for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
   ['old-student', 'Mateo', '7-1', ['family-demo'], null],
   ['no-family', 'Carlos Mejía', '7-2', [], null],
   ['last-year', 'Elena Soto', '7-1', ['family-3'], classTwoEnd],
-  ['first-day', 'Lucía Rivas', '7-1', ['family-4'], null],
+  [
+    'first-day',
+    'Lucía Rivas',
+    '7-1',
+    ['family-4'],
+    lessonOneEnd,
+    LESSON_1.length,
+  ],
   ['closed-year', 'Pedro Núñez', null, [], classTwoEnd],
 ]) {
   await db.doc(`progress/${id}`).set({
@@ -655,7 +665,7 @@ for (const [id, name, groupId, familyUids, reviewedUpTo] of [
     name,
     groupId,
     familyUids,
-    markedUpTo: 0,
+    markedUpTo,
     reviewedUpTo,
     wrongExercises: [],
     masteredClasses: [],

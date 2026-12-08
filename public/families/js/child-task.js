@@ -10,7 +10,10 @@ import {
   markTaskDone,
 } from '../../js/progress.js';
 import { ProgressError } from '../../js/progress.js';
-import { CLASSES } from '../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_1 } from '../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_2 } from '../../js/lessons/grade-7/unit-1-lesson-2.js';
+
+const CLASSES = [...LESSON_1, ...LESSON_2];
 import { UNITS_7 } from '../../js/catalog/grade-7.js';
 import { expectedLesson } from '../../js/lessons.js';
 import { SCHOOL_CALENDAR } from '../../js/school-calendar.js';
@@ -19,6 +22,7 @@ import {
   canMarkDone,
   classTasks,
   oldestPendingTask,
+  openNext,
 } from '../../progress/js/task-state.js';
 import { familySession } from './family-session.js';
 import {
@@ -50,7 +54,7 @@ export const LESSON_NUMBER = UNITS_7[0].lessons[0].lesson;
  * @returns {ClassTask[]} The tasks, in class order.
  */
 export function buildTasks(progress) {
-  return classTasks({
+  const tasks = classTasks({
     classes: CLASSES,
     progress,
     expected: expectedLesson({
@@ -60,6 +64,7 @@ export function buildTasks(progress) {
       enrolledOn: progress.enrolledOn,
     }),
   });
+  return openNext(CLASSES, tasks);
 }
 
 /**

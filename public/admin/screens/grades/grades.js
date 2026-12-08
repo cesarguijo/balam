@@ -12,7 +12,10 @@ import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-la
 import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
-import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
+
+const CLASSES = [...LESSON_1, ...LESSON_2];
 import {
   GRADE_7_YEAR_END,
   studentGrade,

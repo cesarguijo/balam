@@ -5,6 +5,7 @@
  */
 
 import { t } from '../../js/i18n/i18n.js';
+import { LINE_MARGIN } from '../../progress/js/number-line.js';
 
 /**
  * Turns minutes from now into the angle of the minute hand, in degrees
@@ -171,6 +172,62 @@ export function numberLineArrows({ from, to, arrows }) {
 }
 
 /**
+ * Draws a number line marked every `step`, with points on it. As in
+ * `numberLineArrows`, only 0 and +1 have a label: the child has to count.
+ * @param {object} line
+ * @param {number} line.from - First number, e.g. -3.
+ * @param {number} line.to - Last number, e.g. 3.
+ * @param {number} line.step - Space between two marks, e.g. 0.5.
+ * @param {{ at: number, label?: string, kind?: 'chosen' | 'right' }[]} [line.points]
+ *   - `chosen` is the child's point (a ring); `right`, the correct one.
+ * @returns {string} SVG of the line.
+ * @example
+ * numberLinePoints({ from: -3, to: 3, step: 0.5, points: [{ at: 1.5 }] });
+ */
+export function numberLinePoints({ from, to, step, points = [] }) {
+  const unit = 44; // space between two whole numbers
+  const width = (to - from + 2 * LINE_MARGIN) * unit;
+  const x = (number) => (number - from + LINE_MARGIN) * unit;
+
+  const ticks = [];
+  for (let n = from; n <= to; n += step) {
+    ticks.push(Number.isInteger(n) ? `M${x(n)} 54v12` : `M${x(n)} 56v8`);
+  }
+  const drawnPoints = points
+    .map(
+      ({ at, label = '', kind = 'right' }) => /* HTML */ `
+        <circle
+          class="illustration__point illustration__point--${kind}"
+          cx="${x(at)}"
+          cy="60"
+          r="${kind === 'chosen' ? 11 : 8}"
+        />
+        <text class="illustration__line-label" x="${x(at)}" y="34">
+          ${label}
+        </text>
+      `,
+    )
+    .join('');
+
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${width} 92"
+      role="img"
+      aria-label="${t('illustration.number-line')}"
+    >
+      <path
+        class="illustration__line"
+        d="M4 60H${width - 4}${ticks.join('')}"
+      />
+      <text class="illustration__line-label" x="${x(0)}" y="86">0</text>
+      <text class="illustration__line-label" x="${x(1)}" y="86">+1</text>
+      ${drawnPoints}
+    </svg>
+  `;
+}
+
+/**
  * Draws dots in rows, to see a multiplication or a division: 3 rows of 4
  * are 12. Dots keep their size, so fewer columns leave space at the sides.
  * @param {object} array
@@ -216,6 +273,84 @@ const EXAMPLE_LINE = {
   ],
 };
 
+/** The boxes of the number sets, the biggest first. */
+const SET_KINDS = ['rational', 'integer', 'natural'];
+
+/**
+ * Draws the number sets as boxes inside boxes, as the book does: the natural
+ * numbers inside the integers, and these inside the rationals.
+ * @param {{ value?: string, kind?: string }} [data] - A number and the box
+ * where it goes, e.g. `{ value: '-15', kind: 'integer' }`. Without it, empty.
+ * @returns {string}
+ */
+function nestedSets({ value, kind } = {}) {
+  // From the inside out: each box wraps the smaller one
+  const boxes = SET_KINDS.reduceRight((inside, name) => {
+    const number =
+      name === kind ? `<strong class="nested-sets__number">${value}</strong>` : '';
+    return /* HTML */ `
+      <div class="nested-sets__box nested-sets__box--${name}">
+        <p class="nested-sets__title">${t(`illustration.set-${name}`)} ${number}</p>
+        ${inside}
+      </div>
+    `;
+  }, '');
+  return `<div class="nested-sets">${boxes}</div>`;
+}
+
+/**
+ * Draws a number line with two jumps (arrows) for adding integers (ADR 0067).
+ * @param {object} line
+ * @param {number} line.from - First number, e.g. -6.
+ * @param {number} line.to - Last number, e.g. 6.
+ * @param {number[]} line.jumps - Two numbers: the first jump and the second jump.
+ * @returns {string} SVG of the line with two arrows.
+ * @example
+ * numberLineJumps({ from: -6, to: 6, jumps: [1, 3] });
+ */
+function numberLineJumps({ from, to, jumps }) {
+  const step = 22;
+  const width = (to - from + 2) * step;
+  const x = (number) => (number - from + 1) * step;
+
+  const ticks = [];
+  for (let n = from; n <= to; n += 1) ticks.push(`M${x(n)} 54v12`);
+
+  const [first, second] = jumps;
+  const firstEnd = first;
+  const secondEnd = firstEnd + second;
+
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${width} 92"
+      role="img"
+      aria-label="${t('illustration.number-line')}"
+    >
+      <path
+        class="illustration__line"
+        d="M4 60H${width - 4}${ticks.join('')}"
+      />
+      <text class="illustration__line-label" x="${x(0)}" y="86">0</text>
+      <text class="illustration__line-label" x="${x(1)}" y="86">+1</text>
+      <path
+        class="illustration__line-arrow"
+        d="M${x(0)} 24v22m-6 -7l6 7l6 -7"
+      />
+      <text class="illustration__line-label" x="${x(first / 2)}" y="18">
+        ${first}
+      </text>
+      <path
+        class="illustration__line-arrow"
+        d="M${x(firstEnd)} 36v22m-6 -7l6 7l6 -7"
+      />
+      <text class="illustration__line-label" x="${x((firstEnd + secondEnd) / 2)}" y="30">
+        ${second}
+      </text>
+    </svg>
+  `;
+}
+
 /**
  * Each illustration named in the lesson files and how to draw it.
  * The minutes match the worked example text.
@@ -223,7 +358,10 @@ const EXAMPLE_LINE = {
 const drawings = {
   'clocks-before-after': () => clockRow([-20, 0, 15]),
   'dot-array': (data) => dotArray(data),
+  'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),
+  'number-line-jumps': (data) => numberLineJumps(data),
+  'number-line-points': (data) => numberLinePoints(data),
 };
 
 /**

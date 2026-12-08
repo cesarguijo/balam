@@ -14,13 +14,20 @@ import { canSpeak, speak, stopSpeaking } from '../../../js/speech.js';
 import { findChild, findLearn } from '../../js/child-task.js';
 import { messageAt, momentOf } from '../../js/balam-messages.js';
 import { exerciseId } from '../../js/learn.js';
-import { saveStep } from '../../js/saved-steps.js';
+import { saveMistake, saveStep } from '../../js/saved-steps.js';
 import {
   answerPractice,
   firstRoundDone,
   hasPractice,
   startPractice,
 } from '../../../progress/js/practice.js';
+import {
+  fitNotebook,
+  isOnPaper,
+  needsNotebook,
+} from '../../../progress/js/draw-line.js';
+import { drawPaper, listenPaper } from './draw-line-input.js';
+import { drawNumberLine, listenNumberLine } from './number-line-input.js';
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -37,17 +44,62 @@ function randomBetween(from, to) {
   return from + Math.floor(Math.random() * (to - from + 1));
 }
 
+/** Fractions whose decimal has an exact end, e.g. 2/5 is 0.4. */
+const FRACTIONS = [
+  { top: 1, bottom: 2 },
+  { top: 1, bottom: 4 },
+  { top: 3, bottom: 4 },
+  { top: 1, bottom: 5 },
+  { top: 2, bottom: 5 },
+  { top: 3, bottom: 5 },
+];
+
+/** Simple fractions, which can be multiplied by a number to be made bigger. */
+const SIMPLE_FRACTIONS = [
+  { top: 1, bottom: 2 },
+  { top: 1, bottom: 3 },
+  { top: 2, bottom: 3 },
+  { top: 1, bottom: 4 },
+  { top: 3, bottom: 4 },
+  { top: 1, bottom: 5 },
+  { top: 2, bottom: 5 },
+  { top: 3, bottom: 5 },
+];
+
 /**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
- * - sign: 5, 10, 15… up to 55, like minutes on a clock.
- * @param {'sign' | 'division'} type - The type of the template.
+ * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
+ *   swap the sides: +5 ___ -15.
+ * - fraction: a simple fraction with an exact decimal, e.g. 2/5.
+ * - simplify: a simple fraction and the number that makes it bigger, e.g. 2/5 and 3.
+ * - rational: a fraction that may or may not be an integer, e.g. 8/4.
+ * - arrow: places from zero on the number line, 1 to 5.
+ * - point: halves from zero on the number line, 1 to 6, e.g. 3 for 1.5.
+ * - the rest: 5, 10, 15… up to 55, like minutes on a clock.
+ * @param {import('../../../progress/js/practice.js').Template['type']} type
  * @returns {import('../../../progress/js/practice.js').Numbers}
  */
 function randomNumbers(type) {
   if (type === 'division') {
     return { divisor: randomBetween(2, 6), quotient: randomBetween(3, 9) };
   }
+  if (type === 'compare') {
+    const first = 5 * randomBetween(1, 11);
+    let second = first;
+    while (second === first) second = 5 * randomBetween(1, 11);
+    return { first, second, swap: randomBetween(0, 1) === 1 };
+  }
+  if (type === 'fraction') return FRACTIONS[randomBetween(0, FRACTIONS.length - 1)];
+  if (type === 'simplify') {
+    const { top, bottom } = SIMPLE_FRACTIONS[randomBetween(0, SIMPLE_FRACTIONS.length - 1)];
+    return { smallTop: top, smallBottom: bottom, factor: [2, 3, 5][randomBetween(0, 2)] };
+  }
+  if (type === 'rational') {
+    return { top: randomBetween(1, 12), bottom: randomBetween(2, 5) };
+  }
+  if (type === 'arrow') return randomBetween(1, 5);
+  if (type === 'point') return randomBetween(1, 6);
   return 5 * randomBetween(1, 11);
 }
 
@@ -97,23 +149,37 @@ function drawExampleSheet(question, exercise) {
 /**
  * Draws the answer options. `chosen` is the option the child picked, if any.
  * @param {PracticeQuestion} question - The question on screen.
- * @param {string} chosen - The option picked, or empty before answering.
- * @param {boolean} canTryAgain - True on a wrong retry: the other options
- *   can still be tapped until the child corrects it.
+ * @param {string | number} chosen - The option picked, or empty before answering.
  * @returns {string} HTML of the options.
  */
-function drawOptions(question, chosen, canTryAgain) {
-  return question.options
+function drawOptions(question, chosen) {
+  return (question.options ?? [])
     .map((option, index) => {
       let state = 'default';
       if (chosen === option) {
         state = chosen === question.answer ? 'correct' : 'wrong';
-      } else if (chosen && !canTryAgain) {
+      } else if (chosen) {
         state = 'disabled';
       }
       return answerOption(option, state, 'ABCDEF'[index]);
     })
     .join('');
+}
+
+/**
+ * Draws where the child answers: the number line, the paper or the options.
+ * @param {PracticeQuestion} question - The question on screen.
+ * @param {string | number} chosen - The answer, or empty before answering.
+ * @returns {string} HTML.
+ */
+function drawAnswer(question, chosen) {
+  if (question.input === 'number-line') return drawNumberLine(question, chosen);
+  if (isOnPaper(question)) return drawPaper(question, chosen);
+  const answered = chosen !== '' && question.answeredIllustration;
+  return /* HTML */ `
+    ${illustration(answered || (question.illustration ?? ''))}
+    <div class="practice__options">${drawOptions(question, chosen)}</div>
+  `;
 }
 
 /**
@@ -157,7 +223,7 @@ function drawFeedback(question, isRight, isRetry, name) {
       ${isRight ? '' : illustration(question.solutionIllustration ?? '')}
       ${
         canTryAgain
-          ? ''
+          ? `<button class="flat-button practice__try-again">${t('practice.try-again')}</button>`
           : `<button class="flat-button practice__next ${isRight ? 'flat-button--success' : ''}">${t('practice.next')}</button>`
       }
     </div>
@@ -192,6 +258,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
   let practice = startPractice([exercise], randomNumbers);
   // The total never changes: a retry does not add a question to the count
   const total = practice.length;
+  let hasMistake = false;
 
   /** Saves the practice, finished or skipped, and opens the exercise. */
   function openExercise() {
@@ -202,10 +269,38 @@ export async function showPractice(app, params = new URLSearchParams()) {
     location.replace(`#/task?${task}`);
   }
 
+  /** Asks which notebook the child has: how to draw depends on it (ADR 0065). */
+  function askNotebook() {
+    const yes = t('practice.squares');
+    app.innerHTML = /* HTML */ `
+      ${lessonTop({
+        close: back,
+        value: 0,
+        max: total,
+        status: t('practice.notebook-start'),
+        end: '',
+      })}
+      <main class="practice">
+        <h1 class="practice__prompt">${t('practice.notebook')}</h1>
+        <div class="practice__options">
+          ${answerOption(yes)} ${answerOption(t('practice.plain'))}
+        </div>
+      </main>
+    `;
+    app.querySelectorAll('.answer-option').forEach((button) => {
+      if (!(button instanceof HTMLButtonElement)) return;
+      button.addEventListener('click', () => {
+        practice = fitNotebook(practice, button.value === yes);
+        drawQuestion();
+      });
+    });
+  }
+
   /**
    * Draws the first question of the practice and, once answered, its
    * feedback. After a mistake, the question solved.
-   * @param {string} [chosen] - The option the child picked.
+   * @param {string | number} [chosen] - The option the child picked, or the
+   * number of the point.
    */
   function drawQuestion(chosen = '') {
     const [{ question, exercise: source, isRetry }] = practice;
@@ -216,9 +311,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     const count = isRetry
       ? t('practice.review')
       : `${t('practice.question')} ${done + 1} ${t('practice.of')} ${total}`;
+    // Not just "chosen": the point can be on 0, which counts as an answer
+    const isAnswered = chosen !== '';
     const isRight = chosen === question.answer;
-    // A wrong retry is not sent to the end again: the child corrects it now
-    const canTryAgain = Boolean(chosen) && !isRight && Boolean(isRetry);
     const cheer = t(
       source.isWarmUp ? 'practice.warm-up' : CHEERS[done % CHEERS.length],
     );
@@ -243,12 +338,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
             ? `<button class="icon-button icon-button--outline ripple practice__listen" type="button" aria-label="${t('practice.listen')}">${icon('volume')}</button>`
             : ''
         }
-        ${question.illustration ? illustration(question.illustration) : ''}
-        <div class="practice__options">
-          ${drawOptions(question, chosen, canTryAgain)}
-        </div>
+        ${drawAnswer(question, chosen)}
         ${
-          chosen
+          isAnswered
             ? drawFeedback(question, isRight, Boolean(isRetry), child.name)
             : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
         }
@@ -257,7 +349,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
     `;
 
     // Small phones: bring the feedback into view, or go up for a new question
-    if (chosen) {
+    if (isAnswered) {
       app
         .querySelector('.practice__feedback')
         ?.scrollIntoView({ block: 'nearest' });
@@ -280,21 +372,42 @@ export async function showPractice(app, params = new URLSearchParams()) {
       if (event.target === sheet) sheet.close();
     });
 
+    /** Checks an answer and shows its feedback. */
+    function check(choice) {
+      const isRight = choice === question.answer;
+      playSound(isRight ? 'right' : 'notYet');
+      // Only first tries count: not the questions that come back
+      if (!isRight && !practice[0].isRetry) {
+        hasMistake = true;
+        saveMistake(childId, exerciseId(classId, number), false);
+      }
+      drawQuestion(choice);
+    }
+
     app.querySelectorAll('.answer-option:not([disabled])').forEach((button) => {
       if (!(button instanceof HTMLButtonElement)) return;
-      button.addEventListener('click', () => {
-        const isRight = button.value === question.answer;
-        playSound(isRight ? 'right' : 'notYet');
-        drawQuestion(button.value);
-      });
+      button.addEventListener('click', () => check(button.value));
     });
+    if (!isAnswered && question.input === 'number-line') {
+      listenNumberLine(app, question, check);
+    }
+    if (!isAnswered && isOnPaper(question)) {
+      listenPaper(app, question, check);
+    }
 
     app
       .querySelector('.practice__skip')
       ?.addEventListener('click', openExercise);
+    // The same question again, clean
+    app
+      .querySelector('.practice__try-again')
+      ?.addEventListener('click', () => drawQuestion());
     app.querySelector('.practice__next')?.addEventListener('click', () => {
       practice = answerPractice(practice, chosen, randomNumbers);
       if (practice.length === 0) {
+        if (!hasMistake) {
+          saveMistake(childId, exerciseId(classId, number), true);
+        }
         openExercise();
         return;
       }
@@ -304,5 +417,6 @@ export async function showPractice(app, params = new URLSearchParams()) {
 
   // Leaving the practice, by any way, silences the voice
   window.addEventListener('hashchange', stopSpeaking, { once: true });
-  drawQuestion();
+  if (needsNotebook(practice)) askNotebook();
+  else drawQuestion();
 }

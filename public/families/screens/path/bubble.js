@@ -41,11 +41,10 @@ function drawBubble({ number, name, kind, done, total, href }) {
 /**
  * Opens the bubble under the tapped class. Tapping it again, or anywhere
  * else, closes it.
- * @param {Element} classes - What holds the classes; it must be positioned.
- * @param {(number: string) => Bubble} bubbleOf - What each class says.
+ * @param {Element} screen - The path, with every lesson block inside.
+ * @param {(classId: string) => Bubble} bubbleOf - What each class says.
  */
-export function listenBubbles(classes, bubbleOf) {
-  const screen = classes.closest('.path') ?? classes;
+export function listenBubbles(screen, bubbleOf) {
   screen.addEventListener('click', (event) => {
     const target = /** @type {Element} */ (event.target);
     if (target.closest('.path-bubble')) return; // its button works as a link
@@ -53,21 +52,23 @@ export function listenBubbles(classes, bubbleOf) {
     // Only the circle and its words: the element around them is as wide as
     // the screen
     const node = target.closest('.path-node')?.closest('balam-path-node');
-    const open = classes.querySelector('.path-bubble');
-    const number = node?.getAttribute('number') ?? '';
-    const again = open?.getAttribute('data-number') === number;
+    const open = screen.querySelector('.path-bubble');
+    const classId = node?.getAttribute('data-class') ?? '';
+    const again = open?.getAttribute('data-class') === classId;
     open?.remove();
     if (!(node instanceof HTMLElement)) return;
 
     event.preventDefault(); // the button of the bubble opens the class
     buzz();
     const circle = node.querySelector('.path-node__button');
-    if (again || !circle) return;
+    // Each lesson block positions its own bubble
+    const classes = node.closest('.lesson-block__classes');
+    if (again || !circle || !classes) return;
 
     const bubble = document.createElement('div');
     bubble.className = 'path-bubble';
-    bubble.dataset.number = number;
-    bubble.innerHTML = drawBubble(bubbleOf(number));
+    bubble.dataset.class = classId;
+    bubble.innerHTML = drawBubble(bubbleOf(classId));
     const top =
       node.getBoundingClientRect().bottom - classes.getBoundingClientRect().top;
     bubble.style.top = `${top}px`;

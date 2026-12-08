@@ -1,7 +1,7 @@
 # 0023. Answer by moving a point on the number line
 
 - **Date:** 2026-12-02
-- **Status:** accepted
+- **Status:** accepted; how the point moves and is checked is in 0064
 
 ## Context
 

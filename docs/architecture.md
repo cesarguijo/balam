@@ -129,8 +129,12 @@ progress screen open the task screen (`#/task?child=<id>&class=<id>`; without `c
 oldest pending task). It shows one exercise at a time (ADR 0054): the first
 time it goes to its practice (`#/practice`), which comes back with `step=do`
 and costs no read. The pure `families/js/learn.js` decides which exercise is
-next; `progress/js/practice.js`, the questions. What was practiced and done is
-saved only on the phone (`families/js/saved-steps.js`).
+next; `progress/js/practice.js`, the questions (on a number line,
+`progress/js/number-line.js` says where the point goes, ADR 0064; drawing one, `progress/js/draw-line.js` makes
+the line straight, ADR 0065). What was practiced and done is
+saved only on the phone (`families/js/saved-steps.js`), and so are the mistakes,
+which put the most missed exercise first in a review (ADR 0063; the route keeps
+that order in `order`).
 
 "Ya lo hizo" (`families/screens/task/mark-done.js`) is shown only on the oldest
 pending task (`canMarkDone`). On the last exercise it reads the progress again,

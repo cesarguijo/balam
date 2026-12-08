@@ -7,6 +7,7 @@
  * only move from student to student, in name order, without saving.
  */
 
+import { classNumber } from '../../../js/lessons.js';
 import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import '../../../components/page-title/page-title.js';
 import '../../../components/button/button.js';
@@ -175,7 +176,7 @@ function drawClass(lessonClass, grade) {
   return /* HTML */ `
     <section class="quiz-class">
       <p class="quiz-class__number">
-        ${t('teachers.quiz.class')} ${lessonClass.number}
+        ${t('teachers.quiz.class')} ${classNumber(lessonClass.id)}
       </p>
       <h2 class="quiz-class__name">${lessonClass.shortName}</h2>
       <div class="quiz-class__grades">

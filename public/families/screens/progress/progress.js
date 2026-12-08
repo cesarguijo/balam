@@ -5,13 +5,17 @@
  * path.
  */
 
+import { classNumber } from '../../../js/lessons.js';
 import '../../../components/path-row/path-row.js';
 import '../../../components/progress-bar/progress-bar.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
-import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
+
+const CLASSES = [...LESSON_1, ...LESSON_2];
 import {
   countDoneClasses,
   tasksToFix,
@@ -89,7 +93,7 @@ function drawCard(task, progress, child) {
     <div class="progress__card">
       <balam-path-row
         state="${rowState({ task, currentId: null })}"
-        number="${lessonClass.number}"
+        number="${classNumber(lessonClass.id)}"
         name="${lessonClass.shortName}"
         href="#/task?child=${child.id}&class=${lessonClass.id}"
       ></balam-path-row>

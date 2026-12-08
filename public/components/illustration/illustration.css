@@ -62,6 +62,18 @@
   text-anchor: middle;
 }
 
+/* Points on the line: the child's is a ring and the right one is filled, so
+   they differ by shape and not only by color */
+.illustration__point--chosen {
+  fill: none;
+  stroke: var(--text-body);
+  stroke-width: 4;
+}
+
+.illustration__point--right {
+  fill: var(--feedback-correct);
+}
+
 /* Dots in rows */
 .illustration__dot {
   fill: var(--illustration-clock-after);
@@ -97,4 +109,29 @@
 
 .clock-row__label--after {
   color: var(--illustration-clock-after);
+}
+
+/* Number sets: boxes inside boxes, each with its name */
+.nested-sets__box {
+  padding: var(--space-8);
+  border: 2px solid var(--text-secondary);
+  border-radius: var(--radius-12);
+}
+
+.nested-sets__title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--space-32);
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.nested-sets__number {
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--surface-secondary);
+  font-size: var(--font-size-title);
 }

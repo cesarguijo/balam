@@ -6,18 +6,23 @@
 import { exerciseBlock } from '../../../components/exercise-block/exercise-block.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
-import { bookNumber } from '../../../js/lessons.js';
+import { bookNumber, classNumber } from '../../../js/lessons.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
-import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { findChild, LESSON_NUMBER } from '../../js/child-task.js';
+import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
+import { findChild } from '../../js/child-task.js';
+
+// Same order as the lessons of the unit
+const LESSONS = [LESSON_1, LESSON_2];
 
 /**
  * Draws one exercise, with the number it has in the book.
- * @param {(typeof CLASSES)[number]['exercises'][number]} exercise
+ * @param {number} lesson - The lesson number, e.g. `2`.
+ * @param {(typeof LESSON_1)[number]['exercises'][number]} exercise
  * @returns {string} HTML of the exercise.
  */
-function drawExercise(exercise) {
-  const number = bookNumber(LESSON_NUMBER, exercise.number);
+function drawExercise(lesson, exercise) {
+  const number = bookNumber(lesson, exercise.number);
   return exerciseBlock({ ...exercise, number });
 }
 
@@ -39,10 +44,10 @@ function showPlaceOnScroll(app) {
 }
 
 /**
- * Shows the guide: `#/guide?child=ana-123`. An X on top closes it, like the
+ * Shows the guide of one lesson: `#/guide?child=ana-123&lesson=2`. An X on top closes it, like the
  * other lesson screens.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {URLSearchParams} [params] - `child` from the route, to go back to its path.
+ * @param {URLSearchParams} [params] - `child`, to go back to its path, and `lesson` (1 if missing).
  */
 export async function showGuide(app, params = new URLSearchParams()) {
   const child = await findChild(params);
@@ -52,19 +57,27 @@ export async function showGuide(app, params = new URLSearchParams()) {
   }
 
   const { unit, lessons } = UNITS_7[0];
-  const { lesson, title } = lessons[0];
+  // An unknown number in the route shows the first lesson
+  const index = LESSONS[Number(params.get('lesson')) - 1]
+    ? Number(params.get('lesson')) - 1
+    : 0;
+  const { lesson, title } = lessons[index];
   const place = `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`;
-  const classes = CLASSES.map(
-    ({ number, shortName, exercises }) => /* HTML */ `
-      <section class="guide__class">
-        <h2 class="guide__heading">
-          <span class="guide__number">${t('path-row.class')} ${number}</span>
-          ${shortName}
-        </h2>
-        ${exercises.map(drawExercise).join('')}
-      </section>
-    `,
-  ).join('');
+  const classes = LESSONS[index]
+    .map(
+      ({ id, shortName, exercises }) => /* HTML */ `
+        <section class="guide__class">
+          <h2 class="guide__heading">
+            <span class="guide__number"
+              >${t('path-row.class')} ${classNumber(id)}</span
+            >
+            ${shortName}
+          </h2>
+          ${exercises.map((exercise) => drawExercise(lesson, exercise)).join('')}
+        </section>
+      `,
+    )
+    .join('');
   app.innerHTML = /* HTML */ `
     <header class="guide__top">
       <a

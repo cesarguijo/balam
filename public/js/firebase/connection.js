@@ -56,6 +56,20 @@ const firebaseConfig = {
 };
 
 /**
+ * Host where the Firebase emulators run, or `null` in production. The page is
+ * local when opened as localhost or from the local network (e.g. a phone at
+ * `http://192.168.x.x:5500`); in that case the emulators are on the same
+ * machine that serves the page, so the page's own hostname reaches them.
+ * @returns {string | null} The emulator host, or `null` if not local.
+ */
+function getEmulatorHost() {
+  const host = location.hostname;
+  if (['localhost', '127.0.0.1'].includes(host)) return '127.0.0.1';
+  const isLocalNetwork = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+  return isLocalNetwork ? host : null;
+}
+
+/**
  * Firebase services of one app (families or teachers) that the adapters use.
  * @typedef {object} Connection
  * @property {import('https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js').Auth} auth - Login service; keeps the session of this connection.
@@ -85,12 +99,12 @@ export function connect(name) {
   const auth = getAuth(app);
   const db = getFirestore(app);
   connection = { app, auth, db };
-  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
-  if (isLocal) {
-    connectAuthEmulator(auth, 'http://127.0.0.1:9099', {
+  const emulatorHost = getEmulatorHost();
+  if (emulatorHost !== null) {
+    connectAuthEmulator(auth, `http://${emulatorHost}:9099`, {
       disableWarnings: true,
     });
-    connectFirestoreEmulator(db, '127.0.0.1', 8080);
+    connectFirestoreEmulator(db, emulatorHost, 8080);
   }
   return connection;
 }
@@ -125,8 +139,9 @@ export function getSecondaryAuth() {
   if (secondaryAuth !== null) return secondaryAuth;
   // initializeApp throws if 'secondary' already exists, so it runs once
   secondaryAuth = getAuth(initializeApp(firebaseConfig, 'secondary'));
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-    connectAuthEmulator(secondaryAuth, 'http://127.0.0.1:9099', {
+  const emulatorHost = getEmulatorHost();
+  if (emulatorHost !== null) {
+    connectAuthEmulator(secondaryAuth, `http://${emulatorHost}:9099`, {
       disableWarnings: true,
     });
   }

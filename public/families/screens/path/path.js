@@ -4,6 +4,7 @@
  * child's progress and the book opens the lesson's guide.
  */
 
+import { classNumber } from '../../../js/lessons.js';
 import '../../../components/path-node/path-node.js';
 import '../../../components/lesson-block/lesson-block.js';
 import '../../../components/button/button.js';
@@ -14,12 +15,14 @@ import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
-import { CLASSES } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
+import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
 import {
   findToFix,
   oldestPendingTask,
 } from '../../../progress/js/task-state.js';
-import { lessonState } from '../../../progress/js/lesson-state.js';
+import { arrowDirection } from '../../../progress/js/arrow-direction.js';
+import { lessonOnTop } from '../../../progress/js/lesson-on-top.js';
 import { rowState } from '../../../progress/js/row-state.js';
 import { buildTasks, findLearn } from '../../js/child-task.js';
 import {
@@ -88,7 +91,7 @@ function drawTop(family, child, progress) {
  * Counts the exercises of the current class that need nothing else: all but
  * the steps still to do.
  * @param {string} childId
- * @param {(typeof CLASSES)[number]} lessonClass
+ * @param {(typeof LESSON_1)[number]} lessonClass
  * @returns {number}
  */
 function learnedCount(childId, { id, exercises }) {
@@ -100,11 +103,13 @@ function learnedCount(childId, { id, exercises }) {
  * Gives what the bubble of one class says.
  * @param {TaskProgress} progress - The child's progress.
  * @param {Child} child - The selected child.
- * @param {string} number - The class number, e.g. "3".
+ * @param {string} classId - e.g. "g7-c009".
  * @returns {import('./bubble.js').Bubble}
  */
-function bubbleOf(progress, child, number) {
-  const lessonClass = CLASSES.find((value) => String(value.number) === number);
+function bubbleOf(progress, child, classId) {
+  const lessonClass = [...LESSON_1, ...LESSON_2].find(
+    (value) => value.id === classId,
+  );
   const { id, exercises, shortName } = lessonClass;
   const tasks = buildTasks(progress);
   const task = tasks.find((value) => value.classId === id) ?? null;
@@ -119,7 +124,7 @@ function bubbleOf(progress, child, number) {
       !hasPractice(exercise) || seen.includes(exerciseId(id, exercise.number)),
   );
   return {
-    number,
+    number: String(classNumber(id)),
     name: shortName,
     kind: bubbleKind({
       state,
@@ -143,43 +148,115 @@ function drawLesson(progress, child) {
   const tasks = buildTasks(progress);
   const currentId = oldestPendingTask(tasks)?.classId ?? null;
   const unit = UNITS_7[0];
-  const lesson = unit.lessons[0];
 
-  const nodes = CLASSES.map((lessonClass) => {
-    const { id, exercises } = lessonClass;
-    const task = tasks.find((value) => value.classId === id) ?? null;
-    const state = pathState(rowState({ task, currentId }));
-    const done = ringCount({
-      state,
-      total: exercises.length,
-      learned: state === 'current' ? learnedCount(child.id, lessonClass) : 0,
-      wrong: findToFix(lessonClass, progress.wrongExercises).length,
-    });
-    return /* HTML */ `
-      <balam-path-node
-        state="${state}"
-        number="${lessonClass.number}"
-        name="${lessonClass.shortName}"
-        exercises="${exercises.length}"
-        done="${done}"
-        href="${state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`}"
-      ></balam-path-node>
-    `;
-  }).join('');
+  // Same order as unit.lessons
+  const lessons = [LESSON_1, LESSON_2]
+    .map((lessonClasses, index) => {
+      const lesson = unit.lessons[index];
+      // The banner already names the first one
+      const name =
+        index === 0
+          ? ''
+          : `<h2 class="path__lesson-name">${t('lesson-block.lesson')} ${lesson.lesson}: ${lesson.title}</h2>`;
+      const nodes = lessonClasses
+        .map((lessonClass) => {
+          const { id, exercises } = lessonClass;
+          const task = tasks.find((value) => value.classId === id) ?? null;
+          const state = pathState(rowState({ task, currentId }));
+          const done = ringCount({
+            state,
+            total: exercises.length,
+            learned:
+              state === 'current' ? learnedCount(child.id, lessonClass) : 0,
+            wrong: findToFix(lessonClass, progress.wrongExercises).length,
+          });
+          return /* HTML */ `
+            <balam-path-node
+              data-class="${id}"
+              state="${state}"
+              number="${classNumber(id)}"
+              name="${lessonClass.shortName}"
+              exercises="${exercises.length}"
+              done="${done}"
+              href="${state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`}"
+            ></balam-path-node>
+          `;
+        })
+        .join('');
 
+      return /* HTML */ `
+        <div
+          class="path__lesson"
+          data-lesson="${lesson.lesson}"
+          data-title="${lesson.title}"
+        >
+          ${name} ${nodes}
+        </div>
+      `;
+    })
+    .join('');
+
+  // One banner for the whole path: it changes while scrolling (ADR 0068)
+  const first = unit.lessons[0];
   return /* HTML */ `
     <balam-lesson-block
-      state="${lessonState(tasks.map((task) => task.state))}"
+      state="open"
       unit="${unit.unit}"
-      lesson="${lesson.lesson}"
-      name="${lesson.title}"
+      lesson="${first.lesson}"
+      name="${first.title}"
       href="#/progress?child=${child.id}"
       guide="#/guide?child=${child.id}"
-      next="${unit.lessons[1]?.title ?? ''}"
+      next="${unit.lessons[2]?.title ?? ''}"
     >
-      ${nodes}
+      ${lessons}
     </balam-lesson-block>
   `;
+}
+
+/**
+ * While scrolling, makes the banner name and color the lesson on top, and
+ * shows the arrow when the current class is out of sight.
+ * @param {Element} container - Where the path is drawn.
+ */
+function followScroll(container) {
+  const scroller = container.closest('.family__tabpanel');
+  const block = container.querySelector('.lesson-block');
+  const banner = container.querySelector('.lesson-block__sticky');
+  const lessons = [...container.querySelectorAll('.path__lesson')];
+  if (!(scroller instanceof HTMLElement) || !block || !banner) return;
+
+  const current = container.querySelector('.path-node--current');
+  const arrow = container.querySelector('.path__current');
+  arrow?.addEventListener('click', () =>
+    current?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+  );
+
+  const update = () => {
+    if (current && arrow instanceof HTMLElement) {
+      const direction = arrowDirection(current.getBoundingClientRect(), {
+        top: banner.getBoundingClientRect().bottom,
+        bottom: scroller.getBoundingClientRect().bottom,
+      });
+      arrow.hidden = direction === null;
+      arrow.classList.toggle('path__current_down', direction === 'down');
+    }
+    const index = lessonOnTop(
+      lessons.map((lesson) => lesson.getBoundingClientRect().top),
+      banner.getBoundingClientRect().bottom,
+    );
+    const { lesson, title } = lessons[index].dataset;
+    block.querySelector('.lesson-block__unit').textContent =
+      `${t('lesson-block.unit')} ${UNITS_7[0].unit}, ${t('lesson-block.lesson')} ${lesson}`;
+    block.querySelector('.lesson-block__title').textContent = title;
+    block.classList.toggle('path__block_alternate', index % 2 === 1);
+    // The book opens the guide of that lesson
+    const guide = block.querySelector('.lesson-block__guide');
+    const route = guide.getAttribute('href').split('&lesson=')[0];
+    guide.setAttribute('href', `${route}&lesson=${lesson}`);
+  };
+  // Not addEventListener: drawing the path again must not add another one
+  scroller.onscroll = update;
+  update();
 }
 
 /**
@@ -248,7 +325,16 @@ export async function showPath(
       : '';
     html = /* HTML */ `
       ${drawTop(family, child, progress)}
-      <div class="path">${warning} ${drawLesson(progress, child)}</div>
+      <div class="path">
+        ${warning} ${drawLesson(progress, child)}
+        <button
+          class="path__current ripple"
+          aria-label="${t('path.current')}"
+          hidden
+        >
+          ${icon('arrow-right')}
+        </button>
+      </div>
     `;
   } catch (error) {
     // The screen only says "it failed"; the console keeps the real cause
@@ -283,11 +369,13 @@ export async function showPath(
   listenTop();
   const top = container.querySelector('.path__top');
   if (top instanceof HTMLElement && shown) listenGrades(top, shown);
-  const classes = container.querySelector('.lesson-block__classes');
-  if (classes) drawPathLine(classes, '.path-node__button');
-  if (classes && shown) {
+  const path = container.querySelector('.path');
+  container
+    .querySelectorAll('.path__lesson')
+    .forEach((classes) => drawPathLine(classes, '.path-node__button'));
+  if (path && shown) {
     const progress = shown;
-    listenBubbles(classes, (number) => bubbleOf(progress, child, number));
+    listenBubbles(path, (classId) => bubbleOf(progress, child, classId));
   }
   container
     .querySelector('.path__retry')
@@ -300,6 +388,7 @@ export async function showPath(
       .querySelector('.path-node--current')
       ?.scrollIntoView({ block: 'center' });
   }
+  followScroll(container);
   animateRings(container, child.id);
 
   /**

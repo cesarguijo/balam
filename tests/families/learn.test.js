@@ -5,6 +5,9 @@ import {
   countDone,
   currentStep,
   learnKind,
+  inReviewOrder,
+  reviewOrder,
+  updateMistakes,
   learnSteps,
   pathState,
   reviewedExercises,
@@ -177,5 +180,44 @@ describe('pathState', () => {
   test('the others do not change', () => {
     assert.equal(pathState('current'), 'current');
     assert.equal(pathState('needs-fixing'), 'needs-fixing');
+  });
+});
+
+describe('updateMistakes', () => {
+  test('a mistake adds one', () => {
+    assert.equal(updateMistakes(0, false), 1);
+    assert.equal(updateMistakes(2, false), 3);
+  });
+
+  test('a practice without mistakes takes one away, never below zero', () => {
+    assert.equal(updateMistakes(2, true), 1);
+    assert.equal(updateMistakes(0, true), 0);
+  });
+});
+
+describe('review order', () => {
+  const book = [5, 8, 9].map((number) => ({
+    id: `g7-c004-e${number}`,
+    exercise: { number },
+  }));
+
+  test('the most missed exercise goes first', () => {
+    const mistakes = { 'g7-c004-e8': 3, 'g7-c004-e9': 1 };
+    assert.deepEqual(reviewOrder(book, mistakes), [8, 9, 5]);
+  });
+
+  test('without mistakes it keeps the book order', () => {
+    assert.deepEqual(reviewOrder(book, {}), [5, 8, 9]);
+  });
+
+  test('puts the steps in the order of the route', () => {
+    const numbers = inReviewOrder(book, [8, 9, 5]).map((step) => step.exercise.number);
+    assert.deepEqual(numbers, [8, 9, 5]);
+  });
+
+  test('an order that does not match keeps every step', () => {
+    assert.deepEqual(inReviewOrder(book, []), book);
+    assert.equal(inReviewOrder(book, [9]).length, 3);
+    assert.equal(inReviewOrder(book, [9])[0].exercise.number, 9);
   });
 });

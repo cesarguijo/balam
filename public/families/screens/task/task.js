@@ -27,8 +27,14 @@ import {
   LESSON_NUMBER,
   markClassDone,
 } from '../../js/child-task.js';
-import { countDone, currentStep, exerciseId } from '../../js/learn.js';
-import { getSteps, saveStep } from '../../js/saved-steps.js';
+import {
+  countDone,
+  currentStep,
+  exerciseId,
+  inReviewOrder,
+  reviewOrder,
+} from '../../js/learn.js';
+import { getMistakes, getSteps, saveStep } from '../../js/saved-steps.js';
 import { drawComplete, drawExerciseDone } from './complete.js';
 import { drawMarkDone, listenMarkDone } from './mark-done.js';
 
@@ -156,7 +162,16 @@ export async function showTask(app, params = new URLSearchParams()) {
     return;
   }
 
-  const { kind, steps, doneIds } = learn;
+  const { kind, doneIds } = learn;
+  let { steps } = learn;
+  // A review starts with the most missed exercise. The route keeps the order,
+  // so a new mistake does not move the exercises in the middle of it
+  if (kind === 'review') {
+    if (!params.has('order')) {
+      params.set('order', reviewOrder(steps, getMistakes(child.id)).join('-'));
+    }
+    steps = inReviewOrder(steps, String(params.get('order')).split('-').map(Number));
+  }
   const index = currentStep({
     kind,
     steps,

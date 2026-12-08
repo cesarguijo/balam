@@ -4,6 +4,7 @@
  * the playground can draw it with sample data.
  */
 
+import { classNumber } from '../../../js/lessons.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { exerciseNumber } from '../../js/grade-classes.js';
@@ -242,7 +243,7 @@ function drawExercise(groupId, lessonClass, number, rows) {
       <section class="review-exercise">
         <header class="review-exercise__header">
           <p class="review-exercise__number">
-            ${t('progress.class')} ${lessonClass.number} ·
+            ${t('progress.class')} ${classNumber(lessonClass.id)} ·
             ${t('teachers.review.page')} ${lessonClass.bookPage}
           </p>
           <h3 class="review-exercise__prompt">${lessonClass.shortName}</h3>
@@ -313,7 +314,7 @@ export function drawBody({
   const parts = nextClasses(classes, saved);
   const next = parts
     .map(({ lessonClass, points: classPart }, index) => {
-      const title = `${t('progress.class')} ${lessonClass.number}, ${t('teachers.review.page')} ${lessonClass.bookPage}`;
+      const title = `${t('progress.class')} ${classNumber(lessonClass.id)}, ${t('teachers.review.page')} ${lessonClass.bookPage}`;
       const heading =
         index === 0
           ? `<h2 class="review__heading">${t('teachers.review.next')} · ${title}</h2>
@@ -371,7 +372,7 @@ export function drawMastered(classes, progress) {
       return /* HTML */ `
         <li class="review__mastered-row">
           <span
-            >${t('progress.class')} ${lessonClass.number},
+            >${t('progress.class')} ${classNumber(lessonClass.id)},
             ${t('teachers.review.page')} ${lessonClass.bookPage}</span
           >
           ${remove}

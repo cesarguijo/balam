@@ -1,0 +1,915 @@
+// Unit 1, Lesson 2: everything the lesson-block needs.
+// Help (skill, worked example, key idea) lives in each exercise; the practice is
+// still missing. Which class has each exercise follows the "Hasta aquí Clase"
+// marks of the teacher guide.
+// "Source" comments point to the example in the teacher guide it comes from.
+
+export const CLASSES = [
+  {
+    id: 'g7-c009',
+    number: 1,
+    shortName: 'Suma con igual signo',
+    objective:
+      'Comprender el sentido de la suma de dos números con igual signo en la recta numérica. Sumar dos números con igual signo.',
+    bookPage: 13,
+    exercises: [
+      // Figure in the book: Number line to add with arrows.
+      {
+        number: 1,
+        page: 14,
+        prompt:
+          'Calcule (+3) + (+2) usando la gráfica.',
+        items: [],
+        // Answer key from the Guía del Docente (no items)
+        answer: '+5',
+        skill: 'Sumar positivos en la recta',
+        // Source: Ejemplo 2.4
+        workedExample: {
+          text: 'Para (+1) + (+3), empieza en el 0 y avanza 1 a la derecha. Desde ahí avanza 3 más y llegas a <b>+4</b>.',
+          // ADR 0067
+          illustration: { name: 'number-line-jumps', from: -6, to: 6, jumps: [1, 3] },
+        },
+        keyIdea:
+          'Sumar un positivo es avanzar a la derecha. La segunda flecha empieza donde termina la primera.',
+      },
+      // Figure in the book: Number line to add with arrows.
+      {
+        number: 2,
+        page: 14,
+        prompt:
+          'Calcule (-2) + (-3) usando la gráfica.',
+        items: [],
+        // Answer key from the Guía del Docente (no items)
+        answer: '-5',
+        skill: 'Sumar negativos en la recta',
+        // Source: Ejemplo 2.5
+        workedExample: {
+          text: 'Para (-3) + (-1), empieza en el 0 y avanza 3 a la izquierda. Desde ahí avanza 1 más a la izquierda y llegas a <b>-4</b>.',
+          // ADR 0067
+          illustration: { name: 'number-line-jumps', from: -6, to: 6, jumps: [-3, -1] },
+        },
+        keyIdea:
+          'Sumar un negativo es avanzar a la izquierda. La segunda flecha empieza donde termina la primera.',
+      },
+      {
+        number: 3,
+        page: 14,
+        prompt:
+          'Calcule.',
+        items: [
+          '(+6) + (+2)',
+          '(+3) + (+4)',
+          '(-4) + (-1)',
+          '(-2) + (-5)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+8',
+          '+7',
+          '-5',
+          '-7',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(+6) + (+2)',
+            steps: [
+              'Tienen el mismo signo, así que se deja el (+).',
+              'Se suman los valores absolutos: 6 + 2 = 8.',
+              'Entonces es <b>+8</b>.',
+            ],
+          },
+          {
+            given: '(+3) + (+4)',
+            steps: [
+              'Tienen el mismo signo, así que se deja el (+).',
+              'Se suman los valores absolutos: 3 + 4 = 7.',
+              'Entonces es <b>+7</b>.',
+            ],
+          },
+          {
+            given: '(-4) + (-1)',
+            steps: [
+              'Tienen el mismo signo, así que se deja el (-).',
+              'Se suman los valores absolutos: 4 + 1 = 5.',
+              'Entonces es <b>-5</b>.',
+            ],
+          },
+          {
+            given: '(-2) + (-5)',
+            steps: [
+              'Tienen el mismo signo, así que se deja el (-).',
+              'Se suman los valores absolutos: 2 + 5 = 7.',
+              'Entonces es <b>-7</b>.',
+            ],
+          },
+        ],
+        skill: 'Sumar números con igual signo',
+        // Source: Ejemplo 2.6
+        workedExample: {
+          text: 'En (+5) + (+4) los dos son positivos: se suma 5 + 4 y se deja el (+). Da <b>+9</b>. En (-2) + (-6) los dos son negativos: se suma 2 + 6 y se deja el (-). Da <b>-8</b>.',
+        },
+        keyIdea:
+          'Si tienen el mismo signo, se suman y se deja ese signo.',
+      },
+    ],
+  },
+  {
+    id: 'g7-c010',
+    number: 2,
+    shortName: 'Suma con distinto signo',
+    objective:
+      'Comprender el sentido de la suma de dos números con diferente signo en la recta numérica. Sumar dos números enteros con diferente signo.',
+    bookPage: 15,
+    exercises: [
+      // Figure in the book: Number line to add with arrows.
+      {
+        number: 4,
+        page: 15,
+        prompt:
+          'Calcule usando la gráfica.',
+        items: [
+          '(-2) + (+6)',
+          '(+2) + (-6)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+4',
+          '-4',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(-2) + (+6)',
+            steps: [
+              'Tienen distinto signo. +6 tiene mayor valor absoluto, así que va el (+).',
+              'Se restan los valores absolutos: 6 - 2 = 4.',
+              'Entonces es <b>+4</b>.',
+            ],
+          },
+          {
+            given: '(+2) + (-6)',
+            steps: [
+              'Tienen distinto signo. -6 tiene mayor valor absoluto, así que va el (-).',
+              'Se restan los valores absolutos: 6 - 2 = 4.',
+              'Entonces es <b>-4</b>.',
+            ],
+          },
+        ],
+        skill: 'Sumar distinto signo en la recta',
+        // Source: Ejemplo 2.7
+        workedExample: {
+          text: 'Para (-3) + (+5), empieza en el 0 y avanza 3 a la izquierda. Desde ahí avanza 5 a la derecha y llegas a <b>+2</b>.',
+          // ADR 0067
+          illustration: { name: 'number-line-jumps', from: -6, to: 6, jumps: [-3, 5] },
+        },
+        keyIdea:
+          'Positivo es a la derecha y negativo es a la izquierda. La segunda flecha empieza donde termina la primera.',
+      },
+      {
+        number: 5,
+        page: 16,
+        prompt:
+          'Calcule.',
+        items: [
+          '(-3) + (+7)',
+          '(+2) + (-3)',
+          '(-6) + (+4)',
+          '(-4) + (+6)',
+          '(+3) + (-7)',
+          '(-10) + (+3)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+4',
+          '-1',
+          '-2',
+          '+2',
+          '-4',
+          '-7',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(-3) + (+7)',
+            steps: [
+              'Tienen distinto signo. +7 tiene mayor valor absoluto, así que va el (+).',
+              'Se restan los valores absolutos: 7 - 3 = 4.',
+              'Entonces es <b>+4</b>.',
+            ],
+          },
+          {
+            given: '(+2) + (-3)',
+            steps: [
+              'Tienen distinto signo. -3 tiene mayor valor absoluto, así que va el (-).',
+              'Se restan los valores absolutos: 3 - 2 = 1.',
+              'Entonces es <b>-1</b>.',
+            ],
+          },
+          {
+            given: '(-6) + (+4)',
+            steps: [
+              'Tienen distinto signo. -6 tiene mayor valor absoluto, así que va el (-).',
+              'Se restan los valores absolutos: 6 - 4 = 2.',
+              'Entonces es <b>-2</b>.',
+            ],
+          },
+          {
+            given: '(-4) + (+6)',
+            steps: [
+              'Tienen distinto signo. +6 tiene mayor valor absoluto, así que va el (+).',
+              'Se restan los valores absolutos: 6 - 4 = 2.',
+              'Entonces es <b>+2</b>.',
+            ],
+          },
+          {
+            given: '(+3) + (-7)',
+            steps: [
+              'Tienen distinto signo. -7 tiene mayor valor absoluto, así que va el (-).',
+              'Se restan los valores absolutos: 7 - 3 = 4.',
+              'Entonces es <b>-4</b>.',
+            ],
+          },
+          {
+            given: '(-10) + (+3)',
+            steps: [
+              'Tienen distinto signo. -10 tiene mayor valor absoluto, así que va el (-).',
+              'Se restan los valores absolutos: 10 - 3 = 7.',
+              'Entonces es <b>-7</b>.',
+            ],
+          },
+        ],
+        skill: 'Sumar números con distinto signo',
+        // Source: Ejemplo 2.9
+        workedExample: {
+          text: 'En (-5) + (+3), el 5 es más grande que el 3 y es negativo, así que va el (-). Se resta 5 - 3 = 2. Da <b>-2</b>.',
+        },
+        keyIdea:
+          'Si tienen distinto signo, se restan y va el signo del que tiene mayor valor absoluto.',
+      },
+    ],
+  },
+  {
+    id: 'g7-c011',
+    number: 3,
+    shortName: 'Propiedades de la suma',
+    objective:
+      'Sumar números positivos y negativos aplicando la propiedad conmutativa y asociativa.',
+    bookPage: 17,
+    exercises: [
+      {
+        number: 6,
+        page: 17,
+        prompt:
+          'Calcule lo siguiente empleando las propiedades conmutativa y asociativa.',
+        items: [
+          '(-2) + (+5) + (+7) + (-6)',
+          '(+3) + (-8) + (+2) + (-1)',
+          '(-3) + (+6) + (-2) + (+8)',
+          '(-5) + (+7) + (+3) + (-6)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+4',
+          '-4',
+          '+9',
+          '-1',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(-2) + (+5) + (+7) + (-6)',
+            steps: [
+              'Positivos: (+5) + (+7) = +12.',
+              'Negativos: (-2) + (-6) = -8.',
+              '(+12) + (-8) = <b>+4</b>.',
+            ],
+          },
+          {
+            given: '(+3) + (-8) + (+2) + (-1)',
+            steps: [
+              'Positivos: (+3) + (+2) = +5.',
+              'Negativos: (-8) + (-1) = -9.',
+              '(+5) + (-9) = <b>-4</b>.',
+            ],
+          },
+          {
+            given: '(-3) + (+6) + (-2) + (+8)',
+            steps: [
+              'Positivos: (+6) + (+8) = +14.',
+              'Negativos: (-3) + (-2) = -5.',
+              '(+14) + (-5) = <b>+9</b>.',
+            ],
+          },
+          {
+            given: '(-5) + (+7) + (+3) + (-6)',
+            steps: [
+              'Positivos: (+7) + (+3) = +10.',
+              'Negativos: (-5) + (-6) = -11.',
+              '(+10) + (-11) = <b>-1</b>.',
+            ],
+          },
+        ],
+        skill: 'Agrupar positivos y negativos',
+        // Source: Ejemplo 2.12
+        workedExample: {
+          text: 'En (-4) + (+7) + (+5) + (-3), los positivos suman 7 + 5 = <b>+12</b> y los negativos suman <b>-7</b>. Al final, (+12) + (-7) = <b>+5</b>.',
+        },
+        keyIdea:
+          'El orden no cambia la suma: junta los positivos, junta los negativos y luego súmalos.',
+      },
+    ],
+  },
+  {
+    id: 'g7-c012',
+    number: 4,
+    shortName: 'Resta en la recta',
+    objective:
+      'Comprender el sentido de la sustracción en la recta numérica. Restar dos números convirtiendo la sustracción en una adición.',
+    bookPage: 18,
+    exercises: [
+      {
+        number: 7,
+        page: 19,
+        prompt:
+          'Convierta las siguientes sustracciones en adiciones y calcule.',
+        items: [
+          '(+5) - (+2)',
+          '(+2) - (+7)',
+          '(+7) - (+3)',
+          '(+3) - (+8)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+3',
+          '-5',
+          '+4',
+          '-5',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(+5) - (+2)',
+            steps: [
+              'Restar es sumar el opuesto: (+5) + (-2).',
+              'Entonces es <b>+3</b>.',
+            ],
+          },
+          {
+            given: '(+2) - (+7)',
+            steps: [
+              'Restar es sumar el opuesto: (+2) + (-7).',
+              'Entonces es <b>-5</b>.',
+            ],
+          },
+          {
+            given: '(+7) - (+3)',
+            steps: [
+              'Restar es sumar el opuesto: (+7) + (-3).',
+              'Entonces es <b>+4</b>.',
+            ],
+          },
+          {
+            given: '(+3) - (+8)',
+            steps: [
+              'Restar es sumar el opuesto: (+3) + (-8).',
+              'Entonces es <b>-5</b>.',
+            ],
+          },
+        ],
+        skill: 'Cambiar una resta por una suma',
+        // Source: Ejemplo 2.14
+        workedExample: {
+          text: 'En (+3) - (+5), la resta se cambia por suma y el +5 por su opuesto, -5. Queda (+3) + (-5) = <b>-2</b>.',
+        },
+        keyIdea:
+          'Restar un número es sumar su opuesto.',
+      },
+    ],
+  },
+  {
+    id: 'g7-c013',
+    number: 5,
+    shortName: 'Resta en la recta (2)',
+    objective:
+      'Comprender el sentido de la sustracción en la recta numérica. Restar dos números convirtiendo la sustracción en una adición.',
+    bookPage: 19,
+    exercises: [
+      {
+        number: 8,
+        page: 19,
+        prompt:
+          'Convierta las siguientes sustracciones en adiciones y calcule.',
+        items: [
+          '(+6) - (-3)',
+          '(+4) - (-7)',
+          '(+5) - (-2)',
+          '(+3) - (-6)',
+          '(-7) - (+2)',
+          '(-2) - (-6)',
+          '(-7) - (+3)',
+          '(-1) - (-4)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+9',
+          '+11',
+          '+7',
+          '+9',
+          '-9',
+          '+4',
+          '-10',
+          '+3',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(+6) - (-3)',
+            steps: [
+              'Restar es sumar el opuesto: (+6) + (+3).',
+              'Entonces es <b>+9</b>.',
+            ],
+          },
+          {
+            given: '(+4) - (-7)',
+            steps: [
+              'Restar es sumar el opuesto: (+4) + (+7).',
+              'Entonces es <b>+11</b>.',
+            ],
+          },
+          {
+            given: '(+5) - (-2)',
+            steps: [
+              'Restar es sumar el opuesto: (+5) + (+2).',
+              'Entonces es <b>+7</b>.',
+            ],
+          },
+          {
+            given: '(+3) - (-6)',
+            steps: [
+              'Restar es sumar el opuesto: (+3) + (+6).',
+              'Entonces es <b>+9</b>.',
+            ],
+          },
+          {
+            given: '(-7) - (+2)',
+            steps: [
+              'Restar es sumar el opuesto: (-7) + (-2).',
+              'Entonces es <b>-9</b>.',
+            ],
+          },
+          {
+            given: '(-2) - (-6)',
+            steps: [
+              'Restar es sumar el opuesto: (-2) + (+6).',
+              'Entonces es <b>+4</b>.',
+            ],
+          },
+          {
+            given: '(-7) - (+3)',
+            steps: [
+              'Restar es sumar el opuesto: (-7) + (-3).',
+              'Entonces es <b>-10</b>.',
+            ],
+          },
+          {
+            given: '(-1) - (-4)',
+            steps: [
+              'Restar es sumar el opuesto: (-1) + (+4).',
+              'Entonces es <b>+3</b>.',
+            ],
+          },
+        ],
+        skill: 'Restar números negativos',
+        // Source: Ejemplo 2.15
+        workedExample: {
+          text: 'En (+2) - (-3), la resta se cambia por suma y el -3 por su opuesto, +3. Queda (+2) + (+3) = <b>+5</b>.',
+        },
+        keyIdea:
+          'El primer número no cambia. Cambian la resta por suma y el segundo número por su opuesto.',
+      },
+      {
+        number: 9,
+        page: 20,
+        prompt:
+          'Calcule.',
+        items: [
+          '(+6) - 0',
+          '0 - (+8)',
+          '0 - (+4)',
+          '(-7) - 0',
+          '0 - (-5)',
+          '0 - (-10)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+6',
+          '-8',
+          '-4',
+          '-7',
+          '+5',
+          '+10',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(+6) - 0',
+            steps: [
+              'Restar 0 no cambia el número.',
+              'Entonces es <b>+6</b>.',
+            ],
+          },
+          {
+            given: '0 - (+8)',
+            steps: [
+              'Restar es sumar el opuesto: 0 + (-8).',
+              'Entonces es <b>-8</b>.',
+            ],
+          },
+          {
+            given: '0 - (+4)',
+            steps: [
+              'Restar es sumar el opuesto: 0 + (-4).',
+              'Entonces es <b>-4</b>.',
+            ],
+          },
+          {
+            given: '(-7) - 0',
+            steps: [
+              'Restar 0 no cambia el número.',
+              'Entonces es <b>-7</b>.',
+            ],
+          },
+          {
+            given: '0 - (-5)',
+            steps: [
+              'Restar es sumar el opuesto: 0 + (+5).',
+              'Entonces es <b>+5</b>.',
+            ],
+          },
+          {
+            given: '0 - (-10)',
+            steps: [
+              'Restar es sumar el opuesto: 0 + (+10).',
+              'Entonces es <b>+10</b>.',
+            ],
+          },
+        ],
+        skill: 'Restar con el cero',
+        // Source: Ejemplo 2.16
+        workedExample: {
+          text: 'En (-3) - 0 no se quita nada: da <b>-3</b>. En 0 - (+3) se suma el opuesto: 0 + (-3) = <b>-3</b>.',
+        },
+        keyIdea:
+          'Restar 0 no cambia el número. Restarle un número al 0 da su opuesto.',
+      },
+    ],
+  },
+  {
+    id: 'g7-c014',
+    number: 6,
+    shortName: 'PO solo con sumas',
+    objective:
+      'Convertir un PO con adiciones y sustracciones en un PO solo con adición y calcularlo.',
+    bookPage: 20,
+    exercises: [
+      {
+        number: 10,
+        page: 21,
+        prompt:
+          'Convierta en adición y escriba los términos de los siguientes PO.',
+        items: [
+          '(-2) + (+7) - (-5)',
+          '(-5) - (-1) - (+2)',
+          '(-6) + (+4) - (+5) - (-3)',
+          '(+7) - (-8) - (+4) - (+3)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '-2, +7, +5',
+          '-5, +1, -2',
+          '-6, +4, -5, +3',
+          '+7, +8, -4, -3',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(-2) + (+7) - (-5)',
+            steps: [
+              'Cada resta se cambia por la suma del opuesto: (-2) + (+7) + (+5).',
+              'Los términos son <b>-2, +7 y +5</b>.',
+            ],
+          },
+          {
+            given: '(-5) - (-1) - (+2)',
+            steps: [
+              'Cada resta se cambia por la suma del opuesto: (-5) + (+1) + (-2).',
+              'Los términos son <b>-5, +1 y -2</b>.',
+            ],
+          },
+          {
+            given: '(-6) + (+4) - (+5) - (-3)',
+            steps: [
+              'Cada resta se cambia por la suma del opuesto: (-6) + (+4) + (-5) + (+3).',
+              'Los términos son <b>-6, +4, -5 y +3</b>.',
+            ],
+          },
+          {
+            given: '(+7) - (-8) - (+4) - (+3)',
+            steps: [
+              'Cada resta se cambia por la suma del opuesto: (+7) + (+8) + (-4) + (-3).',
+              'Los términos son <b>+7, +8, -4 y -3</b>.',
+            ],
+          },
+        ],
+        skill: 'Encontrar los términos',
+        // Source: Ejemplo 2.17
+        workedExample: {
+          text: 'En (+3) - (+5) + (-8) - (-9), se cambia cada resta por suma del opuesto: (+3) + (-5) + (-8) + (+9). Los términos son <b>+3, -5, -8 y +9</b>.',
+        },
+        keyIdea:
+          'Cuando todo es suma, cada número es un término.',
+      },
+      {
+        number: 11,
+        page: 21,
+        prompt:
+          'Convierta a un PO solo con adición y calcule.',
+        items: [
+          '(-2) + (+7) - (-5)',
+          '(-5) - (-1) - (+2)',
+          '(-6) + (+4) - (+7) - (-3)',
+          '(+7) - (-8) - (+4) + (+3)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+10',
+          '-6',
+          '-6',
+          '+14',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(-2) + (+7) - (-5)',
+            steps: [
+              'Cada resta se cambia por la suma del opuesto: (-2) + (+7) + (+5).',
+              'Positivos: (+7) + (+5) = +12.',
+              'Negativos: -2.',
+              '(+12) + (-2) = <b>+10</b>.',
+            ],
+          },
+          {
+            given: '(-5) - (-1) - (+2)',
+            steps: [
+              'Cada resta se cambia por la suma del opuesto: (-5) + (+1) + (-2).',
+              'Positivos: +1.',
+              'Negativos: (-5) + (-2) = -7.',
+              '(+1) + (-7) = <b>-6</b>.',
+            ],
+          },
+          {
+            given: '(-6) + (+4) - (+7) - (-3)',
+            steps: [
+              'Cada resta se cambia por la suma del opuesto: (-6) + (+4) + (-7) + (+3).',
+              'Positivos: (+4) + (+3) = +7.',
+              'Negativos: (-6) + (-7) = -13.',
+              '(+7) + (-13) = <b>-6</b>.',
+            ],
+          },
+          {
+            given: '(+7) - (-8) - (+4) + (+3)',
+            steps: [
+              'Cada resta se cambia por la suma del opuesto: (+7) + (+8) + (-4) + (+3).',
+              'Positivos: (+7) + (+8) + (+3) = +18.',
+              'Negativos: -4.',
+              '(+18) + (-4) = <b>+14</b>.',
+            ],
+          },
+        ],
+        skill: 'Calcular sumas y restas',
+        // Source: Ejemplo 2.18
+        workedExample: {
+          text: '(+3) - (+5) + (-8) - (-9) se convierte en (+3) + (-5) + (-8) + (+9). Los positivos suman +12 y los negativos -13. Da <b>-1</b>.',
+        },
+        keyIdea:
+          'Primero cambia las restas por sumas. Después junta los positivos y los negativos.',
+      },
+    ],
+  },
+  {
+    id: 'g7-c015',
+    number: 7,
+    shortName: 'Quitar paréntesis',
+    objective:
+      'Eliminar los paréntesis en adición y sustracción combinadas y calcularlo.',
+    bookPage: 21,
+    exercises: [
+      {
+        number: 12,
+        page: 22,
+        prompt:
+          'Calcule.',
+        items: [
+          '(+6) + (+4)',
+          '(+8) - (+3)',
+          '(+5) - (+9)',
+          '(+6) + (+3) + (-7)',
+          '(+3) + (+4) - (-3)',
+          '(-4) + (-8) + (+6)',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '+10',
+          '+5',
+          '-4',
+          '+2',
+          '+10',
+          '-6',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '(+6) + (+4)',
+            steps: [
+              'Sin paréntesis: 6 + 4.',
+              'Entonces es <b>+10</b>.',
+            ],
+          },
+          {
+            given: '(+8) - (+3)',
+            steps: [
+              'Sin paréntesis: 8 - 3.',
+              'Entonces es <b>+5</b>.',
+            ],
+          },
+          {
+            given: '(+5) - (+9)',
+            steps: [
+              'Sin paréntesis: 5 - 9.',
+              'Entonces es <b>-4</b>.',
+            ],
+          },
+          {
+            given: '(+6) + (+3) + (-7)',
+            steps: [
+              'Sin paréntesis: 6 + 3 - 7.',
+              'Entonces es <b>+2</b>.',
+            ],
+          },
+          {
+            given: '(+3) + (+4) - (-3)',
+            steps: [
+              'Sin paréntesis: 3 + 4 + 3.',
+              'Entonces es <b>+10</b>.',
+            ],
+          },
+          {
+            given: '(-4) + (-8) + (+6)',
+            steps: [
+              'Sin paréntesis: -4 - 8 + 6.',
+              'Entonces es <b>-6</b>.',
+            ],
+          },
+        ],
+        skill: 'Quitar paréntesis',
+        // Source: Ejemplo 2.19
+        workedExample: {
+          text: '(+3) - (+5) se escribe sin paréntesis como 3 - 5. Da <b>-2</b>.',
+        },
+        keyIdea:
+          'Si antes del paréntesis hay un (+), el número queda igual. Si hay un (-), cambia de signo.',
+      },
+      {
+        number: 13,
+        page: 22,
+        prompt:
+          'Calcule.',
+        items: [
+          '-6 + 3',
+          '-2 + 5',
+          '-8 + 4',
+          '-1 + 7',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '-3',
+          '+3',
+          '-4',
+          '+6',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '-6 + 3',
+            steps: [
+              '-6 + 3 significa (-6) + (+3).',
+              'Tienen distinto signo. -6 tiene mayor valor absoluto, así que va el (-).',
+              'Se restan los valores absolutos: 6 - 3 = 3.',
+              'Entonces es <b>-3</b>.',
+            ],
+          },
+          {
+            given: '-2 + 5',
+            steps: [
+              '-2 + 5 significa (-2) + (+5).',
+              'Tienen distinto signo. +5 tiene mayor valor absoluto, así que va el (+).',
+              'Se restan los valores absolutos: 5 - 2 = 3.',
+              'Entonces es <b>+3</b>.',
+            ],
+          },
+          {
+            given: '-8 + 4',
+            steps: [
+              '-8 + 4 significa (-8) + (+4).',
+              'Tienen distinto signo. -8 tiene mayor valor absoluto, así que va el (-).',
+              'Se restan los valores absolutos: 8 - 4 = 4.',
+              'Entonces es <b>-4</b>.',
+            ],
+          },
+          {
+            given: '-1 + 7',
+            steps: [
+              '-1 + 7 significa (-1) + (+7).',
+              'Tienen distinto signo. +7 tiene mayor valor absoluto, así que va el (+).',
+              'Se restan los valores absolutos: 7 - 1 = 6.',
+              'Entonces es <b>+6</b>.',
+            ],
+          },
+        ],
+        skill: 'Sumar sin paréntesis',
+        // Source: Ejemplo 2.20
+        workedExample: {
+          text: '-5 + 2 significa (-5) + (+2). Tienen distinto signo: se resta 5 - 2 y va el (-). Da <b>-3</b>.',
+        },
+        keyIdea:
+          'El signo que está antes de cada número es de ese número.',
+      },
+      {
+        number: 14,
+        page: 22,
+        prompt:
+          'Calcule.',
+        items: [
+          '-3 - 4',
+          '-6 - 3',
+          '-2 - 6',
+          '-7 - 3',
+        ],
+        // Answer key from the Guía del Docente, one per item
+        answers: [
+          '-7',
+          '-9',
+          '-8',
+          '-10',
+        ],
+        // Step by step for the teacher, one per item
+        solutions: [
+          {
+            given: '-3 - 4',
+            steps: [
+              '-3 - 4 significa (-3) + (-4).',
+              'Tienen el mismo signo, así que se deja el (-).',
+              'Se suman los valores absolutos: 3 + 4 = 7.',
+              'Entonces es <b>-7</b>.',
+            ],
+          },
+          {
+            given: '-6 - 3',
+            steps: [
+              '-6 - 3 significa (-6) + (-3).',
+              'Tienen el mismo signo, así que se deja el (-).',
+              'Se suman los valores absolutos: 6 + 3 = 9.',
+              'Entonces es <b>-9</b>.',
+            ],
+          },
+          {
+            given: '-2 - 6',
+            steps: [
+              '-2 - 6 significa (-2) + (-6).',
+              'Tienen el mismo signo, así que se deja el (-).',
+              'Se suman los valores absolutos: 2 + 6 = 8.',
+              'Entonces es <b>-8</b>.',
+            ],
+          },
+          {
+            given: '-7 - 3',
+            steps: [
+              '-7 - 3 significa (-7) + (-3).',
+              'Tienen el mismo signo, así que se deja el (-).',
+              'Se suman los valores absolutos: 7 + 3 = 10.',
+              'Entonces es <b>-10</b>.',
+            ],
+          },
+        ],
+        skill: 'Sumar dos negativos sin paréntesis',
+        // Source: like Ejemplo 2.21, which is also item c)
+        workedExample: {
+          text: '-4 - 5 significa (-4) + (-5). Los dos son negativos: se suman y se deja el (-). Da <b>-9</b>.',
+        },
+        keyIdea:
+          'Dos negativos juntos se suman y la respuesta es negativa.',
+      },
+    ],
+  },
+];
