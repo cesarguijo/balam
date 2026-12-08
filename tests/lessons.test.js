@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   bookNumber,
   expectedLesson,
+  lessonOfClass,
   lessonNumber,
   nextLesson,
   yearEndPosition,
@@ -214,6 +215,14 @@ describe('bookNumber', () => {
 
   test('works with numbers of two digits', () => {
     assert.equal(bookNumber(12, 10), '12.10');
+  });
+});
+
+describe('lessonOfClass', () => {
+  const lessons = [[{ id: 'g7-c001' }], [{ id: 'g7-c009' }]];
+
+  test('gives the lesson that has the class, counting from 1', () => {
+    assert.equal(lessonOfClass(lessons, 'g7-c009'), 2);
   });
 });
 

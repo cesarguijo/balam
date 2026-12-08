@@ -28,6 +28,7 @@ import {
 } from '../../../progress/js/draw-line.js';
 import { drawPaper, listenPaper } from './draw-line-input.js';
 import { drawNumberLine, listenNumberLine } from './number-line-input.js';
+import { drawJumps, listenJumps } from './jumps-input.js';
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -74,6 +75,8 @@ const SIMPLE_FRACTIONS = [
  * - fraction: a simple fraction with an exact decimal, e.g. 2/5.
  * - simplify: a simple fraction and the number that makes it bigger, e.g. 2/5 and 3.
  * - rational: a fraction that may or may not be an integer, e.g. 8/4.
+ * - jumps: two sizes that add up to 6 at most, so the arrows fit on the line.
+ * - add: two different sizes from 2 to 9, e.g. 6 and 2 for (+6) + (+2).
  * - arrow: places from zero on the number line, 1 to 5.
  * - point: halves from zero on the number line, 1 to 6, e.g. 3 for 1.5.
  * - the rest: 5, 10, 15… up to 55, like minutes on a clock.
@@ -89,6 +92,16 @@ function randomNumbers(type) {
     let second = first;
     while (second === first) second = 5 * randomBetween(1, 11);
     return { first, second, swap: randomBetween(0, 1) === 1 };
+  }
+  if (type === 'add') {
+    const first = randomBetween(2, 9);
+    let second = first;
+    while (second === first) second = randomBetween(2, 9);
+    return { first, second };
+  }
+  if (type === 'jumps') {
+    const first = randomBetween(1, 5);
+    return { first, second: randomBetween(1, 6 - first) };
   }
   if (type === 'fraction') return FRACTIONS[randomBetween(0, FRACTIONS.length - 1)];
   if (type === 'simplify') {
@@ -108,6 +121,11 @@ const CHEERS = /** @type {const} */ ([
   'practice.cheer-1',
   'practice.cheer-2',
   'practice.cheer-3',
+  'practice.cheer-4',
+  'practice.cheer-5',
+  'practice.cheer-6',
+  'practice.cheer-7',
+  'practice.cheer-8',
 ]);
 
 /**
@@ -174,6 +192,7 @@ function drawOptions(question, chosen) {
  */
 function drawAnswer(question, chosen) {
   if (question.input === 'number-line') return drawNumberLine(question, chosen);
+  if (question.input === 'jumps') return drawJumps(question, chosen);
   if (isOnPaper(question)) return drawPaper(question, chosen);
   const answered = chosen !== '' && question.answeredIllustration;
   return /* HTML */ `
@@ -187,6 +206,9 @@ function drawAnswer(question, chosen) {
  * would always begin with the same ones.
  */
 let turn = randomBetween(0, 59);
+
+/** Where the words of encouragement start, so practices do not all begin alike. */
+const cheerStart = randomBetween(0, 59);
 
 /**
  * Draws the panel under an answer: right or not yet, what Balam says, why,
@@ -315,10 +337,10 @@ export async function showPractice(app, params = new URLSearchParams()) {
     const isAnswered = chosen !== '';
     const isRight = chosen === question.answer;
     const cheer = t(
-      source.isWarmUp ? 'practice.warm-up' : CHEERS[done % CHEERS.length],
+      source.isWarmUp ? 'practice.warm-up' : CHEERS[(cheerStart + done) % CHEERS.length],
     );
     // What the voice reads: the encouragement first, then the question
-    const aloud = `${cheer} ${question.prompt}`;
+    const aloud = `${cheer} ${question.prompt} ${question.hint ?? ''}`;
 
     app.innerHTML = /* HTML */ `
       ${lessonTop({
@@ -338,6 +360,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
             ? `<button class="icon-button icon-button--outline ripple practice__listen" type="button" aria-label="${t('practice.listen')}">${icon('volume')}</button>`
             : ''
         }
+        ${question.hint && !isAnswered ? `<p class="practice__hint">${question.hint}</p>` : ''}
         ${drawAnswer(question, chosen)}
         ${
           isAnswered
@@ -390,6 +413,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     });
     if (!isAnswered && question.input === 'number-line') {
       listenNumberLine(app, question, check);
+    }
+    if (!isAnswered && question.input === 'jumps') {
+      listenJumps(app, question, check);
     }
     if (!isAnswered && isOnPaper(question)) {
       listenPaper(app, question, check);

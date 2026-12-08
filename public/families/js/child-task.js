@@ -13,9 +13,7 @@ import { ProgressError } from '../../js/progress.js';
 import { CLASSES as LESSON_1 } from '../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { CLASSES as LESSON_2 } from '../../js/lessons/grade-7/unit-1-lesson-2.js';
 
-const CLASSES = [...LESSON_1, ...LESSON_2];
-import { UNITS_7 } from '../../js/catalog/grade-7.js';
-import { expectedLesson } from '../../js/lessons.js';
+import { expectedLesson, lessonOfClass } from '../../js/lessons.js';
 import { SCHOOL_CALENDAR } from '../../js/school-calendar.js';
 import { today } from '../../js/today.js';
 import {
@@ -42,11 +40,16 @@ import { getSteps } from './saved-steps.js';
 /** Classes in 7th grade (ADR 0018). */
 export const TOTAL_CLASSES = 115;
 
+const CLASSES = [...LESSON_1, ...LESSON_2];
+
 /**
- * Number of the lesson in `CLASSES` (ADR 0021): the classes do not carry it,
- * the catalog does. Today it is Unit 1, Lesson 1; stage 8 adds the rest.
+ * Gives the lesson number of a class: the classes do not carry it (ADR 0021).
+ * @param {string} classId - E.g. `'g7-c009'`.
+ * @returns {number} E.g. `2`.
  */
-export const LESSON_NUMBER = UNITS_7[0].lessons[0].lesson;
+export function lessonOf(classId) {
+  return lessonOfClass([LESSON_1, LESSON_2], classId);
+}
 
 /**
  * Builds the child's tasks from the progress and today's date.

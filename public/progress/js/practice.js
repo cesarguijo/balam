@@ -130,7 +130,33 @@
  * @property {{ sign: '+' | '-', ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * One step of the ladder, from reading an arrow to drawing both (ADR 0067).
+ * @typedef {object} JumpsCase
+ * @property {'read' | 'second' | 'sum' | 'finish' | 'draw'} step
+ * @property {('+' | '-')[]} signs - Of the first and the second number.
+ * @property {string} prompt - May use {operation}, {first}, {second}, {result}.
+ * @property {string} [hint] - The one idea needed, shown before answering.
+ * @property {string} ifRight
+ * @property {string} solution
+ */
+
+/**
+ * @typedef {object} JumpsTemplate
+ * @property {'jumps'} type
+ * @property {JumpsCase[]} cases
+ */
+
+/**
+ * A sum of two numbers with sign, calculated without the number line. Its texts
+ * may use {operation}, {result}, and the sizes without sign: {big}, {small},
+ * {total} (added) and {difference} (subtracted).
+ * @typedef {object} AddTemplate
+ * @property {'add'} type
+ * @property {{ signs: ('+' | '-')[], prompt: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -148,11 +174,12 @@
  * A question ready to show.
  * @typedef {object} PracticeQuestion
  * @property {string} prompt - e.g. "Expresa 25 minutos antes de ahora."
+ * @property {string} [hint] - Shown under the prompt before answering.
  * @property {string | number} answer - The right option, e.g. "-25", or the
  *   number of the point on a number line, e.g. -1.5.
  * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
  *   "25"]. Missing when `input` is used.
- * @property {'number-line' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
+ * @property {'number-line' | 'jumps' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
  *   (ADR 0064), or on paper (ADR 0065).
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
@@ -171,7 +198,7 @@
  * @property {string} prompt
  * @property {string[]} [options]
  * @property {string | number} answer
- * @property {'number-line' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input]
+ * @property {'number-line' | 'jumps' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input]
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
  * @property {string | object} [illustration] - Drawing under the prompt.
@@ -406,6 +433,112 @@ export function fillPointTemplate(template, halves, caseIndex) {
   };
 }
 
+/**
+ * Writes a number with its sign, as the book does: +3, -2, 0.
+ * @param {number} number
+ * @returns {string}
+ */
+function signed(number) {
+  return number > 0 ? `+${number}` : `${number}`;
+}
+
+/**
+ * Fills a jumps template (ADR 0067). The reading steps are answered with
+ * options; "finish" and "draw" with arrows, saved in order as "3,2", so other
+ * arrows with the same sum are wrong.
+ * @param {JumpsTemplate} template - The template to fill.
+ * @param {{ first: number, second: number }} sizes - Without sign, e.g. 3 and 2.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillJumpsTemplate(template, sizes, caseIndex) {
+  const { step, signs, prompt, hint, ifRight, solution } = template.cases[caseIndex];
+  const [first, second] = [sizes.first, sizes.second].map((size, i) =>
+    signs[i] === '-' ? -size : size,
+  );
+  const result = first + second;
+  const values = {
+    operation: `(${signed(first)}) + (${signed(second)})`,
+    first: signed(first),
+    second: signed(second),
+    result: signed(result),
+  };
+  const line = { name: 'number-line-jumps', from: -6, to: 6, step: 1 };
+  const question = {
+    prompt: fillBlanks(prompt, values),
+    hint,
+    ifRight: fillBlanks(ifRight, values),
+    solution: fillBlanks(solution, values),
+  };
+
+  if (step === 'finish' || step === 'draw') {
+    return {
+      ...question,
+      input: 'jumps',
+      answer: `${first},${second}`,
+      illustration: step === 'finish' ? { ...line, given: first } : line,
+    };
+  }
+
+  // The number asked, and a wrong one that a child would really choose
+  const asked = { read: first, second, sum: result }[step];
+  const closer = asked - Math.sign(asked) || 2 * asked;
+  const mistake = step === 'second' ? result : closer;
+  const drawn = {
+    read: { jumps: [first], unknown: 0 },
+    second: { jumps: [first, second], unknown: 1 },
+    sum: { jumps: [first, second] },
+  }[step];
+  return {
+    ...question,
+    answer: signed(asked),
+    options: turnOptions(
+      [asked, -asked, mistake].map(signed),
+      sizes.first + caseIndex,
+    ),
+    illustration: { ...line, ...drawn },
+  };
+}
+
+/**
+ * Fills an add template. The wrong options are real mistakes: the other sign,
+ * adding when it is time to subtract (or the opposite), and both.
+ * @param {AddTemplate} template - The template to fill.
+ * @param {{ first: number, second: number }} sizes - Without sign and different:
+ *   equal sizes would give 0 twice among the options.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAddTemplate(template, sizes, caseIndex) {
+  const { signs, prompt, hint, ifRight, solution } = template.cases[caseIndex];
+  const [first, second] = [sizes.first, sizes.second].map((size, i) =>
+    signs[i] === '-' ? -size : size,
+  );
+  const result = first + second;
+  const total = sizes.first + sizes.second;
+  const difference = Math.abs(sizes.first - sizes.second);
+  const values = {
+    operation: `(${signed(first)}) + (${signed(second)})`,
+    result: signed(result),
+    big: Math.max(sizes.first, sizes.second),
+    small: Math.min(sizes.first, sizes.second),
+    total,
+    difference,
+  };
+  const other = Math.abs(result) === total ? difference : total;
+  return {
+    prompt: fillBlanks(prompt, values),
+    hint,
+    answer: signed(result),
+    options: turnOptions(
+      [result, -result, other, -other].map(signed),
+      sizes.first + caseIndex,
+    ),
+    ifRight: fillBlanks(ifRight, values),
+    solution: fillBlanks(solution, values),
+  };
+}
+
 /*
  * Numbers for the integer question. Both lists have 11 entries, so the 11
  * numbers the app sends (5, 10… 55) reach every one of them.
@@ -616,7 +749,9 @@ export function fillSimplifyTemplate(template, { smallTop, smallBottom, factor }
 /** The function that fills each type of template. */
 const FILLERS = {
   absolute: fillAbsoluteTemplate,
+  add: fillAddTemplate,
   arrow: fillArrowTemplate,
+  jumps: fillJumpsTemplate,
   point: fillPointTemplate,
   simplify: fillSimplifyTemplate,
   compare: fillCompareTemplate,

@@ -24,7 +24,7 @@ import {
   buildTasks,
   findChild,
   findLearn,
-  LESSON_NUMBER,
+  lessonOf,
   markClassDone,
 } from '../../js/child-task.js';
 import {
@@ -235,7 +235,7 @@ export async function showTask(app, params = new URLSearchParams()) {
         <span>${index + 1} ${t('practice.of')} ${steps.length}</span>
       </p>
       ${exerciseBlock(
-        { ...exercise, number: bookNumber(LESSON_NUMBER, exercise.number) },
+        { ...exercise, number: bookNumber(lessonOf(classId), exercise.number) },
         items.length > 0 ? items : undefined,
       )}
       ${mainButton}

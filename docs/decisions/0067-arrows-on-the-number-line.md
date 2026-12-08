@@ -6,19 +6,25 @@
 Addition of two integers is easier to understand with a visual model: draw two arrows (jumps) on the number line. The first arrow goes from 0 to the first number; the second arrow starts where the first ends and goes to the sum. This models the associative property visually: (a) + (b) = a + b.
 
 **Decision:**
-Children draw two jumps on a number line to add two integers (exercises 2.1, 2.2, 2.4 of lesson 2):
-1. The screen shows the number line with tick marks (each square = 1 unit, range -6 to 6).
-2. The child taps to place the start of the first arrow (at 0, locked), then drags to set its length.
-3. The screen confirms the first arrow and locks it.
-4. The child repeats for the second arrow (start is locked at the end of the first).
-5. When both arrows are placed, the app checks:
-   - Both arrows are non-zero (at least 1 unit each).
-   - Their sum equals the answer.
-6. If wrong, the child tries again. If right, the app shows the final point where the second arrow ends.
+Children learn to add two integers on a number line (-6 to 6, every number written) in a ladder, one new idea per question, with less help each time (exercises 2.1, 2.2 and 2.4):
+
+| Step | The child | New idea |
+| --- | --- | --- |
+| `read` | chooses the number of one arrow from 0 | direction is the sign, length is the size |
+| `second` | chooses the number of the second arrow | an arrow counts its steps, not where it ends |
+| `sum` | chooses the result of two drawn arrows | the end is the sum |
+| `finish` | draws the second arrow | it starts at the tip of the first |
+| `draw` | draws both | no help |
+
+Each question shows one short hint. When drawing:
+
+1. The first arrow starts at 0. It is drawn by sliding the finger along the line, which feels like tracing it; a tap or ◀ ▶ also work, for whoever cannot slide. This differs from the point of ADR 0064, which is not dragged.
+2. "Seguir con la otra flecha" fixes it; the second arrow starts at its tip. "Empezar de nuevo" clears both.
+3. "Comprobar" is right only if **each arrow matches its number, in order**. For (+3) + (+2), the arrows +4 and +1 reach +5 but are wrong: they do not show the operation.
+4. After a mistake the screen shows the child's arrows and the right ones.
 
 **Consequences:**
-- The input type is `'number-line-jumps'` in `practiceTemplate`.
-- The illustration is `{ name: 'number-line-jumps', from, to, jumps: [a, b] }`, rendered by the `illustration()` function.
-- Reuses the drag-and-release interaction from the number-line-draw tool (ADR 0065).
-- Pure logic: `checkJumps(jumps, answer)` validates the two arrows (ADR 0001).
-- The hint shows the two arrows as a preview (animated arrows from 0 to the first number, then to the sum).
+
+- The template type is `'jumps'` (`fillJumpsTemplate`). The answer is both arrows as text, e.g. `'3,2'`, so the practice compares it like any other answer.
+- The screen part is `families/screens/practice/jumps-input.js`.
+- The drawing is `{ name: 'number-line-jumps', from, to, jumps: [a, b] }`.

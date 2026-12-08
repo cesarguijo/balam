@@ -1,6 +1,6 @@
 // Unit 1, Lesson 2: everything the lesson-block needs.
-// Help (skill, worked example, key idea) lives in each exercise; the practice is
-// still missing. Which class has each exercise follows the "Hasta aquí Clase"
+// Help (skill, worked example, key idea) lives in each exercise; some still
+// have no practice. Which class has each exercise follows the "Hasta aquí Clase"
 // marks of the teacher guide.
 // "Source" comments point to the example in the teacher guide it comes from.
 
@@ -31,6 +31,49 @@ export const CLASSES = [
         },
         keyIdea:
           'Sumar un positivo es avanzar a la derecha. La segunda flecha empieza donde termina la primera.',
+        practiceTemplate: {
+          type: 'jumps',
+          cases: [
+            {
+              step: 'read',
+              signs: ['+', '+'],
+              prompt: '¿Qué número muestra la flecha?',
+              hint: 'Cuenta los pasos desde el 0. A la derecha es +, a la izquierda es -.',
+              ifRight: '¡Correcto! La flecha muestra {first}.',
+              solution: 'La flecha sale del 0 y termina en <b>{first}</b>.',
+            },
+            {
+              step: 'second',
+              signs: ['+', '+'],
+              prompt: '¿Qué número es la flecha de arriba?',
+              hint: 'Cuenta solo los pasos de esa flecha, de donde sale hasta su punta.',
+              ifRight: '¡Correcto! Esa flecha avanza {second}.',
+              solution: 'La flecha de arriba sale de {first} y llega a {result}: ella sola es <b>{second}</b>.',
+            },
+            {
+              step: 'sum',
+              signs: ['+', '+'],
+              prompt: '¿Cuánto es {operation}?',
+              hint: 'El punto marca dónde terminan las dos flechas.',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Las flechas terminan en <b>{result}</b>. Por eso {operation} = {result}.',
+            },
+            {
+              step: 'finish',
+              signs: ['+', '+'],
+              prompt: 'Dibuja la segunda flecha de {operation}.',
+              ifRight: '¡Correcto! Llegas a {result}.',
+              solution: 'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
+            },
+            {
+              step: 'draw',
+              signs: ['+', '+'],
+              prompt: 'Dibuja las flechas de {operation}.',
+              ifRight: '¡Correcto! Las flechas llegan a {result}.',
+              solution: 'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
+            },
+          ],
+        },
       },
       // Figure in the book: Number line to add with arrows.
       {
@@ -50,6 +93,33 @@ export const CLASSES = [
         },
         keyIdea:
           'Sumar un negativo es avanzar a la izquierda. La segunda flecha empieza donde termina la primera.',
+        practiceTemplate: {
+          type: 'jumps',
+          cases: [
+            {
+              step: 'read',
+              signs: ['-', '-'],
+              prompt: '¿Qué número muestra la flecha?',
+              hint: 'Cuenta los pasos desde el 0. A la derecha es +, a la izquierda es -.',
+              ifRight: '¡Correcto! La flecha muestra {first}.',
+              solution: 'La flecha sale del 0 y termina en <b>{first}</b>.',
+            },
+            {
+              step: 'finish',
+              signs: ['-', '-'],
+              prompt: 'Dibuja la segunda flecha de {operation}.',
+              ifRight: '¡Correcto! Llegas a {result}.',
+              solution: 'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
+            },
+            {
+              step: 'draw',
+              signs: ['-', '-'],
+              prompt: 'Dibuja las flechas de {operation}.',
+              ifRight: '¡Correcto! Las flechas llegan a {result}.',
+              solution: 'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
+            },
+          ],
+        },
       },
       {
         number: 3,
@@ -111,6 +181,37 @@ export const CLASSES = [
         },
         keyIdea:
           'Si tienen el mismo signo, se suman y se deja ese signo.',
+        practiceTemplate: {
+          type: 'add',
+          cases: [
+            {
+              signs: ['+', '+'],
+              prompt: '¿Cuánto es {operation}?',
+              hint: 'Los dos tienen el mismo signo.',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Los dos son positivos: se suma {big} + {small} = {total} y se deja el (+). Da <b>{result}</b>.',
+            },
+            {
+              signs: ['-', '-'],
+              prompt: '¿Cuánto es {operation}?',
+              hint: 'Los dos tienen el mismo signo.',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Los dos son negativos: se suma {big} + {small} = {total} y se deja el (-). Da <b>{result}</b>.',
+            },
+            {
+              signs: ['+', '+'],
+              prompt: '¿Cuánto es {operation}?',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Los dos son positivos: se suma {big} + {small} = {total} y se deja el (+). Da <b>{result}</b>.',
+            },
+            {
+              signs: ['-', '-'],
+              prompt: '¿Cuánto es {operation}?',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Los dos son negativos: se suma {big} + {small} = {total} y se deja el (-). Da <b>{result}</b>.',
+            },
+          ],
+        },
       },
     ],
   },
@@ -165,6 +266,32 @@ export const CLASSES = [
         },
         keyIdea:
           'Positivo es a la derecha y negativo es a la izquierda. La segunda flecha empieza donde termina la primera.',
+        practiceTemplate: {
+          type: 'jumps',
+          cases: [
+            {
+              step: 'finish',
+              signs: ['-', '+'],
+              prompt: 'Dibuja la segunda flecha de {operation}.',
+              ifRight: '¡Correcto! Llegas a {result}.',
+              solution: 'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
+            },
+            {
+              step: 'finish',
+              signs: ['+', '-'],
+              prompt: 'Dibuja la segunda flecha de {operation}.',
+              ifRight: '¡Correcto! Llegas a {result}.',
+              solution: 'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
+            },
+            {
+              step: 'draw',
+              signs: ['-', '+'],
+              prompt: 'Dibuja las flechas de {operation}.',
+              ifRight: '¡Correcto! Las flechas llegan a {result}.',
+              solution: 'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
+            },
+          ],
+        },
       },
       {
         number: 5,

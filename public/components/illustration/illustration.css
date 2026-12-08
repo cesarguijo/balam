@@ -50,7 +50,18 @@
   stroke-width: 3;
 }
 
+.illustration__line-number {
+  fill: var(--text-primary);
+  font-size: var(--font-size-label);
+  text-anchor: middle;
+}
+
+.illustration__line-tip {
+  fill: var(--illustration-clock-after);
+}
+
 .illustration__line-arrow {
+  fill: none;
   stroke: var(--illustration-clock-after);
   stroke-width: 5;
 }

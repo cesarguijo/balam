@@ -184,6 +184,19 @@ export function bookNumber(lesson, exercise) {
 }
 
 /**
+ * Finds the lesson a class belongs to, for the book number of its exercises.
+ * @param {{ id: string }[][]} lessons - The classes of each lesson, in order.
+ * @param {string} classId - E.g. `'g7-c009'`.
+ * @returns {number} The lesson number, from 1; `0` if no lesson has the class.
+ */
+export function lessonOfClass(lessons, classId) {
+  const index = lessons.findIndex((classes) =>
+    classes.some(({ id }) => id === classId),
+  );
+  return index + 1;
+}
+
+/**
  * Gives a class's number as families and teachers see it: it keeps counting
  * from one lesson to the next, like the teacher guide.
  * @param {string} id - The class id, e.g. `'g7-c009'`.

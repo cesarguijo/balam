@@ -299,54 +299,56 @@ function nestedSets({ value, kind } = {}) {
 }
 
 /**
- * Draws a number line with two jumps (arrows) for adding integers (ADR 0067).
- * @param {object} line
- * @param {number} line.from - First number, e.g. -6.
- * @param {number} line.to - Last number, e.g. 6.
- * @param {number[]} line.jumps - Two numbers: the first jump and the second jump.
- * @returns {string} SVG of the line with two arrows.
- * @example
- * numberLineJumps({ from: -6, to: 6, jumps: [1, 3] });
+ * A number line with one arrow for each jump: the first starts at 0 and each
+ * one starts where the last ended (ADR 0067). A dot marks where they end.
+ * @param {object} data
+ * @param {number} data.from - First number of the line.
+ * @param {number} data.to - Last number of the line.
+ * @param {number[]} [data.jumps] - Up to two, e.g. [-2, 6].
+ * @param {number} [data.unknown] - The arrow asked: it shows "?".
+ * @returns {string} SVG.
  */
-function numberLineJumps({ from, to, jumps }) {
-  const step = 22;
-  const width = (to - from + 2) * step;
-  const x = (number) => (number - from + 1) * step;
+function numberLineJumps({ from, to, jumps = [], unknown }) {
+  const step = 24;
+  const width = (to - from + 2 * LINE_MARGIN) * step;
+  const x = (number) => (number - from + LINE_MARGIN) * step;
+  const heights = [48, 22];
 
   const ticks = [];
-  for (let n = from; n <= to; n += 1) ticks.push(`M${x(n)} 54v12`);
+  const numbers = [];
+  for (let n = from; n <= to; n += 1) {
+    ticks.push(`M${x(n)} 58v12`);
+    numbers.push(
+      `<text class="illustration__line-number" x="${x(n)}" y="90">${n > 0 ? '+' : ''}${n}</text>`,
+    );
+  }
 
-  const [first, second] = jumps;
-  const firstEnd = first;
-  const secondEnd = firstEnd + second;
+  let end = 0;
+  const arrows = jumps.map((jump, i) => {
+    const start = end;
+    end += jump;
+    if (jump === 0) return '';
+    const head = Math.sign(jump) * 7;
+    const sign = jump > 0 ? '+' : '';
+    return `
+      <path class="illustration__line-arrow" d="M${x(start)} ${heights[i]}H${x(end)}m${-head} -6l${head} 6l${-head} 6" />
+      <text class="illustration__line-label" x="${x(start + jump / 2)}" y="${heights[i] - 8}">${i === unknown ? '?' : sign + jump}</text>`;
+  });
 
   return /* HTML */ `
     <svg
       class="illustration"
-      viewBox="0 0 ${width} 92"
+      viewBox="0 0 ${width} 96"
       role="img"
       aria-label="${t('illustration.number-line')}"
     >
       <path
         class="illustration__line"
-        d="M4 60H${width - 4}${ticks.join('')}"
+        d="M4 64H${width - 4}${ticks.join('')}"
       />
-      <text class="illustration__line-label" x="${x(0)}" y="86">0</text>
-      <text class="illustration__line-label" x="${x(1)}" y="86">+1</text>
-      <path
-        class="illustration__line-arrow"
-        d="M${x(0)} 24v22m-6 -7l6 7l6 -7"
-      />
-      <text class="illustration__line-label" x="${x(first / 2)}" y="18">
-        ${first}
-      </text>
-      <path
-        class="illustration__line-arrow"
-        d="M${x(firstEnd)} 36v22m-6 -7l6 7l6 -7"
-      />
-      <text class="illustration__line-label" x="${x((firstEnd + secondEnd) / 2)}" y="30">
-        ${second}
-      </text>
+      ${numbers.join('')}
+      ${arrows.join('')}
+      <circle class="illustration__line-tip" cx="${x(end)}" cy="64" r="6" />
     </svg>
   `;
 }

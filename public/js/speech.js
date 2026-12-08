@@ -29,6 +29,12 @@ export function spokenText(html) {
       .replace(/÷/g, say('speech.divided-by'))
       .replace(/×/g, say('speech.times'))
       .replace(/=/g, say('speech.equals'))
+      // Between parentheses the sign belongs to the number: "negativo 2"
+      .replace(/\([-−](\d[^()]*)?\)/g, `${say('speech.negative')}$1 `)
+      .replace(/\(\+(\d[^()]*)?\)/g, `${say('speech.positive')}$1 `)
+      // Between two of those numbers it is the operation
+      .replace(/ \+ /g, say('speech.plus'))
+      .replace(/ [-−] /g, say('speech.minus'))
       // A sign before a number, not the hyphen inside a word
       .replace(/(^|[\s(])[-−](?=\d)/g, `$1${say('speech.minus')}`)
       .replace(/(^|[\s(])\+(?=\d)/g, `$1${say('speech.plus')}`)

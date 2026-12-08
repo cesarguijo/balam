@@ -104,6 +104,46 @@
   background-color: var(--feedback-correct);
 }
 
+/* The one idea needed to answer */
+.practice__hint {
+  margin: 0;
+}
+
+/* Two arrows on the line (ADR 0067) */
+/* Sliding sideways draws; sliding up or down still scrolls the page */
+.jumps-answer__line {
+  touch-action: pan-y;
+}
+
+/* The first arrow is drawn: the button "beats" until it is tapped */
+@media (prefers-reduced-motion: no-preference) {
+  .jumps-answer__next--ready {
+    animation: jumps-ready 1s ease-in-out infinite;
+  }
+}
+
+@keyframes jumps-ready {
+  50% {
+    scale: 1.06;
+  }
+}
+
+/* The button style would show it even when hidden */
+.jumps-answer__reset[hidden] {
+  display: none;
+}
+
+.jumps-answer__step {
+  margin: 0;
+  text-align: center;
+  font-weight: var(--font-weight-bold);
+}
+
+.jumps-answer__figure {
+  margin: 0;
+  text-align: center;
+}
+
 /* The paper to draw on (ADR 0065) */
 .paper--active {
   cursor: crosshair;

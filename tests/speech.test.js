@@ -13,6 +13,15 @@ test('says signs and degrees', () => {
   assert.equal(spokenText('+5'), 'más 5');
 });
 
+test('inside parentheses the sign is part of the number', () => {
+  assert.equal(
+    spokenText('(-2) + (+6)'),
+    'negativo 2 más positivo 6',
+  );
+  assert.equal(spokenText('(+5) - (-3)'), 'positivo 5 menos negativo 3');
+  assert.equal(spokenText('se deja el (-)'), 'se deja el negativo');
+});
+
 test('keeps the hyphen inside a word', () => {
   assert.equal(spokenText('teórico-práctico'), 'teórico-práctico');
 });
