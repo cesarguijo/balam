@@ -1533,6 +1533,74 @@ export const CLASSES = [
         },
         keyIdea:
           'El signo que está antes de cada número es de ese número.',
+        // Other numbers than the homework
+        notebookExample: [
+          ['<b>Si no pasas el 0:</b>', '-5 + 2', '= -3'],
+          ['<b>Si pasas el 0:</b>', '-4 + 6', '= +2'],
+        ],
+        // ADR 0076
+        practiceTemplate: {
+          type: 'crossing',
+          cases: [
+            {
+              step: 'end',
+              numbers: [-5, 2],
+              prompt: '¿En qué número termina la segunda flecha?<br />{operation}',
+              hint: 'La primera flecha es {first}. La segunda avanza {second}.',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              ifWrong: 'Mira la punta de la segunda flecha.',
+              solution: 'La segunda flecha termina en <b>{result}</b>.',
+              mustBeRight: true,
+            },
+            {
+              step: 'arrow',
+              numbers: [-4, 1],
+              prompt: 'Dibuja la flecha de {second}. ¿A dónde llegas?<br />{operation}',
+              ifRight: '¡Correcto! Llegas a {result}: avanzaste, pero no pasaste el 0.',
+              ifWrong: 'Con + se avanza a la derecha. Cuenta los pasos.',
+              solution: 'Desde {first}, avanzas {second} y llegas a <b>{result}</b>.',
+              mustBeRight: true,
+            },
+            {
+              step: 'arrow',
+              numbers: [-4, 6],
+              prompt: 'Dibuja la flecha de {second}. ¿A dónde llegas?<br />{operation}',
+              ifRight: '¡Correcto! Llegas a {result}: esta vez sí pasaste el 0.',
+              ifWrong: 'Con + se avanza a la derecha. Cuenta los pasos.',
+              solution: 'Desde {first}, avanzas {second} y llegas a <b>{result}</b>.',
+            },
+            {
+              step: 'choose',
+              numbers: [-7, 3],
+              prompt: 'Sin la recta: ¿el resultado es positivo o negativo? ¿Por qué?<br />{operation}',
+              options: [
+                'Negativo: 3 pasos no alcanzan para pasar el 0.',
+                'Positivo: al avanzar siempre se pasa el 0.',
+                'Positivo: el último número es positivo.',
+              ],
+              ifRight: '¡Correcto! Te faltan pasos para llegar al 0.',
+              ifWrong: 'Empiezas en -7. ¿Cuántos pasos hay hasta el 0?',
+              solution: 'Es <b>negativo</b>: de -7 al 0 hay 7 pasos y solo avanzas 3.',
+              mustBeRight: true,
+            },
+            {
+              step: 'result',
+              numbers: [-7, 3],
+              prompt: '¿Cuál es el resultado?<br />{operation}',
+              ifRight: '¡Correcto! Da {result}.',
+              ifWrong: '¿Cuántos pasos te faltaron para llegar al 0?',
+              solution: 'De 7 pasos avanzas 3 y faltan 4: <b>{result}</b>.',
+            },
+            {
+              step: 'result',
+              numbers: [-3, 8],
+              prompt: 'Ahora tú: calcula en tu cuaderno. ¿Cuánto da?<br />{operation}',
+              ifRight: '¡Correcto! Da {result}.',
+              ifWrong: 'Primero piensa: ¿los pasos alcanzan para pasar el 0?',
+              solution: 'Con 3 pasos llegas al 0 y sobran 5: <b>{result}</b>.',
+            },
+          ],
+        },
       },
       {
         number: 14,

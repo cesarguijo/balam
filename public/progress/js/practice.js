@@ -158,6 +158,12 @@ import { keepTogether } from '../../js/utils.js';
  */
 
 /**
+ * @typedef {object} CrossingTemplate
+ * @property {'crossing'} type
+ * @property {{ step: 'end' | 'arrow' | 'choose' | 'result', numbers: number[], mustBeRight?: boolean, prompt: string, hint?: string, options?: string[], ifRight: string, ifWrong?: string, solution: string }[]} cases
+ */
+
+/**
  * A sum of two numbers with sign, calculated without the number line. Its texts
  * may use {operation}, {result}, and the sizes without sign: {big}, {small},
  * {total} (added) and {difference} (subtracted).
@@ -301,7 +307,7 @@ import { keepTogether } from '../../js/utils.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -649,6 +655,64 @@ export function fillJumpsTemplate(template, sizes, caseIndex) {
       sizes.first + caseIndex,
     ),
     illustration: { ...line, ...drawn },
+  };
+}
+
+/**
+ * Fills a crossing template (ADR 0076): a negative number plus a positive one,
+ * written without parentheses. Its numbers are written in each case. The steps
+ * are: read where the drawn arrows `end`, draw the `arrow`, `choose` an explanation (the first
+ * written option is the right one) and say the `result`.
+ * @param {CrossingTemplate} template - The template to fill.
+ * @param {unknown} _numbers - Not used: the numbers never change.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillCrossingTemplate(template, _numbers, caseIndex) {
+  const { step, numbers, mustBeRight, ...texts } = template.cases[caseIndex];
+  const [first, second] = numbers;
+  const result = first + second;
+  const operation = `${first} + ${second}`;
+  const values = {
+    operation: keepTogether(operation),
+    first: signed(first),
+    second: signed(second),
+    result: signed(result),
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const question = {
+    prompt: fill(texts.prompt),
+    hint: fillBlanks(texts.hint, values),
+    ifRight: fill(texts.ifRight),
+    ifWrong: fillBlanks(texts.ifWrong, values),
+    solution: fill(texts.solution),
+    mustBeRight,
+  };
+
+  const line = { name: 'number-line-jumps', from: -6, to: 6, step: 1 };
+  if (step === 'arrow') {
+    return {
+      ...question,
+      input: 'jumps',
+      answer: `${first},${second}`,
+      illustration: { ...line, given: first },
+    };
+  }
+
+  // Real mistakes: losing the sign, and adding the sizes
+  const calculated = [result, -result, first - second].map(signed);
+  const options = {
+    end: calculated,
+    choose: texts.options,
+    result: calculated,
+  }[step];
+  return {
+    ...question,
+    answer: options[0],
+    options: turnOptions(options, Math.abs(first) + caseIndex),
+    notebook: step === 'result' ? [operation, `= ${signed(result)}`] : undefined,
+    // The example comes already drawn: the child only reads it
+    illustration: step === 'end' ? { ...line, jumps: numbers } : undefined,
   };
 }
 
@@ -1303,6 +1367,7 @@ const FILLERS = {
   add: fillAddTemplate,
   boxes: fillBoxesTemplate,
   convert: fillConvertTemplate,
+  crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
   arrow: fillArrowTemplate,
   jumps: fillJumpsTemplate,
