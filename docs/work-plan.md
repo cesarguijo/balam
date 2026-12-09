@@ -76,6 +76,7 @@ we start a new piece.
 |------|-----------|-------|
 | ✅ 43a | **Load lesson 3 in the apps** | c016–c027 moved to their lesson file with answer keys; classes with no exercises work (ADR 0079); Lucía (familia4) tries it. |
 | ✅ 43b | **Sense of multiplying** (c016) | Class 1 has only a practice: the same arrow repeated (ADR 0080). |
+| ✅ 43b2 | **From multiplying to dividing** (c020) | Class 5 has only a practice: dividing undoes multiplying (ADR 0086). |
 | 43c | **Multiply with signs** (c017–c019) | Exercises 3.1–3.5 have help and practice. Done: 3.1 (ADR 0081), 3.2 (ADR 0082), 3.3 (ADR 0083). 3.4 (ADR 0084), 3.5 (ADR 0085). Lesson 3 practices done. |
 | 43d | **Divide with signs** (c021–c023) | Exercises 3.6–3.9 have help and practice. |
 | 43e | **Powers and combined operations** (c024–c027) | Exercises 3.10–3.15 have help and practice. |

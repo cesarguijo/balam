@@ -180,6 +180,18 @@ import { keepTogether } from '../../js/utils.js';
  */
 
 /**
+ * A multiplication written as a division (ADR 0086). Each case gives the
+ * `signs` of the two factors; the app gives the sizes. `by` says which factor
+ * divides: the 'second' or the 'first'. The `step` says what is asked: to
+ * 'complete' the division, or to 'choose' it among written ones. The texts may
+ * use {given} (the multiplication), {division} (the division to complete),
+ * {answer} and {divisor}.
+ * @typedef {object} InverseTemplate
+ * @property {'inverse'} type
+ * @property {{ step: 'complete' | 'choose', signs: string[], by: 'first' | 'second', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * The sign of a product, first without numbers (ADR 0081). Somebody walks `east`
  * or `west` every minute: where is she `after` or `before`? The child taps a
  * side of the line; `options` are written, West first, as on the line. A case
@@ -340,7 +352,7 @@ import { keepTogether } from '../../js/utils.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -869,6 +881,49 @@ export function fillChainTemplate(template, numbers, caseIndex) {
       `= ${values.markedHalf}`,
       ...(step === 'first' ? [] : [`= ${signed(product)}`]),
     ],
+  };
+}
+
+/**
+ * Fills an inverse template (ADR 0086): a multiplication and its division.
+ * Real mistakes: the opposite sign, copying the divisor, and (when choosing)
+ * a division that only swaps × for ÷.
+ * @param {InverseTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Two different sizes, without sign.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillInverseTemplate(template, { sizes }, caseIndex) {
+  const { step, signs, by, mustBeRight, ...texts } = template.cases[caseIndex];
+  const [a, b] = signs.map((sign, i) => Number(`${sign}${sizes[i]}`));
+  const product = a * b;
+  const [divisor, answer] = by === 'first' ? [a, b] : [b, a];
+  const written = (number) => `(${signed(number)})`;
+  const division = `${written(product)} ÷ ${written(divisor)}`;
+  const values = {
+    given: keepTogether(`${written(a)} × ${written(b)} = ${signed(product)}`),
+    division: keepTogether(division),
+    answer: signed(answer),
+    divisor: signed(divisor),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const options =
+    step === 'complete'
+      ? [signed(answer), signed(-answer), signed(divisor)]
+      : [
+          `${division} = ${signed(answer)}`,
+          `${division} = ${signed(-answer)}`,
+          `${written(a)} ÷ ${written(b)} = ${signed(product)}`,
+        ].map(keepTogether);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: options[0],
+    options: turnOptions(options, sizes[0] + caseIndex),
   };
 }
 
@@ -1655,6 +1710,7 @@ const FILLERS = {
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
+  inverse: fillInverseTemplate,
   arrow: fillArrowTemplate,
   jumps: fillJumpsTemplate,
   point: fillPointTemplate,

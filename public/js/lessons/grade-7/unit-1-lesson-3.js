@@ -628,6 +628,78 @@ export const CLASSES = [
     objective: 'Escribir un PO de multiplicación como un PO de división.',
     bookPage: 28,
     exercises: [],
+    // No notebook exercises in the book: only this practice (ADR 0086)
+    introPractice: {
+      number: 0,
+      keyIdea:
+        'Dividir deshace multiplicar: si (-3) × (+4) = -12, entonces (-12) ÷ (+4) = -3.',
+      practiceTemplate: {
+        type: 'inverse',
+        cases: [
+          {
+            step: 'complete',
+            signs: ['+', '+'],
+            by: 'second',
+            mustBeRight: true,
+            prompt: 'Sabemos que {given}.',
+            ask: 'Entonces, ¿cuánto es {division}?',
+            ifRight:
+              '¡Correcto! Dividir deshace lo que hizo multiplicar.',
+            solution:
+              'Dividir deshace multiplicar: {division} = <b>{answer}</b>.',
+          },
+          {
+            step: 'complete',
+            signs: ['-', '+'],
+            by: 'second',
+            mustBeRight: true,
+            prompt: 'Sabemos que {given}.',
+            ask: 'Entonces, ¿cuánto es {division}?',
+            hint: 'Dividir entre {divisor} deshace la multiplicación por {divisor}.',
+            ifRight: '¡Correcto! Volvemos al primer número, con su signo.',
+            solution:
+              'Dividir deshace multiplicar: {division} = <b>{answer}</b>.',
+          },
+          {
+            step: 'choose',
+            signs: ['-', '+'],
+            by: 'second',
+            prompt: 'Sabemos que {given}.',
+            ask: '¿Cuál es la división que deshace esta multiplicación?',
+            hint: 'Empieza en el resultado y divide entre uno de los factores.',
+            ifRight:
+              '¡Correcto! Se parte del resultado y se divide entre un factor.',
+            solution:
+              'Se parte del resultado y se divide entre un factor: <b>{division} = {answer}</b>.',
+          },
+          {
+            step: 'complete',
+            signs: ['+', '-'],
+            by: 'first',
+            mustBeRight: true,
+            prompt: 'Sabemos que {given}.',
+            ask: 'Entonces, ¿cuánto es {division}?',
+            hint: 'Ahora se divide entre el primer factor.',
+            ifRight:
+              '¡Correcto! Dividiendo entre el primer factor sale el segundo.',
+            solution:
+              'Dividir deshace multiplicar: {division} = <b>{answer}</b>.',
+          },
+          {
+            step: 'choose',
+            signs: ['-', '-'],
+            by: 'first',
+            prompt: 'Sabemos que {given}.',
+            ask: '¿Cuál es la división que deshace esta multiplicación?',
+            hint: 'Empieza en el resultado y divide entre uno de los factores.',
+            ifRight:
+              '¡Correcto! Se parte del resultado y se divide entre un factor.',
+            solution:
+              'Se parte del resultado y se divide entre un factor: <b>{division} = {answer}</b>.',
+          },
+        ],
+      },
+    },
   },
   {
     id: 'g7-c021',
