@@ -121,6 +121,7 @@ const RECIPROCAL_PAIRS = [
  *   different letters, none of them "x" or a Spanish word (a, e, o, u, y).
  * - total: the same as expression (two items use two of the prices and letters).
  * - age: the same as expression (letters, and a price in the mixed cases).
+ * - variable: the same as expression (only the letters are used).
  * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
  * - divide-chain: a number from 2 to 6, a multiplier from 1 to 3 and a fraction such as 2/5.
@@ -186,7 +187,7 @@ function randomNumbers(type) {
     while (a === b || a === c) a = randomBetween(2, 6);
     return { a, b, c };
   }
-  if (type === 'expression' || type === 'total' || type === 'age') {
+  if (type === 'expression' || type === 'total' || type === 'age' || type === 'variable') {
     // Four different prices and four different letters
     const prices = new Set();
     while (prices.size < 4) prices.add(5 * randomBetween(3, 30));

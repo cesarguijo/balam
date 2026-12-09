@@ -539,7 +539,18 @@ import { longDivision } from './long-division.js';
  * @property {{ kind: 'later' | 'ago' | 'price', letter: 'first' | 'second' | 'third' | 'fourth', years?: number, price?: 'first' | 'second' | 'third' | 'fourth', prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {ExpressionTemplate | TotalTemplate | AgeTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Finding the variable in an expression (Unit 2, exercise 1.5): the student
+ * taps the variable among the other pieces of the expression. Each case has
+ * its own `letter` ('first' … 'fourth'), and `others`: two wrong pieces taken
+ * from the expression itself (a number, a sign such as ×, a fraction). The
+ * texts write the letter in its box themselves: <var>{letter}</var>.
+ * @typedef {object} VariableTemplate
+ * @property {'variable'} type
+ * @property {{ letter: 'first' | 'second' | 'third' | 'fourth', others: [string, string], prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2413,6 +2424,31 @@ export function fillAgeTemplate(template, { prices, letters }, caseIndex) {
 }
 
 /**
+ * Fills a variable template: which piece of the expression is the variable.
+ * The mistakes are the real ones: the × sign (it looks like an "x"), a number
+ * or a fraction.
+ * @param {VariableTemplate} template - The template to fill.
+ * @param {{ letters: string[] }} numbers - Four different letters.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillVariableTemplate(template, { letters }, caseIndex) {
+  const { letter: whichLetter, others, ...texts } = template.cases[caseIndex];
+  const plainLetter = letters[ORDINALS.indexOf(whichLetter)];
+  const answer = variableHtml(plainLetter);
+  const fill = (text) => fillBlanks(text, { letter: plainLetter });
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer,
+    options: turnOptions([answer, ...others], caseIndex),
+  };
+}
+
+/**
  * Fills a seats template: how many people sit at some tables put together.
  * @param {SeatsTemplate} template - The template to fill.
  * @param {{ sizes: number[] }} numbers - Two different numbers of tables, from
@@ -2990,6 +3026,7 @@ const FILLERS = {
   expression: fillExpressionTemplate,
   total: fillTotalTemplate,
   age: fillAgeTemplate,
+  variable: fillVariableTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

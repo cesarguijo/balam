@@ -376,6 +376,67 @@ export const CLASSES = [
           '4 × e - <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>',
           '3 + 6 × a',
         ],
+        // A model to copy the form, with an expression that is not in the task
+        notebookExample: ['9 − <var>h</var> × 2', 'Variable: <var>h</var>'],
+        practiceTemplate: {
+          type: 'variable',
+          cases: [
+            {
+              letter: 'first',
+              others: ['7', '2'],
+              prompt:
+                'En 3 × <var>k</var> + 1, la variable es <var>k</var>: la letra, que guarda un número que no conocemos. El 3 y el 1 no cambian.<br><b>7 + <var>{letter}</var> + 2</b>',
+              ask: '¿Cuál es la variable?',
+              hint: 'La variable es la letra. Los números no cambian.',
+              ifRight: '¡Correcto! <var>{letter}</var> es la letra: la variable.',
+              solution:
+                'La variable es <var>{letter}</var>, la letra. El 7 y el 2 son números.',
+            },
+            {
+              letter: 'second',
+              others: ['×', '4'],
+              prompt:
+                'El signo × se parece a la letra x, pero es una multiplicación.<br><b>4 × <var>{letter}</var> − 1</b>',
+              ask: '¿Cuál es la variable?',
+              hint: 'El signo × es una multiplicación, no una letra.',
+              ifRight:
+                '¡Correcto! El signo × no es una letra: la variable es <var>{letter}</var>.',
+              solution:
+                'La variable es <var>{letter}</var>. El signo × es una multiplicación.',
+            },
+            {
+              letter: 'third',
+              others: [
+                '<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>',
+                '2',
+              ],
+              prompt:
+                'Una fracción también es un número: no cambia.<br><b>2 × <var>{letter}</var> − <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math></b>',
+              ask: '¿Cuál es la variable?',
+              hint: 'Una fracción es un número, no una letra.',
+              ifRight:
+                '¡Correcto! La fracción es un número: la variable es <var>{letter}</var>.',
+              solution:
+                'La variable es <var>{letter}</var>. La fracción y el 2 son números.',
+            },
+            {
+              letter: 'fourth',
+              others: ['8', '×'],
+              prompt: 'Ahora sin ayuda.<br><b>5 + 8 × <var>{letter}</var></b>',
+              ask: '¿Cuál es la variable?',
+              ifRight: '¡Correcto! La variable es <var>{letter}</var>.',
+              solution: 'La variable es <var>{letter}</var>, la letra.',
+            },
+            {
+              letter: 'second',
+              others: ['×', '9'],
+              prompt: 'Sin ayuda.<br><b><var>{letter}</var> × 6 − 9</b>',
+              ask: '¿Cuál es la variable?',
+              ifRight: '¡Correcto! La variable es <var>{letter}</var>.',
+              solution: 'La variable es <var>{letter}</var>, la letra.',
+            },
+          ],
+        },
       },
     ],
   },
