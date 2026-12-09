@@ -95,3 +95,12 @@ the same price three times. A retry gets new numbers.
   (`80 × c + 20 × d`).
 - Revisit when expressions get longer (like terms, equations): picking from
   options may then show too much of the answer.
+
+## Update (2026-12-09): the box is a scaffold, not forever
+
+The box is for learning what a variable is (exercises 1.2 to 1.5). From
+exercise 1.6 on ("Escribir productos"), letters are written plain: `6t`,
+`ab`, `k³`. In a product the box gets in the way (it touches the number next
+to it) and the student already knows that a letter holds a number.
+This is the same idea as worked examples fading (Renkl): less help as the
+student learns.

@@ -550,7 +550,21 @@ import { longDivision } from './long-division.js';
  * @property {{ letter: 'first' | 'second' | 'third' | 'fourth', others: [string, string], prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Writing a product without the × sign (Unit 2, exercise 1.6): the student
+ * picks the short form. One rule per kind of case:
+ * - number: a letter times a number, e.g. a × 6 → 6a (the number goes first).
+ * - alphabetical: two letters; the product is shown backwards (n × m → mn).
+ * - power: the same letter `times` times, e.g. k × k × k → k³ (not 3k).
+ * - parentheses: a number times a sum, e.g. 5 × (r + s) → 5(r + s).
+ * `letter` and `other` pick letters of the fill ('first' … 'fourth'). The texts
+ * write them plain (no box): {letter}, {other}.
+ * @typedef {object} ProductTemplate
+ * @property {'product'} type
+ * @property {{ kind: 'number' | 'alphabetical' | 'power' | 'parentheses', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', number?: number, times?: number, prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2449,6 +2463,68 @@ export function fillVariableTemplate(template, { letters }, caseIndex) {
 }
 
 /**
+ * Fills a product template: the short way to write a multiplication.
+ * The mistakes are the real ones: the wrong order, 3k instead of k³, losing
+ * the parentheses.
+ * @param {ProductTemplate} template - The template to fill.
+ * @param {{ letters: string[] }} numbers - Four different letters.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillProductTemplate(template, { letters }, caseIndex) {
+  const {
+    kind,
+    letter: whichLetter,
+    other: whichOther,
+    number = 0,
+    times = 0,
+    ...texts
+  } = template.cases[caseIndex];
+  let plainLetter = letters[ORDINALS.indexOf(whichLetter)];
+  let plainOther = letters[ORDINALS.indexOf(whichOther ?? whichLetter)];
+  // The product is shown backwards: the later letter goes first
+  if (kind === 'alphabetical' && plainLetter < plainOther) {
+    [plainLetter, plainOther] = [plainOther, plainLetter];
+  }
+  // From this exercise on the letters are written plain, without the box
+  const letter = plainLetter;
+  const other = plainOther;
+  // The right answer first, then the two mistakes
+  const options = {
+    number: [`${number}${letter}`, `${letter}${number}`, `${letter} + ${number}`],
+    alphabetical: [`${other}${letter}`, `${letter}${other}`, `${other} + ${letter}`],
+    power: [
+      `${letter}<sup>${times}</sup>`,
+      `${times}${letter}`,
+      letter.repeat(times),
+    ],
+    parentheses: [
+      `${number}(${letter} + ${other})`,
+      `${number}${letter} + ${other}`,
+      `${number} + (${letter} + ${other})`,
+    ],
+  }[kind];
+  const answer = options[0];
+  const fill = (text) =>
+    fillBlanks(text, {
+      letter: plainLetter,
+      other: plainOther,
+      number,
+      times,
+      expression: noBreak(answer),
+    });
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer,
+    options: turnOptions(options, number + times + caseIndex),
+  };
+}
+
+/**
  * Fills a seats template: how many people sit at some tables put together.
  * @param {SeatsTemplate} template - The template to fill.
  * @param {{ sizes: number[] }} numbers - Two different numbers of tables, from
@@ -3027,6 +3103,7 @@ const FILLERS = {
   total: fillTotalTemplate,
   age: fillAgeTemplate,
   variable: fillVariableTemplate,
+  product: fillProductTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

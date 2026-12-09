@@ -453,6 +453,88 @@ export const CLASSES = [
         page: 43,
         prompt: 'Escriba las siguientes expresiones omitiendo el signo ×.',
         items: ['d × c', 'd × 4', 'a × a × a', '3 × (b + c)'],
+        // A model to copy the form, with numbers and letters that are not in the task
+        notebookExample: [
+          'm × 2 = 2m',
+          'n × n = n<sup>2</sup>',
+        ],
+        practiceTemplate: {
+          type: 'product',
+          cases: [
+            {
+              kind: 'number',
+              letter: 'first',
+              number: 6,
+              prompt:
+                'Regla 1: el número va primero.<br>Ejemplo: <span class="practice__math">a × 5 = 5a</span>',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} × {number}</span> sin el signo ×?',
+              hint: 'Se escribe primero el número y después la letra.',
+              ifRight:
+                '¡Correcto! El número va primero: {expression}. Sigue siendo una multiplicación.',
+              solution:
+                'El número va antes de la letra: {expression}. Sigue siendo una multiplicación.',
+            },
+            {
+              kind: 'alphabetical',
+              letter: 'first',
+              other: 'second',
+              prompt:
+                'Regla 2: las letras van en orden alfabético.<br>Ejemplo: <span class="practice__math">b × a = ab</span>',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} × {other}</span> sin el signo ×?',
+              hint: 'El orden no cambia el producto: se escribe primero la letra que va antes en el abecedario.',
+              ifRight:
+                '¡Correcto! {other} va antes que {letter} en el abecedario: {expression}.',
+              solution:
+                '{other} va antes que {letter} en el abecedario: {expression}.',
+            },
+            {
+              kind: 'power',
+              letter: 'third',
+              times: 3,
+              prompt:
+                'Regla 3: la misma letra repetida se escribe como potencia.<br>Ejemplo: <span class="practice__math">a × a = a<sup>2</sup></span>',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} × {letter} × {letter}</span> sin el signo ×?',
+              hint: 'Si {letter} vale 2, el producto da 8. Pero {times}{letter} da 6: no es lo mismo.',
+              ifRight:
+                '¡Correcto! La letra se multiplica {times} veces por sí misma: {expression}.',
+              solution:
+                'La letra se multiplica {times} veces por sí misma: {expression}. No es {times}{letter}, que sería una suma repetida.',
+            },
+            {
+              kind: 'parentheses',
+              letter: 'second',
+              other: 'fourth',
+              number: 5,
+              prompt:
+                'Regla 4: el número fuera del paréntesis no lleva ×.<br>Ejemplo: <span class="practice__math">2 × (a + b) = 2(a + b)</span>',
+              ask: '¿Cómo se escribe <span class="practice__math">{number} × ({letter} + {other})</span> sin el signo ×?',
+              hint: 'El {number} multiplica toda la suma: el paréntesis se queda.',
+              ifRight:
+                '¡Correcto! El {number} multiplica toda la suma: {expression}.',
+              solution:
+                'El {number} multiplica toda la suma, por eso el paréntesis se queda: {expression}.',
+            },
+            {
+              kind: 'number',
+              letter: 'fourth',
+              number: 7,
+              prompt: 'Ahora sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} × {number}</span> sin el signo ×?',
+              ifRight: '¡Correcto! {expression}.',
+              solution: 'El número va primero: {expression}.',
+            },
+            {
+              kind: 'power',
+              letter: 'first',
+              times: 2,
+              prompt:
+                'Sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} × {letter}</span> sin el signo ×?',
+              ifRight: '¡Correcto! {expression}.',
+              solution: 'La letra se repite {times} veces: {expression}.',
+            },
+          ],
+        },
       },
       {
         number: 7,
