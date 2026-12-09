@@ -192,6 +192,18 @@ import { keepTogether } from '../../js/utils.js';
  */
 
 /**
+ * A division of two numbers with the same sign, checked by multiplying
+ * (ADR 0087). Each case gives the `signs` of the dividend and the divisor; the
+ * app gives the sizes. The `step` says what is asked: to 'complete' the
+ * division, or a 'multiply' of the two signed numbers mixed in. The texts may
+ * use {division}, {dividend}, {divisor}, {answer} and {operation} (the
+ * multiplication).
+ * @typedef {object} QuotientTemplate
+ * @property {'quotient'} type
+ * @property {{ step: 'complete' | 'multiply', signs: string[], mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * The sign of a product, first without numbers (ADR 0081). Somebody walks `east`
  * or `west` every minute: where is she `after` or `before`? The child taps a
  * side of the line; `options` are written, West first, as on the line. A case
@@ -352,7 +364,7 @@ import { keepTogether } from '../../js/utils.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -924,6 +936,51 @@ export function fillInverseTemplate(template, { sizes }, caseIndex) {
     mustBeRight,
     answer: options[0],
     options: turnOptions(options, sizes[0] + caseIndex),
+  };
+}
+
+/**
+ * Fills a quotient template (ADR 0087): a division checked by multiplying.
+ * The sizes are the quotient and the divisor, so the division is always
+ * exact. Real mistakes: the opposite sign, copying the divisor, and (when
+ * multiplying) adding instead.
+ * @param {QuotientTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Quotient and divisor, different, without sign.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillQuotientTemplate(template, { sizes }, caseIndex) {
+  const { step, signs, mustBeRight, ...texts } = template.cases[caseIndex];
+  const [quotientSize, divisorSize] = sizes;
+  const dividend = Number(`${signs[0]}${quotientSize * divisorSize}`);
+  const divisor = Number(`${signs[1]}${divisorSize}`);
+  const quotient = dividend / divisor;
+  const written = (number) => `(${signed(number)})`;
+  // The mixed-in multiplication: the divisor times the quotient gives the dividend
+  const [answer, mistakes] =
+    step === 'multiply'
+      ? [dividend, [-dividend, divisor + quotient]]
+      : [quotient, [-quotient, divisor]];
+  const values = {
+    division: keepTogether(`${written(dividend)} ÷ ${written(divisor)}`),
+    dividend: signed(dividend),
+    divisor: signed(divisor),
+    answer: signed(answer),
+    operation: keepTogether(`${written(divisor)} × ${written(quotient)}`),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: signed(answer),
+    options: turnOptions(
+      [answer, ...mistakes].map(signed),
+      quotientSize + caseIndex,
+    ),
   };
 }
 
@@ -1711,6 +1768,7 @@ const FILLERS = {
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
   inverse: fillInverseTemplate,
+  quotient: fillQuotientTemplate,
   arrow: fillArrowTemplate,
   jumps: fillJumpsTemplate,
   point: fillPointTemplate,
