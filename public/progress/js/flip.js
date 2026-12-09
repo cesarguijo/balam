@@ -36,7 +36,9 @@ export function writeSum({ signs, operations, sizes }) {
 export function asAddition({ signs, operations, sizes }) {
   return {
     sizes,
-    signs: signs.map((sign, i) => (operations[i - 1] === '-' ? opposite(sign) : sign)),
+    signs: signs.map((sign, i) =>
+      operations[i - 1] === '-' ? opposite(sign) : sign,
+    ),
     operations: operations.map(() => '+'),
   };
 }
@@ -94,7 +96,9 @@ export function flipMistake(sum, chosen) {
   const parts = chosen.split(' ');
   const given = writeSum(sum).split(' ');
   const right = writeSum(asAddition(sum)).split(' ');
-  const isExtra = parts.some((part, i) => part !== given[i] && given[i] === right[i]);
+  const isExtra = parts.some(
+    (part, i) => part !== given[i] && given[i] === right[i],
+  );
   if (isExtra) return 'extra';
   for (let i = 1; i < parts.length; i += 2) {
     if (given[i] !== '-') continue;

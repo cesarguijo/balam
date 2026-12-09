@@ -158,6 +158,26 @@ import { keepTogether } from '../../js/utils.js';
  */
 
 /**
+ * Multiplying as the same arrow again and again (ADR 0080). `numbers` are the
+ * speed and the time; a negative time is "before". A "choose" case has its
+ * options written, the right one first.
+ * @typedef {object} RepeatTemplate
+ * @property {'repeat'} type
+ * @property {{ step: 'where' | 'choose' | 'product', numbers: number[], mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, options?: string[], ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * The sign of a product, first without numbers (ADR 0081). Somebody walks `east`
+ * or `west` every minute: where is she `after` or `before`? The child taps a
+ * side of the line; `options` are written, West first, as on the line. A case
+ * with `numbers` asks their product, e.g. [-4, -3] for (-4) × (-3). A case with
+ * neither asks to choose a law: the first written option is the right one.
+ * @typedef {object} SignsTemplate
+ * @property {'signs'} type
+ * @property {{ walk?: 'east' | 'west', when?: 'after' | 'before', numbers?: number[], mustBeRight?: boolean, illustration?: object, solutionIllustration?: object, optionWords?: string[][], prompt: string, ask?: string, hint?: string, options?: string[], ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * @typedef {object} CrossingTemplate
  * @property {'crossing'} type
  * @property {{ step: 'end' | 'arrow' | 'choose' | 'result', numbers: number[], mustBeRight?: boolean, prompt: string, hint?: string, options?: string[], ifRight: string, ifWrong?: string, solution: string }[]} cases
@@ -307,7 +327,7 @@ import { keepTogether } from '../../js/utils.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -324,6 +344,11 @@ import { keepTogether } from '../../js/utils.js';
 /**
  * A question ready to show.
  * @typedef {object} PracticeQuestion
+ * @property {string[][]} [optionWords] - Under each sign of each option, its
+ *   meaning, e.g. ['Oeste', 'antes', 'Este'] (ADR 0081).
+ * @property {string} [ask] - Asked after the story and the drawing (ADR 0080).
+ * @property {number} [taps] - The line is drawn by tapping this many times
+ *   before the options show (ADR 0080).
  * @property {string} prompt - e.g. "Expresa 25 minutos antes de ahora."
  * @property {string} [hint] - Shown under the prompt before answering.
  * @property {string | number} answer - The right option, e.g. "-25", or the
@@ -482,7 +507,11 @@ function compareSide({ sign, abs = false }, size) {
  * @returns {PracticeQuestion} The question.
  * @throws {Error} If both sides are equal, because no sign would be right.
  */
-export function fillCompareTemplate(template, { first, second, swap }, caseIndex) {
+export function fillCompareTemplate(
+  template,
+  { first, second, swap },
+  caseIndex,
+) {
   const sides = template.cases[caseIndex];
   const leftSide = swap ? sides.right : sides.left;
   const rightSide = swap ? sides.left : sides.right;
@@ -610,7 +639,8 @@ function signed(number) {
  * @returns {PracticeQuestion} The question.
  */
 export function fillJumpsTemplate(template, sizes, caseIndex) {
-  const { step, signs, prompt, hint, ifRight, solution } = template.cases[caseIndex];
+  const { step, signs, prompt, hint, ifRight, solution } =
+    template.cases[caseIndex];
   const [first, second] = [sizes.first, sizes.second].map((size, i) =>
     signs[i] === '-' ? -size : size,
   );
@@ -656,6 +686,118 @@ export function fillJumpsTemplate(template, sizes, caseIndex) {
     ),
     illustration: { ...line, ...drawn },
   };
+}
+
+/**
+ * Fills a repeat template (ADR 0080): one arrow of the same size for each
+ * minute, always the way the person walks. With a negative time the arrows
+ * show the walk that ends at 0, "now", and the drawing says we rewind.
+ * @param {RepeatTemplate} template - The template to fill.
+ * @param {number} turn - Random: it only changes the order of the options,
+ *   since the numbers of each case never change.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillRepeatTemplate(template, turn, caseIndex) {
+  const { step, numbers, options, ...texts } = template.cases[caseIndex];
+  const [speed, time] = numbers;
+  // Where one minute takes us, forward or back in time: a mistake option
+  const oneMinute = speed * Math.sign(time);
+  const line = {
+    name: 'number-line-jumps',
+    from: -6,
+    to: 6,
+    step: 1,
+    level: true,
+    jumps: Array(Math.abs(time)).fill(speed),
+    // "Now" is where a walk forward starts and where a walk back ends
+    now: true,
+    ...(time < 0 && { start: speed * time, rewind: true }),
+  };
+  // Real mistakes: losing the sign, and counting only one arrow
+  // `keepTogether` here too: the screen applies it, and the option tapped
+  // must stay equal to the answer
+  const answers =
+    step === 'choose'
+      ? options.map(keepTogether)
+      : [speed * time, -speed * time, oneMinute].map(signed);
+  return {
+    ...texts,
+    answer: answers[0],
+    options: turnOptions(answers, turn + caseIndex),
+    illustration: step === 'product' ? undefined : line,
+    // The child draws it first, one tap for each minute
+    taps: step === 'where' ? Math.abs(time) : undefined,
+    solutionIllustration: step === 'product' ? line : undefined,
+  };
+}
+
+/**
+ * Fills a signs template (ADR 0081): the side where she is is the sign of
+ * "direction × time": East is +, West is -, after is +, before is -. The options
+ * keep their place (West on the left, East on the right) like the line.
+ * With `numbers` it asks their product; with neither, it asks to choose a law.
+ * @param {SignsTemplate} template - The template to fill.
+ * @param {number} turn - Random: it only changes the order of the product options.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSignsTemplate(template, turn, caseIndex) {
+  const {
+    walk,
+    when,
+    numbers,
+    options = [],
+    ...texts
+  } = template.cases[caseIndex];
+  if (numbers) {
+    const [first, second] = numbers;
+    const product = first * second;
+    // Real mistakes: the wrong sign, and adding instead of multiplying
+    const answers = [product, -product, first + second].map(signed);
+    return {
+      ...texts,
+      answer: answers[0],
+      options: turnOptions(answers, turn + caseIndex),
+    };
+  }
+  // A law to choose: the first written option is the right one
+  // `optionWords` go with their option, so they turn together
+  if (!walk) {
+    const { optionWords, ...rest } = texts;
+    const indexes = turnOptions(
+      options.map((_, i) => i),
+      turn + caseIndex,
+    );
+    return {
+      ...rest,
+      answer: keepTogether(options[0]),
+      options: indexes.map((i) => keepTogether(options[i])),
+      optionWords: optionWords && indexes.map((i) => optionWords[i]),
+    };
+  }
+  const direction = walk === 'east' ? 1 : -1;
+  const side = direction * (when === 'after' ? 1 : -1);
+  return {
+    ...texts,
+    answer: options[side === 1 ? 1 : 0],
+    options,
+    illustration: { name: 'number-line-sides', direction },
+    solutionIllustration: { name: 'number-line-sides', direction, side },
+  };
+}
+
+/**
+ * The line of a repeat question after some taps (ADR 0080). Forward, each tap
+ * draws one arrow. Back in time, the walk is already drawn and each tap goes
+ * back over one of its arrows.
+ * @param {{ jumps: number[], rewind?: boolean }} line - The full line.
+ * @param {number} taps - From 0 to the number of arrows.
+ * @returns {any} The line to draw.
+ */
+export function tapLine(line, taps) {
+  if (line.rewind) return { ...line, back: taps };
+  return { ...line, jumps: line.jumps.slice(0, taps) };
 }
 
 /**
@@ -710,7 +852,8 @@ export function fillCrossingTemplate(template, _numbers, caseIndex) {
     ...question,
     answer: options[0],
     options: turnOptions(options, Math.abs(first) + caseIndex),
-    notebook: step === 'result' ? [operation, `= ${signed(result)}`] : undefined,
+    notebook:
+      step === 'result' ? [operation, `= ${signed(result)}`] : undefined,
     // The example comes already drawn: the child only reads it
     illustration: step === 'end' ? { ...line, jumps: numbers } : undefined,
   };
@@ -791,11 +934,13 @@ export function notebookLines(numbers) {
  * @returns {PracticeQuestion} The question.
  */
 export function fillBoxesTemplate(template, { sizes }, caseIndex) {
-  const { step, signs, prompt, hint, ifRight, solution } = template.cases[caseIndex];
+  const { step, signs, prompt, hint, ifRight, solution } =
+    template.cases[caseIndex];
   const numbers = signs.map((sign, i) => (sign === '-' ? -sizes[i] : sizes[i]));
   const total = (list) => list.reduce((sum, number) => sum + number, 0);
   // A sum of 0 would repeat options: the last number grows by one
-  if (total(numbers) === 0) numbers[numbers.length - 1] += Math.sign(numbers.at(-1));
+  if (total(numbers) === 0)
+    numbers[numbers.length - 1] += Math.sign(numbers.at(-1));
   const positives = numbers.filter((number) => number > 0);
   const negatives = numbers.filter((number) => number < 0);
   const positive = total(positives);
@@ -804,7 +949,10 @@ export function fillBoxesTemplate(template, { sizes }, caseIndex) {
   const last = sumOf([positive, negative]);
 
   const options = (answer, mistake, turn) =>
-    turnOptions([answer, -answer, mistake].map(signed), sizes[0] + caseIndex + turn);
+    turnOptions(
+      [answer, -answer, mistake].map(signed),
+      sizes[0] + caseIndex + turn,
+    );
   const boxStep = (box, answer, turn) => ({
     box,
     answer: signed(answer),
@@ -816,7 +964,10 @@ export function fillBoxesTemplate(template, { sizes }, caseIndex) {
     answer: signed(result),
     options: options(result, positive - negative, 2),
   };
-  const boxSteps = [boxStep('positive', positive, 0), boxStep('negative', negative, 1)];
+  const boxSteps = [
+    boxStep('positive', positive, 0),
+    boxStep('negative', negative, 1),
+  ];
 
   const values = {
     operation: sumOf(numbers),
@@ -835,7 +986,8 @@ export function fillBoxesTemplate(template, { sizes }, caseIndex) {
   };
 
   if (step === 'count-positive' || step === 'count-negative') {
-    const count = step === 'count-positive' ? positives.length : negatives.length;
+    const count =
+      step === 'count-positive' ? positives.length : negatives.length;
     // In order: the child counts, not looks for where each number is
     return { ...question, answer: String(count), options: ['1', '2', '3'] };
   }
@@ -933,7 +1085,10 @@ export function fillUndoTemplate(template, { first, second }, caseIndex) {
 function rewritten(a, b) {
   if (a === 0 || b === 0) {
     const written = (number) => (number === 0 ? '0' : `(${signed(number)})`);
-    return [keepTogether(`${written(a)} - ${written(b)}`), `= ${signed(a - b)}`];
+    return [
+      keepTogether(`${written(a)} - ${written(b)}`),
+      `= ${signed(a - b)}`,
+    ];
   }
   const marked = (operation, number) =>
     `(${signed(a)}) <mark>${operation}</mark> (<mark class="notebook__sign">${number < 0 ? '-' : '+'}</mark>${Math.abs(number)})`;
@@ -1045,7 +1200,8 @@ export function fillConvertTemplate(template, numbers, caseIndex) {
   const { step, signs, operations, ...texts } = template.cases[caseIndex];
   const sizes = numbers.sizes.slice(0, signs.length);
   const addition = asAddition({ signs, operations, sizes });
-  const withSign = () => sizes.map((size, i) => Number(`${addition.signs[i]}${size}`));
+  const withSign = () =>
+    sizes.map((size, i) => Number(`${addition.signs[i]}${size}`));
   // A result of 0 would repeat options; decided here so every step agrees
   if (withSign().reduce((sum, number) => sum + number, 0) === 0) {
     sizes[sizes.length - 1] += 1;
@@ -1054,7 +1210,11 @@ export function fillConvertTemplate(template, numbers, caseIndex) {
 
   if (step === 'flip') {
     const cases = [{ ...texts, step, signs, operations, mustBeRight: true }];
-    return fillFlipTemplate({ type: 'flip', sameNumbers: true, cases }, { sizes }, 0);
+    return fillFlipTemplate(
+      { type: 'flip', sameNumbers: true, cases },
+      { sizes },
+      0,
+    );
   }
 
   const given = writeSum(sum);
@@ -1067,7 +1227,11 @@ export function fillConvertTemplate(template, numbers, caseIndex) {
     ifRight: fill(texts.ifRight),
     solution: fill(texts.solution),
   };
-  const question = fillBoxesTemplate({ type: 'boxes', cases: [boxes] }, { sizes }, 0);
+  const question = fillBoxesTemplate(
+    { type: 'boxes', cases: [boxes] },
+    { sizes },
+    0,
+  );
   // In the notebook, the way starts before changing the subtractions
   const notebook = question.notebook && [
     given,
@@ -1110,7 +1274,11 @@ export function fillUnparenTemplate(template, numbers, caseIndex) {
   if (step === 'flip') {
     // Its texts are the ones of the flip template: {operation} and {addition}
     const cases = [{ ...texts, step, signs, operations, mustBeRight }];
-    return fillFlipTemplate({ type: 'flip', sameNumbers: true, cases }, { sizes }, 0);
+    return fillFlipTemplate(
+      { type: 'flip', sameNumbers: true, cases },
+      { sizes },
+      0,
+    );
   }
 
   const question = {
@@ -1142,9 +1310,7 @@ export function fillUnparenTemplate(template, numbers, caseIndex) {
   // With three numbers, the first two are added first
   const first = total(addition.signs.slice(0, 2));
   const halfway =
-    sizes.length > 2
-      ? [`= ${first} ${addition.signs[2]} ${sizes[2]}`]
-      : [];
+    sizes.length > 2 ? [`= ${first} ${addition.signs[2]} ${sizes[2]}`] : [];
   const options = [result, total(signs), -result, result + 2].map(signed);
   return {
     ...question,
@@ -1159,7 +1325,19 @@ export function fillUnparenTemplate(template, numbers, caseIndex) {
  * numbers the app sends (5, 10… 55) reach every one of them.
  */
 const WHOLE_SIZES = [0, 1, 3, 4, 7, 8, 9, 12, 2, 6, 15];
-const DECIMAL_SIZES = ['0.4', '1.3', '2.75', '0.8', '3.2', '1.5', '4.6', '0.25', '5.9', '7.1', '12.3'];
+const DECIMAL_SIZES = [
+  '0.4',
+  '1.3',
+  '2.75',
+  '0.8',
+  '3.2',
+  '1.5',
+  '4.6',
+  '0.25',
+  '5.9',
+  '7.1',
+  '12.3',
+];
 
 /**
  * Fills an integer template: an integer or a decimal, and whether it is one.
@@ -1183,7 +1361,10 @@ export function fillIntegerTemplate(template, number, caseIndex) {
   return {
     prompt: fillBlanks(template.template, { ask }),
     answer,
-    options: turnOptions([answer, kind === 'integer' ? decimal : integer], number + caseIndex),
+    options: turnOptions(
+      [answer, kind === 'integer' ? decimal : integer],
+      number + caseIndex,
+    ),
     ifRight: `¡Correcto! ${reason}`,
     solution: reason,
   };
@@ -1276,7 +1457,10 @@ export function fillSetTemplate(template, number, caseIndex) {
   return {
     prompt: fillBlanks(template.template, { value }),
     answer: box,
-    options: turnOptions([box, ...SET_BOXES.filter((name) => name !== box)], number + caseIndex),
+    options: turnOptions(
+      [box, ...SET_BOXES.filter((name) => name !== box)],
+      number + caseIndex,
+    ),
     ifRight: fillBlanks(ifRight, { value, box }),
     solution: fillBlanks(solution, { value, box }),
     illustration: { name: 'nested-sets' },
@@ -1330,7 +1514,11 @@ export function fillDivisionTemplate(template, numbers, caseIndex) {
  * @param {number} caseIndex - Position of the case in template.cases.
  * @returns {PracticeQuestion} The question.
  */
-export function fillSimplifyTemplate(template, { smallTop, smallBottom, factor }, caseIndex) {
+export function fillSimplifyTemplate(
+  template,
+  { smallTop, smallBottom, factor },
+  caseIndex,
+) {
   const top = smallTop * factor;
   const bottom = smallBottom * factor;
   const fill = (text) =>
@@ -1372,6 +1560,8 @@ const FILLERS = {
   arrow: fillArrowTemplate,
   jumps: fillJumpsTemplate,
   point: fillPointTemplate,
+  repeat: fillRepeatTemplate,
+  signs: fillSignsTemplate,
   simplify: fillSimplifyTemplate,
   undo: fillUndoTemplate,
   unparen: fillUnparenTemplate,
@@ -1409,7 +1599,9 @@ export function fillTemplate(template, numbers, caseIndex) {
 function templatesOf(exercise) {
   const { practiceTemplate } = exercise;
   if (!practiceTemplate) return [];
-  return Array.isArray(practiceTemplate) ? practiceTemplate : [practiceTemplate];
+  return Array.isArray(practiceTemplate)
+    ? practiceTemplate
+    : [practiceTemplate];
 }
 
 /**
@@ -1430,7 +1622,9 @@ function writtenQuestions(exercise) {
  * @returns {boolean}
  */
 export function hasPractice(exercise) {
-  return templatesOf(exercise).length > 0 || writtenQuestions(exercise).length > 0;
+  return (
+    templatesOf(exercise).length > 0 || writtenQuestions(exercise).length > 0
+  );
 }
 
 /**
@@ -1486,7 +1680,10 @@ export function startPractice(exercises, nextNumbers) {
  * @param {NextNumbers} nextNumbers - Gives the new number.
  * @returns {PracticeQuestion}
  */
-function retryQuestion({ exercise, template, caseIndex, question }, nextNumbers) {
+function retryQuestion(
+  { exercise, template, caseIndex, question },
+  nextNumbers,
+) {
   if (template) {
     return fillTemplate(template, nextNumbers(template.type), caseIndex);
   }

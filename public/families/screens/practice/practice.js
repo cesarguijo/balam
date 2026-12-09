@@ -6,13 +6,20 @@
 
 import { answerOption } from '../../../components/answer-option/answer-option.js';
 import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
-import { illustration } from '../../../components/illustration/illustration.js';
+import {
+  illustration,
+  signsWithWords,
+} from '../../../components/illustration/illustration.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { playSound } from '../../../js/sound.js';
 import { canSpeak, speak, stopSpeaking } from '../../../js/speech.js';
 import { keepTogether } from '../../../js/utils.js';
-import { findChild, findLearn } from '../../js/child-task.js';
+import {
+  findChild,
+  findClassWithoutExercises,
+  findLearn,
+} from '../../js/child-task.js';
 import { messageAt, momentOf } from '../../js/balam-messages.js';
 import { exerciseId } from '../../js/learn.js';
 import { saveMistake, saveStep } from '../../js/saved-steps.js';
@@ -32,6 +39,7 @@ import { drawNumberLine, listenNumberLine } from './number-line-input.js';
 import { notebook } from '../../../components/notebook/notebook.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
+import { drawRepeat, listenRepeat } from './repeat-input.js';
 import { drawFlip, listenFlip } from './flip-input.js';
 import { flipMistake } from '../../../progress/js/flip.js';
 
@@ -86,6 +94,7 @@ const SIMPLE_FRACTIONS = [
  * - boxes: four sizes from 1 to 9, for a sum of up to four numbers.
  * - convert: four different sizes from 2 to 9.
  * - unparen: three different sizes from 2 to 9.
+ * - repeat: only the order of the options, 0 to 2.
  * - arrow: places from zero on the number line, 1 to 5.
  * - point: halves from zero on the number line, 1 to 6, e.g. 3 for 1.5.
  * - the rest: 5, 10, 15… up to 55, like minutes on a clock.
@@ -122,14 +131,21 @@ function randomNumbers(type) {
     const first = randomBetween(1, 5);
     return { first, second: randomBetween(1, 6 - first) };
   }
-  if (type === 'fraction') return FRACTIONS[randomBetween(0, FRACTIONS.length - 1)];
+  if (type === 'fraction')
+    return FRACTIONS[randomBetween(0, FRACTIONS.length - 1)];
   if (type === 'simplify') {
-    const { top, bottom } = SIMPLE_FRACTIONS[randomBetween(0, SIMPLE_FRACTIONS.length - 1)];
-    return { smallTop: top, smallBottom: bottom, factor: [2, 3, 5][randomBetween(0, 2)] };
+    const { top, bottom } =
+      SIMPLE_FRACTIONS[randomBetween(0, SIMPLE_FRACTIONS.length - 1)];
+    return {
+      smallTop: top,
+      smallBottom: bottom,
+      factor: [2, 3, 5][randomBetween(0, 2)],
+    };
   }
   if (type === 'rational') {
     return { top: randomBetween(1, 12), bottom: randomBetween(2, 5) };
   }
+  if (type === 'repeat') return randomBetween(0, 2);
   if (type === 'arrow') return randomBetween(1, 5);
   if (type === 'point') return randomBetween(1, 6);
   return 5 * randomBetween(1, 11);
@@ -198,7 +214,9 @@ function drawOptions(question, chosen) {
       } else if (chosen) {
         state = 'disabled';
       }
-      return answerOption(option, state, 'ABCDEF'[index]);
+      const words = question.optionWords?.[index];
+      const content = words ? signsWithWords(String(option), words) : undefined;
+      return answerOption(option, state, 'ABCDEF'[index], content);
     })
     .join('');
 }
@@ -215,10 +233,22 @@ function drawAnswer(question, chosen) {
   if (question.input === 'boxes') return drawBoxes(question, chosen);
   if (question.input === 'flip') return drawFlip(question, chosen);
   if (isOnPaper(question)) return drawPaper(question, chosen);
+  // A story's question goes after the drawing, with the options (ADR 0080)
+  const ask = question.ask
+    ? `<h2 class="practice__prompt">${question.ask}</h2>`
+    : '';
+  if (question.taps && chosen === '') {
+    return /* HTML */ `
+      ${drawRepeat(question)}
+      <div class="practice__options" hidden>
+        ${ask} ${drawOptions(question, chosen)}
+      </div>
+    `;
+  }
   const answered = chosen !== '' && question.answeredIllustration;
   return /* HTML */ `
     ${illustration(answered || (question.illustration ?? ''))}
-    <div class="practice__options">${drawOptions(question, chosen)}</div>
+    <div class="practice__options">${ask} ${drawOptions(question, chosen)}</div>
   `;
 }
 
@@ -297,9 +327,12 @@ export async function showPractice(app, params = new URLSearchParams()) {
   const classId = params.get('class') ?? '';
   const number = Number(params.get('exercise'));
   const back = `#/path?child=${childId}`;
-  const exercise = findLearn(childId, classId)?.steps.find(
-    (step) => step.exercise.number === number,
-  )?.exercise;
+  // A class with no exercises may have a practice of its own (ADR 0080)
+  const exercise =
+    findClassWithoutExercises(classId)?.introPractice ??
+    findLearn(childId, classId)?.steps.find(
+      (step) => step.exercise.number === number,
+    )?.exercise;
   if (!exercise || !hasPractice(exercise)) {
     location.replace(back);
     return;
@@ -366,10 +399,12 @@ export async function showPractice(app, params = new URLSearchParams()) {
     // Not just "chosen": the point can be on 0, which counts as an answer
     const isAnswered = chosen !== '';
     const cheer = t(
-      source.isWarmUp ? 'practice.warm-up' : CHEERS[(cheerStart + done) % CHEERS.length],
+      source.isWarmUp
+        ? 'practice.warm-up'
+        : CHEERS[(cheerStart + done) % CHEERS.length],
     );
     // What the voice reads: the encouragement first, then the question
-    const aloud = `${cheer} ${question.prompt} ${question.boxes?.operation ?? ''}. ${question.hint ?? ''}`;
+    const aloud = `${cheer} ${question.prompt} ${question.ask ?? ''} ${question.boxes?.operation ?? ''}. ${question.hint ?? ''}`;
 
     const screen = /* HTML */ `
       ${lessonTop({
@@ -380,9 +415,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
         end: `<button class="lesson-top__end practice__bulb ripple" type="button" aria-label="${t('practice.example')}">${icon('bulb')}</button>`,
       })}
       <main class="practice">
-        <p class="practice__detail">
-          ${cheer}
-        </p>
+        <p class="practice__detail">${cheer}</p>
         <h1 class="practice__prompt">${question.prompt}</h1>
         ${
           canSpeak()
@@ -447,6 +480,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     if (!isAnswered && question.input === 'jumps') {
       listenJumps(app, question, check);
+    }
+    if (!isAnswered && question.taps) {
+      listenRepeat(app, question);
     }
     if (!isAnswered && question.input === 'boxes') {
       listenBoxes(app, question, check);

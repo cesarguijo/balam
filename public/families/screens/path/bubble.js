@@ -14,6 +14,7 @@ import { buzz } from '../../../js/sound.js';
  * @property {import('../../js/learn.js').BubbleKind} kind
  * @property {number} done - Exercises done in the notebook.
  * @property {number} total - Exercises of the class.
+ * @property {boolean} [onlyPractice] - A class with only practice (ADR 0080).
  * @property {string} href - Where the button goes; empty when locked.
  */
 
@@ -22,11 +23,20 @@ import { buzz } from '../../../js/sound.js';
  * @param {Bubble} bubble
  * @returns {string} HTML.
  */
-function drawBubble({ number, name, kind, done, total, href }) {
-  const message =
-    kind === 'practice' || kind === 'task'
-      ? `${done} ${t('practice.of')} ${total} ${t('bubble.done')}`
-      : t(`bubble.message.${kind}`);
+function drawBubble(bubble) {
+  const { number, name, kind, done, total, href } = bubble;
+  let message = t(`bubble.message.${kind}`);
+  if (kind === 'practice' || kind === 'task') {
+    message = `${done} ${t('practice.of')} ${total} ${t('bubble.done')}`;
+    // With no exercises there is nothing to count (ADR 0079, 0080)
+    if (total === 0) {
+      message = t(
+        bubble.onlyPractice
+          ? 'bubble.message.only-practice'
+          : 'bubble.message.no-exercises',
+      );
+    }
+  }
   const button = href
     ? `<a class="path-bubble__button flat-button" href="${href}">${t(`bubble.button.${kind}`)}</a>`
     : '';

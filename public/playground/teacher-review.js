@@ -11,7 +11,11 @@ import '../components/button/button.js';
 import { listenRipples } from '../components/ripple/ripple.js';
 import { classPoints } from '../progress/js/review-state.js';
 import { classesForGroup } from '../teachers/js/grade-classes.js';
-import { countChanges, tapPoint, toggleFix } from '../teachers/js/review-view.js';
+import {
+  countChanges,
+  tapPoint,
+  toggleFix,
+} from '../teachers/js/review-view.js';
 import { drawBody } from '../teachers/screens/review/review-draw.js';
 
 listenRipples();
@@ -21,7 +25,10 @@ const points = classes.flatMap(classPoints);
 const isStart = new URLSearchParams(location.search).has('start');
 const saved = isStart
   ? { reviewedUpTo: null, wrongExercises: [] }
-  : { reviewedUpTo: 'g7-c001-e1-d', wrongExercises: ['g7-c001-e1-b', 'g7-c001-e1-d'] };
+  : {
+      reviewedUpTo: 'g7-c001-e1-d',
+      wrongExercises: ['g7-c001-e1-b', 'g7-c001-e1-d'],
+    };
 let draft = saved;
 
 const app = document.getElementById('app');

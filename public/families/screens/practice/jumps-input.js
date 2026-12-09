@@ -29,15 +29,41 @@ export function drawJumps(question, chosen) {
   if (chosen === '') {
     return /* HTML */ `
       <div class="number-answer">
-        <p class="jumps-answer__step" aria-live="polite">${t(hasFirst ? 'practice.second-arrow' : 'practice.first-arrow')}</p>
-        <div class="number-answer__line jumps-answer__line">${draw(hasFirst ? [line.given, 0] : 0)}</div>
+        <p class="jumps-answer__step" aria-live="polite">
+          ${t(hasFirst ? 'practice.second-arrow' : 'practice.first-arrow')}
+        </p>
+        <div class="number-answer__line jumps-answer__line">
+          ${draw(hasFirst ? [line.given, 0] : 0)}
+        </div>
         <p class="number-answer__spoken" aria-live="polite"></p>
         <div class="number-answer__moves">
-          <button class="icon-button icon-button--outline ripple" type="button" data-jumps="-1" aria-label="${t('practice.arrow-left')}">${icon('chevron-left')}</button>
-          <button class="icon-button icon-button--outline ripple" type="button" data-jumps="1" aria-label="${t('practice.arrow-right')}">${icon('chevron-right')}</button>
+          <button
+            class="icon-button icon-button--outline ripple"
+            type="button"
+            data-jumps="-1"
+            aria-label="${t('practice.arrow-left')}"
+          >
+            ${icon('chevron-left')}
+          </button>
+          <button
+            class="icon-button icon-button--outline ripple"
+            type="button"
+            data-jumps="1"
+            aria-label="${t('practice.arrow-right')}"
+          >
+            ${icon('chevron-right')}
+          </button>
         </div>
-        <button class="flat-button number-answer__check" type="button" disabled>${t(hasFirst ? 'practice.check' : 'practice.next-arrow')}</button>
-        <button class="flat-button flat-button--secondary jumps-answer__reset" type="button" hidden>${t('practice.restart-arrows')}</button>
+        <button class="flat-button number-answer__check" type="button" disabled>
+          ${t(hasFirst ? 'practice.check' : 'practice.next-arrow')}
+        </button>
+        <button
+          class="flat-button flat-button--secondary jumps-answer__reset"
+          type="button"
+          hidden
+        >
+          ${t('practice.restart-arrows')}
+        </button>
       </div>
     `;
   }
@@ -87,12 +113,19 @@ export function listenJumps(app, question, onCheck) {
     const jumps = first === null ? [tip] : [first, tip - start];
     box.innerHTML = illustration({ ...line, jumps });
     spoken.textContent = `${t('practice.arrow-at')} ${tip}`;
-    step.textContent = t(first === null ? 'practice.first-arrow' : 'practice.second-arrow');
-    next.textContent = t(first === null ? 'practice.next-arrow' : 'practice.check');
+    step.textContent = t(
+      first === null ? 'practice.first-arrow' : 'practice.second-arrow',
+    );
+    next.textContent = t(
+      first === null ? 'practice.next-arrow' : 'practice.check',
+    );
     next.disabled = tip === start; // An arrow needs some length
     reset.hidden = first === null || given !== null;
     // Calls for the tap once the first arrow is drawn
-    next.classList.toggle('jumps-answer__next--ready', first === null && !next.disabled);
+    next.classList.toggle(
+      'jumps-answer__next--ready',
+      first === null && !next.disabled,
+    );
   }
 
   function moveTo(mark) {

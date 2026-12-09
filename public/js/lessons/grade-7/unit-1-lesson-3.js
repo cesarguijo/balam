@@ -1,0 +1,506 @@
+// Unit 1, Lesson 3: multiplication and division. Answer keys come from the
+// teacher guide; only class 1 has practice yet. Which class has each
+// exercise follows the "Hasta aquí Clase" marks of the guide.
+
+export const CLASSES = [
+  {
+    id: 'g7-c016',
+    number: 1,
+    shortName: 'Sentido de multiplicar',
+    objective:
+      'Interpretar el sentido de la multiplicación de dos números en términos de la velocidad, el tiempo y la posición.',
+    bookPage: 23,
+    exercises: [],
+    // No notebook exercises in the book: only this practice (ADR 0080)
+    introPractice: {
+      number: 0,
+      keyIdea:
+        'Multiplicar es repetir la misma flecha: una por cada minuto. El Este es +, el Oeste es -.',
+      practiceTemplate: {
+        type: 'repeat',
+        cases: [
+          {
+            step: 'where',
+            numbers: [2, 3],
+            mustBeRight: true,
+            prompt: 'María camina 2 metros al Este cada minuto.',
+            ask: '¿Dónde está después de 3 minutos?',
+            ifRight: '¡Correcto! Tres flechas de +2 llegan a +6.',
+            solution:
+              'Cada flecha es un minuto. Las tres terminan en <b>+6</b>.',
+          },
+          {
+            step: 'choose',
+            numbers: [2, 3],
+            prompt: '¿Qué multiplicación cuenta lo que hizo María?',
+            hint: 'Mira cuánto mide cada flecha y cuántas son.',
+            options: [
+              '(+2) × (+3) = +6',
+              '(+3) × (+3) = +9',
+              '(+2) × (+2) = +4',
+            ],
+            ifRight: '¡Correcto! Es +2, repetido 3 veces.',
+            solution: 'Cada flecha es +2 y son 3: <b>(+2) × (+3) = +6</b>.',
+          },
+          {
+            step: 'where',
+            numbers: [-2, 3],
+            mustBeRight: true,
+            prompt: 'José camina 2 metros al Oeste cada minuto.',
+            ask: '¿Dónde está después de 3 minutos?',
+            ifRight: '¡Correcto! Tres flechas de -2 llegan a -6.',
+            solution:
+              'Al Oeste cada flecha es -2. Las tres terminan en <b>-6</b>.',
+          },
+          {
+            step: 'product',
+            numbers: [-2, 2],
+            prompt: '¿Cuánto es (-2) × (+2)?',
+            hint: 'Piensa en José: ¿cuántas flechas y hacia dónde?',
+            ifRight: '¡Correcto! Dos flechas de -2 llegan a -4.',
+            solution: 'Es -2 repetido 2 veces: (-2) + (-2) = <b>-4</b>.',
+          },
+          {
+            step: 'where',
+            numbers: [2, -3],
+            mustBeRight: true,
+            prompt:
+              'María caminó 2 metros al Este cada minuto, durante 3 minutos. Ahora está en 0.',
+            ask: '¿Dónde estaba hace 3 minutos?',
+            ifRight: '¡Correcto! Hace 3 minutos estaba en -6.',
+            solution:
+              'Empezó en <b>-6</b>, caminó 3 minutos al Este y ahora está en 0.',
+          },
+          {
+            step: 'choose',
+            numbers: [2, -3],
+            prompt:
+              '"Hace 3 minutos" se escribe -3. ¿Qué multiplicación cuenta dónde estaba María?',
+            options: [
+              '(+2) × (-3) = -6',
+              '(+2) × (+3) = +6',
+              '(-3) × (-3) = -6',
+            ],
+            ifRight: '¡Correcto! Al Este es +2 y antes es -3.',
+            solution: 'Velocidad +2, tiempo -3: <b>(+2) × (-3) = -6</b>.',
+          },
+          {
+            step: 'product',
+            numbers: [2, -2],
+            prompt: '¿Cuánto es (+2) × (-2)?',
+            hint: '+2 es la velocidad. -2 es "hace 2 minutos".',
+            ifRight: '¡Correcto! 2 metros por minuto, 2 minutos antes: -4.',
+            solution:
+              'Camina al Este y ahora está en 0: hace 2 minutos estaba en <b>-4</b>.',
+          },
+        ],
+      },
+    },
+  },
+  {
+    id: 'g7-c017',
+    number: 2,
+    shortName: 'Multiplicar con signos',
+    objective: 'Multiplicar dos números según el signo.',
+    bookPage: 24,
+    exercises: [
+      {
+        number: 1,
+        skill: 'Multiplicar con igual signo',
+        page: 25,
+        // The line, the law, then the numbers: only same signs (ADR 0081)
+        practiceTemplate: {
+          type: 'signs',
+          cases: [
+            {
+              walk: 'east',
+              when: 'after',
+              prompt: 'María camina al Este cada minuto.',
+              ask: '¿Dónde estará después?',
+              options: ['En el Oeste (-)', 'En el Este (+)'],
+              ifRight: '¡Correcto! Va al Este: después estará en el Este.',
+              solution: 'Camina al Este y avanza: queda en el <b>Este (+)</b>.',
+            },
+            {
+              walk: 'west',
+              when: 'before',
+              mustBeRight: true,
+              prompt: 'José camina al Oeste cada minuto.',
+              ask: '¿Dónde estaba antes?',
+              hint: 'Mira la flecha: ¿de qué lado viene?',
+              options: ['En el Oeste (-)', 'En el Este (+)'],
+              ifRight: '¡Correcto! Venía del Este.',
+              solution:
+                'La flecha viene del Este: antes estaba en el <b>Este (+)</b>.',
+            },
+            {
+              prompt:
+                'María va al Este (+). Después (+) estará en el Este (+).',
+              ask: '¿Qué ley explica esto?',
+              options: [
+                '(+) × (+) = (+)',
+                '(+) × (+) = (-)',
+                '(-) × (-) = (+)',
+              ],
+              ifRight: '¡Correcto! Este por después da Este.',
+              optionWords: [
+                ['Este', 'después', 'Este'],
+                ['Este', 'después', 'Oeste'],
+                ['Oeste', 'antes', 'Este'],
+              ],
+              solution:
+                'Este (+) por después (+) da Este (+): <b>(+) × (+) = (+)</b>.',
+            },
+            {
+              mustBeRight: true,
+              prompt: 'José va al Oeste (-). Antes (-) estaba en el Este (+).',
+              ask: '¿Qué ley explica esto?',
+              options: [
+                '(-) × (-) = (+)',
+                '(-) × (-) = (-)',
+                '(+) × (+) = (+)',
+              ],
+              ifRight: '¡Correcto! Oeste por antes da Este.',
+              optionWords: [
+                ['Oeste', 'antes', 'Este'],
+                ['Oeste', 'antes', 'Oeste'],
+                ['Este', 'después', 'Este'],
+              ],
+              solution:
+                'Oeste (-) por antes (-) da Este (+): <b>(-) × (-) = (+)</b>.',
+            },
+            {
+              prompt: 'Completa la ley.',
+              illustration: {
+                name: 'sign-law',
+                signs: ['-', '-', '?'],
+                words: ['Oeste', 'antes', '?'],
+              },
+              solutionIllustration: {
+                name: 'sign-law',
+                signs: ['-', '-', '+'],
+                words: ['Oeste', 'antes', 'Este'],
+              },
+              options: ['(+)', '(-)'],
+              optionWords: [['Este'], ['Oeste']],
+              ifRight: '¡Correcto! Igual signo da positivo.',
+              solution:
+                'Como José: Oeste por antes da Este. <b>(-) × (-) = (+)</b>.',
+            },
+            {
+              numbers: [-4, -3],
+              prompt: '¿Cuánto es (-4) × (-3)?',
+              hint: 'Ley: (-) × (-) = (+). Tamaño: 4 × 3.',
+              ifRight: '¡Correcto! Igual signo: positivo.',
+              solution:
+                'Signo: (-) × (-) = (+). Tamaño: 4 × 3 = 12. Es <b>+12</b>.',
+            },
+            {
+              numbers: [-5, -3],
+              prompt: '¿Cuánto es (-5) × (-3)?',
+              ifRight: '¡Correcto!',
+              solution:
+                'Signo: (-) × (-) = (+). Tamaño: 5 × 3 = 15. Es <b>+15</b>.',
+            },
+            {
+              numbers: [6, 3],
+              prompt: '¿Cuánto es (+6) × (+3)?',
+              ifRight: '¡Correcto!',
+              solution:
+                'Signo: (+) × (+) = (+). Tamaño: 6 × 3 = 18. Es <b>+18</b>.',
+            },
+            {
+              numbers: [-8, -4],
+              prompt: '¿Cuánto es (-8) × (-4)?',
+              ifRight: '¡Correcto!',
+              solution:
+                'Signo: (-) × (-) = (+). Tamaño: 8 × 4 = 32. Es <b>+32</b>.',
+            },
+          ],
+        },
+        prompt: 'Calcule.',
+        items: [
+          '(+4) × (+2)',
+          '(-5) × (-3)',
+          '(+6) × (+2)',
+          '(-4) × (-3)',
+          '(+2) × (+5)',
+          '(-6) × (-3)',
+          '(+7) × (+3)',
+          '(-8) × (-4)',
+        ],
+        answers: ['+8', '+15', '+12', '+12', '+10', '+18', '+21', '+32'],
+      },
+      {
+        number: 2,
+        skill: 'Multiplicar con distinto signo',
+        page: 25,
+        prompt: 'Calcule.',
+        items: [
+          '(+4) × (-2)',
+          '(-5) × (+3)',
+          '(+6) × (-2)',
+          '(-4) × (+2)',
+          '(-2) × (+5)',
+          '(+6) × (-3)',
+          '(-3) × (+7)',
+          '(+8) × (-4)',
+        ],
+        answers: ['-8', '-15', '-12', '-8', '-10', '-18', '-21', '-32'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c018',
+    number: 3,
+    shortName: 'Multiplicar por 1, −1 y 0',
+    objective: 'Multiplicar un número por +1, -1 y 0.',
+    bookPage: 26,
+    exercises: [
+      {
+        number: 3,
+        skill: 'Multiplicar por 1 y -1',
+        page: 26,
+        prompt: 'Calcule.',
+        items: [
+          '(+2) × (+1)',
+          '(-1) × (+7)',
+          '(-5) × (+1)',
+          '(-1) × (-8)',
+          '(+5) × (-1)',
+          '(+1) × (+9)',
+          '(-4) × (-1)',
+          '(+1) × (-6)',
+        ],
+        answers: ['+2', '-7', '-5', '+8', '-5', '+9', '+4', '-6'],
+      },
+      {
+        number: 4,
+        skill: 'Multiplicar por cero',
+        page: 26,
+        prompt: 'Calcule.',
+        items: [
+          '(+3) × 0',
+          '0 × (+2)',
+          '(-8) × 0',
+          '0 × (-6)',
+          '(-10) × 0',
+          '0 × (-7)',
+          '(+12) × 0',
+          '0 × (-4)',
+        ],
+        answers: ['0', '0', '0', '0', '0', '0', '0', '0'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c019',
+    number: 4,
+    shortName: 'Multiplicar tres números',
+    objective:
+      'Multiplicar tres números en el orden más conveniente aplicando la propiedad conmutativa y asociativa.',
+    bookPage: 27,
+    exercises: [
+      {
+        number: 5,
+        skill: 'Multiplicar tres números',
+        page: 27,
+        prompt: 'Encuentre los siguientes productos.',
+        items: [
+          '(-2) × (-5) × (+4)',
+          '(+3) × (-4) × (+2)',
+          '(+5) × (+3) × (-6)',
+          '(-5) × (+4) × (-3)',
+        ],
+        answers: ['+40', '-24', '-90', '+60'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c020',
+    number: 5,
+    shortName: 'De multiplicar a dividir',
+    objective: 'Escribir un PO de multiplicación como un PO de división.',
+    bookPage: 28,
+    exercises: [],
+  },
+  {
+    id: 'g7-c021',
+    number: 6,
+    shortName: 'Dividir con signos',
+    objective: 'Dividir dos números según el signo.',
+    bookPage: 29,
+    exercises: [
+      {
+        number: 6,
+        skill: 'Dividir con igual signo',
+        page: 29,
+        prompt: 'Calcule.',
+        items: ['(+15) ÷ (+3)', '(-15) ÷ (-3)', '(+18) ÷ (+6)', '(-18) ÷ (-6)'],
+        answers: ['+5', '+5', '+3', '+3'],
+      },
+      {
+        number: 7,
+        skill: 'Dividir con distinto signo',
+        page: 29,
+        prompt: 'Calcule.',
+        items: ['(+15) ÷ (-3)', '(-15) ÷ (+3)', '(+18) ÷ (-6)', '(-18) ÷ (+6)'],
+        answers: ['-5', '-5', '-3', '-3'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c022',
+    number: 7,
+    shortName: 'Fracción a decimal',
+    objective: 'Convertir una fracción a su equivalente decimal.',
+    bookPage: 30,
+    exercises: [
+      {
+        number: 8,
+        skill: 'Pasar fracción a decimal',
+        page: 30,
+        prompt:
+          'Convierta a su equivalente decimal. Si no es exacta, entonces hasta encontrar el período.',
+        items: [
+          '-<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>',
+          '<math><mfrac><mn>3</mn><mn>5</mn></mfrac></math>',
+          '-<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>',
+          '<math><mfrac><mn>4</mn><mn>33</mn></mfrac></math>',
+        ],
+        answers: ['-0.5', '0.6', '-0.333…', '0.121212…'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c023',
+    number: 8,
+    shortName: 'Recíproco',
+    objective: 'Encontrar el recíproco de una fracción.',
+    bookPage: 31,
+    exercises: [
+      {
+        number: 9,
+        skill: 'Encontrar el recíproco',
+        page: 31,
+        prompt: 'Encuentre el recíproco de los siguientes números.',
+        items: [
+          '<math><mfrac><mn>3</mn><mn>10</mn></mfrac></math>',
+          '<math><mfrac><mn>1</mn><mn>9</mn></mfrac></math>',
+          '7',
+          '-<math><mfrac><mn>4</mn><mn>3</mn></mfrac></math>',
+          '-<math><mfrac><mn>1</mn><mn>4</mn></mfrac></math>',
+          '-6',
+        ],
+        answers: [
+          '<math><mfrac><mn>10</mn><mn>3</mn></mfrac></math>',
+          '9',
+          '<math><mfrac><mn>1</mn><mn>7</mn></mfrac></math>',
+          '-<math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>',
+          '-4',
+          '-<math><mfrac><mn>1</mn><mn>6</mn></mfrac></math>',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g7-c024',
+    number: 9,
+    shortName: 'Potencias',
+    objective: 'Calcular potencias de 2 y 3.',
+    bookPage: 32,
+    exercises: [
+      {
+        number: 10,
+        skill: 'Escribir potencias',
+        page: 32,
+        prompt: 'Escriba en forma de potencia.',
+        items: ['7 × 7', '2 × 2 × 2', '5 × 5 × 5'],
+        answers: ['7²', '2³', '5³'],
+      },
+      {
+        number: 11,
+        skill: 'Calcular potencias',
+        page: 32,
+        prompt: 'Calcule las siguientes potencias.',
+        items: ['(-8)²', '-8²', '5³', '(-5)³'],
+        answers: ['64', '-64', '125', '-125'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c025',
+    number: 10,
+    shortName: 'Operaciones combinadas',
+    objective:
+      'Calcular las operaciones combinadas siguiendo la jerarquía de las operaciones.',
+    bookPage: 33,
+    exercises: [
+      {
+        number: 12,
+        skill: 'Dividir multiplicando',
+        page: 33,
+        prompt: 'Calcule convirtiendo a un PO solo con multiplicación.',
+        items: [
+          '(-3) ÷ (-<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>) × 4',
+          '6 × (-10) ÷ <math><mfrac><mn>2</mn><mn>3</mn></mfrac></math>',
+        ],
+        answers: ['30', '-90'],
+      },
+      {
+        number: 13,
+        skill: 'Operaciones combinadas',
+        page: 33,
+        prompt: 'Calcule.',
+        items: [
+          '(12 ÷ 3) × 4 - 2 × 6',
+          '15 ÷ (5 - 2) + 4 × 3',
+          '[60 ÷ (-12)] + 5 × 3 - 16 ÷ 2',
+        ],
+        answers: ['4', '17', '2'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c026',
+    number: 11,
+    shortName: 'Propiedad distributiva',
+    objective: 'Aplicar la propiedad distributiva.',
+    bookPage: 34,
+    exercises: [
+      {
+        number: 14,
+        skill: 'Propiedad distributiva',
+        page: 34,
+        prompt: 'Calcule aplicando la propiedad distributiva.',
+        items: [
+          '5 × 2 + 5 × 3',
+          '8 × 4 - 3 × 4',
+          '1.8 × 10 + 1.2 × 10',
+          '2.5 × 6 + 0.5 × 6',
+        ],
+        answers: ['25', '20', '30', '18'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c027',
+    number: 12,
+    shortName: 'Problemas con negativos',
+    objective:
+      'Resolver problemas de la vida real utilizando el concepto de número negativo.',
+    bookPage: 35,
+    exercises: [
+      {
+        number: 15,
+        skill: 'Calcular un promedio',
+        page: 35,
+        prompt:
+          'Para que un alumno apruebe la asignatura necesita un promedio mínimo de 70%. Un alumno obtuvo las cuatro calificaciones siguientes: 64%, 80%, 70% y 66%. ¿Aprobó la asignatura?',
+        items: [],
+        // Average: (64 + 80 + 70 + 66) ÷ 4 = 70
+        answer: 'Sí aprobó: su promedio es 70%',
+      },
+    ],
+  },
+];

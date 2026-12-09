@@ -65,7 +65,8 @@ export const SIMPLIFY_FRACTION = {
       {
         ask: 'simple',
         prompt: 'Simplifica {fraction}. ¿Cuál es la fracción más simple?',
-        ifRight: '¡Correcto! Dividiendo entre el mismo número, {fraction} = {simple}.',
+        ifRight:
+          '¡Correcto! Dividiendo entre el mismo número, {fraction} = {simple}.',
         solution:
           '{fraction} se divide arriba y abajo entre {factor}, y queda <b>{simple}</b>.',
       },
@@ -86,8 +87,10 @@ export const DRAW_NUMBER_LINE = {
       prompt: 'Mueve la regla hasta la raya azul de la cuadrícula.',
       input: 'place-ruler',
       answer: 'aligned',
-      ifRight: '¡Correcto! El borde de la regla quedó sobre la raya de la cuadrícula.',
-      solution: 'Pon el dedo en la regla y bájala hasta que su borde toque la raya azul.',
+      ifRight:
+        '¡Correcto! El borde de la regla quedó sobre la raya de la cuadrícula.',
+      solution:
+        'Pon el dedo en la regla y bájala hasta que su borde toque la raya azul.',
       plainPaper: {
         prompt: 'Mueve la regla hasta la raya azul, a la mitad de la hoja.',
         ifRight: '¡Correcto! La regla quedó derecha, a la mitad de la hoja.',

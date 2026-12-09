@@ -210,10 +210,14 @@ function describeIllustration(illustration) {
   if (from !== undefined) parts.push(`${from} to ${to}`);
   if (step !== undefined) parts.push(`step ${step}`);
   if (points.length > 0) {
-    parts.push(`points ${points.map(({ label, at }) => `${label} at ${at}`).join(', ')}`);
+    parts.push(
+      `points ${points.map(({ label, at }) => `${label} at ${at}`).join(', ')}`,
+    );
   }
   if (arrows.length > 0) {
-    const list = arrows.map(({ label, at }) => (label ? `${label} at ${at}` : `${at}`));
+    const list = arrows.map(({ label, at }) =>
+      label ? `${label} at ${at}` : `${at}`,
+    );
     parts.push(`arrows ${list.join(', ')}`);
   }
   return parts.join(' · ');

@@ -2,10 +2,12 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLASSES as LESSON_1 } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
 import { CLASSES as LESSON_2 } from '../public/js/lessons/grade-7/unit-1-lesson-2.js';
+import { CLASSES as LESSON_3 } from '../public/js/lessons/grade-7/unit-1-lesson-3.js';
 
 const LESSONS = [
   { lesson: 1, classes: LESSON_1 },
   { lesson: 2, classes: LESSON_2 },
+  { lesson: 3, classes: LESSON_3 },
 ];
 
 // The teacher checks the notebook against these keys (ADR 0028), so a key

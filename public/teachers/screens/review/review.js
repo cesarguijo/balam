@@ -23,7 +23,10 @@ import { SCHOOL_CALENDAR, SCHOOL_YEAR } from '../../../js/school-calendar.js';
 import { deleteTag, getTags, saveTag } from '../../../js/personality-store.js';
 import { currentPartial } from '../../../progress/js/current-partial.js';
 import { requireElement } from '../../../js/utils.js';
-import { classPoints, toggleNotDone } from '../../../progress/js/review-state.js';
+import {
+  classPoints,
+  toggleNotDone,
+} from '../../../progress/js/review-state.js';
 import { classesForGroup } from '../../js/grade-classes.js';
 import { summarize } from '../../js/student-summary.js';
 import {

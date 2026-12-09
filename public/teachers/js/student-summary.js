@@ -5,10 +5,7 @@
  */
 
 import { classTasks } from '../../progress/js/task-state.js';
-import {
-  classesAhead,
-  classesBehind,
-} from '../../progress/js/review-state.js';
+import { classesAhead, classesBehind } from '../../progress/js/review-state.js';
 
 /**
  * @typedef {import('./to-student.js').Student} Student

@@ -52,7 +52,7 @@ layer(components);
 @import url('../components/status-label/status-label.css') layer(components);
 @import url('../components/status-badge/status-badge.css') layer(components);
 @import url('../components/withdrawn-label/withdrawn-label.css')
-  layer(components);
+layer(components);
 @import url('../components/class-marker/class-marker.css') layer(components);
 @import url('../components/path-row/path-row.css') layer(components);
 @import url('../components/lesson-block/lesson-block.css') layer(components);

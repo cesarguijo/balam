@@ -53,11 +53,16 @@ export function listenFlip(app, question, onCheck) {
       const list = isNumber ? now.signs : now.operations;
       list[index] = opposite(list[index]);
       const text = isNumber ? `(${list[index]}${sizes[index]})` : list[index];
-      const label = t(isNumber ? 'practice.flip-number' : 'practice.flip-operation');
+      const label = t(
+        isNumber ? 'practice.flip-number' : 'practice.flip-operation',
+      );
       part.textContent = text;
       // Colored while it differs from the sum as given
       const given = isNumber ? signs : operations;
-      part.classList.toggle('flip-answer__part--changed', list[index] !== given[index]);
+      part.classList.toggle(
+        'flip-answer__part--changed',
+        list[index] !== given[index],
+      );
       part.setAttribute('aria-label', `${label} ${text}`);
     });
   });

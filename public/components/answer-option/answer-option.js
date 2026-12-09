@@ -20,12 +20,19 @@ const iconNames = {
  * `wrong` show an icon and say it to screen readers. `disabled` is an answer
  * that can no longer be picked.
  * @param {string} [letter] The option's letter, e.g. "A".
+ * @param {string} [content] HTML to show instead of the text, e.g. the signs
+ * with their words (ADR 0081). The text is still the value.
  * @returns {string} HTML of the answer.
  * @example
  * answerOption('-25');
  * answerOption('+25', 'wrong');
  */
-export function answerOption(text, state = 'default', letter = '') {
+export function answerOption(
+  text,
+  state = 'default',
+  letter = '',
+  content = text,
+) {
   const iconName = iconNames[state];
   const label = iconName
     ? `aria-label="${text}, ${t(`answer-option.${state}`)}"`
@@ -45,7 +52,7 @@ export function answerOption(text, state = 'default', letter = '') {
       ${disabled}
     >
       ${letter ? `<span class="answer-option__letter">${letter}</span>` : ''}
-      <span class="answer-option__text">${text}</span>
+      <span class="answer-option__text">${content}</span>
       ${iconName ? icon(iconName, { className: 'answer-option__icon' }) : ''}
     </button>
   `;

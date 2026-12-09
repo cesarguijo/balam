@@ -288,10 +288,14 @@ function nestedSets({ value, kind } = {}) {
   // From the inside out: each box wraps the smaller one
   const boxes = SET_KINDS.reduceRight((inside, name) => {
     const number =
-      name === kind ? `<strong class="nested-sets__number">${value}</strong>` : '';
+      name === kind
+        ? `<strong class="nested-sets__number">${value}</strong>`
+        : '';
     return /* HTML */ `
       <div class="nested-sets__box nested-sets__box--${name}">
-        <p class="nested-sets__title">${t(`illustration.set-${name}`)} ${number}</p>
+        <p class="nested-sets__title">
+          ${t(`illustration.set-${name}`)} ${number}
+        </p>
         ${inside}
       </div>
     `;
@@ -307,13 +311,34 @@ function nestedSets({ value, kind } = {}) {
  * @param {number} data.to - Last number of the line.
  * @param {number[]} [data.jumps] - Up to two, e.g. [-2, 6].
  * @param {number} [data.unknown] - The arrow asked: it shows "?".
+ * @param {boolean} [data.level] - All the arrows at the same height, for any
+ *   number of equal ones (ADR 0080).
+ * @param {number} [data.start] - Where the first arrow starts, 0 if missing.
+ * @param {boolean} [data.rewind] - The walk happened before: the start shows
+ *   "?", the end says "now" and dashed arrows below go back in time.
+ * @param {number} [data.back] - With `rewind`, how many dashed arrows: one
+ *   per minute, from the end. All of them if missing.
+ * @param {boolean} [data.now] - Writes "now" over the start of a walk
+ *   forward (over its end, with `rewind`).
+ * @param {boolean} [data.isGrowing] - The last arrow is new: it grows.
  * @returns {string} SVG.
  */
-function numberLineJumps({ from, to, jumps = [], unknown }) {
+function numberLineJumps({
+  from,
+  to,
+  jumps = [],
+  unknown,
+  level,
+  start: first = 0,
+  rewind,
+  isGrowing,
+  now,
+  back = jumps.length,
+}) {
   const step = 24;
   const width = (to - from + 2 * LINE_MARGIN) * step;
   const x = (number) => (number - from + LINE_MARGIN) * step;
-  const heights = [48, 22];
+  const heights = level ? jumps.map(() => 48) : [48, 22];
 
   const ticks = [];
   const numbers = [];
@@ -324,22 +349,50 @@ function numberLineJumps({ from, to, jumps = [], unknown }) {
     );
   }
 
-  let end = 0;
+  let end = first;
   const arrows = jumps.map((jump, i) => {
     const start = end;
     end += jump;
     if (jump === 0) return '';
     const head = Math.sign(jump) * 7;
     const sign = jump > 0 ? '+' : '';
+    const grows =
+      isGrowing && !rewind && i === jumps.length - 1
+        ? ' illustration__line-arrow_growing'
+        : '';
     return `
-      <path class="illustration__line-arrow" d="M${x(start)} ${heights[i]}H${x(end)}m${-head} -6l${head} 6l${-head} 6" />
+      <path class="illustration__line-arrow${grows}" pathLength="1" d="M${x(start)} ${heights[i]}H${x(end)}m${-head} -6l${head} 6l${-head} 6" />
       <text class="illustration__line-label" x="${x(start + jump / 2)}" y="${heights[i] - 8}">${i === unknown ? '?' : sign + jump}</text>`;
   });
+
+  // Dashed, below the line: it is time going back, not somebody walking
+  const nowLabel =
+    now || rewind
+      ? `<text class="illustration__line-label" x="${x(rewind ? end : first)}" y="16">${t('illustration.now')}</text>`
+      : '';
+  // One dashed arrow for each minute back, below the line: it is time going
+  // back, not somebody walking
+  const minutesBack = jumps.slice(0, back).map((jump, i) => {
+    const tip = end - jump * (i + 1);
+    const head = Math.sign(jump) * 7;
+    const middle = x(tip + jump / 2);
+    return `
+      <path class="illustration__line-rewind" d="M${x(tip + jump)} 106H${x(tip)}" />
+      <path class="illustration__line-rewind-head" d="M${x(tip) + head} 99l${-head} 7l${head} 7" />
+      <text class="illustration__line-label" x="${middle}" y="128">${t('illustration.ago')}</text>
+      <text class="illustration__line-label" x="${middle}" y="144">${i + 1} ${t('illustration.min')}</text>`;
+  });
+  const past = rewind
+    ? `
+      <text class="illustration__line-label" x="${x(first)}" y="16">?</text>
+      <circle class="illustration__line-start" cx="${x(first)}" cy="64" r="6" />
+      ${minutesBack.join('')}`
+    : '';
 
   return /* HTML */ `
     <svg
       class="illustration"
-      viewBox="0 0 ${width} 96"
+      viewBox="0 0 ${width} ${rewind ? 152 : 96}"
       role="img"
       aria-label="${t('illustration.number-line')}"
     >
@@ -347,11 +400,98 @@ function numberLineJumps({ from, to, jumps = [], unknown }) {
         class="illustration__line"
         d="M4 64H${width - 4}${ticks.join('')}"
       />
-      ${numbers.join('')}
-      ${arrows.join('')}
+      ${numbers.join('')} ${arrows.join('')}
       <circle class="illustration__line-tip" cx="${x(end)}" cy="64" r="6" />
+      ${nowLabel} ${past}
     </svg>
   `;
+}
+
+/**
+ * A line with no numbers, only the sides (ADR 0081): West (-) on the left, East
+ * (+) on the right. One long arrow shows the whole walk, from one side to the
+ * other, and a dot in its middle with "now" below it.
+ * @param {object} data
+ * @param {number} data.direction - 1 if she walks East, -1 if West.
+ * @param {number} [data.side] - The answer: a dot goes on that side, 1 or -1.
+ * @returns {string} SVG.
+ */
+function numberLineSides({ direction, side }) {
+  const step = 24;
+  const reach = 5;
+  const width = (2 * reach + 2 * LINE_MARGIN) * step;
+  const x = (units) => (units + reach + LINE_MARGIN) * step;
+  const head = direction * 7;
+  const answerDot = side
+    ? `<circle class="illustration__line-tip" cx="${x(side * 3)}" cy="64" r="6" />`
+    : '';
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${width} 96"
+      role="img"
+      aria-label="${t('illustration.number-line')}"
+    >
+      <path class="illustration__line" d="M4 64H${width - 4}" />
+      <text class="illustration__line-number" x="${x(-reach + 1)}" y="90">
+        ${t('illustration.west')} (-)
+      </text>
+      <text class="illustration__line-number" x="${x(reach - 1)}" y="90">
+        ${t('illustration.east')} (+)
+      </text>
+      <path
+        class="illustration__line-arrow"
+        pathLength="1"
+        d="M${x(-direction * 4)} 48H${x(direction * 4)}m${-head} -6l${head} 6l${-head} 6"
+      />
+      <circle class="illustration__line-start" cx="${x(0)}" cy="64" r="6" />
+      <text class="illustration__line-number" x="${x(0)}" y="90">
+        ${t('illustration.now')}
+      </text>
+      ${answerDot}
+    </svg>
+  `;
+}
+
+/**
+ * Writes a word under each sign of a text (ADR 0081): under "(-)" in
+ * "(-) × (-) = (+)", the words in order. The rest of the text stays as it is.
+ * @param {string} text - E.g. "(-) × (-) = (+)" or "(+)".
+ * @param {string[]} words - One for each sign, e.g. ['Oeste', 'antes', 'Este'].
+ * @returns {string} HTML.
+ * @example
+ * signsWithWords('(+)', ['Este']);
+ */
+export function signsWithWords(text, words) {
+  let next = 0;
+  const parts = text.split(/(\([+\-?]\))/).map((part) => {
+    if (!/^\([+\-?]\)$/.test(part)) {
+      return part.trim()
+        ? `<span class="sign-law__operator">${part.trim()}</span>`
+        : '';
+    }
+    const word = words[next] ?? '';
+    next += 1;
+    return /* HTML */ `<span class="sign-law__part">
+      <span class="sign-law__sign">${part}</span>
+      <span class="sign-law__word">${word}</span>
+    </span>`;
+  });
+  return `<span class="sign-law">${parts.join('')}</span>`;
+}
+
+/**
+ * A law of signs with a word under each sign (ADR 0081), e.g. (-) × (-) = (+)
+ * with "Oeste", "antes", "Este" below.
+ * @param {object} data
+ * @param {string[]} data.signs - The three signs, e.g. ['-', '-', '?'].
+ * @param {string[]} data.words - The word under each one.
+ * @returns {string} HTML.
+ */
+function signLaw({ signs, words }) {
+  const [first, second, result] = signs;
+  const law = signsWithWords(`(${first}) × (${second}) = (${result})`, words);
+  return `<p class="sign-law__line">${law}</p>`;
 }
 
 /**
@@ -365,6 +505,8 @@ const drawings = {
   'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),
   'number-line-jumps': (data) => numberLineJumps(data),
+  'number-line-sides': (data) => numberLineSides(data),
+  'sign-law': (data) => signLaw(data),
   'number-line-points': (data) => numberLinePoints(data),
 };
 

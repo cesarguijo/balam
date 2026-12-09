@@ -119,8 +119,9 @@ export function cleanReviewedClasses({
     classPoints(loaded).at(-1) === reviewedUpTo;
   const reviewed = classNumberOf(reviewedUpTo) - (isWhole ? 0 : 1);
   const wrongClasses = new Set(
-    [...wrongExercises.map(classOfPoint), ...notDone]
-      .filter((id) => classNumberOf(id) <= reviewed),
+    [...wrongExercises.map(classOfPoint), ...notDone].filter(
+      (id) => classNumberOf(id) <= reviewed,
+    ),
   );
   return reviewed - wrongClasses.size;
 }

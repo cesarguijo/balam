@@ -122,7 +122,13 @@ function drawRuler(row) {
   }
   return /* HTML */ `
     <g class="paper__ruler" transform="${rulerPlace(row)}">
-      <rect class="paper__wood" x="1" width="${WIDTH - 2}" height="${RULER_HEIGHT * SQUARE}" rx="3" />
+      <rect
+        class="paper__wood"
+        x="1"
+        width="${WIDTH - 2}"
+        height="${RULER_HEIGHT * SQUARE}"
+        rx="3"
+      />
       <path class="paper__marks" d="${marks}" />
       ${numbers}
     </g>
@@ -180,9 +186,15 @@ export function drawPaper(question, chosen) {
         ${isNumbering ? '' : drawRuler(row)} ${guide}
         <path class="paper__line" d="${linePath(drawn)}" />
         <path class="paper__line" d="${marksPath(marks)}" data-marks />
-        <g data-numbers>${isNumbering && isAnswered ? writeNumbers(NUMBERS) : ''}</g>
+        <g data-numbers>
+          ${isNumbering && isAnswered ? writeNumbers(NUMBERS) : ''}
+        </g>
         <path class="paper__preview" />
-        <text class="paper__number paper__number--big" y="${SQUARE}" data-moving></text>
+        <text
+          class="paper__number paper__number--big"
+          y="${SQUARE}"
+          data-moving
+        ></text>
         <g class="paper__hand">${HAND}</g>
       </svg>
     </div>
@@ -355,7 +367,9 @@ function listenNumbers(app, paper, hint, onRight) {
  * @param {PracticeQuestion['input']} input
  */
 function listenIdle(app, paper, input) {
-  const hand = /** @type {SVGElement | null} */ (paper.querySelector('.paper__hand'));
+  const hand = /** @type {SVGElement | null} */ (
+    paper.querySelector('.paper__hand')
+  );
   const check = app.querySelector('[data-check]');
   // Drawn again with each question, so its listeners go away with it
   const screen = app.querySelector('main');

@@ -38,7 +38,9 @@ const startsInBox = (number, move) =>
  * @returns {string} HTML.
  */
 export function drawBoxes(question, chosen) {
-  const { numbers, move, shown, hasTotals, steps } = /** @type {any} */ (question.boxes);
+  const { numbers, move, shown, hasTotals, steps } = /** @type {any} */ (
+    question.boxes
+  );
   const isAnswered = chosen !== '';
   const isInBox = (number) =>
     startsInBox(number, move) ||
@@ -50,8 +52,18 @@ export function drawBoxes(question, chosen) {
       (number, index) => /* HTML */ `
         ${index ? '<span class="boxes-answer__plus">+</span>' : ''}
         <span class="boxes-answer__term">
-          <button class="boxes-answer__number" type="button" data-index="${index}" aria-pressed="false" ${isInBox(number) ? 'disabled' : ''}>(${signed(number)})</button>
-          <span class="boxes-answer__mark">${isInBox(number) ? icon('circle-check') : ''}</span>
+          <button
+            class="boxes-answer__number"
+            type="button"
+            data-index="${index}"
+            aria-pressed="false"
+            ${isInBox(number) ? 'disabled' : ''}
+          >
+            (${signed(number)})
+          </button>
+          <span class="boxes-answer__mark"
+            >${isInBox(number) ? icon('circle-check') : ''}</span
+          >
         </span>
       `,
     )
@@ -64,8 +76,12 @@ export function drawBoxes(question, chosen) {
     return /* HTML */ `
       <button class="boxes-answer__box" type="button" data-box="${name}">
         <strong>${t(`practice.box-${name}`)}</strong>
-        <span class="boxes-answer__copies">${copies.map((number) => `<span>(${signed(number)})</span>`).join('')}</span>
-        <span class="boxes-answer__total">${isTotalShown ? `= ${signed(total)}` : ''}</span>
+        <span class="boxes-answer__copies"
+          >${copies.map((number) => `<span>(${signed(number)})</span>`).join('')}</span
+        >
+        <span class="boxes-answer__total"
+          >${isTotalShown ? `= ${signed(total)}` : ''}</span
+        >
       </button>
     `;
   };
@@ -107,7 +123,9 @@ export function listenBoxes(app, question, onCheck) {
     const text = `${t(`practice.box-ask-${box}`)}${operation ? ` ${operation}?` : ''}`;
     stepBox.innerHTML = keepTogether(/* HTML */ `
       <p class="boxes-answer__ask">${text}</p>
-      <div class="practice__options">${options.map((option, i) => answerOption(option, 'default', 'ABC'[i])).join('')}</div>
+      <div class="practice__options">
+        ${options.map((option, i) => answerOption(option, 'default', 'ABC'[i])).join('')}
+      </div>
     `);
     // Lights up the box that is asked about; none when both are added
     app.querySelectorAll('[data-box]').forEach((element) => {
@@ -123,7 +141,9 @@ export function listenBoxes(app, question, onCheck) {
           return;
         }
         playSound('right');
-        const total = app.querySelector(`[data-box="${box}"] .boxes-answer__total`);
+        const total = app.querySelector(
+          `[data-box="${box}"] .boxes-answer__total`,
+        );
         if (total) total.textContent = `= ${answer}`;
         ask();
       });
@@ -147,7 +167,9 @@ export function listenBoxes(app, question, onCheck) {
     message.textContent = '';
     const copy = document.createElement('span');
     copy.textContent = `(${signed(number)})`;
-    app.querySelector(`[data-box="${name}"] .boxes-answer__copies`)?.append(copy);
+    app
+      .querySelector(`[data-box="${name}"] .boxes-answer__copies`)
+      ?.append(copy);
     // The number stays in the sum, marked below as used
     chip.disabled = true;
     chip.nextElementSibling.innerHTML = icon('circle-check');

@@ -10,10 +10,11 @@ import { bookNumber, classNumber } from '../../../js/lessons.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
+import { CLASSES as LESSON_3 } from '../../../js/lessons/grade-7/unit-1-lesson-3.js';
 import { findChild } from '../../js/child-task.js';
 
 // Same order as the lessons of the unit
-const LESSONS = [LESSON_1, LESSON_2];
+const LESSONS = [LESSON_1, LESSON_2, LESSON_3];
 
 /**
  * Draws one exercise, with the number it has in the book.

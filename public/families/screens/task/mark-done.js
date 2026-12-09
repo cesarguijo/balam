@@ -12,10 +12,15 @@ import { icon } from '../../../js/icons.js';
  * it cannot be undone.
  * @param {boolean} finishes - True when it finishes the task.
  * @param {string} name - The student's name, for the question.
+ * @param {'mark-done.question-practice'} [questionKey] - For a class with
+ *   only practice (ADR 0080).
  * @returns {string} HTML of the button.
  */
-export function drawMarkDone(finishes, name) {
-  const question = `¿${name} ${t(finishes ? 'mark-done.question' : 'mark-done.question-exercise')}`;
+export function drawMarkDone(finishes, name, questionKey) {
+  const key =
+    questionKey ??
+    (finishes ? 'mark-done.question' : 'mark-done.question-exercise');
+  const question = `¿${name} ${t(key)}`;
   const confirm = /* HTML */ `
     <dialog class="action-sheet" aria-label="${question}">
       <form class="mark-done__confirm" method="dialog">

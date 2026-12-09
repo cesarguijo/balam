@@ -98,5 +98,7 @@ export async function showAttendance(container, _family, child) {
   container.innerHTML = html;
   container
     .querySelector('[data-attendance-retry]')
-    ?.addEventListener('click', () => showAttendance(container, _family, child));
+    ?.addEventListener('click', () =>
+      showAttendance(container, _family, child),
+    );
 }

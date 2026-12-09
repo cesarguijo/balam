@@ -65,7 +65,9 @@ const firebaseConfig = {
 function getEmulatorHost() {
   const host = location.hostname;
   if (['localhost', '127.0.0.1'].includes(host)) return '127.0.0.1';
-  const isLocalNetwork = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+  const isLocalNetwork = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(
+    host,
+  );
   return isLocalNetwork ? host : null;
 }
 

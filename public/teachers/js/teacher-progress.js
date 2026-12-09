@@ -193,7 +193,10 @@ export function saveReview(childId, review) {
  * @param {QuizResult} result - From `quizResult`.
  */
 export function saveQuiz(childId, result) {
-  writeJson(QUIZ_OUTBOX_KEY, addQuizToOutbox(readQuizOutbox(), childId, result));
+  writeJson(
+    QUIZ_OUTBOX_KEY,
+    addQuizToOutbox(readQuizOutbox(), childId, result),
+  );
   updateQuizCopy(childId, result);
   writeJson(QUIZ_DONE_KEY, markSeen(readSeen(QUIZ_DONE_KEY), childId, today()));
   // Not awaited: the teacher grades the next student meanwhile
@@ -380,7 +383,10 @@ async function sendQuiz(childId, quiz) {
     if (error.type === 'not-allowed') {
       // E.g. the student left the teacher's group: retrying will not help
       console.warn(`Quiz of ${childId} refused; dropped`, error);
-      writeJson(QUIZ_OUTBOX_KEY, removeSentQuiz(readQuizOutbox(), childId, quiz));
+      writeJson(
+        QUIZ_OUTBOX_KEY,
+        removeSentQuiz(readQuizOutbox(), childId, quiz),
+      );
       return 'dropped';
     }
     console.warn(`Quiz of ${childId} failed; kept to retry`, error);

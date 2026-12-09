@@ -38,10 +38,26 @@ export function drawNumberLine(question, chosen) {
         <div class="number-answer__line">${drawMovingPoint(line, 0)}</div>
         <p class="number-answer__spoken" aria-live="polite"></p>
         <div class="number-answer__moves">
-          <button class="icon-button icon-button--outline ripple" type="button" data-jumps="-1" aria-label="${t('practice.move-left')}">${icon('chevron-left')}</button>
-          <button class="icon-button icon-button--outline ripple" type="button" data-jumps="1" aria-label="${t('practice.move-right')}">${icon('chevron-right')}</button>
+          <button
+            class="icon-button icon-button--outline ripple"
+            type="button"
+            data-jumps="-1"
+            aria-label="${t('practice.move-left')}"
+          >
+            ${icon('chevron-left')}
+          </button>
+          <button
+            class="icon-button icon-button--outline ripple"
+            type="button"
+            data-jumps="1"
+            aria-label="${t('practice.move-right')}"
+          >
+            ${icon('chevron-right')}
+          </button>
         </div>
-        <button class="flat-button number-answer__check" type="button">${t('practice.check')}</button>
+        <button class="flat-button number-answer__check" type="button">
+          ${t('practice.check')}
+        </button>
       </div>
     `;
   }
@@ -54,8 +70,12 @@ export function drawNumberLine(question, chosen) {
     <div class="number-answer">
       ${illustration({ ...line, points: [right, { at: chosen, kind: 'chosen' }] })}
       <ul class="number-answer__legend">
-        <li class="number-answer__key number-answer__key--chosen">${t('practice.your-point')}</li>
-        <li class="number-answer__key number-answer__key--right">${t('practice.right-point')}</li>
+        <li class="number-answer__key number-answer__key--chosen">
+          ${t('practice.your-point')}
+        </li>
+        <li class="number-answer__key number-answer__key--right">
+          ${t('practice.right-point')}
+        </li>
       </ul>
     </div>
   `;

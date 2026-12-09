@@ -27,12 +27,7 @@ export const CLASSES = [
           '28 °C más alta que 0 °C',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+5 °C',
-          '-15 °C',
-          '-8 °C',
-          '+28 °C',
-        ],
+        answers: ['+5 °C', '-15 °C', '-8 °C', '+28 °C'],
         skill: 'Usar signos para la temperatura',
         // Source: Ejemplo 1.3
         workedExample: {
@@ -50,15 +45,13 @@ export const CLASSES = [
               phrase: 'más baja',
               sign: '-',
               ifRight: '¡Correcto! Más baja que 0 °C va con signo negativo.',
-              solution:
-                '{n} °C más baja que 0 °C se escribe <b>-{n}</b>.',
+              solution: '{n} °C más baja que 0 °C se escribe <b>-{n}</b>.',
             },
             {
               phrase: 'más alta',
               sign: '+',
               ifRight: '¡Correcto! Más alta que 0 °C va con signo positivo.',
-              solution:
-                '{n} °C más alta que 0 °C se escribe <b>+{n}</b>.',
+              solution: '{n} °C más alta que 0 °C se escribe <b>+{n}</b>.',
             },
           ],
         },
@@ -82,10 +75,7 @@ export const CLASSES = [
           'Una fosa abisal tiene una posición de -3122 m. ¿Está sobre o bajo el nivel del mar? ¿cuál es su profundidad?',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+8848 m',
-          'Bajo el nivel del mar, 3122 m de profundidad',
-        ],
+        answers: ['+8848 m', 'Bajo el nivel del mar, 3122 m de profundidad'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -114,34 +104,42 @@ export const CLASSES = [
         practiceTemplate: [
           {
             type: 'sign',
-            template: 'Expresa {n} m {phrase} el nivel del mar con un número con signo.',
+            template:
+              'Expresa {n} m {phrase} el nivel del mar con un número con signo.',
             unit: 'm',
             cases: [
               {
                 phrase: 'bajo',
                 sign: '-',
-                ifRight: '¡Correcto! Bajo el nivel del mar va con signo negativo.',
-                solution: '{n} m bajo el nivel del mar se escribe <b>-{n} m</b>.',
+                ifRight:
+                  '¡Correcto! Bajo el nivel del mar va con signo negativo.',
+                solution:
+                  '{n} m bajo el nivel del mar se escribe <b>-{n} m</b>.',
               },
               {
                 phrase: 'sobre',
                 sign: '+',
-                ifRight: '¡Correcto! Sobre el nivel del mar va con signo positivo.',
-                solution: '{n} m sobre el nivel del mar se escribe <b>+{n} m</b>.',
+                ifRight:
+                  '¡Correcto! Sobre el nivel del mar va con signo positivo.',
+                solution:
+                  '{n} m sobre el nivel del mar se escribe <b>+{n} m</b>.',
               },
             ],
           },
           {
             type: 'pick',
-            template: 'Un submarino está en {value}. ¿Está sobre o bajo el nivel del mar?',
+            template:
+              'Un submarino está en {value}. ¿Está sobre o bajo el nivel del mar?',
             unit: 'm',
             cases: [
               {
                 sign: '-',
                 answer: 'Bajo el nivel del mar',
                 other: 'Sobre el nivel del mar',
-                ifRight: '¡Correcto! El signo negativo indica bajo el nivel del mar.',
-                solution: 'El signo de {value} es negativo, así que el submarino está <b>bajo el nivel del mar</b>.',
+                ifRight:
+                  '¡Correcto! El signo negativo indica bajo el nivel del mar.',
+                solution:
+                  'El signo de {value} es negativo, así que el submarino está <b>bajo el nivel del mar</b>.',
               },
             ],
           },
@@ -157,10 +155,7 @@ export const CLASSES = [
           'Si los recorre con dirección al Oeste, ¿cuál es la posición del punto P?',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+50 km',
-          '-50 km',
-        ],
+        answers: ['+50 km', '-50 km'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -189,7 +184,8 @@ export const CLASSES = [
         practiceTemplate: [
           {
             type: 'sign',
-            template: 'Un punto está {n} km {phrase} de O. Expresa su posición.',
+            template:
+              'Un punto está {n} km {phrase} de O. Expresa su posición.',
             unit: 'km',
             cases: [
               {
@@ -216,7 +212,8 @@ export const CLASSES = [
                 answer: 'Al Oeste',
                 other: 'Al Este',
                 ifRight: '¡Correcto! El signo negativo indica el Oeste.',
-                solution: 'El signo de {value} es negativo, así que el punto está <b>al Oeste</b> de O.',
+                solution:
+                  'El signo de {value} es negativo, así que el punto está <b>al Oeste</b> de O.',
               },
             ],
           },
@@ -232,10 +229,7 @@ export const CLASSES = [
           'Si decimos que B está a -8 km, ¿en qué dirección está ubicado B respecto de O y a qué distancia?',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+5 km',
-          'Al Sur, a 8 km',
-        ],
+        answers: ['+5 km', 'Al Sur, a 8 km'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -264,7 +258,8 @@ export const CLASSES = [
         practiceTemplate: [
           {
             type: 'sign',
-            template: 'Un punto está {n} km {phrase} de O. Expresa su posición.',
+            template:
+              'Un punto está {n} km {phrase} de O. Expresa su posición.',
             unit: 'km',
             cases: [
               {
@@ -291,7 +286,8 @@ export const CLASSES = [
                 answer: 'Al Sur',
                 other: 'Al Norte',
                 ifRight: '¡Correcto! El signo negativo indica el Sur.',
-                solution: 'El signo de {value} es negativo, así que el punto está <b>al Sur</b> de O.',
+                solution:
+                  'El signo de {value} es negativo, así que el punto está <b>al Sur</b> de O.',
               },
             ],
           },
@@ -317,10 +313,7 @@ export const CLASSES = [
           '¿Cómo se expresa 1 km de movimiento hacia el Sur?',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          'Hacia el Norte',
-          '-1 km',
-        ],
+        answers: ['Hacia el Norte', '-1 km'],
         skill: 'Usar signos para el movimiento',
         // Source: Ejemplo 1.6, moved to North-South to match the exercise
         workedExample: {
@@ -332,20 +325,24 @@ export const CLASSES = [
         practiceTemplate: [
           {
             type: 'sign',
-            template: 'Si el Norte es positivo, ¿cómo se expresa moverse {n} km hacia el {phrase}?',
+            template:
+              'Si el Norte es positivo, ¿cómo se expresa moverse {n} km hacia el {phrase}?',
             unit: 'km',
             cases: [
               {
                 phrase: 'Sur',
                 sign: '-',
-                ifRight: '¡Correcto! Moverse hacia el Sur va con signo negativo.',
-                solution: 'Si el Norte es positivo, el Sur es negativo. Moverse {n} km hacia el Sur se escribe <b>-{n} km</b>.',
+                ifRight:
+                  '¡Correcto! Moverse hacia el Sur va con signo negativo.',
+                solution:
+                  'Si el Norte es positivo, el Sur es negativo. Moverse {n} km hacia el Sur se escribe <b>-{n} km</b>.',
               },
             ],
           },
           {
             type: 'pick',
-            template: 'Si el Norte es positivo, ¿hacia dónde va un carro que se mueve {value}?',
+            template:
+              'Si el Norte es positivo, ¿hacia dónde va un carro que se mueve {value}?',
             unit: 'km',
             cases: [
               {
@@ -353,14 +350,16 @@ export const CLASSES = [
                 answer: 'Hacia el Norte',
                 other: 'Hacia el Sur',
                 ifRight: '¡Correcto! El signo positivo indica el Norte.',
-                solution: 'El signo de {value} es positivo, así que el carro va <b>hacia el Norte</b>.',
+                solution:
+                  'El signo de {value} es positivo, así que el carro va <b>hacia el Norte</b>.',
               },
               {
                 sign: '-',
                 answer: 'Hacia el Sur',
                 other: 'Hacia el Norte',
                 ifRight: '¡Correcto! El signo negativo indica el Sur.',
-                solution: 'El signo de {value} es negativo, así que el carro va <b>hacia el Sur</b>.',
+                solution:
+                  'El signo de {value} es negativo, así que el carro va <b>hacia el Sur</b>.',
               },
             ],
           },
@@ -378,12 +377,7 @@ export const CLASSES = [
           '55 minutos antes de ahora',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '-30 min',
-          '+10 min',
-          '+45 min',
-          '-55 min',
-        ],
+        answers: ['-30 min', '+10 min', '+45 min', '-55 min'],
         skill: 'Usar signos para el tiempo (antes y después)',
         // Source: Ejemplo 1.7
         workedExample: {
@@ -401,15 +395,13 @@ export const CLASSES = [
               phrase: 'antes',
               sign: '-',
               ifRight: '¡Correcto! Antes de ahora va con signo negativo.',
-              solution:
-                '{n} minutos antes de ahora se escribe <b>-{n}</b>.',
+              solution: '{n} minutos antes de ahora se escribe <b>-{n}</b>.',
             },
             {
               phrase: 'después',
               sign: '+',
               ifRight: '¡Correcto! Después de ahora va con signo positivo.',
-              solution:
-                '{n} minutos después de ahora se escribe <b>+{n}</b>.',
+              solution: '{n} minutos después de ahora se escribe <b>+{n}</b>.',
             },
           ],
         },
@@ -436,12 +428,7 @@ export const CLASSES = [
           'El número 2 menor que cero',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '-4',
-          '+7',
-          '+8',
-          '-2',
-        ],
+        answers: ['-4', '+7', '+8', '-2'],
         skill: 'Usar signos para números mayores o menores que cero',
         // Source: Ejemplo 1.9
         workedExample: {
@@ -457,13 +444,15 @@ export const CLASSES = [
               phrase: 'menor que',
               sign: '-',
               ifRight: '¡Correcto! Menor que cero va con signo negativo.',
-              solution: 'Menor que cero es negativo. El número {n} menor que cero se escribe <b>-{n}</b>.',
+              solution:
+                'Menor que cero es negativo. El número {n} menor que cero se escribe <b>-{n}</b>.',
             },
             {
               phrase: 'mayor que',
               sign: '+',
               ifRight: '¡Correcto! Mayor que cero va con signo positivo.',
-              solution: 'Mayor que cero es positivo. El número {n} mayor que cero se escribe <b>+{n}</b>.',
+              solution:
+                'Mayor que cero es positivo. El número {n} mayor que cero se escribe <b>+{n}</b>.',
             },
           ],
         },
@@ -509,7 +498,8 @@ export const CLASSES = [
           'Los números <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>, -<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>, -<math><mfrac><mn>4</mn><mn>4</mn></mfrac></math> y <math><mfrac><mn>6</mn><mn>3</mn></mfrac></math> ¿son enteros o racionales?',
         items: [],
         // Answer key from the Guía del Docente (no items)
-        answer: 'Los 4 son racionales. -<math><mfrac><mn>4</mn><mn>4</mn></mfrac></math> = -1 y <math><mfrac><mn>6</mn><mn>3</mn></mfrac></math> = 2 también son enteros',
+        answer:
+          'Los 4 son racionales. -<math><mfrac><mn>4</mn><mn>4</mn></mfrac></math> = -1 y <math><mfrac><mn>6</mn><mn>3</mn></mfrac></math> = 2 también son enteros',
         skill: 'Reconocer los números racionales',
         // Source: Ejemplo 1.12
         workedExample: {
@@ -533,7 +523,8 @@ export const CLASSES = [
                 answer: 'Sí',
                 other: 'No',
                 ifRight: '¡Correcto! Todo entero es racional.',
-                solution: '{value} se puede escribir como fracción con 1 abajo. <b>Sí</b> es racional.',
+                solution:
+                  '{value} se puede escribir como fracción con 1 abajo. <b>Sí</b> es racional.',
               },
             ],
           },
@@ -572,7 +563,8 @@ export const CLASSES = [
           'Ubique los siguientes números en el conjunto al cual pertenecen: Números Racionales, Números Enteros o Números Naturales. 0.2, -8, -1.4, 0, -5, 9, 13, <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>, -<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>, -7, 10, 5',
         items: [],
         // Answer key from the Guía del Docente (no items)
-        answer: 'Naturales: 9, 13, 10, 5. Enteros: -8, 0, -5, -7. Racionales: 0.2, -1.4, <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>, -<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>',
+        answer:
+          'Naturales: 9, 13, 10, 5. Enteros: -8, 0, -5, -7. Racionales: 0.2, -1.4, <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>, -<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>',
         skill: 'Ubicar números en naturales, enteros y racionales',
         // Source: Ejemplo 1.14
         workedExample: {
@@ -587,13 +579,15 @@ export const CLASSES = [
           cases: [
             {
               kind: 'natural',
-              ifRight: '¡Correcto! {value} sirve para contar, así que va en {box}.',
+              ifRight:
+                '¡Correcto! {value} sirve para contar, así que va en {box}.',
               solution: '{value} sirve para contar: va en <b>{box}</b>.',
             },
             {
               kind: 'integer',
               ifRight: '¡Correcto! Los negativos sin decimales van en {box}.',
-              solution: '{value} es negativo y no tiene decimales: va en <b>{box}</b>.',
+              solution:
+                '{value} es negativo y no tiene decimales: va en <b>{box}</b>.',
             },
             {
               kind: 'rational',
@@ -702,14 +696,12 @@ export const CLASSES = [
             {
               sign: '+',
               ifRight: '¡Correcto! {value} está {where}.',
-              solution:
-                '{value} es positivo: a la derecha del 0, {where}.',
+              solution: '{value} es positivo: a la derecha del 0, {where}.',
             },
             {
               sign: '-',
               ifRight: '¡Correcto! {value} está {where}.',
-              solution:
-                '{value} es negativo: a la izquierda del 0, {where}.',
+              solution: '{value} es negativo: a la izquierda del 0, {where}.',
             },
           ],
         },
@@ -741,17 +733,7 @@ export const CLASSES = [
           '+10 ___ -8',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '<',
-          '>',
-          '<',
-          '>',
-          '>',
-          '>',
-          '>',
-          '<',
-          '>',
-        ],
+        answers: ['<', '>', '<', '>', '>', '>', '>', '<', '>'],
         skill: 'Comparar números positivos y negativos',
         // Source: Ejemplo 1.19
         workedExample: {
@@ -795,16 +777,7 @@ export const CLASSES = [
           '|+7|',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '8',
-          '5',
-          '0',
-          '11',
-          '12',
-          '15',
-          '19',
-          '7',
-        ],
+        answers: ['8', '5', '0', '11', '12', '15', '19', '7'],
         skill: 'Encontrar el valor absoluto',
         // Source: Ejemplo 1.20
         workedExample: {
@@ -835,16 +808,7 @@ export const CLASSES = [
           '|-10| ___ |-3|',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '>',
-          '<',
-          '>',
-          '<',
-          '>',
-          '>',
-          '<',
-          '>',
-        ],
+        answers: ['>', '<', '>', '<', '>', '>', '<', '>'],
         skill: 'Comparar números usando el valor absoluto',
         // Source: Ejemplo 1.21
         workedExample: {

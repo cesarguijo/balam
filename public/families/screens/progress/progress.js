@@ -14,8 +14,9 @@ import { getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
+import { CLASSES as LESSON_3 } from '../../../js/lessons/grade-7/unit-1-lesson-3.js';
 
-const CLASSES = [...LESSON_1, ...LESSON_2];
+const CLASSES = [...LESSON_1, ...LESSON_2, ...LESSON_3];
 import {
   countDoneClasses,
   tasksNotDone,

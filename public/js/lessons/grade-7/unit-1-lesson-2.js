@@ -17,8 +17,7 @@ export const CLASSES = [
       {
         number: 1,
         page: 14,
-        prompt:
-          'Calcule (+3) + (+2) usando la gráfica.',
+        prompt: 'Calcule (+3) + (+2) usando la gráfica.',
         items: [],
         // Answer key from the Guía del Docente (no items)
         answer: '+5',
@@ -27,7 +26,12 @@ export const CLASSES = [
         workedExample: {
           text: 'Para (+1) + (+3), empieza en el 0 y avanza 1 a la derecha. Desde ahí avanza 3 más y llegas a <b>+4</b>.',
           // ADR 0067
-          illustration: { name: 'number-line-jumps', from: -6, to: 6, jumps: [1, 3] },
+          illustration: {
+            name: 'number-line-jumps',
+            from: -6,
+            to: 6,
+            jumps: [1, 3],
+          },
         },
         keyIdea:
           'Sumar un positivo es avanzar a la derecha. La segunda flecha empieza donde termina la primera.',
@@ -48,7 +52,8 @@ export const CLASSES = [
               prompt: '¿Qué número es la flecha de arriba?',
               hint: 'Cuenta solo los pasos de esa flecha, de donde sale hasta su punta.',
               ifRight: '¡Correcto! Esa flecha avanza {second}.',
-              solution: 'La flecha de arriba sale de {first} y llega a {result}: ella sola es <b>{second}</b>.',
+              solution:
+                'La flecha de arriba sale de {first} y llega a {result}: ella sola es <b>{second}</b>.',
             },
             {
               step: 'sum',
@@ -56,21 +61,24 @@ export const CLASSES = [
               prompt: '¿Cuánto es {operation}?',
               hint: 'El punto marca dónde terminan las dos flechas.',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Las flechas terminan en <b>{result}</b>. Por eso {operation} = {result}.',
+              solution:
+                'Las flechas terminan en <b>{result}</b>. Por eso {operation} = {result}.',
             },
             {
               step: 'finish',
               signs: ['+', '+'],
               prompt: 'Dibuja la segunda flecha de {operation}.',
               ifRight: '¡Correcto! Llegas a {result}.',
-              solution: 'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
+              solution:
+                'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
             },
             {
               step: 'draw',
               signs: ['+', '+'],
               prompt: 'Dibuja las flechas de {operation}.',
               ifRight: '¡Correcto! Las flechas llegan a {result}.',
-              solution: 'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
+              solution:
+                'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
             },
           ],
         },
@@ -79,8 +87,7 @@ export const CLASSES = [
       {
         number: 2,
         page: 14,
-        prompt:
-          'Calcule (-2) + (-3) usando la gráfica.',
+        prompt: 'Calcule (-2) + (-3) usando la gráfica.',
         items: [],
         // Answer key from the Guía del Docente (no items)
         answer: '-5',
@@ -89,7 +96,12 @@ export const CLASSES = [
         workedExample: {
           text: 'Para (-3) + (-1), empieza en el 0 y avanza 3 a la izquierda. Desde ahí avanza 1 más a la izquierda y llegas a <b>-4</b>.',
           // ADR 0067
-          illustration: { name: 'number-line-jumps', from: -6, to: 6, jumps: [-3, -1] },
+          illustration: {
+            name: 'number-line-jumps',
+            from: -6,
+            to: 6,
+            jumps: [-3, -1],
+          },
         },
         keyIdea:
           'Sumar un negativo es avanzar a la izquierda. La segunda flecha empieza donde termina la primera.',
@@ -109,14 +121,16 @@ export const CLASSES = [
               signs: ['-', '-'],
               prompt: 'Dibuja la segunda flecha de {operation}.',
               ifRight: '¡Correcto! Llegas a {result}.',
-              solution: 'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
+              solution:
+                'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
             },
             {
               step: 'draw',
               signs: ['-', '-'],
               prompt: 'Dibuja las flechas de {operation}.',
               ifRight: '¡Correcto! Las flechas llegan a {result}.',
-              solution: 'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
+              solution:
+                'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
             },
           ],
         },
@@ -124,21 +138,10 @@ export const CLASSES = [
       {
         number: 3,
         page: 14,
-        prompt:
-          'Calcule.',
-        items: [
-          '(+6) + (+2)',
-          '(+3) + (+4)',
-          '(-4) + (-1)',
-          '(-2) + (-5)',
-        ],
+        prompt: 'Calcule.',
+        items: ['(+6) + (+2)', '(+3) + (+4)', '(-4) + (-1)', '(-2) + (-5)'],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+8',
-          '+7',
-          '-5',
-          '-7',
-        ],
+        answers: ['+8', '+7', '-5', '-7'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -176,17 +179,12 @@ export const CLASSES = [
         ],
         skill: 'Sumar números con igual signo',
         // Ejemplo 2.6: other numbers than the homework
-        notebookExample: [
-          '(+5) + (+4)',
-          '= +(5 + 4)',
-          '= +9',
-        ],
+        notebookExample: ['(+5) + (+4)', '= +(5 + 4)', '= +9'],
         // Source: Ejemplo 2.6
         workedExample: {
           text: 'En (+5) + (+4) los dos son positivos: se suma 5 + 4 y se deja el (+). Da <b>+9</b>. En (-2) + (-6) los dos son negativos: se suma 2 + 6 y se deja el (-). Da <b>-8</b>.',
         },
-        keyIdea:
-          'Si tienen el mismo signo, se suman y se deja ese signo.',
+        keyIdea: 'Si tienen el mismo signo, se suman y se deja ese signo.',
         practiceTemplate: {
           type: 'add',
           cases: [
@@ -195,26 +193,30 @@ export const CLASSES = [
               prompt: '¿Cuánto es {operation}?',
               hint: 'Los dos tienen el mismo signo.',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Los dos son positivos: se suma {big} + {small} = {total} y se deja el (+). Da <b>{result}</b>.',
+              solution:
+                'Los dos son positivos: se suma {big} + {small} = {total} y se deja el (+). Da <b>{result}</b>.',
             },
             {
               signs: ['-', '-'],
               prompt: '¿Cuánto es {operation}?',
               hint: 'Los dos tienen el mismo signo.',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Los dos son negativos: se suma {big} + {small} = {total} y se deja el (-). Da <b>{result}</b>.',
+              solution:
+                'Los dos son negativos: se suma {big} + {small} = {total} y se deja el (-). Da <b>{result}</b>.',
             },
             {
               signs: ['+', '+'],
               prompt: '¿Cuánto es {operation}?',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Los dos son positivos: se suma {big} + {small} = {total} y se deja el (+). Da <b>{result}</b>.',
+              solution:
+                'Los dos son positivos: se suma {big} + {small} = {total} y se deja el (+). Da <b>{result}</b>.',
             },
             {
               signs: ['-', '-'],
               prompt: '¿Cuánto es {operation}?',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Los dos son negativos: se suma {big} + {small} = {total} y se deja el (-). Da <b>{result}</b>.',
+              solution:
+                'Los dos son negativos: se suma {big} + {small} = {total} y se deja el (-). Da <b>{result}</b>.',
             },
           ],
         },
@@ -233,17 +235,10 @@ export const CLASSES = [
       {
         number: 4,
         page: 15,
-        prompt:
-          'Calcule usando la gráfica.',
-        items: [
-          '(-2) + (+6)',
-          '(+2) + (-6)',
-        ],
+        prompt: 'Calcule usando la gráfica.',
+        items: ['(-2) + (+6)', '(+2) + (-6)'],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+4',
-          '-4',
-        ],
+        answers: ['+4', '-4'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -268,7 +263,12 @@ export const CLASSES = [
         workedExample: {
           text: 'Para (-3) + (+5), empieza en el 0 y avanza 3 a la izquierda. Desde ahí avanza 5 a la derecha y llegas a <b>+2</b>.',
           // ADR 0067
-          illustration: { name: 'number-line-jumps', from: -6, to: 6, jumps: [-3, 5] },
+          illustration: {
+            name: 'number-line-jumps',
+            from: -6,
+            to: 6,
+            jumps: [-3, 5],
+          },
         },
         keyIdea:
           'Positivo es a la derecha y negativo es a la izquierda. La segunda flecha empieza donde termina la primera.',
@@ -280,21 +280,24 @@ export const CLASSES = [
               signs: ['-', '+'],
               prompt: 'Dibuja la segunda flecha de {operation}.',
               ifRight: '¡Correcto! Llegas a {result}.',
-              solution: 'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
+              solution:
+                'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
             },
             {
               step: 'finish',
               signs: ['+', '-'],
               prompt: 'Dibuja la segunda flecha de {operation}.',
               ifRight: '¡Correcto! Llegas a {result}.',
-              solution: 'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
+              solution:
+                'Desde la punta de {first}, la flecha {second} llega a <b>{result}</b>.',
             },
             {
               step: 'draw',
               signs: ['-', '+'],
               prompt: 'Dibuja las flechas de {operation}.',
               ifRight: '¡Correcto! Las flechas llegan a {result}.',
-              solution: 'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
+              solution:
+                'Primero {first} desde el 0. Desde su punta, {second}. Llegas a <b>{result}</b>.',
             },
           ],
         },
@@ -302,8 +305,7 @@ export const CLASSES = [
       {
         number: 5,
         page: 16,
-        prompt:
-          'Calcule.',
+        prompt: 'Calcule.',
         items: [
           '(-3) + (+7)',
           '(+2) + (-3)',
@@ -313,14 +315,7 @@ export const CLASSES = [
           '(-10) + (+3)',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+4',
-          '-1',
-          '-2',
-          '+2',
-          '-4',
-          '-7',
-        ],
+        answers: ['+4', '-1', '-2', '+2', '-4', '-7'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -374,11 +369,7 @@ export const CLASSES = [
         ],
         skill: 'Sumar números con distinto signo',
         // Ejemplo 2.9: other numbers than the homework
-        notebookExample: [
-          '(-5) + (+3)',
-          '= -(5 - 3)',
-          '= -2',
-        ],
+        notebookExample: ['(-5) + (+3)', '= -(5 - 3)', '= -2'],
         // Source: Ejemplo 2.9
         workedExample: {
           text: 'En (-5) + (+3), el 5 es más grande que el 3 y es negativo, así que va el (-). Se resta 5 - 3 = 2. Da <b>-2</b>.',
@@ -393,26 +384,30 @@ export const CLASSES = [
               prompt: '¿Cuánto es {operation}?',
               hint: 'Los signos son distintos: se restan los números.',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
+              solution:
+                'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
             },
             {
               signs: ['+', '-'],
               prompt: '¿Cuánto es {operation}?',
               hint: 'Los signos son distintos: se restan los números.',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
+              solution:
+                'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
             },
             {
               signs: ['-', '+'],
               prompt: '¿Cuánto es {operation}?',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
+              solution:
+                'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
             },
             {
               signs: ['+', '-'],
               prompt: '¿Cuánto es {operation}?',
               ifRight: '¡Correcto! {operation} = {result}.',
-              solution: 'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
+              solution:
+                'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
             },
           ],
         },
@@ -439,12 +434,7 @@ export const CLASSES = [
           '(-5) + (+7) + (+3) + (-6)',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+4',
-          '-4',
-          '+9',
-          '-1',
-        ],
+        answers: ['+4', '-4', '+9', '-1'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -520,14 +510,16 @@ export const CLASSES = [
               prompt: 'Pasa los positivos a su caja.',
               hint: 'Arrastra el número, o tócalo y después toca la caja.',
               ifRight: '¡Correcto! Los positivos quedaron juntos.',
-              solution: 'En la caja + van los que tienen (+): <b>{positives}</b>.',
+              solution:
+                'En la caja + van los que tienen (+): <b>{positives}</b>.',
             },
             {
               step: 'move-negative',
               signs: ['-', '+', '+', '-'],
               prompt: 'Ahora pasa los negativos a su caja.',
               ifRight: '¡Correcto! Cada signo tiene su caja.',
-              solution: 'En la caja - van los que tienen (-): <b>{negatives}</b>.',
+              solution:
+                'En la caja - van los que tienen (-): <b>{negatives}</b>.',
             },
             {
               step: 'add',
@@ -535,7 +527,8 @@ export const CLASSES = [
               prompt: 'Suma lo que hay en cada caja.',
               hint: 'Mismo signo: se suman y se deja el signo.',
               ifRight: '¡Correcto! Caja +: {positive}. Caja -: {negative}.',
-              solution: 'En cada caja el signo es el mismo: se suman. Caja +: <b>{positive}</b>. Caja -: <b>{negative}</b>.',
+              solution:
+                'En cada caja el signo es el mismo: se suman. Caja +: <b>{positive}</b>. Caja -: <b>{negative}</b>.',
             },
             {
               step: 'total',
@@ -543,14 +536,16 @@ export const CLASSES = [
               prompt: 'Ahora junta las dos cajas.',
               hint: 'Signos distintos: se restan.',
               ifRight: '¡Correcto! {last} = {result}.',
-              solution: 'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
+              solution:
+                'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
             },
             {
               step: 'all',
               signs: ['+', '-', '-', '+'],
               prompt: 'Ahora haz todo el camino.',
               ifRight: '¡Correcto! {last} = {result}.',
-              solution: 'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
+              solution:
+                'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
             },
           ],
         },
@@ -570,19 +565,9 @@ export const CLASSES = [
         page: 19,
         prompt:
           'Convierta las siguientes sustracciones en adiciones y calcule.',
-        items: [
-          '(+5) - (+2)',
-          '(+2) - (+7)',
-          '(+7) - (+3)',
-          '(+3) - (+8)',
-        ],
+        items: ['(+5) - (+2)', '(+2) - (+7)', '(+7) - (+3)', '(+3) - (+8)'],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+3',
-          '-5',
-          '+4',
-          '-5',
-        ],
+        answers: ['+3', '-5', '+4', '-5'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -635,31 +620,27 @@ export const CLASSES = [
             {
               arrows: 'there',
               prompt: 'Estás en {start} y sumas ({step}). ¿A dónde llegas?',
-              options: [
-                '{end}',
-                '{minusEnd}',
-                '{back}',
-              ],
+              options: ['{end}', '{minusEnd}', '{back}'],
               ifRight: '¡Correcto! Sumar ({step}) te lleva a {end}.',
               ifWrong: 'Mira dónde termina la segunda flecha.',
-              solution: 'Desde {start} avanzas {size} a la derecha y llegas a <b>{end}</b>.',
+              solution:
+                'Desde {start} avanzas {size} a la derecha y llegas a <b>{end}</b>.',
             },
             {
-              prompt: 'Restar ({step}) es deshacer ese paso. Dibuja la flecha de regreso.',
+              prompt:
+                'Restar ({step}) es deshacer ese paso. Dibuja la flecha de regreso.',
               hint: 'Estás en {end}. Vuelve a {start}.',
               ifRight: '¡Correcto! Volviste a {start}, donde empezaste.',
-              ifWrong: 'Al sumar avanzaste {size} a la derecha. Para deshacerlo, ve hacia el otro lado.',
-              solution: 'Desde {end} regresas {size} a la izquierda, hasta <b>{start}</b>.',
+              ifWrong:
+                'Al sumar avanzaste {size} a la derecha. Para deshacerlo, ve hacia el otro lado.',
+              solution:
+                'Desde {end} regresas {size} a la izquierda, hasta <b>{start}</b>.',
             },
             {
               arrows: 'asked',
               prompt: '¿Qué número es la flecha de regreso?',
               hint: 'A la derecha es +, a la izquierda es -.',
-              options: [
-                '{back}',
-                '{step}',
-                '{minusEnd}',
-              ],
+              options: ['{back}', '{step}', '{minusEnd}'],
               ifRight: '¡Correcto! {size} a la izquierda es {back}.',
               ifWrong: 'Cuenta sus pasos y mira hacia dónde apunta.',
               solution: 'La flecha va {size} a la izquierda: es <b>{back}</b>.',
@@ -667,29 +648,23 @@ export const CLASSES = [
             {
               arrows: 'back',
               prompt: 'Entonces, restar ({step}) es lo mismo que…',
-              options: [
-                'Sumar ({back})',
-                'Sumar ({step})',
-                'Restar ({back})',
-              ],
+              options: ['Sumar ({back})', 'Sumar ({step})', 'Restar ({back})'],
               ifRight: '¡Correcto! Las dos te llevan al mismo lugar.',
               ifWrong: 'Mira la flecha de regreso: ¿qué número es?',
-              solution: 'La flecha de regreso es {back}. Por eso es lo mismo que <b>sumar ({back})</b>.',
+              solution:
+                'La flecha de regreso es {back}. Por eso es lo mismo que <b>sumar ({back})</b>.',
             },
             {
               prompt: 'Completa:<br />({end}) - ({step}) = ({end}) + ___',
-              options: [
-                '({back})',
-                '({step})',
-                '({minusEnd})',
-              ],
+              options: ['({back})', '({step})', '({minusEnd})'],
               ifRight: '¡Correcto! Restar {step} es sumar su opuesto, {back}.',
               ifWrong: 'Restar es deshacer: ¿qué flecha deshace ({step})?',
               solution: 'Restar ({step}) es sumar su opuesto: <b>({back})</b>.',
             },
             {
               arrows: 'back',
-              prompt: '¿Por qué ({end}) - ({step}) es igual a ({end}) + ({back})?',
+              prompt:
+                '¿Por qué ({end}) - ({step}) es igual a ({end}) + ({back})?',
               options: [
                 'Deshacer {size} a la derecha es ir {size} a la izquierda.',
                 'En una operación siempre se cambian todos los signos.',
@@ -697,26 +672,26 @@ export const CLASSES = [
               ],
               ifRight: '¡Correcto! Restar es deshacer.',
               ifWrong: 'Piensa en las flechas: ¿qué hiciste para regresar?',
-              solution: 'Sumar ({step}) va a la derecha. <b>Deshacerlo es ir a la izquierda</b>, y eso es sumar ({back}).',
+              solution:
+                'Sumar ({step}) va a la derecha. <b>Deshacerlo es ir a la izquierda</b>, y eso es sumar ({back}).',
             },
             {
-              prompt: 'Ahora otra. ¿Cómo se escribe como suma?<br />({start}) - ({end})',
+              prompt:
+                'Ahora otra. ¿Cómo se escribe como suma?<br />({start}) - ({end})',
               options: [
                 '({start}) + ({minusEnd})',
                 '({start}) + ({end})',
                 '({back}) + ({end})',
               ],
               ifRight: '¡Correcto! Se suma el opuesto de {end}.',
-              ifWrong: 'El primer número no cambia: ahí estás parado. Cambia lo que restas.',
-              solution: 'El primer número queda igual y se suma el opuesto de {end}: <b>({start}) + ({minusEnd})</b>.',
+              ifWrong:
+                'El primer número no cambia: ahí estás parado. Cambia lo que restas.',
+              solution:
+                'El primer número queda igual y se suma el opuesto de {end}: <b>({start}) + ({minusEnd})</b>.',
             },
             {
               prompt: 'Calcula:<br />({start}) + ({minusEnd})',
-              options: [
-                '{back}',
-                '{step}',
-                '{minusEnd}',
-              ],
+              options: ['{back}', '{step}', '{minusEnd}'],
               notebook: [
                 // Only what changes is marked: one color for the operation,
                 // another for the sign. The number stays the same
@@ -725,8 +700,10 @@ export const CLASSES = [
                 '= {back}',
               ],
               ifRight: '¡Correcto! Por eso ({start}) - ({end}) = {back}.',
-              ifWrong: 'Signos distintos: se restan y va el signo del que está más lejos de 0.',
-              solution: 'Signos distintos: se restan y va el (-). Da <b>{back}</b>.',
+              ifWrong:
+                'Signos distintos: se restan y va el signo del que está más lejos de 0.',
+              solution:
+                'Signos distintos: se restan y va el (-). Da <b>{back}</b>.',
             },
           ],
         },
@@ -757,16 +734,7 @@ export const CLASSES = [
           '(-1) - (-4)',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+9',
-          '+11',
-          '+7',
-          '+9',
-          '-9',
-          '+4',
-          '-10',
-          '+3',
-        ],
+        answers: ['+9', '+11', '+7', '+9', '-9', '+4', '-10', '+3'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -861,8 +829,10 @@ export const CLASSES = [
                 '({first}) + ({second})',
               ],
               ifRight: '¡Correcto! El primer número no cambia.',
-              ifWrong: 'El primer número es donde estás parado. Cambia lo que restas.',
-              solution: 'El primer número queda igual: <b>({first}) + ({opposite})</b>.',
+              ifWrong:
+                'El primer número es donde estás parado. Cambia lo que restas.',
+              solution:
+                'El primer número queda igual: <b>({first}) + ({opposite})</b>.',
             },
             {
               signs: ['-', '+'],
@@ -874,7 +844,8 @@ export const CLASSES = [
               ],
               ifRight: '¡Correcto! El opuesto de {second} es {opposite}.',
               ifWrong: 'Restar es deshacer: ¿qué número deshace ({second})?',
-              solution: 'Se suma el opuesto de {second}: <b>({first}) + ({opposite})</b>.',
+              solution:
+                'Se suma el opuesto de {second}: <b>({first}) + ({opposite})</b>.',
             },
             {
               signs: ['-', '+'],
@@ -892,7 +863,8 @@ export const CLASSES = [
               ],
               ifRight: '¡Correcto! Esa es la regla para cualquier resta.',
               ifWrong: 'Mira cada cuadro: ¿qué está marcado con color?',
-              solution: 'Siempre cambian dos cosas: <b>la resta pasa a suma y el segundo número a su opuesto</b>.',
+              solution:
+                'Siempre cambian dos cosas: <b>la resta pasa a suma y el segundo número a su opuesto</b>.',
             },
             {
               signs: ['-', '-'],
@@ -918,8 +890,7 @@ export const CLASSES = [
       {
         number: 9,
         page: 20,
-        prompt:
-          'Calcule.',
+        prompt: 'Calcule.',
         items: [
           '(+6) - 0',
           '0 - (+8)',
@@ -929,22 +900,12 @@ export const CLASSES = [
           '0 - (-10)',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+6',
-          '-8',
-          '-4',
-          '-7',
-          '+5',
-          '+10',
-        ],
+        answers: ['+6', '-8', '-4', '-7', '+5', '+10'],
         // Step by step for the teacher, one per item
         solutions: [
           {
             given: '(+6) - 0',
-            steps: [
-              'Restar 0 no cambia el número.',
-              'Entonces es <b>+6</b>.',
-            ],
+            steps: ['Restar 0 no cambia el número.', 'Entonces es <b>+6</b>.'],
           },
           {
             given: '0 - (+8)',
@@ -962,10 +923,7 @@ export const CLASSES = [
           },
           {
             given: '(-7) - 0',
-            steps: [
-              'Restar 0 no cambia el número.',
-              'Entonces es <b>-7</b>.',
-            ],
+            steps: ['Restar 0 no cambia el número.', 'Entonces es <b>-7</b>.'],
           },
           {
             given: '0 - (-5)',
@@ -1013,7 +971,8 @@ export const CLASSES = [
               options: ['0 + ({opposite})', '0 + ({second})', '({second}) + 0'],
               ifRight: '¡Correcto! Se suma el opuesto de {second}.',
               ifWrong: 'El 0 se queda primero. Cambia lo que restas.',
-              solution: 'Se suma el opuesto de {second}: <b>0 + ({opposite})</b>.',
+              solution:
+                'Se suma el opuesto de {second}: <b>0 + ({opposite})</b>.',
             },
             {
               signs: ['0', '+'],
@@ -1037,11 +996,7 @@ export const CLASSES = [
               compare: [['+', '0']],
               compareTitle: 'Lo que calculaste',
               prompt: '¿Qué pasa al restar 0?',
-              options: [
-                'El número queda igual.',
-                'Da su opuesto.',
-                'Da 0.',
-              ],
+              options: ['El número queda igual.', 'Da su opuesto.', 'Da 0.'],
               ifRight: '¡Correcto! No se quita nada.',
               ifWrong: 'Compara el número de antes con el resultado.',
               solution: 'Al restar 0, <b>el número queda igual</b>.',
@@ -1057,7 +1012,8 @@ export const CLASSES = [
                 'Siempre da un número negativo.',
               ],
               ifRight: '¡Correcto! Por eso el orden importa.',
-              ifWrong: 'Compara el número que restas con el resultado. Recuerda también cuando restaste un negativo.',
+              ifWrong:
+                'Compara el número que restas con el resultado. Recuerda también cuando restaste un negativo.',
               solution: 'Restarle un número al 0 <b>da su opuesto</b>.',
             },
           ],
@@ -1127,8 +1083,7 @@ export const CLASSES = [
         workedExample: {
           text: 'En (+3) - (+5) + (-8) - (-9), se cambia cada resta por suma del opuesto: (+3) + (-5) + (-8) + (+9). Los términos son <b>+3, -5, -8 y +9</b>.',
         },
-        keyIdea:
-          'Cuando todo es suma, cada número es un término.',
+        keyIdea: 'Cuando todo es suma, cada número es un término.',
         // Ejemplo 2.17: other numbers than the homework
         notebookExample: [
           '(+4) <mark>-</mark> (<mark class="notebook__sign">+</mark>6) <mark>-</mark> (<mark class="notebook__sign">-</mark>2)',
@@ -1145,25 +1100,30 @@ export const CLASSES = [
               signs: ['+', '-', '+'],
               operations: ['+', '-'],
               mustBeRight: true,
-              prompt: 'En este PO, ¿qué hay que cambiar para que sea solo suma?<br />{operation}',
+              prompt:
+                'En este PO, ¿qué hay que cambiar para que sea solo suma?<br />{operation}',
               hint: 'Restar es sumar el opuesto. Toca abajo lo que cambia.',
-              ifRight: '¡Correcto! Cambiaste la resta y el signo del número que sigue.',
+              ifRight:
+                '¡Correcto! Cambiaste la resta y el signo del número que sigue.',
               solution: '{operation} se escribe como suma: <b>{addition}</b>.',
             },
             {
               step: 'terms',
               signs: ['+', '-', '+'],
               operations: ['+', '-'],
-              prompt: 'Ya todo es suma:<br />{addition}<br />¿Cuáles son los términos?',
+              prompt:
+                'Ya todo es suma:<br />{addition}<br />¿Cuáles son los términos?',
               ifRight: '¡Correcto! Cada término lleva su signo.',
-              ifWrong: 'Mira la suma: cada número se escribe con el signo que tiene ahí.',
+              ifWrong:
+                'Mira la suma: cada número se escribe con el signo que tiene ahí.',
               solution: 'Los términos de {addition} son <b>{terms}</b>.',
             },
             {
               step: 'flip',
               signs: ['+', '+', '-'],
               operations: ['-', '-'],
-              prompt: 'Ahora con dos restas. ¿Qué hay que cambiar?<br />{operation}',
+              prompt:
+                'Ahora con dos restas. ¿Qué hay que cambiar?<br />{operation}',
               hint: 'Toca abajo lo que cambia.',
               ifRight: '¡Correcto! Dos cambios en cada resta.',
               solution: '{operation} se escribe como suma: <b>{addition}</b>.',
@@ -1175,8 +1135,10 @@ export const CLASSES = [
               prompt: '¿Cuáles son los términos?<br />{operation}',
               hint: 'Primero piénsalo como suma.',
               ifRight: '¡Correcto! Lo pensaste como suma: {addition}.',
-              ifWrong: 'Primero cambia la resta por suma del opuesto. Después mira los signos.',
-              solution: 'Como suma es {addition}. Los términos son <b>{terms}</b>.',
+              ifWrong:
+                'Primero cambia la resta por suma del opuesto. Después mira los signos.',
+              solution:
+                'Como suma es {addition}. Los términos son <b>{terms}</b>.',
             },
           ],
         },
@@ -1184,8 +1146,7 @@ export const CLASSES = [
       {
         number: 11,
         page: 21,
-        prompt:
-          'Convierta a un PO solo con adición y calcule.',
+        prompt: 'Convierta a un PO solo con adición y calcule.',
         items: [
           '(-2) + (+7) - (-5)',
           '(-5) - (-1) - (+2)',
@@ -1193,12 +1154,7 @@ export const CLASSES = [
           '(+7) - (-8) - (+4) + (+3)',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+10',
-          '-6',
-          '-6',
-          '+14',
-        ],
+        answers: ['+10', '-6', '-6', '+14'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -1271,24 +1227,29 @@ export const CLASSES = [
               step: 'move',
               signs: ['-', '+', '-'],
               operations: ['+', '-'],
-              prompt: 'Paso 2: junta cada signo. Pasa los números a su caja.<br />Antes era {given}',
+              prompt:
+                'Paso 2: junta cada signo. Pasa los números a su caja.<br />Antes era {given}',
               hint: 'Arrastra el número, o tócalo y después toca la caja.',
               ifRight: '¡Correcto! Cada signo tiene su caja.',
-              solution: 'Caja +: <b>{positives}</b>. Caja -: <b>{negatives}</b>.',
+              solution:
+                'Caja +: <b>{positives}</b>. Caja -: <b>{negatives}</b>.',
             },
             {
               step: 'sums',
               signs: ['-', '+', '-'],
               operations: ['+', '-'],
-              prompt: 'Paso 3: suma cada caja y después las dos.<br />Antes era {given}',
+              prompt:
+                'Paso 3: suma cada caja y después las dos.<br />Antes era {given}',
               ifRight: '¡Correcto! {last} = {result}.',
-              solution: 'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
+              solution:
+                'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
             },
             {
               step: 'flip',
               signs: ['+', '+', '-', '-'],
               operations: ['-', '+', '-'],
-              prompt: 'Ahora con cuatro números. Cambia las restas.<br />{operation}',
+              prompt:
+                'Ahora con cuatro números. Cambia las restas.<br />{operation}',
               ifRight: '¡Correcto! Ya todo es suma.',
               solution: '{operation} se escribe como suma: <b>{addition}</b>.',
             },
@@ -1298,7 +1259,8 @@ export const CLASSES = [
               operations: ['-', '+', '-'],
               prompt: 'Junta y suma.<br />Antes era {given}',
               ifRight: '¡Correcto! {last} = {result}.',
-              solution: 'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
+              solution:
+                'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
             },
           ],
         },
@@ -1316,8 +1278,7 @@ export const CLASSES = [
       {
         number: 12,
         page: 22,
-        prompt:
-          'Calcule.',
+        prompt: 'Calcule.',
         items: [
           '(+6) + (+4)',
           '(+8) - (+3)',
@@ -1327,57 +1288,32 @@ export const CLASSES = [
           '(-4) + (-8) + (+6)',
         ],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '+10',
-          '+5',
-          '-4',
-          '+2',
-          '+10',
-          '-6',
-        ],
+        answers: ['+10', '+5', '-4', '+2', '+10', '-6'],
         // Step by step for the teacher, one per item
         solutions: [
           {
             given: '(+6) + (+4)',
-            steps: [
-              'Sin paréntesis: 6 + 4.',
-              'Entonces es <b>+10</b>.',
-            ],
+            steps: ['Sin paréntesis: 6 + 4.', 'Entonces es <b>+10</b>.'],
           },
           {
             given: '(+8) - (+3)',
-            steps: [
-              'Sin paréntesis: 8 - 3.',
-              'Entonces es <b>+5</b>.',
-            ],
+            steps: ['Sin paréntesis: 8 - 3.', 'Entonces es <b>+5</b>.'],
           },
           {
             given: '(+5) - (+9)',
-            steps: [
-              'Sin paréntesis: 5 - 9.',
-              'Entonces es <b>-4</b>.',
-            ],
+            steps: ['Sin paréntesis: 5 - 9.', 'Entonces es <b>-4</b>.'],
           },
           {
             given: '(+6) + (+3) + (-7)',
-            steps: [
-              'Sin paréntesis: 6 + 3 - 7.',
-              'Entonces es <b>+2</b>.',
-            ],
+            steps: ['Sin paréntesis: 6 + 3 - 7.', 'Entonces es <b>+2</b>.'],
           },
           {
             given: '(+3) + (+4) - (-3)',
-            steps: [
-              'Sin paréntesis: 3 + 4 + 3.',
-              'Entonces es <b>+10</b>.',
-            ],
+            steps: ['Sin paréntesis: 3 + 4 + 3.', 'Entonces es <b>+10</b>.'],
           },
           {
             given: '(-4) + (-8) + (+6)',
-            steps: [
-              'Sin paréntesis: -4 - 8 + 6.',
-              'Entonces es <b>-6</b>.',
-            ],
+            steps: ['Sin paréntesis: -4 - 8 + 6.', 'Entonces es <b>-6</b>.'],
           },
         ],
         skill: 'Quitar paréntesis',
@@ -1390,7 +1326,13 @@ export const CLASSES = [
         // Other numbers than the homework
         notebookExample: [
           ['<b>Con dos números:</b>', '(+2) - (+7)', '= 2 - 7', '= -5'],
-          ['<b>Con tres números:</b>', '(-5) + (+9) - (-2)', '= -5 + 9 + 2', '= 4 + 2', '= +6'],
+          [
+            '<b>Con tres números:</b>',
+            '(-5) + (+9) - (-2)',
+            '= -5 + 9 + 2',
+            '= 4 + 2',
+            '= +6',
+          ],
         ],
         // ADR 0075
         practiceTemplate: {
@@ -1401,7 +1343,8 @@ export const CLASSES = [
               step: 'flip',
               signs: ['+', '+'],
               operations: ['-'],
-              prompt: '¿Cómo se escribe esta resta como una suma?<br />{operation}',
+              prompt:
+                '¿Cómo se escribe esta resta como una suma?<br />{operation}',
               hint: 'Restar es sumar el opuesto. Toca abajo lo que cambia.',
               ifRight: '¡Correcto! Ya es una suma.',
               solution: '{operation} se escribe como suma: <b>{addition}</b>.',
@@ -1411,9 +1354,11 @@ export const CLASSES = [
               step: 'remove',
               signs: ['+', '+'],
               operations: ['-'],
-              prompt: '¿Cómo se escribe esta suma sin paréntesis?<br />{addition}',
+              prompt:
+                '¿Cómo se escribe esta suma sin paréntesis?<br />{addition}',
               ifRight: '¡Correcto! Se escribe más corto.',
-              ifWrong: 'Cada número se queda con el signo que tiene en la suma.',
+              ifWrong:
+                'Cada número se queda con el signo que tiene en la suma.',
               solution: '{addition} se escribe <b>{short}</b>.',
               mustBeRight: true,
             },
@@ -1430,10 +1375,12 @@ export const CLASSES = [
               step: 'remove',
               signs: ['-', '-'],
               operations: ['-'],
-              prompt: '¿Cómo se escribe esta resta sin paréntesis?<br />{given}',
+              prompt:
+                '¿Cómo se escribe esta resta sin paréntesis?<br />{given}',
               hint: 'Signos iguales dan +. Signos distintos dan -.',
               ifRight: '¡Correcto! - (-) se escribe +.',
-              ifWrong: 'Mira el signo de afuera y el de adentro: ¿son iguales o distintos?',
+              ifWrong:
+                'Mira el signo de afuera y el de adentro: ¿son iguales o distintos?',
               solution: '{given} se escribe <b>{short}</b>.',
               mustBeRight: true,
             },
@@ -1441,10 +1388,12 @@ export const CLASSES = [
               step: 'remove',
               signs: ['-', '+', '-'],
               operations: ['+', '-'],
-              prompt: 'Ahora hay tres números. ¿Cómo se escribe sin paréntesis?<br />{given}',
+              prompt:
+                'Ahora hay tres números. ¿Cómo se escribe sin paréntesis?<br />{given}',
               hint: 'El primer número conserva su signo.',
               ifRight: '¡Correcto! Ya no hay paréntesis.',
-              ifWrong: 'Mira el signo de afuera y el de adentro: ¿son iguales o distintos?',
+              ifWrong:
+                'Mira el signo de afuera y el de adentro: ¿son iguales o distintos?',
               solution: '{given} se escribe <b>{short}</b>.',
               mustBeRight: true,
             },
@@ -1452,7 +1401,8 @@ export const CLASSES = [
               step: 'result',
               signs: ['-', '+', '-'],
               operations: ['+', '-'],
-              prompt: 'Calcula de izquierda a derecha. ¿Cuál es el resultado?<br />{short}',
+              prompt:
+                'Calcula de izquierda a derecha. ¿Cuál es el resultado?<br />{short}',
               ifRight: '¡Correcto! Da {result}.',
               ifWrong: 'Junta primero los dos primeros números.',
               solution: '{short} = <b>{result}</b>.',
@@ -1461,9 +1411,11 @@ export const CLASSES = [
               step: 'result',
               signs: ['+', '-', '+'],
               operations: ['-', '+'],
-              prompt: 'Ahora tú: en tu cuaderno, quita los paréntesis y calcula. ¿Cuánto da?<br />{given}',
+              prompt:
+                'Ahora tú: en tu cuaderno, quita los paréntesis y calcula. ¿Cuánto da?<br />{given}',
               ifRight: '¡Correcto! Da {result}.',
-              ifWrong: 'Primero quita los paréntesis. Después calcula de izquierda a derecha.',
+              ifWrong:
+                'Primero quita los paréntesis. Después calcula de izquierda a derecha.',
               solution: 'Es {short}. Da <b>{result}</b>.',
             },
           ],
@@ -1472,21 +1424,10 @@ export const CLASSES = [
       {
         number: 13,
         page: 22,
-        prompt:
-          'Calcule.',
-        items: [
-          '-6 + 3',
-          '-2 + 5',
-          '-8 + 4',
-          '-1 + 7',
-        ],
+        prompt: 'Calcule.',
+        items: ['-6 + 3', '-2 + 5', '-8 + 4', '-1 + 7'],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '-3',
-          '+3',
-          '-4',
-          '+6',
-        ],
+        answers: ['-3', '+3', '-4', '+6'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -1531,8 +1472,7 @@ export const CLASSES = [
         workedExample: {
           text: '-5 + 2 significa (-5) + (+2). Tienen distinto signo: se resta 5 - 2 y va el (-). Da <b>-3</b>.',
         },
-        keyIdea:
-          'El signo que está antes de cada número es de ese número.',
+        keyIdea: 'El signo que está antes de cada número es de ese número.',
         // Other numbers than the homework
         notebookExample: [
           ['<b>Si no pasas el 0:</b>', '-5 + 2', '= -3'],
@@ -1545,7 +1485,8 @@ export const CLASSES = [
             {
               step: 'end',
               numbers: [-5, 2],
-              prompt: '¿En qué número termina la segunda flecha?<br />{operation}',
+              prompt:
+                '¿En qué número termina la segunda flecha?<br />{operation}',
               hint: 'La primera flecha es {first}. La segunda avanza {second}.',
               ifRight: '¡Correcto! {operation} = {result}.',
               ifWrong: 'Mira la punta de la segunda flecha.',
@@ -1555,24 +1496,31 @@ export const CLASSES = [
             {
               step: 'arrow',
               numbers: [-4, 1],
-              prompt: 'Dibuja la flecha de {second}. ¿A dónde llegas?<br />{operation}',
-              ifRight: '¡Correcto! Llegas a {result}: avanzaste, pero no pasaste el 0.',
+              prompt:
+                'Dibuja la flecha de {second}. ¿A dónde llegas?<br />{operation}',
+              ifRight:
+                '¡Correcto! Llegas a {result}: avanzaste, pero no pasaste el 0.',
               ifWrong: 'Con + se avanza a la derecha. Cuenta los pasos.',
-              solution: 'Desde {first}, avanzas {second} y llegas a <b>{result}</b>.',
+              solution:
+                'Desde {first}, avanzas {second} y llegas a <b>{result}</b>.',
               mustBeRight: true,
             },
             {
               step: 'arrow',
               numbers: [-4, 6],
-              prompt: 'Dibuja la flecha de {second}. ¿A dónde llegas?<br />{operation}',
-              ifRight: '¡Correcto! Llegas a {result}: esta vez sí pasaste el 0.',
+              prompt:
+                'Dibuja la flecha de {second}. ¿A dónde llegas?<br />{operation}',
+              ifRight:
+                '¡Correcto! Llegas a {result}: esta vez sí pasaste el 0.',
               ifWrong: 'Con + se avanza a la derecha. Cuenta los pasos.',
-              solution: 'Desde {first}, avanzas {second} y llegas a <b>{result}</b>.',
+              solution:
+                'Desde {first}, avanzas {second} y llegas a <b>{result}</b>.',
             },
             {
               step: 'choose',
               numbers: [-7, 3],
-              prompt: 'Sin la recta: ¿el resultado es positivo o negativo? ¿Por qué?<br />{operation}',
+              prompt:
+                'Sin la recta: ¿el resultado es positivo o negativo? ¿Por qué?<br />{operation}',
               options: [
                 'Negativo: 3 pasos no alcanzan para pasar el 0.',
                 'Positivo: al avanzar siempre se pasa el 0.',
@@ -1580,7 +1528,8 @@ export const CLASSES = [
               ],
               ifRight: '¡Correcto! Te faltan pasos para llegar al 0.',
               ifWrong: 'Empiezas en -7. ¿Cuántos pasos hay hasta el 0?',
-              solution: 'Es <b>negativo</b>: de -7 al 0 hay 7 pasos y solo avanzas 3.',
+              solution:
+                'Es <b>negativo</b>: de -7 al 0 hay 7 pasos y solo avanzas 3.',
               mustBeRight: true,
             },
             {
@@ -1594,7 +1543,8 @@ export const CLASSES = [
             {
               step: 'result',
               numbers: [-3, 8],
-              prompt: 'Ahora tú: calcula en tu cuaderno. ¿Cuánto da?<br />{operation}',
+              prompt:
+                'Ahora tú: calcula en tu cuaderno. ¿Cuánto da?<br />{operation}',
               ifRight: '¡Correcto! Da {result}.',
               ifWrong: 'Primero piensa: ¿los pasos alcanzan para pasar el 0?',
               solution: 'Con 3 pasos llegas al 0 y sobran 5: <b>{result}</b>.',
@@ -1605,21 +1555,10 @@ export const CLASSES = [
       {
         number: 14,
         page: 22,
-        prompt:
-          'Calcule.',
-        items: [
-          '-3 - 4',
-          '-6 - 3',
-          '-2 - 6',
-          '-7 - 3',
-        ],
+        prompt: 'Calcule.',
+        items: ['-3 - 4', '-6 - 3', '-2 - 6', '-7 - 3'],
         // Answer key from the Guía del Docente, one per item
-        answers: [
-          '-7',
-          '-9',
-          '-8',
-          '-10',
-        ],
+        answers: ['-7', '-9', '-8', '-10'],
         // Step by step for the teacher, one per item
         solutions: [
           {
@@ -1678,7 +1617,8 @@ export const CLASSES = [
             {
               step: 'end',
               numbers: [-2, -3],
-              prompt: '¿En qué número termina la segunda flecha?<br />{operation}',
+              prompt:
+                '¿En qué número termina la segunda flecha?<br />{operation}',
               hint: 'La primera flecha es {first}. La segunda retrocede: {second}.',
               ifRight: '¡Correcto! {operation} = {result}.',
               ifWrong: 'Mira la punta de la segunda flecha.',
@@ -1688,16 +1628,19 @@ export const CLASSES = [
             {
               step: 'arrow',
               numbers: [-4, -2],
-              prompt: 'Dibuja la flecha de {second}. ¿A dónde llegas?<br />{operation}',
+              prompt:
+                'Dibuja la flecha de {second}. ¿A dónde llegas?<br />{operation}',
               ifRight: '¡Correcto! Llegas a {result}: te alejaste más del 0.',
               ifWrong: 'Con - se retrocede a la izquierda. Cuenta los pasos.',
-              solution: 'Desde {first}, retrocedes 2 pasos y llegas a <b>{result}</b>.',
+              solution:
+                'Desde {first}, retrocedes 2 pasos y llegas a <b>{result}</b>.',
               mustBeRight: true,
             },
             {
               step: 'choose',
               numbers: [-8, -5],
-              prompt: 'Sin la recta: ¿el resultado es positivo o negativo? ¿Por qué?<br />{operation}',
+              prompt:
+                'Sin la recta: ¿el resultado es positivo o negativo? ¿Por qué?<br />{operation}',
               options: [
                 'Negativo: empiezas en un negativo y retrocedes todavía más.',
                 'Positivo: menos con menos da más.',
@@ -1705,7 +1648,8 @@ export const CLASSES = [
               ],
               ifRight: '¡Correcto! Nunca te acercas al 0.',
               ifWrong: 'Empiezas en -8. ¿Hacia dónde caminas?',
-              solution: 'Es <b>negativo</b>: empiezas en -8 y retrocedes 5 pasos más.',
+              solution:
+                'Es <b>negativo</b>: empiezas en -8 y retrocedes 5 pasos más.',
               mustBeRight: true,
             },
             {
@@ -1714,7 +1658,8 @@ export const CLASSES = [
               prompt: '¿Cuál es el resultado?<br />{operation}',
               ifRight: '¡Correcto! Da {result}.',
               ifWrong: '¿A cuántos pasos del 0 terminas?',
-              solution: 'Son 8 pasos y 5 más, a la izquierda del 0: <b>{result}</b>.',
+              solution:
+                'Son 8 pasos y 5 más, a la izquierda del 0: <b>{result}</b>.',
             },
             {
               step: 'result',
@@ -1727,10 +1672,12 @@ export const CLASSES = [
             {
               step: 'result',
               numbers: [-4, -8],
-              prompt: 'Ahora tú: calcula en tu cuaderno. ¿Cuánto da?<br />{operation}',
+              prompt:
+                'Ahora tú: calcula en tu cuaderno. ¿Cuánto da?<br />{operation}',
               ifRight: '¡Correcto! Da {result}.',
               ifWrong: 'Primero piensa: ¿avanzas o retrocedes?',
-              solution: 'Son 4 pasos y 8 más, a la izquierda del 0: <b>{result}</b>.',
+              solution:
+                'Son 4 pasos y 8 más, a la izquierda del 0: <b>{result}</b>.',
             },
           ],
         },

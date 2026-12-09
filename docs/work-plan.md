@@ -57,6 +57,7 @@ we start a new piece.
 | 40  | **Practice in every exercise** | Every Lesson 1 exercise has two questions (only 1.13 is missing: moving a point on the number line), and the teacher has checked the 48 written ones. |
 | 41  | **Try the help with families** | Two or three families used it, and what they did not understand is fixed. |
 | 42  | **Lesson 2 of 7.º** | All subtasks (42a–42f) are done. |
+| 43  | **Lesson 3 of 7.º** | All subtasks (43a–43e) are done. |
 
 ### Lesson 2: detailed subtasks
 
@@ -68,6 +69,16 @@ we start a new piece.
 | ✅ 42d | **Flip the minus** | Interactive input: tap − to flip to +, tap the number to negate it. No new logic needed. Template `flip`. 2.7 done another way, with arrows (ADR 0071). 2.8 done without arrows (ADR 0072). 2.10 done (ADR 0073). 2.11 done (ADR 0074). |
 | ✅ 42e | **Two boxes** | Pure logic: separate positive and negative numbers, sum each box. Input: drag each number to the + or − box. Use `'boxes'` input type. 2.6 done (ADR 0070). 2.11 done (ADR 0074). |
 | 42f | **Calculation templates with wrong options** | 2.3 and 2.5 done (template `add`). 2.12 done another way, step by step (ADR 0075). 2.13 done with the number line (ADR 0076). 2.14 done with the number line (ADR 0077). Left: 2.9: it is a multiple-choice with four options (the right answer plus three typical mistakes, e.g., sign error, operation error, missing step). No new logic. |
+
+### Lesson 3: detailed subtasks
+
+| Task | Done when | Notes |
+|------|-----------|-------|
+| ✅ 43a | **Load lesson 3 in the apps** | c016–c027 moved to their lesson file with answer keys; classes with no exercises work (ADR 0079); Lucía (familia4) tries it. |
+| ✅ 43b | **Sense of multiplying** (c016) | Class 1 has only a practice: the same arrow repeated (ADR 0080). |
+| 43c | **Multiply with signs** (c017–c019) | Exercises 3.1–3.5 have help and practice. |
+| 43d | **Divide with signs** (c021–c023) | Exercises 3.6–3.9 have help and practice. |
+| 43e | **Powers and combined operations** (c024–c027) | Exercises 3.10–3.15 have help and practice. |
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 

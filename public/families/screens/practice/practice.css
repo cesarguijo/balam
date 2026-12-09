@@ -42,6 +42,19 @@
   gap: var(--space-16);
 }
 
+/* `display: flex` would show it although it has `hidden` */
+.practice__options[hidden] {
+  display: none;
+}
+
+/* Drawing the line by tapping (ADR 0080) */
+.repeat-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  text-align: center;
+}
+
 /* The answer on a number line (ADR 0064) */
 .number-answer {
   display: flex;
@@ -115,10 +128,16 @@
   touch-action: pan-y;
 }
 
-/* The first arrow is drawn: the button "beats" until it is tapped */
+/* The button that is next "beats" until it is tapped (also the one that
+   advances or rewinds, ADR 0080) */
 @media (prefers-reduced-motion: no-preference) {
   .jumps-answer__next--ready {
     animation: jumps-ready 1s ease-in-out infinite;
+  }
+
+  /* It waits first, so there is time to read; then it beats three times */
+  .repeat-answer__tap {
+    animation: jumps-ready 1s ease-in-out 4s 3;
   }
 }
 

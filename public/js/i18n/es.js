@@ -39,8 +39,7 @@ export const messages = {
   'login.button.default': 'Entrar',
   'login.button.loading': 'Entrando…',
   'login.forgotPassword': '¿Olvidó su clave? Pídala al maestro.',
-  'login.forgotPassword.teachers':
-    '¿Olvidó su clave? Pídala al administrador.',
+  'login.forgotPassword.teachers': '¿Olvidó su clave? Pídala al administrador.',
   'login.who.teachers': 'Docentes',
 
   // Home screen
@@ -696,7 +695,8 @@ export const messages = {
   'complete.classes': 'Clases hechas',
   'practice.comes-back': 'puede intentar de nuevo al final.',
   'practice.cheer-1': 'Cada pregunta que resuelven juntos suma seguridad.',
-  'practice.cheer-2': 'Tómense su tiempo: pensar con calma también es aprender.',
+  'practice.cheer-2':
+    'Tómense su tiempo: pensar con calma también es aprender.',
   'practice.cheer-3': 'Digan en voz alta cómo lo pensaron.',
   'practice.cheer-4': 'Equivocarse también sirve para aprender.',
   'practice.cheer-5': 'Lean la pregunta juntos antes de responder.',
@@ -710,6 +710,8 @@ export const messages = {
   'practice.check': 'Comprobar',
   'practice.your-point': 'Su punto',
   'practice.right-point': 'Punto correcto',
+  'practice.forward': '▶ Avanzar 1 minuto',
+  'practice.rewind': '◀◀ Rebobinar 1 minuto',
   'practice.first-arrow': 'Primera flecha: desliza el dedo desde el 0',
   'practice.second-arrow': 'Segunda flecha: desliza desde la punta',
   'practice.next-arrow': 'Seguir con la otra flecha',
@@ -724,9 +726,11 @@ export const messages = {
   'practice.notebook-start': 'Antes de empezar',
   'practice.squares': 'Sí, tiene cuadrícula',
   'practice.plain': 'No tiene cuadrícula',
-  'practice.ruler-off': 'Casi. El borde de arriba de la regla va sobre la raya azul.',
+  'practice.ruler-off':
+    'Casi. El borde de arriba de la regla va sobre la raya azul.',
   'practice.marks-missing': 'Van bien. Faltan marcas hasta el 7.',
-  'practice.marks-uneven': 'Revisen: la distancia entre las marcas debe ser igual.',
+  'practice.marks-uneven':
+    'Revisen: la distancia entre las marcas debe ser igual.',
   'practice.place-number': 'Lleven a su marca el',
   'practice.number-zero': 'El 0 va en la marca del centro.',
   'practice.number-positive': 'Es positivo: va a la derecha del 0.',
@@ -737,12 +741,16 @@ export const messages = {
   'practice.notebook-write': 'Así se escribe en el cuaderno',
   'task.notebook-cases':
     'Cada inciso es un solo caso: elijan el que se le parezca (con otros números)',
-  'task.notebook-example': 'Escriban cada inciso así (ejemplo con otros números)',
+  'task.notebook-example':
+    'Escriban cada inciso así (ejemplo con otros números)',
   'practice.flip-yours': 'Tu PO:',
-  'practice.flip-wrong-number': 'Bien cambiada la resta. Falta el signo del número que va después de ella.',
-  'practice.flip-wrong-operation': 'Bien cambiado el signo. Falta la resta que va antes de ese número.',
+  'practice.flip-wrong-number':
+    'Bien cambiada la resta. Falta el signo del número que va después de ella.',
+  'practice.flip-wrong-operation':
+    'Bien cambiado el signo. Falta la resta que va antes de ese número.',
   'practice.flip-wrong-both': 'Todavía queda una resta sin cambiar.',
-  'practice.flip-wrong-extra': 'Cambiaste algo que no era. Solo cambian la resta y el número que va después de ella.',
+  'practice.flip-wrong-extra':
+    'Cambiaste algo que no era. Solo cambian la resta y el número que va después de ella.',
   'practice.flip-operation': 'Cambiar la operación',
   'practice.flip-number': 'Cambiar el signo del número',
   'practice.box-positive': 'Caja +',
@@ -769,6 +777,10 @@ export const messages = {
   'lesson-top.together': 'Aprendan juntos',
   'illustration.now': 'Ahora',
   'illustration.number-line': 'Recta numérica',
+  'illustration.ago': 'hace',
+  'illustration.east': 'Este',
+  'illustration.west': 'Oeste',
+  'illustration.min': 'min',
   'illustration.rows-of': 'filas de',
   'illustration.minutes': 'minutos',
   'illustration.set-rational': 'Racionales',
@@ -784,6 +796,8 @@ export const messages = {
   'bubble.message.fix': 'Hay algo que corregir',
   'bubble.message.review': '¡Hecha!',
   'bubble.message.locked': 'Todavía no se abre',
+  'bubble.message.no-exercises': 'Copiar el ejemplo del libro',
+  'bubble.message.only-practice': 'Solo práctica',
   'bubble.button.practice': 'Practicar',
   'bubble.button.task': 'Ver la tarea',
   'bubble.button.not-done': 'Ver la tarea',
@@ -792,7 +806,8 @@ export const messages = {
   'grades.homework': 'Tarea',
   'grades.homework-help': 'Sube con cada clase revisada sin errores.',
   'grades.mastery': 'Dominio',
-  'grades.mastery-help': 'Sube con cada clase que recuerda en la prueba semanal.',
+  'grades.mastery-help':
+    'Sube con cada clase que recuerda en la prueba semanal.',
   'grades.minimum': 'Mínimo',
   'grades.year': 'Puntos del año',
   'grades.year-help': 'Es la suma de las notas de los parciales.',
@@ -848,6 +863,10 @@ export const messages = {
   'task.to-path': 'Volver al camino',
   'task.complete': '¡Tarea completa!',
   'task.hand-in': 'Llévela a clase para que el profesor la revise.',
+  'task.no-exercises':
+    'Esta clase no tiene ejercicios. Copien en el cuaderno el ejemplo del libro, página',
+  'task.only-practice':
+    'Esta clase es solo práctica en el celular. No lleva tarea para el cuaderno.',
   'task.not-done': 'Falta hacer esta tarea',
   'task.not-done-note':
     'Háganla en el cuaderno y llévenla a clase para que el profesor la revise.',
@@ -856,6 +875,7 @@ export const messages = {
   'mark-done.button': 'Ya lo hizo',
   'mark-done.question': 'ya resolvió la tarea en el cuaderno?',
   'mark-done.question-exercise': 'ya resolvió el ejercicio en el cuaderno?',
+  'mark-done.question-practice': 'ya hizo la práctica?',
   'mark-done.teacher': 'El profesor la revisará en clase.',
   'mark-done.yes': 'Sí, ya terminó',
   'mark-done.not-yet': 'Todavía no',

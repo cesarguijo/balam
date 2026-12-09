@@ -17,6 +17,7 @@ import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
+import { CLASSES as LESSON_3 } from '../../../js/lessons/grade-7/unit-1-lesson-3.js';
 import {
   findToFix,
   oldestPendingTask,
@@ -107,7 +108,7 @@ function learnedCount(childId, { id, exercises }) {
  * @returns {import('./bubble.js').Bubble}
  */
 function bubbleOf(progress, child, classId) {
-  const lessonClass = [...LESSON_1, ...LESSON_2].find(
+  const lessonClass = [...LESSON_1, ...LESSON_2, ...LESSON_3].find(
     (value) => value.id === classId,
   );
   const { id, exercises, shortName } = lessonClass;
@@ -119,7 +120,11 @@ function bubbleOf(progress, child, classId) {
     ...getSteps('practiced', child.id),
     ...getSteps('done', child.id),
   ];
-  const allPracticed = exercises.every(
+  const { introPractice } = lessonClass;
+  const allPracticed = [
+    ...exercises,
+    ...(introPractice ? [introPractice] : []),
+  ].every(
     (exercise) =>
       !hasPractice(exercise) || seen.includes(exerciseId(id, exercise.number)),
   );
@@ -133,6 +138,7 @@ function bubbleOf(progress, child, classId) {
     }),
     done: learnedCount(child.id, lessonClass),
     total: exercises.length,
+    onlyPractice: Boolean(introPractice),
     href: state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`,
   };
 }
@@ -150,7 +156,7 @@ function drawLesson(progress, child) {
   const unit = UNITS_7[0];
 
   // Same order as unit.lessons
-  const lessons = [LESSON_1, LESSON_2]
+  const lessons = [LESSON_1, LESSON_2, LESSON_3]
     .map((lessonClasses, index) => {
       const lesson = unit.lessons[index];
       // The banner already names the first one
@@ -206,7 +212,7 @@ function drawLesson(progress, child) {
       name="${first.title}"
       href="#/progress?child=${child.id}"
       guide="#/guide?child=${child.id}"
-      next="${unit.lessons[2]?.title ?? ''}"
+      next="${unit.lessons[3]?.title ?? ''}"
     >
       ${lessons}
     </balam-lesson-block>

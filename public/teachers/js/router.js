@@ -5,10 +5,7 @@
 
 import { showAttendance } from '../screens/attendance/attendance.js';
 import { showFinals } from '../screens/finals/finals.js';
-import {
-  refreshProgress,
-  showProgress,
-} from '../screens/progress/progress.js';
+import { refreshProgress, showProgress } from '../screens/progress/progress.js';
 import { t } from '../../js/i18n/es.js';
 import { showLogin } from '../screens/login/login.js';
 import { showGroups } from '../screens/groups/groups.js';

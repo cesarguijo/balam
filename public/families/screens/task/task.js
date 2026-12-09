@@ -18,12 +18,14 @@ import { bookNumber } from '../../../js/lessons.js';
 import { notebook } from '../../../components/notebook/notebook.js';
 import { hasPractice } from '../../../progress/js/practice.js';
 import {
+  canMarkDone,
   countDoneClasses,
   oldestPendingTask,
 } from '../../../progress/js/task-state.js';
 import {
   buildTasks,
   findChild,
+  findClassWithoutExercises,
   findLearn,
   lessonOf,
   markClassDone,
@@ -46,7 +48,9 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
  * @returns {string} HTML.
  */
 function exampleNotebook(lines) {
-  const key = Array.isArray(lines[0]) ? 'task.notebook-cases' : 'task.notebook-example';
+  const key = Array.isArray(lines[0])
+    ? 'task.notebook-cases'
+    : 'task.notebook-example';
   return notebook(t(key), lines);
 }
 
@@ -168,6 +172,11 @@ export async function showTask(app, params = new URLSearchParams()) {
     return;
   }
   const { classId } = task;
+  const noExercises = findClassWithoutExercises(classId);
+  if (noExercises) {
+    showWithoutExercises(noExercises);
+    return;
+  }
   const learn = findLearn(child.id, classId);
   if (!learn) {
     showMessage(t('task.error'));
@@ -182,7 +191,10 @@ export async function showTask(app, params = new URLSearchParams()) {
     if (!params.has('order')) {
       params.set('order', reviewOrder(steps, getMistakes(child.id)).join('-'));
     }
-    steps = inReviewOrder(steps, String(params.get('order')).split('-').map(Number));
+    steps = inReviewOrder(
+      steps,
+      String(params.get('order')).split('-').map(Number),
+    );
   }
   const index = currentStep({
     kind,
@@ -294,6 +306,60 @@ export async function showTask(app, params = new URLSearchParams()) {
       showEnd(drawExerciseDone(done, steps.length));
     }
   });
+
+  /**
+   * A class with no exercises. With a practice, only that (ADR 0080);
+   * without it, copy the book's example (ADR 0079). Then mark it.
+   * @param {{ bookPage: number, introPractice?: any }} lessonClass
+   */
+  function showWithoutExercises({ bookPage, introPractice }) {
+    const canMark = canMarkDone(tasks, classId);
+    const practiceRoute =
+      introPractice &&
+      routeTo('practice', params, {
+        class: classId,
+        exercise: String(introPractice.number),
+      });
+    const isPracticed =
+      canMark &&
+      introPractice &&
+      getSteps('practiced', child.id).includes(
+        exerciseId(classId, introPractice.number),
+      );
+    if (introPractice && !isBack && !isPracticed) {
+      location.replace(practiceRoute);
+      return;
+    }
+
+    showMessage(
+      introPractice
+        ? t('task.only-practice')
+        : `${t('task.no-exercises')} ${bookPage}.`,
+    );
+    const markButton = canMark
+      ? drawMarkDone(
+          true,
+          child.name,
+          introPractice ? 'mark-done.question-practice' : undefined,
+        )
+      : '';
+    const againButton = introPractice
+      ? `<button class="flat-button flat-button--secondary task__again">${t('task.practice-again')}</button>`
+      : '';
+    app.insertAdjacentHTML(
+      'beforeend',
+      `<main class="task">${markButton}${againButton}</main>`,
+    );
+    app.querySelector('.task__again')?.addEventListener('click', () => {
+      location.hash = practiceRoute;
+    });
+    listenMarkDone(app, async () => {
+      await markClassDone(child.id, classId);
+      playSound('task');
+      const now = getSavedProgress(child.id) ?? progress;
+      showEnd(drawComplete(0, countDoneClasses(buildTasks(now))));
+    });
+  }
 
   /**
    * Celebrates and goes back to the path.

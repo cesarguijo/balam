@@ -27,7 +27,9 @@ export function showIllustration(app) {
       <h2 class="text-title">Illustration</h2>
       <div class="playground__sample">
         <h3>clock: -20, 0, 15</h3>
-        <div class="playground__clocks">${clock(-20)}${clock(0)}${clock(15)}</div>
+        <div class="playground__clocks">
+          ${clock(-20)}${clock(0)}${clock(15)}
+        </div>
       </div>
       ${drawCode(code)}
     </section>

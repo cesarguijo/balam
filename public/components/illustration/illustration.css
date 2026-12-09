@@ -66,6 +66,41 @@
   stroke-width: 5;
 }
 
+/* The arrow of the last tap grows from its start (ADR 0080) */
+.illustration__line-arrow_growing {
+  stroke-dasharray: 1;
+  animation: illustration-grow calc(var(--duration-fast) * 5) ease-out;
+}
+
+@keyframes illustration-grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .illustration__line-arrow_growing {
+    animation: none;
+  }
+}
+
+.illustration__line-start {
+  fill: none;
+  stroke: var(--illustration-clock-after);
+  stroke-width: 3;
+}
+
+.illustration__line-rewind,
+.illustration__line-rewind-head {
+  fill: none;
+  stroke: var(--illustration-clock-rim);
+  stroke-width: 3;
+}
+
+.illustration__line-rewind {
+  stroke-dasharray: 7 4;
+}
+
 .illustration__line-label {
   fill: var(--text-primary);
   font-size: var(--font-size-label);
@@ -145,4 +180,35 @@
   border-radius: var(--radius-full);
   background: var(--surface-secondary);
   font-size: var(--font-size-title);
+}
+
+/* A law of signs with a word under each sign (ADR 0081) */
+.sign-law {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+/* The law alone, as a drawing: big and centered */
+.sign-law__line {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-title);
+}
+
+.sign-law__part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sign-law__sign,
+.sign-law__operator {
+  font-weight: var(--font-weight-bold);
+}
+
+.sign-law__word {
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: normal;
 }

@@ -178,9 +178,8 @@ export function tasksNotDone(tasks) {
  * @returns {number} e.g. 0 for a student who is just starting.
  */
 export function countDoneClasses(tasks) {
-  return tasks.filter(
-    (task) => !hasWorkLeft(task) && task.state !== 'notDone',
-  ).length;
+  return tasks.filter((task) => !hasWorkLeft(task) && task.state !== 'notDone')
+    .length;
 }
 
 /**

@@ -12,6 +12,7 @@ import {
 import { ProgressError } from '../../js/progress.js';
 import { CLASSES as LESSON_1 } from '../../js/lessons/grade-7/unit-1-lesson-1.js';
 import { CLASSES as LESSON_2 } from '../../js/lessons/grade-7/unit-1-lesson-2.js';
+import { CLASSES as LESSON_3 } from '../../js/lessons/grade-7/unit-1-lesson-3.js';
 
 import { expectedLesson, lessonOfClass } from '../../js/lessons.js';
 import { SCHOOL_CALENDAR } from '../../js/school-calendar.js';
@@ -40,7 +41,7 @@ import { getSteps } from './saved-steps.js';
 /** Classes in 7th grade (ADR 0018). */
 export const TOTAL_CLASSES = 115;
 
-const CLASSES = [...LESSON_1, ...LESSON_2];
+const CLASSES = [...LESSON_1, ...LESSON_2, ...LESSON_3];
 
 /**
  * Gives the lesson number of a class: the classes do not carry it (ADR 0021).
@@ -48,7 +49,7 @@ const CLASSES = [...LESSON_1, ...LESSON_2];
  * @returns {number} E.g. `2`.
  */
 export function lessonOf(classId) {
-  return lessonOfClass([LESSON_1, LESSON_2], classId);
+  return lessonOfClass([LESSON_1, LESSON_2, LESSON_3], classId);
 }
 
 /**
@@ -136,4 +137,16 @@ export async function findChild(params) {
   const family = await familySession.getSession();
   const childId = params.get('child');
   return family?.children.find((child) => child.id === childId) ?? null;
+}
+
+/**
+ * Gives a class that has no exercises in the book, only worked examples
+ * (ADR 0079). It may have a practice of its own (ADR 0080).
+ * @param {string} classId - e.g. "g7-c016".
+ * @returns {{ bookPage: number, introPractice?: any } | undefined} Undefined if it has exercises.
+ */
+export function findClassWithoutExercises(classId) {
+  return CLASSES.find(
+    ({ id, exercises }) => id === classId && exercises.length === 0,
+  );
 }

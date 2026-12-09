@@ -90,9 +90,7 @@ export function showNotes(app, student, onBack) {
         ></textarea>
         <balam-button data-save text="${t('admin.notes.save')}"></balam-button>
         <div role="status" data-message></div>
-        <h2 class="notes__heading">
-          ${t('admin.notes.previous')}
-        </h2>
+        <h2 class="notes__heading">${t('admin.notes.previous')}</h2>
         <ul class="notes__list" data-list></ul>
         <balam-button
           data-back-bottom

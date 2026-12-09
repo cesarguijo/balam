@@ -95,156 +95,414 @@
   --radius-12: 12px; /** Corner radius of fields and cards */
   --radius-full: 9999px; /** Fully round corners: chips, avatars, toggles */
   --duration-fast: 80ms; /** Feedback for a tap: the button sinking */
-  --text-primary: var(--blue-800); /** Body text on the background. Contrast 10.2:1 */
-  --text-secondary: var(--gray-600); /** Placeholders and helper text. Contrast 6.5:1 on white */
+  --text-primary: var(
+    --blue-800
+  ); /** Body text on the background. Contrast 10.2:1 */
+  --text-secondary: var(
+    --gray-600
+  ); /** Placeholders and helper text. Contrast 6.5:1 on white */
   --text-body: var(--gray-800); /** Long text to read, such as a notice body */
-  --text-on-selection: var(--cream-50); /** Text on a selected item, such as the selected chip. Contrast 10.2:1 on blue */
-  --text-on-header: var(--cream-50); /** Text and icons on the header. Contrast 10.2:1 on blue */
-  --surface-primary: var(--cream-50); /** Primary pane background: lists and single-pane screens */
-  --surface-secondary: var(--cream-100); /** Secondary pane background, such as the notices of a group. Makes white cards stand out */
-  --surface-raised: var(--white); /** Background of what sits on the screen: fields and cards */
-  --surface-placeholder: var(--gray-200); /** Skeleton blocks while content loads */
+  --text-on-selection: var(
+    --cream-50
+  ); /** Text on a selected item, such as the selected chip. Contrast 10.2:1 on blue */
+  --text-on-header: var(
+    --cream-50
+  ); /** Text and icons on the header. Contrast 10.2:1 on blue */
+  --surface-primary: var(
+    --cream-50
+  ); /** Primary pane background: lists and single-pane screens */
+  --surface-secondary: var(
+    --cream-100
+  ); /** Secondary pane background, such as the notices of a group. Makes white cards stand out */
+  --surface-raised: var(
+    --white
+  ); /** Background of what sits on the screen: fields and cards */
+  --surface-placeholder: var(
+    --gray-200
+  ); /** Skeleton blocks while content loads */
   --surface-header: var(--blue-800); /** Header background */
-  --action-default-primary-background: var(--blue-800); /** Primary button background. One per screen */
+  --action-default-primary-background: var(
+    --blue-800
+  ); /** Primary button background. One per screen */
   --action-default-primary-border: var(--blue-800); /** Primary button border */
-  --action-default-primary-text: var(--white); /** Primary button text. Contrast 11.3:1, always bold */
-  --action-default-secondary-background: var(--maya-100); /** Secondary button background */
-  --action-default-secondary-border: var(--maya-500); /** Secondary button border */
-  --action-default-secondary-text: var(--blue-800); /** Secondary button text, always bold */
-  --action-default-tertiary-text: var(--blue-800); /** Text-only button, for minor actions */
-  --action-disabled-background: var(--gray-200); /** Background of any disabled control */
+  --action-default-primary-text: var(
+    --white
+  ); /** Primary button text. Contrast 11.3:1, always bold */
+  --action-default-secondary-background: var(
+    --maya-100
+  ); /** Secondary button background */
+  --action-default-secondary-border: var(
+    --maya-500
+  ); /** Secondary button border */
+  --action-default-secondary-text: var(
+    --blue-800
+  ); /** Secondary button text, always bold */
+  --action-default-tertiary-text: var(
+    --blue-800
+  ); /** Text-only button, for minor actions */
+  --action-disabled-background: var(
+    --gray-200
+  ); /** Background of any disabled control */
   --action-disabled-border: var(--gray-300); /** Ring of any disabled button */
   --action-disabled-text: var(--gray-800); /** Text of any disabled button */
-  --action-danger-secondary-background: var(--cream-50); /** Danger (outline) button background. Only for destructive actions */
-  --action-danger-secondary-border: var(--pink-600); /** Danger (outline) button ring. Never red */
-  --action-danger-secondary-text: var(--pink-600); /** Danger (outline) button text and icon. Contrast 5.2:1 on cream, always bold */
-  --action-danger-primary-background: var(--pink-600); /** Danger (filled) button background. Only to confirm a destructive action */
-  --action-danger-primary-border: var(--pink-900); /** Danger (filled) button ring */
-  --action-danger-primary-text: var(--cream-50); /** Danger (filled) button text and icon. Contrast 5.2:1 on pink, always bold */
+  --action-danger-secondary-background: var(
+    --cream-50
+  ); /** Danger (outline) button background. Only for destructive actions */
+  --action-danger-secondary-border: var(
+    --pink-600
+  ); /** Danger (outline) button ring. Never red */
+  --action-danger-secondary-text: var(
+    --pink-600
+  ); /** Danger (outline) button text and icon. Contrast 5.2:1 on cream, always bold */
+  --action-danger-primary-background: var(
+    --pink-600
+  ); /** Danger (filled) button background. Only to confirm a destructive action */
+  --action-danger-primary-border: var(
+    --pink-900
+  ); /** Danger (filled) button ring */
+  --action-danger-primary-text: var(
+    --cream-50
+  ); /** Danger (filled) button text and icon. Contrast 5.2:1 on pink, always bold */
   --action-send-background: var(--blue-800); /** Send button background */
   --action-send-icon: var(--cream-50); /** Send button icon. Contrast 10.1:1 */
-  --action-dismiss-text: var(--gray-600); /** Text of a dismiss action, such as "Not now" */
-  --focus-ring: var(--maya-500); /** Keyboard focus outline. 3 px wide, 3 px offset */
-  --icon-secondary: var(--brown-700); /** Decorative icons and icons inside fields. Contrast 6.4:1 */
-  --icon-on-selection: var(--blue-800); /** Icon on a selected item, such as the active nav item. Contrast 6.9:1 on selection */
-  --icon-inactive: var(--gray-600); /** Icon of an inactive nav item. Contrast 6.5:1 on white */
-  --icon-primary: var(--blue-800); /** Icons next to text in rows and menus. Contrast 10.2:1 on cream */
-  --icon-danger: var(--pink-600); /** Icon of a destructive action, such as Delete. Contrast 5.8:1 on white */
-  --decoration-maya-fret: var(--brown-700); /** Background frets, always at 12% opacity */
-  --decoration-maya-fret-on-dark: rgba(247, 243, 230, 0.08); /** Background frets on dark surfaces such as the header, at 8% opacity */
-  --decoration-header-strip: var(--amber-500); /** Amber strip under the header wave */
-  --spacing-groups: var(--space-24); /** Space between groups, such as two cards or sections */
-  --spacing-elements: var(--space-16); /** Space between elements inside a group */
+  --action-dismiss-text: var(
+    --gray-600
+  ); /** Text of a dismiss action, such as "Not now" */
+  --focus-ring: var(
+    --maya-500
+  ); /** Keyboard focus outline. 3 px wide, 3 px offset */
+  --icon-secondary: var(
+    --brown-700
+  ); /** Decorative icons and icons inside fields. Contrast 6.4:1 */
+  --icon-on-selection: var(
+    --blue-800
+  ); /** Icon on a selected item, such as the active nav item. Contrast 6.9:1 on selection */
+  --icon-inactive: var(
+    --gray-600
+  ); /** Icon of an inactive nav item. Contrast 6.5:1 on white */
+  --icon-primary: var(
+    --blue-800
+  ); /** Icons next to text in rows and menus. Contrast 10.2:1 on cream */
+  --icon-danger: var(
+    --pink-600
+  ); /** Icon of a destructive action, such as Delete. Contrast 5.8:1 on white */
+  --decoration-maya-fret: var(
+    --brown-700
+  ); /** Background frets, always at 12% opacity */
+  --decoration-maya-fret-on-dark: rgba(
+    247,
+    243,
+    230,
+    0.08
+  ); /** Background frets on dark surfaces such as the header, at 8% opacity */
+  --decoration-header-strip: var(
+    --amber-500
+  ); /** Amber strip under the header wave */
+  --spacing-groups: var(
+    --space-24
+  ); /** Space between groups, such as two cards or sections */
+  --spacing-elements: var(
+    --space-16
+  ); /** Space between elements inside a group */
   --spacing-row: var(--space-12); /** Vertical padding inside a list row */
   --spacing-text-icon: var(--space-12); /** Gap between an icon and its text */
   --margin-screen: var(--space-24); /** Side margin of every screen */
-  --feedback-to-correct: var(--pink-600); /** Error border, icon and message. Never red. Contrast 5.8:1 on white */
-  --feedback-correct: var(--green-600); /** Correct answer border, icon and message. Contrast 5.6:1 on white */
+  --feedback-to-correct: var(
+    --pink-600
+  ); /** Error border, icon and message. Never red. Contrast 5.8:1 on white */
+  --feedback-correct: var(
+    --green-600
+  ); /** Correct answer border, icon and message. Contrast 5.6:1 on white */
   --alert-success-background: var(--green-50); /** Success message background */
-  --alert-error-background: var(--pink-50); /** Server error message background */
+  --alert-error-background: var(
+    --pink-50
+  ); /** Server error message background */
   --alert-offline-background: var(--blue-100);
   --alert-offline-text: var(--blue-800);
-  --field-border: var(--gray-600); /** Field border at rest, 1 px. Contrast 3.7:1 */
+  --field-border: var(
+    --gray-600
+  ); /** Field border at rest, 1 px. Contrast 3.7:1 */
   --field-radius: var(--radius-12); /** Corner radius of fields and cards */
-  --selection-indicator: var(--blue-200); /** Selected chip, selected row and active nav item */
-  --border-subtle: var(--gray-200); /** Dividers between areas, such as under the header */
+  --selection-indicator: var(
+    --blue-200
+  ); /** Selected chip, selected row and active nav item */
+  --border-subtle: var(
+    --gray-200
+  ); /** Dividers between areas, such as under the header */
   --avatar-background: var(--cream-50); /** Neutral avatar of the family tabs */
   --avatar-all-background: var(--maya-500); /** Avatar of "All my groups" */
-  --avatar-all-text: var(--white); /** Icon of "All my groups". Contrast 11.3:1 */
-  --avatar-variant-1-background: var(--blue-100); /** Avatar color 1 of 10; the 11th starts over at 1 */
-  --avatar-variant-1-text: var(--blue-800); /** Letter of avatar 1. Contrast 8.6:1 */
+  --avatar-all-text: var(
+    --white
+  ); /** Icon of "All my groups". Contrast 11.3:1 */
+  --avatar-variant-1-background: var(
+    --blue-100
+  ); /** Avatar color 1 of 10; the 11th starts over at 1 */
+  --avatar-variant-1-text: var(
+    --blue-800
+  ); /** Letter of avatar 1. Contrast 8.6:1 */
   --avatar-variant-2-background: var(--maya-100); /** Avatar color 2 of 10 */
-  --avatar-variant-2-text: var(--maya-700); /** Letter of avatar 2. Contrast 7.0:1 */
+  --avatar-variant-2-text: var(
+    --maya-700
+  ); /** Letter of avatar 2. Contrast 7.0:1 */
   --avatar-variant-3-background: var(--sand-200); /** Avatar color 3 of 10 */
-  --avatar-variant-3-text: var(--brown-700); /** Letter of avatar 3. Contrast 4.7:1 */
+  --avatar-variant-3-text: var(
+    --brown-700
+  ); /** Letter of avatar 3. Contrast 4.7:1 */
   --avatar-variant-4-background: var(--amber-100); /** Avatar color 4 of 10 */
-  --avatar-variant-4-text: var(--amber-800); /** Letter of avatar 4. Contrast 4.7:1 */
+  --avatar-variant-4-text: var(
+    --amber-800
+  ); /** Letter of avatar 4. Contrast 4.7:1 */
   --avatar-variant-5-background: var(--pink-50); /** Avatar color 5 of 10 */
-  --avatar-variant-5-text: var(--pink-800); /** Letter of avatar 5. Contrast 7.4:1 */
+  --avatar-variant-5-text: var(
+    --pink-800
+  ); /** Letter of avatar 5. Contrast 7.4:1 */
   --avatar-variant-6-background: var(--blue-200); /** Avatar color 6 of 10 */
-  --avatar-variant-6-text: var(--blue-800); /** Letter of avatar 6. Contrast 6.9:1 */
+  --avatar-variant-6-text: var(
+    --blue-800
+  ); /** Letter of avatar 6. Contrast 6.9:1 */
   --avatar-variant-7-background: var(--maya-200); /** Avatar color 7 of 10 */
-  --avatar-variant-7-text: var(--maya-700); /** Letter of avatar 7. Contrast 5.6:1 */
+  --avatar-variant-7-text: var(
+    --maya-700
+  ); /** Letter of avatar 7. Contrast 5.6:1 */
   --avatar-variant-8-background: var(--brown-100); /** Avatar color 8 of 10 */
-  --avatar-variant-8-text: var(--brown-700); /** Letter of avatar 8. Contrast 5.8:1 */
+  --avatar-variant-8-text: var(
+    --brown-700
+  ); /** Letter of avatar 8. Contrast 5.8:1 */
   --avatar-variant-9-background: var(--sand-100); /** Avatar color 9 of 10 */
-  --avatar-variant-9-text: var(--brown-800); /** Letter of avatar 9. Contrast 8.4:1 */
+  --avatar-variant-9-text: var(
+    --brown-800
+  ); /** Letter of avatar 9. Contrast 8.4:1 */
   --avatar-variant-10-background: var(--pink-200); /** Avatar color 10 of 10 */
-  --avatar-variant-10-text: var(--pink-900); /** Letter of avatar 10. Contrast 5.2:1 */
-  --avatar-user-background: var(--amber-500); /** Avatar of the signed-in parent */
-  --avatar-user-text: var(--blue-800); /** Letter of the parent avatar. Contrast 4.6:1 on amber */
-  --illustration-ground: var(--sand-100); /** Ground and clouds in illustrations */
+  --avatar-variant-10-text: var(
+    --pink-900
+  ); /** Letter of avatar 10. Contrast 5.2:1 */
+  --avatar-user-background: var(
+    --amber-500
+  ); /** Avatar of the signed-in parent */
+  --avatar-user-text: var(
+    --blue-800
+  ); /** Letter of the parent avatar. Contrast 4.6:1 on amber */
+  --illustration-ground: var(
+    --sand-100
+  ); /** Ground and clouds in illustrations */
   --illustration-stone: var(--sand-200); /** Lit faces of the pyramid */
-  --illustration-stone-shade: var(--sand-300); /** Shaded faces of the pyramid */
-  --illustration-shadow: var(--brown-500); /** Doorways and shadows in illustrations */
-  --illustration-plant: rgba(26, 112, 136, 0.35); /** Plants in illustrations, at 35% opacity */
+  --illustration-stone-shade: var(
+    --sand-300
+  ); /** Shaded faces of the pyramid */
+  --illustration-shadow: var(
+    --brown-500
+  ); /** Doorways and shadows in illustrations */
+  --illustration-plant: rgba(
+    26,
+    112,
+    136,
+    0.35
+  ); /** Plants in illustrations, at 35% opacity */
   --illustration-clock-face: var(--cream-50); /** Clock face */
   --illustration-clock-rim: var(--blue-800); /** Clock rim */
-  --illustration-clock-tick: var(--gray-600); /** Hour marks on the clock. Contrast 5.8:1 on the face */
-  --illustration-clock-now: var(--blue-800); /** Hand and center dot of the "now" clock */
-  --illustration-clock-before: var(--pink-600); /** Arrow and hand of the "before" clock: negative sign */
-  --illustration-clock-after: var(--maya-500); /** Arrow and hand of the "after" clock: positive sign */
+  --illustration-clock-tick: var(
+    --gray-600
+  ); /** Hour marks on the clock. Contrast 5.8:1 on the face */
+  --illustration-clock-now: var(
+    --blue-800
+  ); /** Hand and center dot of the "now" clock */
+  --illustration-clock-before: var(
+    --pink-600
+  ); /** Arrow and hand of the "before" clock: negative sign */
+  --illustration-clock-after: var(
+    --maya-500
+  ); /** Arrow and hand of the "after" clock: positive sign */
   --scrollbar-thumb: var(--gray-300); /** Scrollbar handle */
-  --status-mastered: var(--purple-700); /** Mastered class: passed the weekly quiz. Contrast 6.7:1 on cream */
-  --status-reviewed: var(--green-600); /** Reviewed class: the teacher checked the task. Contrast 5.0:1 on cream */
-  --status-needs-fixing: var(--pink-600); /** Class whose task must be fixed. Never red. Contrast 5.2:1 on cream */
-  --status-not-reviewed: var(--maya-500); /** Task handed in, waiting for the teacher. Contrast 5.1:1 on cream */
-  --status-pending: var(--amber-800); /** Task not done yet. Contrast 5.2:1 on cream */
-  --status-future: var(--gray-600); /** Class not started yet. Contrast 5.8:1 on cream */
-  --status-pending-background: var(--amber-100); /** Background of the pending status badge. Text status/pending on it: contrast 4.7:1 */
-  --status-needs-fixing-background: var(--pink-50); /** Background of the needs-fixing status badge. Text status/needs-fixing on it: contrast 5.0:1 */
-  --button-default-facet-top-left: var(--amber-200); /** Primary button · upper-left facet, the most lit */
-  --button-default-facet-bottom-left: var(--amber-400); /** Primary button · lower-left facet */
-  --button-default-facet-top-right: var(--amber-600); /** Primary button · upper-right facet, in shade */
-  --button-default-facet-bottom-right: var(--amber-700); /** Primary button · lower-right facet, the darkest */
-  --button-default-strip-top: var(--amber-300); /** Primary button · highlight strip along the top edge */
-  --button-default-strip-bottom: var(--amber-700); /** Primary button · shadow strip along the bottom edge */
-  --button-default-lip-primary: var(--brown-700); /** Solid 4 px shadow under the button */
-  --button-default-lip-secondary: var(--blue-800); /** Solid 4 px shadow under the button */
-  --button-danger-lip: var(--pink-900); /** Solid 4 px shadow under both danger buttons */
-  --button-danger-facet-top-left: var(--pink-200); /** Danger button · upper-left facet, the most lit */
-  --button-danger-facet-bottom-left: var(--pink-400); /** Danger button · lower-left facet */
-  --button-danger-facet-top-right: var(--pink-700); /** Danger button · upper-right facet, in shade */
-  --button-danger-facet-bottom-right: var(--pink-800); /** Danger button · lower-right facet, the darkest */
-  --button-danger-strip-top: var(--pink-300); /** Danger button · highlight strip along the top edge */
-  --button-danger-strip-bottom: var(--pink-800); /** Danger button · shadow strip along the bottom edge */
-  --button-height: var(--size-control); /** Button height, same as any control */
+  --status-mastered: var(
+    --purple-700
+  ); /** Mastered class: passed the weekly quiz. Contrast 6.7:1 on cream */
+  --status-reviewed: var(
+    --green-600
+  ); /** Reviewed class: the teacher checked the task. Contrast 5.0:1 on cream */
+  --status-needs-fixing: var(
+    --pink-600
+  ); /** Class whose task must be fixed. Never red. Contrast 5.2:1 on cream */
+  --status-not-reviewed: var(
+    --maya-500
+  ); /** Task handed in, waiting for the teacher. Contrast 5.1:1 on cream */
+  --status-pending: var(
+    --amber-800
+  ); /** Task not done yet. Contrast 5.2:1 on cream */
+  --status-future: var(
+    --gray-600
+  ); /** Class not started yet. Contrast 5.8:1 on cream */
+  --status-pending-background: var(
+    --amber-100
+  ); /** Background of the pending status badge. Text status/pending on it: contrast 4.7:1 */
+  --status-needs-fixing-background: var(
+    --pink-50
+  ); /** Background of the needs-fixing status badge. Text status/needs-fixing on it: contrast 5.0:1 */
+  --button-default-facet-top-left: var(
+    --amber-200
+  ); /** Primary button · upper-left facet, the most lit */
+  --button-default-facet-bottom-left: var(
+    --amber-400
+  ); /** Primary button · lower-left facet */
+  --button-default-facet-top-right: var(
+    --amber-600
+  ); /** Primary button · upper-right facet, in shade */
+  --button-default-facet-bottom-right: var(
+    --amber-700
+  ); /** Primary button · lower-right facet, the darkest */
+  --button-default-strip-top: var(
+    --amber-300
+  ); /** Primary button · highlight strip along the top edge */
+  --button-default-strip-bottom: var(
+    --amber-700
+  ); /** Primary button · shadow strip along the bottom edge */
+  --button-default-lip-primary: var(
+    --brown-700
+  ); /** Solid 4 px shadow under the button */
+  --button-default-lip-secondary: var(
+    --blue-800
+  ); /** Solid 4 px shadow under the button */
+  --button-danger-lip: var(
+    --pink-900
+  ); /** Solid 4 px shadow under both danger buttons */
+  --button-danger-facet-top-left: var(
+    --pink-200
+  ); /** Danger button · upper-left facet, the most lit */
+  --button-danger-facet-bottom-left: var(
+    --pink-400
+  ); /** Danger button · lower-left facet */
+  --button-danger-facet-top-right: var(
+    --pink-700
+  ); /** Danger button · upper-right facet, in shade */
+  --button-danger-facet-bottom-right: var(
+    --pink-800
+  ); /** Danger button · lower-right facet, the darkest */
+  --button-danger-strip-top: var(
+    --pink-300
+  ); /** Danger button · highlight strip along the top edge */
+  --button-danger-strip-bottom: var(
+    --pink-800
+  ); /** Danger button · shadow strip along the bottom edge */
+  --button-height: var(
+    --size-control
+  ); /** Button height, same as any control */
   --control-switch-track-off: var(--brown-500); /** Switch track when off */
-  --control-switch-track-height: var(--space-24); /** Height of the switch track */
+  --control-switch-track-height: var(
+    --space-24
+  ); /** Height of the switch track */
   --control-switch-thumb: var(--cream-50); /** Switch thumb */
-  --control-switch-thumb-size: var(--space-16); /** Diameter of the switch thumb */
-  --banner-icon-background: var(--amber-100); /** Circle behind the banner icon */
-  --banner-icon-color: var(--amber-800); /** Banner icon. Contrast 4.7:1 on amber.100 */
-  --class-marker-icon: var(--cream-50); /** Icon on a colored stone. Contrast 4.5:1 or more on every state fill */
-  --class-marker-facet-light-strong: rgba(255, 255, 255, 0.25); /** Top facet of the stone, white at 25% */
-  --class-marker-facet-light-soft: rgba(255, 255, 255, 0.1); /** Left facet of the stone, white at 10% */
-  --class-marker-facet-shade-soft: rgba(27, 58, 107, 0.1); /** Right facet of the stone, blue-800 at 10% */
-  --class-marker-facet-shade-strong: rgba(27, 58, 107, 0.25); /** Bottom facet of the stone, blue-800 at 25% */
-  --class-marker-facet-lip: rgba(27, 58, 107, 0.35); /** Solid 4 px lip under the stone, blue-800 at 35% */
-  --callout-accent: var(--brown-700); /** Icon and title of a neutral callout. Contrast 4.7:1 on sand */
-  --callout-retry-background: var(--sand-200); /** Background of a callout after a wrong answer. Not red */
-  --callout-success-accent: var(--green-600); /** Icon and text of a callout after a right answer. Contrast 4.7:1 on green-50 */
-  --answer-option-border: var(--brown-500); /** Border of an answer at rest. Contrast 4.2:1 on white */
-  --answer-option-correct-border: var(--green-600); /** Border of the right answer */
-  --answer-option-disabled-border: var(--gray-300); /** Border of an answer that can no longer be picked */
-  --answer-option-wrong-background: var(--sand-100); /** Background of a wrong answer. Not red */
-  --answer-option-wrong-accent: var(--brown-700); /** Border, icon and text of a wrong answer. Contrast 5.7:1 on sand */
-  --exercise-block-tag-background: var(--blue-800); /** "Ejercicio" part of the slanted tag */
-  --exercise-block-tag-text: var(--white); /** Text of the tag. Contrast 11.3:1 on blue */
-  --exercise-block-number-background: var(--amber-200); /** Number part of the tag. Blue text on it: 7.0:1 */
-  --progress-bar-fill: var(--blue-800); /** Done part of the bar. Contrast 6.9:1 on the track */
+  --control-switch-thumb-size: var(
+    --space-16
+  ); /** Diameter of the switch thumb */
+  --banner-icon-background: var(
+    --amber-100
+  ); /** Circle behind the banner icon */
+  --banner-icon-color: var(
+    --amber-800
+  ); /** Banner icon. Contrast 4.7:1 on amber.100 */
+  --class-marker-icon: var(
+    --cream-50
+  ); /** Icon on a colored stone. Contrast 4.5:1 or more on every state fill */
+  --class-marker-facet-light-strong: rgba(
+    255,
+    255,
+    255,
+    0.25
+  ); /** Top facet of the stone, white at 25% */
+  --class-marker-facet-light-soft: rgba(
+    255,
+    255,
+    255,
+    0.1
+  ); /** Left facet of the stone, white at 10% */
+  --class-marker-facet-shade-soft: rgba(
+    27,
+    58,
+    107,
+    0.1
+  ); /** Right facet of the stone, blue-800 at 10% */
+  --class-marker-facet-shade-strong: rgba(
+    27,
+    58,
+    107,
+    0.25
+  ); /** Bottom facet of the stone, blue-800 at 25% */
+  --class-marker-facet-lip: rgba(
+    27,
+    58,
+    107,
+    0.35
+  ); /** Solid 4 px lip under the stone, blue-800 at 35% */
+  --callout-accent: var(
+    --brown-700
+  ); /** Icon and title of a neutral callout. Contrast 4.7:1 on sand */
+  --callout-retry-background: var(
+    --sand-200
+  ); /** Background of a callout after a wrong answer. Not red */
+  --callout-success-accent: var(
+    --green-600
+  ); /** Icon and text of a callout after a right answer. Contrast 4.7:1 on green-50 */
+  --answer-option-border: var(
+    --brown-500
+  ); /** Border of an answer at rest. Contrast 4.2:1 on white */
+  --answer-option-correct-border: var(
+    --green-600
+  ); /** Border of the right answer */
+  --answer-option-disabled-border: var(
+    --gray-300
+  ); /** Border of an answer that can no longer be picked */
+  --answer-option-wrong-background: var(
+    --sand-100
+  ); /** Background of a wrong answer. Not red */
+  --answer-option-wrong-accent: var(
+    --brown-700
+  ); /** Border, icon and text of a wrong answer. Contrast 5.7:1 on sand */
+  --exercise-block-tag-background: var(
+    --blue-800
+  ); /** "Ejercicio" part of the slanted tag */
+  --exercise-block-tag-text: var(
+    --white
+  ); /** Text of the tag. Contrast 11.3:1 on blue */
+  --exercise-block-number-background: var(
+    --amber-200
+  ); /** Number part of the tag. Blue text on it: 7.0:1 */
+  --progress-bar-fill: var(
+    --blue-800
+  ); /** Done part of the bar. Contrast 6.9:1 on the track */
   --progress-bar-track: var(--blue-200); /** Part of the bar still to go */
-  --path-row-current-background: var(--amber-100); /** Card around the class the student is on */
-  --path-row-current-border: var(--amber-500); /** Border of the current class card */
-  --path-row-here-background: var(--blue-800); /** "Ana va aquí" tag. White text: 11.3:1 */
+  --path-row-current-background: var(
+    --amber-100
+  ); /** Card around the class the student is on */
+  --path-row-current-border: var(
+    --amber-500
+  ); /** Border of the current class card */
+  --path-row-here-background: var(
+    --blue-800
+  ); /** "Ana va aquí" tag. White text: 11.3:1 */
   --path-row-connector-done: var(--sand-300); /** Path segment already walked */
-  --path-row-connector-done-rung: var(--brown-500); /** Steps and rails of a walked segment */
-  --path-row-connector-future: rgba(211, 209, 199, 0.7); /** Path segment still to walk, at 70% */
-  --path-row-connector-future-rung: var(--gray-300); /** Steps and rails of a segment still to walk */
-  --lesson-block-done-background: var(--purple-50); /** Background of a mastered lesson. Title 9.2:1, label 6.0:1 */
+  --path-row-connector-done-rung: var(
+    --brown-500
+  ); /** Steps and rails of a walked segment */
+  --path-row-connector-future: rgba(
+    211,
+    209,
+    199,
+    0.7
+  ); /** Path segment still to walk, at 70% */
+  --path-row-connector-future-rung: var(
+    --gray-300
+  ); /** Steps and rails of a segment still to walk */
+  --lesson-block-done-background: var(
+    --purple-50
+  ); /** Background of a mastered lesson. Title 9.2:1, label 6.0:1 */
   --lesson-block-border: var(--gray-200); /** Border of the lesson card */
-  --lesson-block-goal-pending: var(--gray-300); /** Goal pyramid not reached yet */
+  --lesson-block-goal-pending: var(
+    --gray-300
+  ); /** Goal pyramid not reached yet */
   --text-field-focus-border: var(--blue-800);
-  --control-switch-track-on: var(--selection-indicator); /** Switch track when on */
-  --control-switch-track-disabled: var(--action-disabled-background); /** Switch track when disabled */
+  --control-switch-track-on: var(
+    --selection-indicator
+  ); /** Switch track when on */
+  --control-switch-track-disabled: var(
+    --action-disabled-background
+  ); /** Switch track when disabled */
 }
