@@ -52,7 +52,11 @@ describe('nested sets', () => {
   });
 
   test('writes the number in its box only', () => {
-    const html = illustration({ name: 'nested-sets', value: '-15', kind: 'integer' });
+    const html = illustration({
+      name: 'nested-sets',
+      value: '-15',
+      kind: 'integer',
+    });
     assert.match(boxOf(html, 'integer'), /nested-sets__number">-15</);
     assert.equal(html.split('nested-sets__number').length, 2);
   });
@@ -77,5 +81,58 @@ describe('number line with points', () => {
     });
     assert.ok(html.includes('illustration__point--chosen'));
     assert.ok(html.includes('illustration__point--right'));
+  });
+});
+
+describe('illustration number-line-mirror', () => {
+  const line = { name: 'number-line-mirror', from: -5, to: 5, at: 3 };
+  const before = { ...line, placed: false };
+
+  test('before the mirror there is only the side of the arrow', () => {
+    const html = illustration(before);
+    assert.equal(html.split('illustration__line-arrow').length - 1, 1);
+    assert.ok(html.includes('>+5</text>'));
+    assert.ok(html.includes('>0</text>'));
+    assert.ok(!html.includes('>-5</text>'));
+    assert.ok(!html.includes('illustration__mirror'));
+    assert.ok(!html.includes('illustration__line-reflection'));
+  });
+
+  test('before the mirror, an arrow on the negative side keeps its side', () => {
+    const html = illustration({ ...before, at: -4 });
+    assert.ok(html.includes('>-5</text>'));
+    assert.ok(!html.includes('>+5</text>'));
+  });
+
+  test('the mirror covers the other side and shows the line in it', () => {
+    const html = illustration(line);
+    assert.ok(html.includes('illustration__mirror-glass'));
+    assert.ok(html.includes('illustration__mirror-label'));
+    assert.ok(html.includes('illustration__line-mirrored'));
+    // The glass goes from the left end (4) to 0, at 6 steps of 26
+    assert.ok(html.includes('x="4"'));
+    assert.ok(html.includes('width="152"'));
+  });
+
+  test('the mirror reflects the arrow too: always, as a real one', () => {
+    const html = illustration(line);
+    assert.ok(html.includes('illustration__line-reflection'));
+    // -3 on a line from -5 to 5 sits at 3 steps of 26, plus the margin
+    assert.ok(html.includes('M78 30'));
+  });
+
+  test('with the mirror, every whole number is written', () => {
+    const html = illustration(line);
+    for (const label of ['-5', '-1', '0', '+1', '+5']) {
+      assert.ok(html.includes(`>${label}</text>`), label);
+    }
+  });
+
+  test('the shine goes over the reflection, as on glass', () => {
+    const html = illustration(line);
+    assert.ok(
+      html.indexOf('illustration__mirror-shine') >
+        html.indexOf('illustration__line-reflection'),
+    );
   });
 });

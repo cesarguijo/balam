@@ -174,7 +174,7 @@ import { keepTogether } from '../../js/utils.js';
  * neither asks to choose a law: the first written option is the right one.
  * @typedef {object} SignsTemplate
  * @property {'signs'} type
- * @property {{ walk?: 'east' | 'west', when?: 'after' | 'before', numbers?: number[], mustBeRight?: boolean, illustration?: object, solutionIllustration?: object, optionWords?: string[][], prompt: string, ask?: string, hint?: string, options?: string[], ifRight: string, solution: string }[]} cases
+ * @property {{ walk?: 'east' | 'west', when?: 'after' | 'before', numbers?: number[], mustBeRight?: boolean, mirror?: boolean, illustration?: object, solutionIllustration?: object, optionWords?: string[][], prompt: string, ask?: string, hint?: string, options?: string[], ifRight: string, solution: string }[]} cases
  */
 
 /**
@@ -349,6 +349,8 @@ import { keepTogether } from '../../js/utils.js';
  * @property {string} [ask] - Asked after the story and the drawing (ADR 0080).
  * @property {number} [taps] - The line is drawn by tapping this many times
  *   before the options show (ADR 0080).
+ * @property {boolean} [mirror] - A button puts the mirror on 0 and shows the
+ *   flipped arrow before the options show (ADR 0083).
  * @property {string} prompt - e.g. "Expresa 25 minutos antes de ahora."
  * @property {string} [hint] - Shown under the prompt before answering.
  * @property {string | number} answer - The right option, e.g. "-25", or the
@@ -689,6 +691,18 @@ export function fillJumpsTemplate(template, sizes, caseIndex) {
 }
 
 /**
+ * The answers of a product with a zero (ADR 0084): the right one, 0, and the
+ * other number with both signs. The usual mistakes would repeat 0.
+ * @param {number} first - First factor.
+ * @param {number} second - Second factor.
+ * @returns {string[]} The right answer first.
+ */
+function zeroProductAnswers(first, second) {
+  const other = first || second;
+  return [0, other, -other].map(signed);
+}
+
+/**
  * Fills a repeat template (ADR 0080): one arrow of the same size for each
  * minute, always the way the person walks. With a negative time the arrows
  * show the walk that ends at 0, "now", and the drawing says we rewind.
@@ -712,15 +726,20 @@ export function fillRepeatTemplate(template, turn, caseIndex) {
     jumps: Array(Math.abs(time)).fill(speed),
     // "Now" is where a walk forward starts and where a walk back ends
     now: true,
-    ...(time < 0 && { start: speed * time, rewind: true }),
+    // Somebody who is quiet has no arrows to go back over (ADR 0084)
+    ...(time < 0 && speed !== 0 && { start: speed * time, rewind: true }),
   };
   // Real mistakes: losing the sign, and counting only one arrow
   // `keepTogether` here too: the screen applies it, and the option tapped
   // must stay equal to the answer
-  const answers =
-    step === 'choose'
-      ? options.map(keepTogether)
-      : [speed * time, -speed * time, oneMinute].map(signed);
+  // With a zero or a time of 1, two mistakes can be the same number: the
+  // first three different ones stay, and adding is the last mistake
+  const mistakes = [
+    ...new Set([-speed * time, oneMinute, speed + time]),
+  ].filter((mistake) => mistake !== speed * time);
+  let answers = [speed * time, ...mistakes.slice(0, 2)].map(signed);
+  if (speed * time === 0) answers = zeroProductAnswers(speed, time);
+  if (step === 'choose') answers = options.map(keepTogether);
   return {
     ...texts,
     answer: answers[0],
@@ -798,6 +817,18 @@ export function fillSignsTemplate(template, turn, caseIndex) {
 export function tapLine(line, taps) {
   if (line.rewind) return { ...line, back: taps };
   return { ...line, jumps: line.jumps.slice(0, taps) };
+}
+
+/**
+ * The line before and after the child puts the mirror (ADR 0083). Before: no
+ * mirror and only the side of the arrow. After: the mirror, and in it the
+ * other side of the line and the flipped arrow.
+ * @param {{ at: number, [data: string]: any }} line - The line with the arrow.
+ * @param {boolean} isPlaced - True once the child put the mirror.
+ * @returns {any} The line to draw.
+ */
+export function mirrorLine(line, isPlaced) {
+  return { ...line, placed: isPlaced };
 }
 
 /**

@@ -495,6 +495,119 @@ function signLaw({ signs, words }) {
 }
 
 /**
+ * A number line and a mirror standing on 0 (ADR 0083): multiplying by -1 flips
+ * the arrow to the other side, as in a mirror. Before the mirror is placed
+ * (`placed: false`) the line has only the side of the arrow. Then a glass
+ * covers the other side and, as a real mirror, shows in it the rest of the
+ * line and the flipped arrow. The numbers stay under the glass, readable.
+ * @param {object} line
+ * @param {number} line.from - First number, e.g. -5.
+ * @param {number} line.to - Last number, e.g. 5.
+ * @param {number} line.at - Where the arrow points, e.g. 3.
+ * @param {boolean} [line.placed] - False before the mirror is put. Default true.
+ * @returns {string} SVG.
+ * @example
+ * numberLineMirror({ from: -5, to: 5, at: 3 });
+ */
+function numberLineMirror({ from, to, at, placed = true }) {
+  const step = 26;
+  const width = (to - from + 2) * step;
+  const x = (number) => (number - from + 1) * step;
+  const side = at > 0 ? 1 : -1;
+  const arrow = (number, kind) =>
+    `<path class="${kind}" d="M${x(number)} 30v24m-6 -7l6 7l6 -7" />`;
+  // One side of the line, with its marks and numbers
+  const half = (sign, kind) => {
+    const end = sign > 0 ? width - 4 : 4;
+    const marks = [];
+    const labels = [];
+    for (let n = from; n <= to; n += 1) {
+      if (n * sign < 0) continue;
+      marks.push(`M${x(n)} 64v12`);
+      const text = n > 0 ? `+${n}` : String(n);
+      labels.push(
+        `<text class="illustration__line-number" x="${x(n)}" y="98">${text}</text>`,
+      );
+    }
+    return `<path class="${kind}" d="M${x(0)} 70H${end}${marks.join('')}" />${labels.join('')}`;
+  };
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${width} 106"
+      role="img"
+      aria-label="${t('illustration.number-line')}"
+    >
+      ${half(side, 'illustration__line')}
+      ${placed ? mirrorGlass(x(0), width, side) : ''}
+      ${placed ? half(-side, 'illustration__line-mirrored') : ''}
+      ${arrow(at, 'illustration__line-arrow')}
+      ${placed ? arrow(-at, 'illustration__line-reflection') : ''}
+      ${placed ? mirrorShine(x(0), width, side) : ''}
+    </svg>
+  `;
+}
+
+/**
+ * Where the glass of `numberLineMirror` is: from 0 to the end of the line on
+ * the side without the arrow.
+ * @param {number} zero - x of 0.
+ * @param {number} width - Width of the drawing.
+ * @param {number} side - Side of the arrow: 1 or -1.
+ * @returns {{ left: number, size: number }}
+ */
+function glassBox(zero, width, side) {
+  return side > 0
+    ? { left: 4, size: zero - 4 }
+    : { left: zero, size: width - 4 - zero };
+}
+
+/**
+ * The glass of the mirror, under the reflection.
+ * @param {number} zero - x of 0.
+ * @param {number} width - Width of the drawing.
+ * @param {number} side - Side of the arrow: 1 or -1.
+ * @returns {string} SVG.
+ */
+function mirrorGlass(zero, width, side) {
+  const { left, size } = glassBox(zero, width, side);
+  return /* HTML */ `
+    <rect
+      class="illustration__mirror-glass"
+      x="${left}"
+      y="4"
+      width="${size}"
+      height="78"
+      rx="4"
+    />
+  `;
+}
+
+/**
+ * The shine and the name of the mirror, over the reflection: that is what
+ * makes it look like it is behind glass.
+ * @param {number} zero - x of 0.
+ * @param {number} width - Width of the drawing.
+ * @param {number} side - Side of the arrow: 1 or -1.
+ * @returns {string} SVG.
+ */
+function mirrorShine(zero, width, side) {
+  const { left, size } = glassBox(zero, width, side);
+  // Near the far end of the glass, leaning away from 0
+  const lean = -side;
+  const start = side > 0 ? left + 14 : left + size - 14;
+  return /* HTML */ `
+    <path
+      class="illustration__mirror-shine"
+      d="M${start} 66l${lean * -28} -48M${start + lean * -16} 66l${lean * -14} -24"
+    />
+    <text class="illustration__mirror-label" x="${left + size / 2}" y="20">
+      ${t('illustration.mirror')}
+    </text>
+  `;
+}
+
+/**
  * Each illustration named in the lesson files and how to draw it.
  * The minutes match the worked example text.
  */
@@ -505,6 +618,7 @@ const drawings = {
   'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),
   'number-line-jumps': (data) => numberLineJumps(data),
+  'number-line-mirror': (data) => numberLineMirror(data),
   'number-line-sides': (data) => numberLineSides(data),
   'sign-law': (data) => signLaw(data),
   'number-line-points': (data) => numberLinePoints(data),

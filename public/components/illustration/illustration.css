@@ -212,3 +212,39 @@
   font-size: var(--font-size-label);
   font-weight: normal;
 }
+
+/* The mirror on 0 (ADR 0083): a glass with the rest of the line in it */
+.illustration__mirror-glass {
+  fill: var(--blue-100);
+  stroke: var(--illustration-clock-rim);
+  stroke-width: 3;
+}
+
+/* The line in the mirror, a little paler than the real one */
+.illustration__line-mirrored {
+  fill: none;
+  stroke: var(--gray-600);
+  stroke-width: 3;
+}
+
+/* The reflection of the arrow: the same arrow, so the same color */
+.illustration__line-reflection {
+  fill: none;
+  stroke: var(--illustration-clock-after);
+  stroke-width: 5;
+}
+
+/* White streaks over the reflection, as on glass */
+.illustration__mirror-shine {
+  fill: none;
+  stroke: var(--illustration-clock-face);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.illustration__mirror-label {
+  fill: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-anchor: middle;
+}

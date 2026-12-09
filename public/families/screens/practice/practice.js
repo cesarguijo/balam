@@ -39,6 +39,7 @@ import { drawNumberLine, listenNumberLine } from './number-line-input.js';
 import { notebook } from '../../../components/notebook/notebook.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
+import { drawMirror, listenMirror } from './mirror-input.js';
 import { drawRepeat, listenRepeat } from './repeat-input.js';
 import { drawFlip, listenFlip } from './flip-input.js';
 import { flipMistake } from '../../../progress/js/flip.js';
@@ -240,6 +241,14 @@ function drawAnswer(question, chosen) {
   if (question.taps && chosen === '') {
     return /* HTML */ `
       ${drawRepeat(question)}
+      <div class="practice__options" hidden>
+        ${ask} ${drawOptions(question, chosen)}
+      </div>
+    `;
+  }
+  if (question.mirror && chosen === '') {
+    return /* HTML */ `
+      ${drawMirror(question)}
       <div class="practice__options" hidden>
         ${ask} ${drawOptions(question, chosen)}
       </div>
@@ -483,6 +492,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     if (!isAnswered && question.taps) {
       listenRepeat(app, question);
+    }
+    if (!isAnswered && question.mirror) {
+      listenMirror(app, question);
     }
     if (!isAnswered && question.input === 'boxes') {
       listenBoxes(app, question, check);

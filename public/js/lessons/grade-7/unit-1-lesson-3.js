@@ -351,6 +351,86 @@ export const CLASSES = [
         number: 3,
         skill: 'Multiplicar por 1 y -1',
         page: 26,
+        // Times (-1) is a mirror on 0 (ADR 0083). The first question is the
+        // worked example: its solution draws the flipped arrow
+        practiceTemplate: {
+          type: 'signs',
+          cases: [
+            {
+              mustBeRight: true,
+              mirror: true,
+              prompt:
+                'Multiplicar por (-1) es poner un espejo en el 0. La flecha está en +3.',
+              ask: '¿Dónde quedó su reflejo?',
+              illustration: {
+                name: 'number-line-mirror',
+                from: -5,
+                to: 5,
+                at: 3,
+              },
+              solutionIllustration: {
+                name: 'number-line-mirror',
+                from: -5,
+                to: 5,
+                at: 3,
+              },
+              options: ['En -3', 'En +3'],
+              ifRight: '¡Correcto! El espejo la pasa al otro lado.',
+              solution: 'El espejo cambia el lado: (+3) × (-1) = <b>-3</b>.',
+            },
+            {
+              mirror: true,
+              prompt: 'Ahora la flecha está en -4.',
+              ask: '¿Dónde quedó su reflejo?',
+              illustration: {
+                name: 'number-line-mirror',
+                from: -5,
+                to: 5,
+                at: -4,
+                placed: false,
+              },
+              solutionIllustration: {
+                name: 'number-line-mirror',
+                from: -5,
+                to: 5,
+                at: -4,
+              },
+              options: ['En +4', 'En -4'],
+              ifRight: '¡Correcto! También funciona al revés.',
+              solution:
+                'El espejo la pasa al otro lado: (-4) × (-1) = <b>+4</b>.',
+            },
+            {
+              prompt: 'Multiplicar por (-1) da...',
+              options: ['el opuesto del número', 'el mismo número'],
+              ifRight: '¡Correcto! El opuesto: mismo tamaño, signo cambiado.',
+              solution:
+                'Mismo tamaño, signo cambiado: <b>el opuesto del número</b>.',
+            },
+            {
+              numbers: [-1, 7],
+              prompt: '¿Cuánto es (-1) × (+7)?',
+              hint: 'Multiplicar por (-1) da el opuesto.',
+              ifRight: '¡Correcto! El opuesto de +7.',
+              solution: 'El opuesto de +7 es <b>-7</b>.',
+            },
+            {
+              numbers: [5, 1],
+              prompt: '¿Cuánto es (+5) × (+1)?',
+              hint: 'Multiplicar por (+1) deja el número igual.',
+              ifRight: '¡Correcto! Por (+1) no cambia nada.',
+              solution: 'Multiplicar por (+1) deja el número igual: <b>+5</b>.',
+            },
+            {
+              numbers: [-3, 2],
+              prompt: '¿Cuánto es (-3) × (+2)?',
+              hint: 'Esta no es por 1 ni por -1: mira los signos.',
+              ifRight: '¡Correcto!',
+              solution:
+                'Signo: (-) × (+) = (-). Tamaño: 3 × 2 = 6. Es <b>-6</b>.',
+            },
+          ],
+        },
         prompt: 'Calcule.',
         items: [
           '(+2) × (+1)',
@@ -368,6 +448,63 @@ export const CLASSES = [
         number: 4,
         skill: 'Multiplicar por cero',
         page: 26,
+        // Back to the walk of class 1: quiet, or with no minutes (ADR 0084)
+        practiceTemplate: {
+          type: 'repeat',
+          cases: [
+            {
+              step: 'where',
+              numbers: [0, 2],
+              mustBeRight: true,
+              prompt: 'José está quieto: camina 0 metros cada minuto.',
+              ask: '¿Dónde está después de 2 minutos?',
+              ifRight: '¡Correcto! Quieto, sigue en 0.',
+              solution: 'No camina nada: sigue en <b>0</b>.',
+            },
+            {
+              step: 'where',
+              numbers: [3, 0],
+              mustBeRight: true,
+              prompt:
+                'María camina 3 metros al Este cada minuto, pero pasan 0 minutos.',
+              ask: '¿Dónde está?',
+              ifRight: '¡Correcto! Sin minutos no hay flechas.',
+              solution: 'No pasó ningún minuto: sigue en <b>0</b>.',
+            },
+            {
+              step: 'choose',
+              numbers: [3, 0],
+              prompt: 'Multiplicar por 0 da...',
+              options: ['0', 'el mismo número', 'el opuesto del número'],
+              ifRight: '¡Correcto! Siempre da 0.',
+              solution: 'Quieto o sin tiempo, no se mueve: da <b>0</b>.',
+            },
+            {
+              step: 'product',
+              numbers: [-8, 0],
+              prompt: '¿Cuánto es (-8) × 0?',
+              hint: 'Multiplicar por 0 da 0.',
+              ifRight: '¡Correcto! Por 0 siempre da 0.',
+              solution: 'Por 0 da <b>0</b>, aunque el otro número sea -8.',
+            },
+            {
+              step: 'product',
+              numbers: [0, -6],
+              prompt: '¿Cuánto es 0 × (-6)?',
+              ifRight: '¡Correcto!',
+              solution: 'Quieto, hace 6 minutos estaba en <b>0</b>.',
+            },
+            {
+              step: 'product',
+              numbers: [-5, 1],
+              prompt: '¿Cuánto es (-5) × (+1)?',
+              hint: 'Esta no es por 0: ¿qué hace multiplicar por (+1)?',
+              ifRight: '¡Correcto! Por (+1) no cambia nada.',
+              solution:
+                'Por (+1) el número queda igual: <b>-5</b>. Solo por 0 da 0.',
+            },
+          ],
+        },
         prompt: 'Calcule.',
         items: [
           '(+3) × 0',
