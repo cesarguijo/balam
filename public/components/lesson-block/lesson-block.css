@@ -57,6 +57,9 @@
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
   line-height: var(--font-line-height-body);
+  /* Always two lines tall: the banner must not change height when the title
+     changes, or the lesson on top flips back and forth while scrolling */
+  min-height: calc(var(--font-line-height-body) * 2);
 }
 
 .lesson-block__guide {

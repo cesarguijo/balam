@@ -379,6 +379,54 @@ export function referenceBars({ reference, grades, hideGrades = false }) {
   `;
 }
 
+/**
+ * Tables put together in a row, with the people sitting around them: 2 above
+ * and 2 below each table, and one at each end (in another color, so the child
+ * sees that the ends do not multiply).
+ * @param {{ tables: number }} data - How many tables, from 1 to 9.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * seatTables({ tables: 2 }); // 10 people
+ */
+export function seatTables({ tables }) {
+  const tableWidth = 28;
+  const tableHeight = 20;
+  const side = 20; // room at each end for the person sitting there
+  const radius = 4;
+  const gap = 8; // between a table and the people above or below it
+  const top = radius + 2;
+  const middle = top + radius + gap + tableHeight / 2;
+  const width = side * 2 + tables * tableWidth;
+  const height = middle * 2;
+  const circle = (x, y, kind = '') =>
+    `<circle class="illustration__guest${kind}" cx="${x}" cy="${y}" r="${radius}" />`;
+  const around = Array.from({ length: tables }, (_, index) => {
+    const x = side + index * tableWidth;
+    const above = top;
+    const below = height - top;
+    return `
+      <rect class="illustration__table" x="${x + 1}" y="${middle - tableHeight / 2}" width="${tableWidth - 2}" height="${tableHeight}" rx="3" />
+      ${circle(x + tableWidth * 0.3, above)}
+      ${circle(x + tableWidth * 0.7, above)}
+      ${circle(x + tableWidth * 0.3, below)}
+      ${circle(x + tableWidth * 0.7, below)}
+    `;
+  }).join('');
+  const ends = [side / 2, width - side / 2]
+    .map((x) => circle(x, middle, ' illustration__guest--end'))
+    .join('');
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${width} ${height}"
+      role="img"
+      aria-label="${t('illustration.seat-tables')}"
+    >
+      ${around} ${ends}
+    </svg>
+  `;
+}
+
 /** The number line of the worked example, which the lesson calls by name. */
 const EXAMPLE_LINE = {
   from: -5,
@@ -823,6 +871,7 @@ const drawings = {
   'clocks-before-after': () => clockRow([-20, 0, 15]),
   'dot-array': (data) => dotArray(data),
   'reference-bars': (data) => referenceBars(data),
+  'seat-tables': (data) => seatTables(data),
   'long-division': (data) => longDivisionDrawing(data),
   'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),

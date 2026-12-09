@@ -16,6 +16,90 @@ export const CLASSES = [
         prompt:
           'Complete la tabla y responda ¿Cuántas personas se pueden sentar en 4, 5 y 6 mesas? Con 1 mesa: 4 × 1 + 2 = 6 personas; con 2 mesas: 4 × 2 + 2 = 10 personas; con 3 mesas: 4 × 3 + 2 = 14 personas.',
         items: [],
+        // A model to copy the form, with a number that is not in the task
+        // The table to copy into the notebook: the first three rows are the
+        // book's example, the last three are the task
+        notebookExample: {
+          table: {
+            headers: ['Nº de mesas', 'PO', 'Respuesta'],
+            rows: [
+              ['1', '4 × 1 + 2', '6 personas'],
+              ['2', '4 × 2 + 2', '10 personas'],
+              ['3', '4 × 3 + 2', '14 personas'],
+              ['4', 'Llénalo tú', 'Llénalo tú'],
+              ['5', 'Llénalo tú', 'Llénalo tú'],
+              ['6', 'Llénalo tú', 'Llénalo tú'],
+            ],
+          },
+        },
+        practiceTemplate: {
+          type: 'seats',
+          cases: [
+            {
+              tables: 1,
+              draw: true,
+              prompt:
+                'En los dos extremos de la mesa se sientan 2 personas (en verde). A cada lado se sientan 4 (en negro).<br>{expression}',
+              ask: '¿Cuántas personas se sientan en 1 mesa?',
+              ifRight:
+                '¡Correcto! 4 a los lados y 2 en las puntas: {seats} personas.',
+              solution:
+                '4 a los lados y 2 en las puntas: {expression} = {seats}.',
+            },
+            {
+              tables: 2,
+              draw: true,
+              prompt:
+                'Se une otra mesa. Las personas de las puntas se mueven a la nueva punta.',
+              ask: '¿Cuántas personas se sientan en 2 mesas?',
+              hint: '¿Cuántas personas hay en las puntas?',
+              ifRight:
+                '¡Correcto! Cada mesa nueva trae 4 personas. Las puntas siguen siendo 2: {expression} = {seats}.',
+              solution:
+                'Cada mesa trae 4 personas y las puntas siguen siendo 2: {expression} = {seats}.',
+            },
+            {
+              tables: 2,
+              draw: true,
+              prompt:
+                'Una mesa sienta 6 personas. Se une otra mesa.<br>¿Se sientan 12 en 2 mesas?',
+              ask: '¿Cuántas personas se sientan en 2 mesas?',
+              hint: 'Las 2 personas de las puntas no se duplican: se mueven.',
+              ifRight:
+                '¡Correcto! No son 12: las puntas siguen siendo 2. {expression} = {seats}.',
+              solution:
+                'Las puntas no se duplican. Cada mesa trae 4 y las puntas son 2: {expression} = {seats}.',
+            },
+            {
+              tables: 3,
+              draw: true,
+              prompt: 'Se une una tercera mesa.',
+              ask: '¿Cuántas personas se sientan en 3 mesas?',
+              hint: '4 por cada mesa, y las 2 de las puntas.',
+              ifRight: '¡Correcto! {expression} = {seats} personas.',
+              solution:
+                '4 por cada una de las 3 mesas, y 2 en las puntas: {expression} = {seats}.',
+            },
+            {
+              tables: 'first',
+              prompt: 'Ahora sin dibujo.',
+              ask: '¿Cuántas personas se sientan en {tables} mesas?',
+              hint: '4 por cada mesa, y las 2 de las puntas.',
+              ifRight: '¡Correcto! {expression} = {seats} personas.',
+              solution:
+                '4 por cada una de las {tables} mesas, y 2 en las puntas: {expression} = {seats}.',
+            },
+            {
+              tables: 'second',
+              prompt: 'Ahora sin ayuda.',
+              ask: '¿Cuántas personas se sientan en {tables} mesas?',
+              ifRight:
+                '¡Correcto! {expression} = {seats} personas.<br>Lo que cambia es el número de mesas. Se puede escribir con una letra: 4 × a + 2.',
+              solution:
+                '4 por cada una de las {tables} mesas, y 2 en las puntas: {expression} = {seats}.',
+            },
+          ],
+        },
       },
     ],
   },

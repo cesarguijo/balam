@@ -491,7 +491,18 @@ import { longDivision } from './long-division.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Tables put together in a row (Unit 2, exercise 1.1): each table seats 4 and
+ * the two ends seat 2 more, so n tables seat 4 × n + 2. Each case says how many
+ * `tables` (a number, or 'first' or 'second' for the sizes the app gives) and
+ * whether to `draw` them before answering. The texts may use {tables},
+ * {seats} and {expression} (e.g. "4 × 3 + 2").
+ * @typedef {object} SeatsTemplate
+ * @property {'seats'} type
+ * @property {{ tables: number | 'first' | 'second', draw?: boolean, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2200,6 +2211,44 @@ export function fillReferenceTemplate(template, { a, b, c }, caseIndex) {
 }
 
 /**
+ * Fills a seats template: how many people sit at some tables put together.
+ * @param {SeatsTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Two different numbers of tables, from
+ *   4 to 9.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSeatsTemplate(template, { sizes }, caseIndex) {
+  const { tables: which, draw, ...texts } = template.cases[caseIndex];
+  const tables = { first: sizes[0], second: sizes[1] }[which] ?? which;
+  const seats = 4 * tables + 2;
+  const values = {
+    tables,
+    seats,
+    expression: noBreak(`4 × ${tables} + 2`),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // The real mistakes: one table's 6 for each table, the ends forgotten, or
+  // one table too many. With one table, 6 × 1 is right, so it is left out.
+  const wrong = [...new Set([6 * tables, 4 * tables, 4 * tables + 4])]
+    .filter((size) => size !== seats)
+    .slice(0, 2);
+  const options = [seats, ...wrong].map(String);
+  const drawing = { name: 'seat-tables', tables };
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer: String(seats),
+    options: turnOptions(options, tables + caseIndex),
+    illustration: draw ? drawing : undefined,
+    answeredIllustration: drawing,
+  };
+}
+
+/**
  * The pieces of an operation, the steps of its V and the answer and mistakes
  * of each step (see `veeCells`).
  * @param {OrderTemplate['cases'][number]} texts - The case.
@@ -2735,6 +2784,7 @@ const FILLERS = {
   order: fillOrderTemplate,
   group: fillGroupTemplate,
   reference: fillReferenceTemplate,
+  seats: fillSeatsTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

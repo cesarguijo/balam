@@ -147,6 +147,19 @@
   fill: var(--amber-500);
 }
 
+/* Tables in a row (Unit 2, exercise 1.1): the people at the ends in green */
+.illustration__table {
+  fill: var(--amber-500);
+}
+
+.illustration__guest {
+  fill: var(--gray-800);
+}
+
+.illustration__guest--end {
+  fill: var(--green-600);
+}
+
 .illustration__reference {
   stroke: var(--text-body);
   stroke-width: 2;

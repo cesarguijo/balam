@@ -253,6 +253,7 @@ function followScroll(container) {
     current?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
   );
 
+  let tallest = 0;
   const update = () => {
     if (current && arrow instanceof HTMLElement) {
       const direction = arrowDirection(current.getBoundingClientRect(), {
@@ -262,9 +263,14 @@ function followScroll(container) {
       arrow.hidden = direction === null;
       arrow.classList.toggle('path__current_down', direction === 'down');
     }
+    // The banner changes height with each title. If the line followed it, the
+    // lesson on top would flip back and forth, so the line uses the tallest
+    // height seen: it can only grow, and then it stays.
+    const box = banner.getBoundingClientRect();
+    tallest = Math.max(tallest, box.height);
     const index = lessonOnTop(
       lessons.map((lesson) => lesson.getBoundingClientRect().top),
-      banner.getBoundingClientRect().bottom,
+      box.top + tallest,
     );
     const { unit, lesson, title } = lessons[index].dataset;
     block.querySelector('.lesson-block__unit').textContent =

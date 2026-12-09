@@ -117,6 +117,7 @@ const RECIPROCAL_PAIRS = [
  *   order, e.g. 3/8 or 8/3. A case can use only its top or its bottom.
  * - group: a repeated number and two others, all different, e.g. 3, 5 and 2.
  * - reference: three different sizes from 2 to 6, e.g. 2, 3 and 4.
+ * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
  * - divide-chain: a number from 2 to 6, a multiplier from 1 to 3 and a fraction such as 2/5.
  * - signed-power: a size (3, 4, 6 or 7) and whether the negative base has parentheses.
@@ -180,6 +181,13 @@ function randomNumbers(type) {
     let a = randomBetween(2, 6);
     while (a === b || a === c) a = randomBetween(2, 6);
     return { a, b, c };
+  }
+  if (type === 'seats') {
+    // Two different numbers of tables, from 4 to 9
+    const first = randomBetween(4, 9);
+    let second = first;
+    while (second === first) second = randomBetween(4, 9);
+    return { sizes: [first, second] };
   }
   if (type === 'reference') {
     const sizes = new Set();

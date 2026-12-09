@@ -15,7 +15,10 @@ import { icon } from '../../../js/icons.js';
 import { playSound } from '../../../js/sound.js';
 import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { bookNumber } from '../../../js/lessons.js';
-import { notebook } from '../../../components/notebook/notebook.js';
+import {
+  notebook,
+  notebookTable,
+} from '../../../components/notebook/notebook.js';
 import { illustration } from '../../../components/illustration/illustration.js';
 import { hasPractice, practiceParts } from '../../../progress/js/practice.js';
 import {
@@ -48,11 +51,14 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
  * The example of how to write the homework. With several cases, each item is
  * only one of them, and the title says so. An operation is drawn with its V,
  * as in the practice (ADR 0096).
- * @param {any} example - Lines of the notebook, a list of them per case, or
- *   `{ vee: { tokens, steps } }`.
+ * @param {any} example - Lines of the notebook, a list of them per case,
+ *   `{ vee: { tokens, steps } }` or `{ table: { headers, rows } }`.
  * @returns {string} HTML.
  */
 function exampleNotebook(example) {
+  if ('table' in example) {
+    return notebookTable(t('task.notebook-example'), example.table);
+  }
   if ('vee' in example) {
     return /* HTML */ `
       <figure class="notebook">

@@ -30,6 +30,24 @@
   border-bottom: 0;
 }
 
+/* A table to complete: the cells keep their text in one line */
+.notebook__table {
+  width: 100%;
+  margin-top: var(--space-8);
+  border-collapse: collapse;
+}
+
+.notebook__cell {
+  padding: var(--space-8);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+  white-space: nowrap;
+}
+
+th.notebook__cell {
+  font-weight: var(--font-weight-bold);
+}
+
 /* What changes from one line to the next, like a highlighter: amber for the
    operation, blue for the sign of a number */
 .notebook__line mark {
