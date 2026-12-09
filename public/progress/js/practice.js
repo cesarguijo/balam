@@ -162,13 +162,14 @@ import { keepTogether } from '../../js/utils.js';
 /**
  * A long sum solved with two boxes, positives and negatives (ADR 0070). `step`
  * is what the child does: count the numbers of one sign, move them to their box,
- * `add` each box, add both `total`s, or `all` of it. Its texts may use
+ * `add` each box, add both `total`s, or `all` of it. 'move' (every number) and
+ * 'sums' (each box, then both) are used by ConvertTemplate. Its texts may use
  * {operation}, {positives}, {negatives}, {positive}, {negative}, {last} (the sum
  * of both totals) and {result}.
  * @typedef {object} BoxesTemplate
  * @property {'boxes'} type
  * @property {boolean} [sameNumbers] - True to ask every case with the same numbers.
- * @property {{ step: 'count-positive' | 'count-negative' | 'move-positive' | 'move-negative' | 'add' | 'total' | 'all', signs: ('+' | '-')[], prompt: string, hint?: string, ifRight: string, solution: string }[]} cases
+ * @property {{ step: 'count-positive' | 'count-negative' | 'move-positive' | 'move-negative' | 'move' | 'add' | 'total' | 'sums' | 'all', signs: ('+' | '-')[], prompt: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
 /**
@@ -248,7 +249,28 @@ import { keepTogether } from '../../js/utils.js';
  * @property {FlipCase[]} cases
  */
 
-/** @typedef {FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Turning a sum with subtractions into an addition and solving it (ADR 0074):
+ * the 'flip' input, then the two boxes. The texts of the box steps may also use
+ * {given}, the sum before changing it.
+ * @typedef {object} ConvertCase
+ * @property {'flip' | 'move' | 'sums' | 'all'} step
+ * @property {string[]} signs
+ * @property {string[]} operations
+ * @property {string} prompt
+ * @property {string} [hint]
+ * @property {string} ifRight
+ * @property {string} solution
+ */
+
+/**
+ * @typedef {object} ConvertTemplate
+ * @property {'convert'} type
+ * @property {boolean} sameNumbers - True, so each step follows the last one.
+ * @property {ConvertCase[]} cases
+ */
+
+/** @typedef {ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -727,7 +749,9 @@ export function fillBoxesTemplate(template, { sizes }, caseIndex) {
   const { move, steps } = {
     'move-positive': { move: 'positive', steps: [] },
     'move-negative': { move: 'negative', steps: [] },
+    move: { move: 'all', steps: [] },
     add: { move: '', steps: boxSteps },
+    sums: { move: '', steps: [...boxSteps, sumStep] },
     total: { move: '', steps: [sumStep] },
     all: { move: 'all', steps: [...boxSteps, sumStep] },
   }[step];
@@ -913,6 +937,49 @@ export function fillFlipTemplate(template, { sizes }, caseIndex) {
     answer: values.terms,
     options: turnOptions(options, sizes[0] + caseIndex),
   };
+}
+
+/**
+ * Fills a convert template with the flip and boxes templates.
+ * @param {ConvertTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Without sign, at least one per sign.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillConvertTemplate(template, numbers, caseIndex) {
+  const { step, signs, operations, ...texts } = template.cases[caseIndex];
+  const sizes = numbers.sizes.slice(0, signs.length);
+  const addition = asAddition({ signs, operations, sizes });
+  const withSign = () => sizes.map((size, i) => Number(`${addition.signs[i]}${size}`));
+  // A result of 0 would repeat options; decided here so every step agrees
+  if (withSign().reduce((sum, number) => sum + number, 0) === 0) {
+    sizes[sizes.length - 1] += 1;
+  }
+  const sum = { signs, operations, sizes };
+
+  if (step === 'flip') {
+    const cases = [{ ...texts, step, signs, operations, mustBeRight: true }];
+    return fillFlipTemplate({ type: 'flip', sameNumbers: true, cases }, { sizes }, 0);
+  }
+
+  const given = writeSum(sum);
+  const fill = (text) => text?.replaceAll('{given}', keepTogether(given));
+  const boxes = {
+    step,
+    signs: /** @type {('+' | '-')[]} */ (addition.signs),
+    prompt: fill(texts.prompt),
+    hint: fill(texts.hint),
+    ifRight: fill(texts.ifRight),
+    solution: fill(texts.solution),
+  };
+  const question = fillBoxesTemplate({ type: 'boxes', cases: [boxes] }, { sizes }, 0);
+  // In the notebook, the way starts before changing the subtractions
+  const notebook = question.notebook && [
+    given,
+    `= ${question.notebook[0]}`,
+    ...question.notebook.slice(1),
+  ];
+  return { ...question, notebook };
 }
 
 /*
@@ -1127,6 +1194,7 @@ const FILLERS = {
   absolute: fillAbsoluteTemplate,
   add: fillAddTemplate,
   boxes: fillBoxesTemplate,
+  convert: fillConvertTemplate,
   flip: fillFlipTemplate,
   arrow: fillArrowTemplate,
   jumps: fillJumpsTemplate,

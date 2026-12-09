@@ -157,7 +157,7 @@ await db.doc('families/family-5').set({
   groupIds: ['7-1'],
 });
 
-// To try the practice of exercise 2.10 (ADR 0073): its class is Julia's task
+// To try the practice of exercises 2.10 and 2.11 (ADR 0073 and 0074): its class is Julia's task
 await createUser('family-6', 'familia6');
 await db.doc('families/family-6').set({
   username: 'familia6',
