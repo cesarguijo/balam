@@ -105,8 +105,9 @@ flowchart TD
 Each child has one document (ADR 0024) with two marks (ADR 0028): the
 family's `markedUpTo` (a class number, only to find the next task) and the
 teacher's `reviewedUpTo` (the last item reviewed in class) with the wrong
-items in `wrongExercises`. `classTasks` turns them into a state per class:
-to fix, reviewed, not reviewed, in progress or pending. Each app writes only
+items in `wrongExercises` and the classes not done in `notDone` (ADR 0078).
+`classTasks` turns them into a state per class:
+not done, to fix, reviewed, not reviewed, in progress or pending. Each app writes only
 its own fields.
 
 The "Avance" tab is the path (`#/path`, ADR 0055) and costs one read per

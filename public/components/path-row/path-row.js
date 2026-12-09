@@ -6,7 +6,7 @@ import '../status-label/status-label.js';
 
 /**
  * Attributes:
- * - `state`: mastered, reviewed, needs-fixing, not-reviewed, pending,
+ * - `state`: mastered, reviewed, needs-fixing, not-done, not-reviewed, pending,
  *   current or future.
  * - `number`: the class number in the lesson, e.g. `1`.
  * - `name`: the class name, e.g. `Temperatura con signos`.

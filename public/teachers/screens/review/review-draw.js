@@ -12,6 +12,7 @@ import { ORDER_TAGS } from '../../js/order-tags.js';
 import { canRemoveMasteredClass } from '../../js/quiz-grading.js';
 import {
   byExercise,
+  classesNotDone,
   classesToFix,
   nextClasses,
   parsePoint,
@@ -133,16 +134,17 @@ function drawTags(classId, tag) {
  * @param {LessonClass} lessonClass
  * @param {string} pointId
  * @param {PointState} state - In the draft.
+ * @param {'point' | 'fix'} [tap] - What a tap does: the cycle of three, or only right and wrong.
  * @returns {string}
  */
-function drawNextItem(lessonClass, pointId, state) {
+function drawNextItem(lessonClass, pointId, state, tap = 'point') {
   const { label, key } = pointContent(lessonClass, pointId);
   return /* HTML */ `
     <li>
       <button
         class="review-item review-item_${state} ripple"
         type="button"
-        data-point="${pointId}"
+        data-${tap}="${pointId}"
       >
         <span class="review-item__content">
           <span class="review-item__label">${label}</span>
@@ -276,7 +278,26 @@ function drawExercise(groupId, lessonClass, number, rows) {
 }
 
 /**
- * Draws the body: what to fix, then the next exercises.
+ * Draws "No la hizo" of a class (ADR 0078), pressed when it is not done.
+ * @param {string} classId
+ * @param {boolean} isNotDone - In the draft.
+ * @returns {string}
+ */
+function drawNotDone(classId, isNotDone) {
+  return /* HTML */ `
+    <button
+      class="review__not-done ripple"
+      type="button"
+      aria-pressed="${isNotDone}"
+      data-not-done="${classId}"
+    >
+      ${t('teachers.review.not-done')}
+    </button>
+  `;
+}
+
+/**
+ * Draws the body: what to fix, the classes not done, then the next exercises.
  * @param {object} input
  * @param {string} input.groupId
  * @param {LessonClass[]} input.classes
@@ -311,7 +332,47 @@ export function drawBody({
     )
     .join('');
 
-  const parts = nextClasses(classes, saved);
+  /** Whether a class is not done in the draft. */
+  const isNotDone = (id) => (draft.notDone ?? []).includes(id);
+
+  const owed = classesNotDone(classes, saved)
+    .map(({ lessonClass, points: classPart }) => {
+      // Already done: its items show up, to mark the wrong ones
+      const shown = isNotDone(lessonClass.id) ? [] : classPart;
+      const exercises = byExercise(shown)
+        .map(({ exercise, points: exercisePart }) =>
+          drawExercise(
+            groupId,
+            lessonClass,
+            exercise,
+            exercisePart
+              .map((id) =>
+                drawNextItem(
+                  lessonClass,
+                  id,
+                  pointState(draft, points, id),
+                  'fix',
+                ),
+              )
+              .join(''),
+          ),
+        )
+        .join('');
+      return /* HTML */ `
+        <h2 class="review__heading">
+          ${t('progress.class')} ${classNumber(lessonClass.id)},
+          ${t('teachers.review.page')} ${lessonClass.bookPage}
+        </h2>
+        ${drawNotDone(lessonClass.id, isNotDone(lessonClass.id))} ${exercises}
+      `;
+    })
+    .join('');
+
+  // A class the student just brought comes back to "Siguiente" at once
+  const parts = nextClasses(classes, {
+    ...saved,
+    notDone: saved.notDone?.filter(isNotDone),
+  });
   const next = parts
     .map(({ lessonClass, points: classPart }, index) => {
       const title = `${t('progress.class')} ${classNumber(lessonClass.id)}, ${t('teachers.review.page')} ${lessonClass.bookPage}`;
@@ -320,7 +381,8 @@ export function drawBody({
           ? `<h2 class="review__heading">${t('teachers.review.next')} · ${title}</h2>
              <p class="review__how-to">${t('teachers.review.how-to')}</p>`
           : `<h2 class="review__heading">${title}</h2>`;
-      const exercises = byExercise(classPart)
+      // A class not done has nothing to review
+      const exercises = byExercise(isNotDone(lessonClass.id) ? [] : classPart)
         .map(({ exercise, points: exercisePart }) =>
           drawExercise(
             groupId,
@@ -334,8 +396,15 @@ export function drawBody({
           ),
         )
         .join('');
+      // One brought today already has its button above
+      const notDone = saved.notDone?.includes(lessonClass.id)
+        ? ''
+        : drawNotDone(lessonClass.id, isNotDone(lessonClass.id));
       return (
-        heading + drawTags(lessonClass.id, tags[lessonClass.id]) + exercises
+        heading +
+        drawTags(lessonClass.id, tags[lessonClass.id]) +
+        notDone +
+        exercises
       );
     })
     .join('');
@@ -344,6 +413,12 @@ export function drawBody({
     ${
       toFix
         ? `<p class="review__tag">${icon('alert-triangle')} ${t('teachers.review.to-fix')}</p>${toFix}`
+        : ''
+    }
+    ${
+      owed
+        ? `<p class="review__tag">${icon('alert-triangle')} ${t('teachers.review.owed')}</p>
+           <p class="review__how-to">${t('teachers.review.owed-how-to')}</p>${owed}`
         : ''
     }
     ${next || `<p class="review__message">${t('teachers.review.all-done')}</p>`}

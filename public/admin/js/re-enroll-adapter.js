@@ -96,6 +96,7 @@ export async function reEnroll({ studentId, placement, firstClass, classes }) {
         progress: {
           reviewedUpTo: saved.reviewedUpTo ?? null,
           wrongExercises: saved.wrongExercises ?? [],
+          ...(saved.notDone && { notDone: saved.notDone }),
           masteredClasses: saved.masteredClasses ?? [],
         },
         family: toFamily(family),

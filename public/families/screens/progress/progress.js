@@ -18,6 +18,7 @@ import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2
 const CLASSES = [...LESSON_1, ...LESSON_2];
 import {
   countDoneClasses,
+  tasksNotDone,
   tasksToFix,
   findToFix,
 } from '../../../progress/js/task-state.js';
@@ -99,6 +100,27 @@ function drawCard(task, progress, child) {
       ></balam-path-row>
       ${help}
     </div>
+  `;
+}
+
+/**
+ * Draws the classes the teacher saw not done (ADR 0078). Nothing when every
+ * class was done.
+ * @param {ClassTask[]} tasks - The child's tasks.
+ * @param {TaskProgress} progress - The child's progress.
+ * @param {Child} child - The selected child.
+ * @returns {string} HTML of the section, or an empty text.
+ */
+function drawNotDone(tasks, progress, child) {
+  const notDone = tasksNotDone(tasks);
+  if (notDone.length === 0) return '';
+  const cards = notDone.map((task) => drawCard(task, progress, child)).join('');
+
+  return /* HTML */ `
+    <section class="progress__now">
+      <h3 class="progress__heading">${t('summary.not-done')}</h3>
+      ${cards}
+    </section>
   `;
 }
 
@@ -242,7 +264,8 @@ export async function showProgress(app, params = new URLSearchParams()) {
           </p>
         </div>`,
       })}
-      ${drawGrade(progress)} ${drawToFix(tasks, progress, child)}
+      ${drawGrade(progress)} ${drawNotDone(tasks, progress, child)}
+      ${drawToFix(tasks, progress, child)}
     </main>
   `;
   window.scrollTo(0, 0);

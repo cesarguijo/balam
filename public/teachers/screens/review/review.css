@@ -352,6 +352,27 @@
   color: inherit;
 }
 
+/* "No la hizo" (ADR 0078): pressed when the class is not done */
+.review__not-done {
+  align-self: flex-start;
+  min-height: var(--size-control);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--text-body);
+  font-family: inherit;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.review__not-done[aria-pressed='true'] {
+  border-color: var(--status-needs-fixing);
+  background-color: var(--status-needs-fixing-background);
+  color: var(--status-needs-fixing);
+}
+
 /* Order and presentation tags (ADR 0046): three round buttons per class */
 .review-tags {
   display: flex;

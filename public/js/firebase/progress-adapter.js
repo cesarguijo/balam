@@ -20,6 +20,8 @@
  * - `reviewedUpTo` (string | null) and `wrongExercises` (string[]): the
  *   teacher's review, e.g. `'g7-c005-e3-b'` and `['g7-c002-e1-a']`. Only the
  *   teacher writes them.
+ * - `notDone` (string[]): classes the teacher saw not done (ADR 0078), e.g.
+ *   `['g7-c002']`. Missing if none. Only the teacher writes it.
  * - `masteredClasses` (string[]): classes the student remembered in a weekly
  *   quiz (ADR 0020), e.g. `['g7-c001']`. Only the teacher writes it.
  * - `yearStartMastered` (number): how many classes were mastered at
@@ -170,7 +172,7 @@ export async function getGroupChanges(groupId, since) {
 
 /**
  * Saves the teacher's review of one student: one write, only
- * `reviewedUpTo` and `wrongExercises` (ADR 0028). Saving the same review
+ * `reviewedUpTo`, `wrongExercises` and `notDone` (ADR 0028, 0078). Saving the same review
  * twice leaves the same document, so the outbox can retry safely.
  * @param {string} childId - The child's id, e.g. `'child-1'`.
  * @param {import('../../progress/js/review-state.js').Review} review - The marks to save.
@@ -183,6 +185,7 @@ export async function saveReviewData(childId, review) {
     await updateDoc(doc(db, 'progress', childId), {
       reviewedUpTo: review.reviewedUpTo,
       wrongExercises: review.wrongExercises,
+      notDone: review.notDone ?? [],
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

@@ -150,10 +150,10 @@ export function currentStep({ kind, steps, done, wanted }) {
 export function ringCount({ state, total, learned, wrong }) {
   if (state === 'current') return learned;
   if (state === 'needs-fixing') return total - wrong;
-  return state === 'pending' || state === 'future' ? 0 : total;
+  return ['pending', 'future', 'not-done'].includes(state) ? 0 : total;
 }
 
-/** @typedef {'practice' | 'task' | 'fix' | 'review' | 'locked'} BubbleKind */
+/** @typedef {'practice' | 'task' | 'fix' | 'review' | 'locked' | 'not-done'} BubbleKind */
 
 /**
  * Says what the bubble of a class on the path offers.
@@ -165,6 +165,7 @@ export function ringCount({ state, total, learned, wrong }) {
  */
 export function bubbleKind({ state, wrong, allPracticed }) {
   if (state === 'future') return 'locked';
+  if (state === 'not-done') return 'not-done';
   if (wrong > 0) return 'fix';
   if (state === 'current') return allPracticed ? 'task' : 'practice';
   return 'review';

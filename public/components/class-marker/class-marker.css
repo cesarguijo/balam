@@ -56,6 +56,7 @@ balam-class-marker {
 .class-marker--reviewed {
   --_fill: var(--status-reviewed);
 }
+.class-marker--not-done,
 .class-marker--needs-fixing {
   --_fill: var(--status-needs-fixing);
 }

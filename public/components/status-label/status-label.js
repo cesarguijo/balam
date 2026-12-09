@@ -3,7 +3,7 @@ import { t } from '../../js/i18n/es.js';
 
 /**
  * Attributes:
- * - `state`: mastered, reviewed, needs-fixing, not-reviewed, pending, current
+ * - `state`: mastered, reviewed, needs-fixing, not-done, not-reviewed, pending, current
  *   or future. `current` is the class the student is on now.
  *
  * @example

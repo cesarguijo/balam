@@ -49,6 +49,7 @@ export function studentQuiz(student, classes) {
     reviewedUpTo: student.progress.reviewedUpTo,
     masteredClasses: student.progress.masteredClasses ?? [],
     wrongExercises: student.progress.wrongExercises,
+    notDone: student.progress.notDone ?? [],
   });
 }
 

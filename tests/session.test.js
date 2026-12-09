@@ -267,6 +267,7 @@ describe('getSavedProgress (progress.js)', () => {
     // A copy saved before the absences existed has none (ADR 0031)
     assert.deepEqual(getSavedProgress('test-ana'), {
       ...progress,
+      notDone: [],
       absences: [],
       enrolledOn: null,
     });

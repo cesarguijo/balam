@@ -51,11 +51,13 @@ export function removeSent(outbox, childId, sent) {
  * @returns {boolean}
  */
 function isSameReview(a, b) {
+  const sameList = (one = [], other = []) =>
+    one.length === other.length && one.every((id, i) => id === other[i]);
   return (
     a !== undefined &&
     a.reviewedUpTo === b.reviewedUpTo &&
-    a.wrongExercises.length === b.wrongExercises.length &&
-    a.wrongExercises.every((id, index) => id === b.wrongExercises[index])
+    sameList(a.wrongExercises, b.wrongExercises) &&
+    sameList(a.notDone, b.notDone)
   );
 }
 

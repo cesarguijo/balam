@@ -173,11 +173,20 @@ await db.doc('families/family-7').set({
   groupIds: ['7-1'],
 });
 
-// To try the practice of exercise 2.13 (ADR 0076): its class is Marco's task
+// To try the practices of exercises 2.13 and 2.14 (ADR 0076, 0077): their
+// class is Marco's task
 await createUser('family-8', 'familia8');
 await db.doc('families/family-8').set({
   username: 'familia8',
   children: [{ id: 'practice-2-13', name: 'Marco', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
+// To try a class not done (ADR 0078): Elena owes class 2
+await createUser('family-9', 'familia9');
+await db.doc('families/family-9').set({
+  username: 'familia9',
+  children: [{ id: 'not-done', name: 'Elena', grade: 7, groupId: '7-1' }],
   groupIds: ['7-1'],
 });
 
@@ -192,6 +201,16 @@ await db.doc('families/family-8').set({
 const LATE_ENTRY = `${new Date().getFullYear()}-08-17`;
 
 const progress = [
+  {
+    childId: 'not-done',
+    name: 'Elena',
+    groupId: '7-1',
+    familyUid: 'family-9',
+    markedUpTo: 4,
+    reviewedUpTo: 'g7-c003',
+    wrongExercises: [],
+    notDone: ['g7-c002'],
+  },
   {
     childId: 'practice-2-13',
     name: 'Marco',

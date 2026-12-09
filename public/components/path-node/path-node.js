@@ -14,6 +14,7 @@ const iconNames = {
   reviewed: 'only-check',
   'not-reviewed': 'hourglass',
   'needs-fixing': 'pencil',
+  'not-done': 'clipboard-text',
   current: 'play',
   pending: 'clipboard-text',
   future: 'lock',
@@ -21,7 +22,7 @@ const iconNames = {
 
 /**
  * Attributes:
- * - `state`: mastered, reviewed, needs-fixing, not-reviewed, pending,
+ * - `state`: mastered, reviewed, needs-fixing, not-done, not-reviewed, pending,
  *   current or future.
  * - `number`: the class number in the lesson, e.g. `1`.
  * - `name`: the class name, e.g. `Recta numérica`. Only screen readers say it.

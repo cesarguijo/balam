@@ -181,6 +181,7 @@ a.path-node:active .path-node__button {
   --_badge: var(--purple-50);
 }
 
+.path-node--not-done,
 .path-node--needs-fixing {
   --_color: var(--gray-800);
   --_badge: var(--gray-200);
@@ -188,6 +189,7 @@ a.path-node:active .path-node__button {
   --_number: var(--gray-800);
 }
 
+.path-node--not-done .path-node__disc,
 .path-node--needs-fixing .path-node__disc {
   border-style: dashed;
 }

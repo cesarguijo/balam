@@ -7,7 +7,7 @@
 
 /**
  * State of a row on the path, as the `path-row` component expects it.
- * @typedef {'mastered' | 'reviewed' | 'needs-fixing' | 'not-reviewed' | 'pending' | 'current' | 'future'} RowState
+ * @typedef {'mastered' | 'reviewed' | 'needs-fixing' | 'not-done' | 'not-reviewed' | 'pending' | 'current' | 'future'} RowState
  */
 
 /**
@@ -27,6 +27,7 @@ export function rowState({ task, currentId }) {
     inProgress: 'pending',
     reviewed: 'reviewed',
     needsFixing: 'needs-fixing',
+    notDone: 'not-done',
     mastered: 'mastered',
   };
   if (!task) return 'future';

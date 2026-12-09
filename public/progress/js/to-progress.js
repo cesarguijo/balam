@@ -26,7 +26,8 @@ function assertTexts(value, message) {
 /**
  * Turns data of unknown origin into a TaskProgress, or fails if it does not
  * have its shape. A missing `reviewedUpTo` means nothing reviewed, and a
- * missing `wrongExercises` means nothing wrong, and missing
+ * missing `wrongExercises` means nothing wrong, a missing `notDone` means
+ * every class was done (ADR 0078), and missing
  * `masteredClasses` or `yearStartMastered` mean nothing mastered yet (no
  * weekly quiz), and missing `absences` means no absences (ADR 0031): a new
  * student's document may not have them.
@@ -46,6 +47,8 @@ export function toProgress(data) {
   }
   const wrongExercises = data.wrongExercises ?? [];
   assertTexts(wrongExercises, 'The progress has a bad wrongExercises list');
+  const notDone = data.notDone ?? [];
+  assertTexts(notDone, 'The progress has a bad notDone list');
   const masteredClasses = data.masteredClasses ?? [];
   assertTexts(masteredClasses, 'The progress has a bad masteredClasses list');
   const yearStartMastered = data.yearStartMastered ?? 0;
@@ -68,6 +71,7 @@ export function toProgress(data) {
     markedUpTo: data.markedUpTo,
     reviewedUpTo,
     wrongExercises: [...wrongExercises],
+    notDone: [...notDone],
     masteredClasses: [...masteredClasses],
     yearStartMastered,
     absences: [...absences],

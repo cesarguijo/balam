@@ -9,7 +9,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 /**
  * State of a class task (ADR 0028). `mastered` comes from the weekly quiz
  * (ADR 0020), which is not built yet.
- * @typedef {'pending' | 'inProgress' | 'notReviewed' | 'reviewed' | 'needsFixing' | 'mastered'} TaskState
+ * @typedef {'pending' | 'inProgress' | 'notReviewed' | 'reviewed' | 'needsFixing' | 'notDone' | 'mastered'} TaskState
  */
 
 /**
@@ -27,6 +27,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
  * @property {number} markedUpTo - The family marked classes 1 to this one, e.g. 4. Only helps the family find the next task.
  * @property {string | null} reviewedUpTo - The teacher reviewed every point up to this one, e.g. "g7-c005-e3-b"; `null` if none.
  * @property {string[]} wrongExercises - Wrong points, written only by the teacher (ADR 0027), e.g. ["g7-c002-e1-b"].
+ * @property {string[]} [notDone] - Classes the teacher saw not done (ADR 0078), e.g. ["g7-c002"]. Missing in a copy saved before it existed.
  * @property {string[]} [masteredClasses] - Classes remembered in a weekly quiz (ADR 0032), e.g. ["g7-c001"]. Missing in a copy saved before the grade existed.
  * @property {number} [yearStartMastered] - Classes mastered at enrollment (ADR 0032). Missing in a copy saved before the grade existed.
  * @property {string[]} [absences] - Days the child missed class, as `YYYY-MM-DD` (ADR 0031). Only the families read it here; the teachers' app uses `Student.absences`. Missing in a copy saved before the families saw absences.
@@ -39,6 +40,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 
 /**
  * Gives the state of one class (ADR 0028), in this order:
+ * 0. `notDone`: the teacher saw it not done, whatever the other marks say (ADR 0078).
  * 1. `needsFixing`: some of its points are wrong.
  * 2. `reviewed`: all its points are up to the teacher's marker.
  * 3. `notReviewed`: the family marked it; the teacher did not finish it.
@@ -53,6 +55,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
  * @returns {TaskState}
  */
 function stateOfClass({ classId, classNumber, points, reviewed, progress }) {
+  if (progress.notDone?.includes(classId)) return 'notDone';
   const isWrong = progress.wrongExercises.some(
     (id) => classOfPoint(id) === classId,
   );
@@ -160,13 +163,24 @@ export function tasksToFix(tasks) {
 }
 
 /**
+ * Gives the classes the teacher saw not done, in class order.
+ * @param {ClassTask[]} tasks - The student's tasks.
+ * @returns {ClassTask[]}
+ */
+export function tasksNotDone(tasks) {
+  return tasks.filter((task) => task.state === 'notDone');
+}
+
+/**
  * Counts the classes whose task the student already did, even if the teacher
  * has not reviewed it or there is something to fix.
  * @param {ClassTask[]} tasks - The student's tasks, from `classTasks`.
  * @returns {number} e.g. 0 for a student who is just starting.
  */
 export function countDoneClasses(tasks) {
-  return tasks.filter((task) => !hasWorkLeft(task)).length;
+  return tasks.filter(
+    (task) => !hasWorkLeft(task) && task.state !== 'notDone',
+  ).length;
 }
 
 /**

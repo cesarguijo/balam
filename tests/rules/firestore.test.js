@@ -310,6 +310,27 @@ describe('progress', () => {
     );
   });
 
+  test('A teacher marks a class as not done, only with a list (ADR 0078)', async () => {
+    await seedProgress();
+    const save = (notDone) =>
+      updateDoc(doc(signedIn('teacher'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        notDone,
+      });
+    await assertSucceeds(save(['g7-c001']));
+    await assertFails(save('g7-c001'));
+  });
+
+  test('A family cannot take a class out of the ones not done (ADR 0078)', async () => {
+    await seedProgress();
+    await assertFails(
+      updateDoc(doc(signedIn('ana'), 'progress/ana-child'), {
+        updatedAt: serverTimestamp(),
+        notDone: ['g7-c001'],
+      }),
+    );
+  });
+
   test('A teacher can take the marker back to nothing', async () => {
     await seedProgress();
     await assertSucceeds(

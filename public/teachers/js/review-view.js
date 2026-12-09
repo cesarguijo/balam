@@ -75,6 +75,7 @@ function unreviewFrom(review, points, pointId) {
   const index = points.indexOf(pointId);
   const kept = new Set(points.slice(0, index));
   return {
+    ...review,
     reviewedUpTo: index > 0 ? points[index - 1] : null,
     wrongExercises: review.wrongExercises.filter((id) => kept.has(id)),
   };
@@ -114,16 +115,26 @@ export function toggleFix(review, points, pointId) {
 
 /**
  * Counts the points whose state changed from the saved review to the draft,
- * for "Guardar (5)".
+ * for "Guardar (5)". A class marked as not done, or no longer so, is one
+ * change; the points of a class not done do not count (ADR 0078).
  * @param {Review} saved
  * @param {Review} draft
  * @param {string[]} points - Every point of the grade, in book order.
  * @returns {number}
  */
 export function countChanges(saved, draft, points) {
-  return points.filter(
-    (id) => pointState(saved, points, id) !== pointState(draft, points, id),
-  ).length;
+  const before = saved.notDone ?? [];
+  const after = draft.notDone ?? [];
+  const changedPoints = points.filter(
+    (id) =>
+      !after.includes(classOfPoint(id)) &&
+      pointState(saved, points, id) !== pointState(draft, points, id),
+  );
+  const changedClasses = [
+    ...before.filter((id) => !after.includes(id)),
+    ...after.filter((id) => !before.includes(id)),
+  ];
+  return changedPoints.length + changedClasses.length;
 }
 
 /**
@@ -135,33 +146,45 @@ export function countChanges(saved, draft, points) {
 
 /**
  * Gives what "Siguiente" shows: the rest of the class the student is on,
- * from the first point not reviewed, and the whole class after it.
+ * from the first point not reviewed, and the whole class after it. Classes
+ * not done are skipped: they have their own section (ADR 0078).
  * @param {ReviewClass[]} classes - The grade's classes, in order.
  * @param {Review} saved - The saved review (not the draft, so rows do not jump).
  * @returns {ClassPart[]} Empty when every class the app has is reviewed.
  */
 export function nextClasses(classes, saved) {
   const allPoints = classes.flatMap(classPoints);
-  const start = reviewedCount(allPoints, saved.reviewedUpTo);
-  const next = allPoints[start];
-  if (next === undefined) return [];
-  const index = classes.findIndex(
-    (lessonClass) => lessonClass.id === classOfPoint(next),
+  const reviewed = new Set(
+    allPoints.slice(0, reviewedCount(allPoints, saved.reviewedUpTo)),
   );
-  const current = classes[index];
-  const parts = [
-    {
-      lessonClass: current,
-      points: classPoints(current).filter(
-        (id) => allPoints.indexOf(id) >= start,
+  return classes
+    .filter(({ id }) => !saved.notDone?.includes(id))
+    .map((lessonClass) => ({
+      lessonClass,
+      points: classPoints(lessonClass).filter((id) => !reviewed.has(id)),
+    }))
+    .filter((part) => part.points.length > 0)
+    .slice(0, 2);
+}
+
+/**
+ * Gives the classes not done and their points up to the saved marker, for
+ * "No hecha". When the student brings one, those points can be marked wrong;
+ * the ones after the marker come back to "Siguiente".
+ * @param {ReviewClass[]} classes - The grade's classes, in order.
+ * @param {Review} saved - The saved review.
+ * @returns {ClassPart[]}
+ */
+export function classesNotDone(classes, saved) {
+  const allPoints = classes.flatMap(classPoints);
+  return classes
+    .filter(({ id }) => saved.notDone?.includes(id))
+    .map((lessonClass) => ({
+      lessonClass,
+      points: classPoints(lessonClass).filter(
+        (id) => pointState(saved, allPoints, id) !== 'unreviewed',
       ),
-    },
-  ];
-  const following = classes[index + 1];
-  if (following) {
-    parts.push({ lessonClass: following, points: classPoints(following) });
-  }
-  return parts;
+    }));
 }
 
 /**

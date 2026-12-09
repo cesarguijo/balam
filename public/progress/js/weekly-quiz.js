@@ -14,13 +14,14 @@ import { classOfPoint, classPoints, reviewedCount } from './review-state.js';
 /**
  * Gives the classes for a student's next weekly quiz, oldest first: fully
  * reviewed by the last quiz (by today, before the first quiz), not mastered
- * and with nothing to fix.
+ * with nothing to fix and done.
  * @param {object} input - The classes and the student's progress.
  * @param {ReviewClass[]} input.classes - The classes, in book order.
  * @param {string | null} input.lastQuizReviewedUpTo - The `reviewedUpTo` on the day of the last quiz; `null` before the first quiz.
  * @param {string | null} input.reviewedUpTo - The student's `reviewedUpTo` today, used before the first quiz.
  * @param {string[]} input.masteredClasses - Classes already mastered, e.g. ["g7-c001"].
  * @param {string[]} input.wrongExercises - Points the student must fix, e.g. ["g7-c003-e1-b"].
+ * @param {string[]} [input.notDone] - Classes not done (ADR 0078), e.g. ["g7-c002"].
  * @returns {string[]} The class ids, e.g. ["g7-c002", "g7-c004"].
  */
 export function quizClasses({
@@ -29,6 +30,7 @@ export function quizClasses({
   reviewedUpTo,
   masteredClasses,
   wrongExercises,
+  notDone = [],
 }) {
   const pointsByClass = classes.map(classPoints);
   const marker = lastQuizReviewedUpTo ?? reviewedUpTo;
@@ -43,7 +45,8 @@ export function quizClasses({
     if (
       fullyReviewed &&
       !masteredClasses.includes(lessonClass.id) &&
-      !toFix.includes(lessonClass.id)
+      !toFix.includes(lessonClass.id) &&
+      !notDone.includes(lessonClass.id)
     ) {
       quiz.push(lessonClass.id);
     }

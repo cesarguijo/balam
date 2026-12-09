@@ -174,6 +174,7 @@ export async function readMathProgress(groupId) {
         yearStartMastered: data.yearStartMastered ?? 0,
         reviewedUpTo: data.reviewedUpTo ?? null,
         wrongExercises: data.wrongExercises ?? [],
+        notDone: data.notDone ?? [],
         absences: data.absences ?? [],
         enrolledOn: data.enrolledOn ?? null,
       };

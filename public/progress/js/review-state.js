@@ -22,6 +22,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
  * @typedef {object} Review
  * @property {string | null} reviewedUpTo - Last point reviewed, e.g. "g7-c005-e3-b"; `null` if none.
  * @property {string[]} wrongExercises - Wrong points, e.g. ["g7-c003-e1-b"].
+ * @property {string[]} [notDone] - Classes not done (ADR 0078), e.g. ["g7-c002"]; missing if none.
  */
 
 /**
@@ -98,6 +99,7 @@ export function reviewedCount(points, marker) {
  * @param {ReviewClass[]} input.classes - The loaded classes, to know a class's last point.
  * @param {string | null} input.reviewedUpTo - The teacher's marker, e.g. "g7-c005-e3-b".
  * @param {string[]} input.wrongExercises - Wrong points, e.g. ["g7-c002-e1-b"].
+ * @param {string[]} [input.notDone] - Classes not done: they do not count either (ADR 0078).
  * @returns {number} e.g. 4 when classes 1 to 5 are reviewed and class 2 has a wrong item.
  * @example cleanReviewedClasses({ classes: [], reviewedUpTo: 'g7-c010', wrongExercises: [] }) // 10
  */
@@ -105,6 +107,7 @@ export function cleanReviewedClasses({
   classes,
   reviewedUpTo,
   wrongExercises,
+  notDone = [],
 }) {
   if (reviewedUpTo === null) return 0;
   const classId = classOfPoint(reviewedUpTo);
@@ -116,8 +119,7 @@ export function cleanReviewedClasses({
     classPoints(loaded).at(-1) === reviewedUpTo;
   const reviewed = classNumberOf(reviewedUpTo) - (isWhole ? 0 : 1);
   const wrongClasses = new Set(
-    wrongExercises
-      .map(classOfPoint)
+    [...wrongExercises.map(classOfPoint), ...notDone]
       .filter((id) => classNumberOf(id) <= reviewed),
   );
   return reviewed - wrongClasses.size;
@@ -182,6 +184,7 @@ export function nextPoints(points, marker, limit) {
 export function reviewUpTo(review, points, pointId) {
   const kept = new Set(points.slice(0, reviewedCount(points, pointId)));
   return {
+    ...review,
     reviewedUpTo: pointId,
     wrongExercises: review.wrongExercises.filter((id) => kept.has(id)),
   };
@@ -213,6 +216,22 @@ export function markFixed(review, pointId) {
   return {
     ...review,
     wrongExercises: review.wrongExercises.filter((id) => id !== pointId),
+  };
+}
+
+/**
+ * Marks a class as not done, or takes the mark away (ADR 0078).
+ * @param {Review} review - The marks now.
+ * @param {string} classId - e.g. "g7-c002".
+ * @returns {Review}
+ */
+export function toggleNotDone(review, classId) {
+  const notDone = review.notDone ?? [];
+  return {
+    ...review,
+    notDone: notDone.includes(classId)
+      ? notDone.filter((id) => id !== classId)
+      : [...notDone, classId],
   };
 }
 

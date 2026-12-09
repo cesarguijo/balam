@@ -14,6 +14,7 @@ import { schoolYearOf, toGroupId } from './enroll.js';
  * @typedef {object} MathProgress
  * @property {string | null} reviewedUpTo - The teacher's marker, e.g. `'g7-c058'`.
  * @property {string[]} wrongExercises - Points to fix, e.g. `['g7-c003-e1-b']`.
+ * @property {string[]} [notDone] - Classes not done (ADR 0078), e.g. `['g7-c002']`.
  * @property {string[]} masteredClasses - e.g. `['g7-c001']`.
  */
 
@@ -102,6 +103,7 @@ export function startYearAt(progress, classes, firstClass) {
     reviewedUpTo: progress.reviewedUpTo,
     wrongExercises: [...progress.wrongExercises],
     masteredClasses: [...progress.masteredClasses],
+    ...(progress.notDone && { notDone: [...progress.notDone] }),
   };
   if (firstClass !== null && firstClass !== suggested) {
     const start = positionOf(classes, firstClass);
@@ -113,6 +115,9 @@ export function startYearAt(progress, classes, firstClass) {
     marks.wrongExercises = marks.wrongExercises.filter(
       (point) => !known.includes(classOfPoint(point)),
     );
+    if (marks.notDone) {
+      marks.notDone = marks.notDone.filter((id) => !known.includes(id));
+    }
     // The Set drops the repeated ones
     marks.masteredClasses = [...new Set([...marks.masteredClasses, ...known])];
   }

@@ -659,8 +659,8 @@ export function fillJumpsTemplate(template, sizes, caseIndex) {
 }
 
 /**
- * Fills a crossing template (ADR 0076): a negative number plus a positive one,
- * written without parentheses. Its numbers are written in each case. The steps
+ * Fills a crossing template (ADR 0076, 0077): a negative number, then plus or
+ * minus another one, written without parentheses. Its numbers are written in each case. The steps
  * are: read where the drawn arrows `end`, draw the `arrow`, `choose` an explanation (the first
  * written option is the right one) and say the `result`.
  * @param {CrossingTemplate} template - The template to fill.
@@ -672,7 +672,7 @@ export function fillCrossingTemplate(template, _numbers, caseIndex) {
   const { step, numbers, mustBeRight, ...texts } = template.cases[caseIndex];
   const [first, second] = numbers;
   const result = first + second;
-  const operation = `${first} + ${second}`;
+  const operation = `${first} ${second < 0 ? '-' : '+'} ${Math.abs(second)}`;
   const values = {
     operation: keepTogether(operation),
     first: signed(first),

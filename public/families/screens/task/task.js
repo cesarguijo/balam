@@ -213,7 +213,9 @@ export async function showTask(app, params = new URLSearchParams()) {
   const isLast = index === steps.length - 1;
   // What to do in the notebook; a correction says so, also while learning
   let card = '';
-  if (fix) {
+  if (task.state === 'notDone') {
+    card = drawCard(t('task.not-done'), t('task.not-done-note'));
+  } else if (fix) {
     card = drawCard(t('task.fix-notebook'), t('task.fix-note'));
   } else if (kind === 'learn') {
     const text = canPractice

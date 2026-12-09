@@ -196,13 +196,14 @@ service cloud.firestore {
       return (
       isAdmin() &&
       after.diff(before).affectedKeys().hasOnly(['groupId', 'enrolledOn',
-        'withdrawnOn', 'reviewedUpTo', 'wrongExercises', 'masteredClasses',
+        'withdrawnOn', 'reviewedUpTo', 'wrongExercises', 'notDone', 'masteredClasses',
         'yearStartMastered', 'updatedAt']) &&
       after.groupId is string &&
       after.enrolledOn is string &&
       after.withdrawnOn == null &&
       (after.reviewedUpTo == null || after.reviewedUpTo is string) &&
       after.wrongExercises is list &&
+      after.get('notDone', []) is list &&
       after.masteredClasses is list &&
       after.masteredClasses.hasAll(before.get('masteredClasses', [])) &&
       after.masteredClasses.toSet().size() == after.masteredClasses.size() &&
@@ -229,8 +230,8 @@ service cloud.firestore {
     }
 
     // A teacher of the student's group saves a review (ADR 0028): only the
-    // marker and the wrong items change. The marker is a text or null, the
-    // wrong items a list.
+    // marker, the wrong items and the classes not done (ADR 0078) change. The
+    // marker is a text or null, the others are lists.
     function teacherReviews() {
       let before = resource.data;
       let after = request.resource.data;
@@ -238,9 +239,10 @@ service cloud.firestore {
       return (
       request.auth != null &&
       before.groupId in teacherGroupIds() &&
-      after.diff(before).affectedKeys().hasOnly(['reviewedUpTo', 'wrongExercises', 'updatedAt']) &&
+      after.diff(before).affectedKeys().hasOnly(['reviewedUpTo', 'wrongExercises', 'notDone', 'updatedAt']) &&
       (marker == null || marker is string) &&
       after.get('wrongExercises', []) is list &&
+      after.get('notDone', []) is list &&
       stampsUpdate()
       );
     }

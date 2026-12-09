@@ -7,6 +7,7 @@
  * back to the group list. Leaving without saving drops the taps. Below,
  * the classes mastered in the quizzes can be removed one by one, when one
  * was marked by mistake (ADR 0035); that needs the internet.
+ * "No la hizo" marks a class not done: the family sees it again (ADR 0078).
  * Each class also has the tags B, MB and S for order and presentation
  * (ADR 0046); they are saved on the phone as soon as they are tapped.
  */
@@ -22,7 +23,7 @@ import { SCHOOL_CALENDAR, SCHOOL_YEAR } from '../../../js/school-calendar.js';
 import { deleteTag, getTags, saveTag } from '../../../js/personality-store.js';
 import { currentPartial } from '../../../progress/js/current-partial.js';
 import { requireElement } from '../../../js/utils.js';
-import { classPoints } from '../../../progress/js/review-state.js';
+import { classPoints, toggleNotDone } from '../../../progress/js/review-state.js';
 import { classesForGroup } from '../../js/grade-classes.js';
 import { summarize } from '../../js/student-summary.js';
 import {
@@ -64,6 +65,7 @@ export async function showReview(box, params = new URLSearchParams()) {
   const saved = {
     reviewedUpTo: student.progress.reviewedUpTo,
     wrongExercises: student.progress.wrongExercises,
+    notDone: student.progress.notDone ?? [],
   };
   let draft = saved;
   const partial = currentPartial(today(), SCHOOL_YEAR.offWeeks);
@@ -134,6 +136,12 @@ export async function showReview(box, params = new URLSearchParams()) {
           ? saveTag({ id, studentId: childId, partial, classId, tag })
           : deleteTag(id)
       ).catch(() => {});
+      return;
+    }
+    const notDoneButton = event.target.closest('[data-not-done]');
+    if (notDoneButton instanceof HTMLElement) {
+      draft = toggleNotDone(draft, notDoneButton.dataset.notDone ?? '');
+      update();
       return;
     }
     const row = event.target.closest('[data-point], [data-fix]');

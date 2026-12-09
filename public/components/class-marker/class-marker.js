@@ -8,12 +8,13 @@ const iconNames = {
   'not-reviewed': 'clock',
   pending: 'edit',
   'needs-fixing': 'alert-triangle',
+  'not-done': 'alert-triangle',
   future: 'lock',
 };
 
 /**
  * Attributes:
- * - `state`: mastered, reviewed, needs-fixing, not-reviewed, pending,
+ * - `state`: mastered, reviewed, needs-fixing, not-done, not-reviewed, pending,
  *   current or future.
  *
  * @example
