@@ -532,6 +532,84 @@ export const CLASSES = [
         number: 5,
         skill: 'Multiplicar tres números',
         page: 27,
+        // Three numbers, two at a time (ADR 0085). The signs are fixed, the
+        // sizes are random. The "first" steps must be right: the "second"
+        // step uses their result, so both share the sizes
+        practiceTemplate: [
+          {
+            type: 'chain',
+            sameNumbers: true,
+            cases: [
+              {
+                step: 'first',
+                signs: ['-', '-', '+'],
+                mustBeRight: true,
+                prompt:
+                  'Para multiplicar tres números, se hace de dos en dos:<br>{marked}',
+                ask: 'Primero el par marcado. ¿Cuánto es {pair}?',
+                ifRight: '¡Correcto! Queda {halfway}.',
+                solution: 'Primero el par: {pair} = <b>{first}</b>.',
+              },
+              {
+                step: 'second',
+                signs: ['-', '-', '+'],
+                prompt: 'Ya tenemos que:<br>{given}<br>= {markedHalf}',
+                ask: '¿Cuánto es {halfway}?',
+                ifRight: '¡Correcto! {given} = {result}.',
+                solution: '{halfway} = <b>{result}</b>.',
+              },
+            ],
+          },
+          {
+            type: 'chain',
+            sameNumbers: true,
+            cases: [
+              {
+                step: 'first',
+                signs: ['+', '-', '+'],
+                mustBeRight: true,
+                prompt: 'Ahora tú, de dos en dos:<br>{marked}',
+                ask: 'Primero el par marcado. ¿Cuánto es {pair}?',
+                ifRight: '¡Correcto! Queda {halfway}.',
+                solution: 'Primero el par: {pair} = <b>{first}</b>.',
+              },
+              {
+                step: 'second',
+                signs: ['+', '-', '+'],
+                prompt: 'Ya tenemos que:<br>{given}<br>= {markedHalf}',
+                ask: '¿Cuánto es {halfway}?',
+                ifRight: '¡Correcto! {given} = {result}.',
+                solution: '{halfway} = <b>{result}</b>.',
+              },
+            ],
+          },
+          {
+            type: 'chain',
+            cases: [
+              {
+                step: 'whole',
+                signs: ['-', '+', '-'],
+                prompt: 'Ahora sin ayuda:<br>{given}',
+                ask: '¿Cuánto es?',
+                hint: 'Hazlo en dos pasos: primero {pair}.',
+                ifRight: '¡Correcto! Dos pasos y listo.',
+                solution:
+                  '{pair} = {first}. Luego {halfway} = <b>{result}</b>.',
+              },
+              {
+                // Mixed in (Rohrer): a times 1 inside, like in exercise 3.3
+                step: 'whole',
+                signs: ['-', '+', '+'],
+                one: true,
+                prompt: '¿Y este?<br>{given}',
+                ask: '¿Cuánto es?',
+                ifRight: '¡Correcto! Multiplicar por (+1) no cambia nada.',
+                solution:
+                  '{pair} = {first}. Luego {halfway} = <b>{result}</b>.',
+              },
+            ],
+          },
+        ],
         prompt: 'Encuentre los siguientes productos.',
         items: [
           '(-2) × (-5) × (+4)',

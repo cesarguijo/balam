@@ -167,6 +167,19 @@ import { keepTogether } from '../../js/utils.js';
  */
 
 /**
+ * A product of three numbers, done two at a time (ADR 0085). Each case gives
+ * the three `signs`; the app gives the sizes. The `step` says what is asked:
+ * the 'first' product, the 'second' one or the 'whole' thing. With `one`, the
+ * middle number is 1. The texts may use {given}, {pair}, {marked} (the first pair
+ * marked), {halfway}, {markedHalf} (the first result marked), {first} and
+ * {result}.
+ * @typedef {object} ChainTemplate
+ * @property {'chain'} type
+ * @property {boolean} [sameNumbers] - True if every case uses the same sizes.
+ * @property {{ step: 'first' | 'second' | 'whole', signs: string[], one?: boolean, mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * The sign of a product, first without numbers (ADR 0081). Somebody walks `east`
  * or `west` every minute: where is she `after` or `before`? The child taps a
  * side of the line; `options` are written, West first, as on the line. A case
@@ -327,7 +340,7 @@ import { keepTogether } from '../../js/utils.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -803,6 +816,59 @@ export function fillSignsTemplate(template, turn, caseIndex) {
     options,
     illustration: { name: 'number-line-sides', direction },
     solutionIllustration: { name: 'number-line-sides', direction, side },
+  };
+}
+
+/**
+ * Fills a chain template (ADR 0085): a product of three numbers, two at a time.
+ * Each step asks a product of two numbers, so it needs nothing new. Real
+ * mistakes: the wrong sign, and adding instead of multiplying. The notebook
+ * grows one line for each step.
+ * @param {ChainTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Three different sizes, without sign.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillChainTemplate(template, numbers, caseIndex) {
+  const { step, signs, one, mustBeRight, ...texts } = template.cases[caseIndex];
+  const sizes = [...numbers.sizes];
+  if (one) sizes[1] = 1;
+  const [a, b, c] = signs.map((sign, i) => Number(`${sign}${sizes[i]}`));
+  const first = a * b;
+  const product = first * c;
+  const written = (number) => `(${signed(number)})`;
+  const pair = `${written(a)} × ${written(b)}`;
+  const values = {
+    pair: keepTogether(pair),
+    given: keepTogether(`${pair} × ${written(c)}`),
+    marked: keepTogether(`<mark>${pair}</mark> × ${written(c)}`),
+    halfway: keepTogether(`${written(first)} × ${written(c)}`),
+    markedHalf: keepTogether(`(<mark>${signed(first)}</mark>) × ${written(c)}`),
+    first: signed(first),
+    result: signed(product),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Each step has its own answer and its own real mistakes
+  const [answer, mistakes] = {
+    first: [first, [-first, a + b]],
+    second: [product, [-product, first + c]],
+    whole: [product, [-product, a + b + c, product + 2]],
+  }[step];
+  const options = [...new Set([answer, ...mistakes])].slice(0, 3);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: signed(answer),
+    options: turnOptions(options.map(signed), sizes[0] + caseIndex),
+    notebook: [
+      values.given,
+      `= ${values.markedHalf}`,
+      ...(step === 'first' ? [] : [`= ${signed(product)}`]),
+    ],
   };
 }
 
@@ -1585,6 +1651,7 @@ const FILLERS = {
   absolute: fillAbsoluteTemplate,
   add: fillAddTemplate,
   boxes: fillBoxesTemplate,
+  chain: fillChainTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

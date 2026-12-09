@@ -92,6 +92,7 @@ const SIMPLE_FRACTIONS = [
  * - jumps and undo: two sizes that add up to 6 at most, so the arrows fit on the line.
  * - add and subtract: two different sizes from 2 to 9, e.g. 6 and 2 for (+6) + (+2).
  * - flip: three different sizes from 2 to 9.
+ * - chain: three different sizes from 2 to 6, for a product of up to 120.
  * - boxes: four sizes from 1 to 9, for a sum of up to four numbers.
  * - convert: four different sizes from 2 to 9.
  * - unparen: three different sizes from 2 to 9.
@@ -123,6 +124,11 @@ function randomNumbers(type) {
     const count = type === 'convert' ? 4 : 3;
     const sizes = new Set();
     while (sizes.size < count) sizes.add(randomBetween(2, 9));
+    return { sizes: [...sizes] };
+  }
+  if (type === 'chain') {
+    const sizes = new Set();
+    while (sizes.size < 3) sizes.add(randomBetween(2, 6));
     return { sizes: [...sizes] };
   }
   if (type === 'boxes') {
