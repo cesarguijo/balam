@@ -17,8 +17,10 @@
  * - `reviewWrong`: wrong when it came back; another option can be picked.
  * - `reviewRight`: right after having been wrong.
  * - `exerciseDone`: the end of an exercise, when the task has more.
+ * - `practiceDone`: the end of a practice that has no task after it (the
+ *   exercise has another practice still to do).
  * - `taskDone`: the end of a task.
- * @typedef {'right' | 'wrong' | 'reviewWrong' | 'reviewRight' | 'exerciseDone' | 'taskDone'} Moment
+ * @typedef {'right' | 'wrong' | 'reviewWrong' | 'reviewRight' | 'exerciseDone' | 'practiceDone' | 'taskDone'} Moment
  */
 
 /** @type {Record<Moment, MessageKey[]>} */
@@ -76,6 +78,13 @@ export const BALAM_MESSAGES = {
     'balam.exercise-done-5',
     'balam.exercise-done-6',
     'balam.exercise-done-7',
+  ],
+  practiceDone: [
+    'balam.practice-done-1',
+    'balam.practice-done-2',
+    'balam.practice-done-3',
+    'balam.practice-done-4',
+    'balam.practice-done-5',
   ],
   taskDone: [
     'balam.task-done-1',

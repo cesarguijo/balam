@@ -1677,8 +1677,7 @@ export const CLASSES = [
               ask: '¿Qué número se repite en {given}?',
               hint: 'Busca el número que está en las dos multiplicaciones.',
               ifRight: '¡Correcto! El {mark} se repite: {marked}.',
-              solution:
-                'El {mark} está en las dos multiplicaciones: {marked}.',
+              solution: 'El {mark} está en las dos multiplicaciones: {marked}.',
             },
             {
               step: 'group',
@@ -1751,6 +1750,165 @@ export const CLASSES = [
         number: 15,
         skill: 'Calcular un promedio',
         page: 35,
+        // A model to copy the form, not the answers: other grades
+        notebookExample: [
+          'Referencia: 70%',
+          '63% → -7',
+          '77% → +7',
+          '70% → 0',
+          '65% → -5',
+          '-7 + 7 + 0 - 5 = -5',
+          'La suma es menor que 0: no aprobó',
+        ],
+        practiceTemplate: [
+          {
+            type: 'reference',
+            part: 1,
+            reference: 70,
+            cases: [
+              {
+                step: 'diff',
+                shape: 'low',
+                prompt:
+                  'Se aprueba con {reference}%. Un estudiante tiene {firstGrade}%. Le faltan {size} puntos.<br>El {reference} es como el nivel del mar: lo que queda abajo es negativo, y lo que queda arriba es positivo.',
+                ask: '¿Qué número representa los puntos que le faltan?',
+                ifRight:
+                  '¡Correcto! Le faltan {size} puntos, por eso es negativo: {firstDiff}.',
+                solution:
+                  'Le faltan {size} puntos para llegar a {reference}%. Lo que falta es negativo: {firstDiff}.',
+              },
+              {
+                step: 'diff',
+                shape: 'high',
+                prompt:
+                  'Se aprueba con {reference}%. Un estudiante tiene {firstGrade}%.',
+                ask: '¿Qué número representa los puntos que le faltan o le sobran?',
+                hint: '¿Le falta o le sobra? Si le sobra es positivo; si le falta, negativo.',
+                ifRight:
+                  '¡Correcto! Le sobran {size} puntos, por eso es positivo: {firstDiff}.',
+                solution:
+                  'Le sobran {size} puntos sobre {reference}%. Lo que sobra es positivo: {firstDiff}.',
+              },
+              {
+                step: 'diff',
+                shape: 'level',
+                prompt:
+                  'Se aprueba con {reference}%. Un estudiante tiene {firstGrade}%.',
+                ask: '¿Qué número representa los puntos que le faltan o le sobran?',
+                hint: 'Si no le falta ni le sobra, el número es 0.',
+                ifRight: '¡Correcto! No le falta ni le sobra nada: es 0.',
+                solution:
+                  '{firstGrade}% es justo {reference}%: no le falta ni le sobra nada. Por eso es 0.',
+              },
+              {
+                step: 'diff',
+                shape: 'low',
+                prompt:
+                  'Se aprueba con {reference}%. Un estudiante tiene {firstGrade}%.',
+                ask: '¿Qué número representa los puntos que le faltan o le sobran?',
+                ifRight:
+                  '¡Correcto! Le faltan {size} puntos, por eso es negativo: {firstDiff}.',
+                solution:
+                  'Le faltan {size} puntos para llegar a {reference}%. Lo que falta es negativo: {firstDiff}.',
+              },
+              {
+                step: 'grade',
+                shape: 'low',
+                prompt:
+                  'Se aprueba con {reference}%. Un estudiante tiene {firstDiff} respecto a {reference}%.',
+                ask: '¿Qué nota tiene?',
+                hint: 'Es negativo: le faltan {size} puntos para {reference}%.',
+                ifRight:
+                  '¡Correcto! Le faltan {size} puntos para {reference}%: tiene {firstGrade}%.',
+                solution:
+                  '{firstDiff} es negativo: le faltan {size} puntos. {reference} menos {size} es {firstGrade}%.',
+              },
+              {
+                step: 'diff',
+                shape: 'high',
+                prompt:
+                  'Ahora sin ayuda.<br>Se aprueba con {reference}%. Un estudiante tiene {firstGrade}%.',
+                ask: '¿Qué número representa los puntos que le faltan o le sobran?',
+                ifRight:
+                  '¡Correcto! Le sobran {size} puntos, por eso es positivo: {firstDiff}.',
+                solution:
+                  'Le sobran {size} puntos sobre {reference}%. Lo que sobra es positivo: {firstDiff}.',
+              },
+            ],
+          },
+          {
+            type: 'reference',
+            part: 2,
+            reference: 70,
+            passed: 'Sí aprobó',
+            failed: 'No aprobó',
+            cases: [
+              {
+                step: 'pass',
+                shape: 'two',
+                prompt:
+                  'Si un estudiante tiene {grades} y aprueba con un promedio de {reference}%, ¿aprobó?',
+                ifRight:
+                  '¡Correcto! Se compara cada nota con {reference}%: {diffs}. {expression} = {sum}. Lo que sobra tapa lo que falta: tiene justo el mínimo y aprobó.',
+                solution:
+                  'Se compara cada nota con {reference}%: {diffs}. {expression} = {sum}. Lo que sobra tapa lo que falta: tiene justo el mínimo y aprobó.',
+              },
+              {
+                step: 'diff',
+                shape: 'two',
+                prompt: 'Ahora tú. Un estudiante tiene {grades}.',
+                ask: '¿Cuánto es {firstGrade}% respecto a {reference}%?',
+                hint: 'Mira la barra: queda abajo de la línea, así que le falta.',
+                ifRight:
+                  '¡Correcto! {firstGrade}% es {firstDiff} respecto a {reference}%.',
+                solution:
+                  'La barra de {firstGrade}% queda abajo de la línea: le faltan puntos para {reference}%, entonces es {firstDiff}.',
+              },
+              {
+                step: 'sum',
+                shape: 'over',
+                prompt:
+                  'Un estudiante tiene {grades}.<br>Respecto a {reference}%: {diffs}.',
+                ask: '¿Cuánto da {expression}?',
+                hint: 'Suma lo que sobra y resta lo que falta.',
+                ifRight: '¡Correcto! {expression} = {sum}.',
+                solution:
+                  'Lo que sobra tapa lo que falta: {expression} = {sum}.',
+              },
+              {
+                step: 'pass',
+                shape: 'zero',
+                prompt:
+                  'Si un estudiante tiene {grades} y aprueba con un promedio de {reference}%, ¿aprobó?',
+                hint: 'Si la suma da 0, el promedio es justo el mínimo, y el mínimo sí aprueba.',
+                ifRight:
+                  '¡Correcto! {expression} = {sum}: tiene justo el mínimo, y el mínimo sí aprueba.',
+                solution:
+                  '{expression} = {sum}: tiene justo el mínimo, y el mínimo sí aprueba.',
+              },
+              {
+                step: 'pass',
+                shape: 'under',
+                prompt:
+                  'Si un estudiante tiene {grades} y aprueba con un promedio de {reference}%, ¿aprobó?',
+                hint: 'Compara cada nota con {reference}% y suma. Si da menos que 0, no llega al mínimo.',
+                ifRight:
+                  '¡Correcto! La suma es {sum}: le falta para el mínimo, no aprobó.',
+                solution:
+                  '{expression} = {sum}. Es menor que 0: le falta para llegar a {reference}%, no aprobó.',
+              },
+              {
+                step: 'pass',
+                shape: 'zero',
+                prompt:
+                  'Si un estudiante tiene {grades} y aprueba con un promedio de {reference}%, ¿aprobó?',
+                ifRight: '¡Correcto! {expression} = {sum}: aprobó.',
+                solution:
+                  'Diferencias: {diffs}. {expression} = {sum}. Con 0 tiene justo el mínimo, así que aprobó.',
+              },
+            ],
+          },
+        ],
         prompt:
           'Para que un alumno apruebe la asignatura necesita un promedio mínimo de 70%. Un alumno obtuvo las cuatro calificaciones siguientes: 64%, 80%, 70% y 66%. ¿Aprobó la asignatura?',
         items: [],

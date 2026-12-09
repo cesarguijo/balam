@@ -206,6 +206,14 @@ await db.doc('families/family-13').set({
   groupIds: ['7-1'],
 });
 
+// To try the practice of exercise 3.15 (ADR 0098): its class is Hugo's task
+await createUser('family-14', 'familia14');
+await db.doc('families/family-14').set({
+  username: 'familia14',
+  children: [{ id: 'practice-3-15', name: 'Hugo', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
 // To try the practices of exercises 2.13 and 2.14 (ADR 0076, 0077): their
 // class is Marco's task
 await createUser('family-8', 'familia8');
@@ -278,6 +286,15 @@ const progress = [
     familyUid: 'family-13',
     markedUpTo: 25,
     reviewedUpTo: 'g7-c025-e13-f',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-3-15',
+    name: 'Hugo',
+    groupId: '7-1',
+    familyUid: 'family-14',
+    markedUpTo: 26,
+    reviewedUpTo: 'g7-c026-e14-f',
     wrongExercises: [],
   },
   {

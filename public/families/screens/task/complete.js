@@ -5,7 +5,6 @@
 
 import { t } from '../../../js/i18n/es.js';
 import { messageAt } from '../../js/balam-messages.js';
-import { TOTAL_CLASSES } from '../../js/child-task.js';
 
 /**
  * Draws one card with a number.
@@ -65,15 +64,16 @@ function outOf(value, total) {
  * @param {number} exercises - How many exercises the task had.
  * @param {number} classesDone - How many classes the child has done. It also
  * picks the message, so each task ends with a different one.
+ * @param {number} totalClasses - How many classes the course has.
  * @returns {string} HTML of the screen.
  */
-export function drawComplete(exercises, classesDone) {
+export function drawComplete(exercises, classesDone, totalClasses) {
   return drawScreen({
     title: t('task.complete'),
     message: t(messageAt('taskDone', classesDone)),
     cards:
       drawCard(t('complete.exercises'), String(exercises)) +
-      drawCard(t('complete.classes'), outOf(classesDone, TOTAL_CLASSES)),
+      drawCard(t('complete.classes'), outOf(classesDone, totalClasses)),
     next: t('task.hand-in'),
   });
 }
@@ -94,5 +94,25 @@ export function drawExerciseDone(done, total) {
       left === 1
         ? t('complete.one-left')
         : `${t('complete.left')} ${left} ${t('complete.to-finish')}`,
+  });
+}
+
+/**
+ * Draws the end of a practice that has no task after it: the exercise has
+ * another practice to do first.
+ * @param {number} part - The practice just done, from 1.
+ * @param {number} parts - How many practices the exercise has.
+ * @returns {string} HTML of the screen.
+ */
+export function drawPracticeDone(part, parts) {
+  const left = parts - part;
+  return drawScreen({
+    title: t('complete.practice'),
+    message: t(messageAt('practiceDone', part - 1)),
+    cards: drawCard(t('complete.practices'), outOf(part, parts)),
+    next:
+      left === 1
+        ? t('complete.one-practice-left')
+        : `${t('complete.practices-left')} ${left} ${t('complete.practices-to-task')}`,
   });
 }

@@ -311,6 +311,74 @@ export function dotArray({ rows, columns, more = 0, joined = false }) {
   `;
 }
 
+/**
+ * Draws one bar for each grade, over or under a line at the reference: what a
+ * grade is over or under it, as the book does (ADR 0098).
+ * @param {object} data
+ * @param {number} data.reference - The grade to compare with, e.g. 70.
+ * @param {number[]} data.grades - e.g. [64, 80, 70, 66]; at most 6 from the reference.
+ * @param {boolean} [data.hideGrades] - True to leave the grades out, when the
+ *   child has to find one.
+ * @returns {string} SVG of the bars.
+ * @example
+ * referenceBars({ reference: 70, grades: [64, 80, 70, 66] });
+ */
+export function referenceBars({ reference, grades, hideGrades = false }) {
+  const unit = 6; // pixels for each point over or under
+  const diffs = grades.map((grade) => grade - reference);
+  // Room over and under the line: the longest bar (at least 6 points) and
+  // the label at its end
+  const reach = Math.max(6, ...diffs.map(Math.abs)) * unit;
+  const top = 22; // room for the grades
+  const middle = top + reach + 20;
+  const width = 300; // always the same, so one bar is not stretched to fill
+  const left = 56; // room for the reference label
+  const step = 60; // between two bars
+  const barWidth = 28;
+  // The bars go in the middle of the space left of the label
+  const space = width - left - 16;
+  const first = left + (space - ((grades.length - 1) * step + barWidth)) / 2;
+  const bars = diffs
+    .map((diff, index) => {
+      const height = Math.abs(diff) * unit;
+      const x = first + index * step;
+      const center = x + barWidth / 2;
+      const isUnder = diff < 0;
+      const kind = isUnder ? ' illustration__bar--under' : '';
+      const labelY = isUnder ? middle + height + 14 : middle - height - 6;
+      const sign = diff > 0 ? `+${diff}` : `${diff}`;
+      const gradeLabel = hideGrades
+        ? ''
+        : `<text class="illustration__dots-label" x="${center}" y="14">${grades[index]}%</text>`;
+      return `
+        ${gradeLabel}
+        <rect class="illustration__bar${kind}" x="${x}" y="${isUnder ? middle : middle - height}" width="${barWidth}" height="${height}" />
+        <text class="illustration__dots-label" x="${center}" y="${labelY}">${sign}</text>
+      `;
+    })
+    .join('');
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${width} ${middle + reach + 20}"
+      role="img"
+      aria-label="${t('illustration.reference-bars')}"
+    >
+      <line
+        class="illustration__reference"
+        x1="${left - 8}"
+        y1="${middle}"
+        x2="${width - 8}"
+        y2="${middle}"
+      />
+      <text class="illustration__dots-label" x="24" y="${middle + 4}">
+        ${reference}%
+      </text>
+      ${bars}
+    </svg>
+  `;
+}
+
 /** The number line of the worked example, which the lesson calls by name. */
 const EXAMPLE_LINE = {
   from: -5,
@@ -754,6 +822,7 @@ const drawings = {
   notebook: ({ title, lines }) => notebook(title, lines),
   'clocks-before-after': () => clockRow([-20, 0, 15]),
   'dot-array': (data) => dotArray(data),
+  'reference-bars': (data) => referenceBars(data),
   'long-division': (data) => longDivisionDrawing(data),
   'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),

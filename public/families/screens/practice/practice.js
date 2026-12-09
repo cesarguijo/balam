@@ -38,6 +38,7 @@ import {
 } from '../../../progress/js/draw-line.js';
 import { drawPaper, listenPaper } from './draw-line-input.js';
 import { drawNumberLine, listenNumberLine } from './number-line-input.js';
+import { drawPracticeDone } from '../task/complete.js';
 import { notebook } from '../../../components/notebook/notebook.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
@@ -115,6 +116,7 @@ const RECIPROCAL_PAIRS = [
  * - reciprocal: a fraction with nothing to simplify, from 2 to 9, in either
  *   order, e.g. 3/8 or 8/3. A case can use only its top or its bottom.
  * - group: a repeated number and two others, all different, e.g. 3, 5 and 2.
+ * - reference: three different sizes from 2 to 6, e.g. 2, 3 and 4.
  * - order: five sizes from 2 to 6.
  * - divide-chain: a number from 2 to 6, a multiplier from 1 to 3 and a fraction such as 2/5.
  * - signed-power: a size (3, 4, 6 or 7) and whether the negative base has parentheses.
@@ -177,6 +179,12 @@ function randomNumbers(type) {
     const b = randomBetween(c + 1, 8 - c);
     let a = randomBetween(2, 6);
     while (a === b || a === c) a = randomBetween(2, 6);
+    return { a, b, c };
+  }
+  if (type === 'reference') {
+    const sizes = new Set();
+    while (sizes.size < 3) sizes.add(randomBetween(2, 6));
+    const [a, b, c] = sizes;
     return { a, b, c };
   }
   if (type === 'order') {
@@ -492,11 +500,15 @@ export async function showPractice(app, params = new URLSearchParams()) {
   /** Saves the practice, finished or skipped, and opens the exercise. */
   function openExercise() {
     const saved = practiceId(classId, number, part, parts);
-    // A practice that is not the last one goes back to the path, which
-    // offers the next one
+    // A practice that is not the last one has no task after it: Balam
+    // celebrates, and the path offers the next one
     if (part < parts) {
       saveStep('practiced', childId, saved);
-      location.replace(back);
+      app.innerHTML = drawPracticeDone(part, parts);
+      window.scrollTo(0, 0);
+      app.querySelector('.complete__next')?.addEventListener('click', () => {
+        location.replace(back);
+      });
       return;
     }
     saveStep('practiced', childId, saved);

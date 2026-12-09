@@ -204,6 +204,27 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * Comparing with a reference (ADR 0098): each grade is written as how many
+ * points it is over (+) or under (-) the reference, and the sign of the sum
+ * says if the student passes: 0 or more passes. Each case gives the `shape`
+ * of the differences ('low', 'high' and 'level': one grade under, over or
+ * at the reference; 'two': two grades that add up to 0; 'zero', 'over' and
+ * 'under': four grades whose sum is 0, positive or negative) and what is
+ * asked (`step`): the 'diff' of the first grade, the 'grade' that has a
+ * difference, the 'sum' of the differences, or whether the student passes
+ * ('pass'). The app gives three different sizes. The texts may use
+ * {reference}, {grades}, {diffs}, {expression}, {sum}, {firstGrade},
+ * {firstDiff} and {size} (the points of the first difference, without sign).
+ * @typedef {object} ReferenceTemplate
+ * @property {'reference'} type
+ * @property {number} [part] - Practice of the exercise it belongs to, from 1.
+ * @property {number} reference - The grade to compare with, e.g. 70.
+ * @property {string} [passed] - Option for passing, e.g. "Sí aprobó".
+ * @property {string} [failed] - Option for failing, e.g. "No aprobó".
+ * @property {{ step: 'diff' | 'grade' | 'sum' | 'pass', shape: 'low' | 'high' | 'level' | 'two' | 'zero' | 'over' | 'under', prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * The order of the operations (ADR 0095, 0096): first the parentheses, then × and ÷,
  * then + and -. Each case gives the `shape` of the operation and the `kind` of
  * question: the 'whole' result, 'which' operation goes first, or the result of
@@ -470,7 +491,7 @@ import { longDivision } from './long-division.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2098,6 +2119,87 @@ export function fillGroupTemplate(template, { a, b, c }, caseIndex) {
 }
 
 /**
+ * Fills a reference template: grades written as the difference from the
+ * reference, and the sum of them (ADR 0098).
+ * @param {ReferenceTemplate} template - The template to fill.
+ * @param {{ a: number, b: number, c: number }} numbers - Three different sizes
+ *   from 2 to 6, e.g. 2, 3 and 4.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillReferenceTemplate(template, { a, b, c }, caseIndex) {
+  const { step, shape, ...texts } = template.cases[caseIndex];
+  const { reference, passed, failed } = template;
+  // What is over covers what is missing: the sums are 0, 0, a + c and -(b + c)
+  const diffs = {
+    low: [-a],
+    high: [a],
+    level: [0],
+    two: [-a, a],
+    zero: [-a, a + b, 0, -b],
+    over: [a, -b, b + c, 0],
+    under: [-(a + b), a, 0, -c],
+  }[shape];
+  const grades = diffs.map((diff) => reference + diff);
+  const sum = diffs.reduce((total, diff) => total + diff, 0);
+  const signed = (number) => (number > 0 ? `+${number}` : `${number}`);
+  const list = (items) => `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
+  // -6 + 10 + 0 - 4: a negative number is subtracted
+  const expression = diffs
+    .map((diff, i) =>
+      i === 0 ? `${diff}` : diff < 0 ? `- ${-diff}` : `+ ${diff}`,
+    )
+    .join(' ');
+  const values = {
+    reference,
+    grades: list(grades.map((grade) => `${grade}%`)),
+    diffs: list(diffs.map(signed)),
+    expression: noBreak(expression),
+    sum: signed(sum),
+    firstGrade: grades[0],
+    firstDiff: signed(diffs[0]),
+    size: Math.abs(diffs[0]),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Asking for the grade, the grades are not written on the bars
+  const hideGrades = step === 'grade';
+  // The real mistakes: the sign forgotten, the grades added without their signs
+  const absolute = diffs.reduce((total, diff) => total + Math.abs(diff), 0);
+  const [answer, wrong] = {
+    diff: [signed(diffs[0]), [signed(-diffs[0]), `${grades[0]}`]],
+    // The grade from its difference: the sign changed, or the difference itself
+    grade: [`${grades[0]}`, [`${reference - diffs[0]}`, signed(diffs[0])]],
+    sum: [signed(sum), [`${absolute}`, signed(-sum)]],
+    pass: [
+      (sum >= 0 ? passed : failed) ?? '',
+      [(sum >= 0 ? failed : passed) ?? ''],
+    ],
+  }[step];
+  const options = [...new Set([answer, ...wrong])];
+  for (let extra = 1; step !== 'pass' && options.length < 3; extra++) {
+    const near = signed(sum + extra);
+    if (!options.includes(near)) options.push(near);
+  }
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer,
+    options: turnOptions(options, a + caseIndex),
+    illustration: {
+      name: 'reference-bars',
+      reference,
+      grades,
+      ...(hideGrades && { hideGrades }),
+    },
+    // Answered, the grades show too
+    answeredIllustration: { name: 'reference-bars', reference, grades },
+  };
+}
+
+/**
  * The pieces of an operation, the steps of its V and the answer and mistakes
  * of each step (see `veeCells`).
  * @param {OrderTemplate['cases'][number]} texts - The case.
@@ -2632,6 +2734,7 @@ const FILLERS = {
   'divide-chain': fillDivideChainTemplate,
   order: fillOrderTemplate,
   group: fillGroupTemplate,
+  reference: fillReferenceTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

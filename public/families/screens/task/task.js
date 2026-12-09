@@ -30,6 +30,7 @@ import {
   findLearn,
   lessonOf,
   markClassDone,
+  TOTAL_CLASSES,
 } from '../../js/child-task.js';
 import {
   countDone,
@@ -319,7 +320,7 @@ export async function showTask(app, params = new URLSearchParams()) {
       // The copy on the phone already has this class as done
       const now = getSavedProgress(child.id) ?? progress;
       const classesDone = countDoneClasses(buildTasks(now));
-      showEnd(drawComplete(steps.length, classesDone));
+      showEnd(drawComplete(steps.length, classesDone, TOTAL_CLASSES));
     } else {
       const done = countDone(steps, [...doneIds, id]);
       showEnd(drawExerciseDone(done, steps.length));
@@ -376,7 +377,9 @@ export async function showTask(app, params = new URLSearchParams()) {
       await markClassDone(child.id, classId);
       playSound('task');
       const now = getSavedProgress(child.id) ?? progress;
-      showEnd(drawComplete(0, countDoneClasses(buildTasks(now))));
+      showEnd(
+        drawComplete(0, countDoneClasses(buildTasks(now)), TOTAL_CLASSES),
+      );
     });
   }
 

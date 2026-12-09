@@ -137,6 +137,21 @@
   fill: var(--amber-500);
 }
 
+/* Bars over and under the reference line (ADR 0098) */
+.illustration__bar {
+  fill: var(--illustration-clock-after);
+}
+
+/* A grade under the reference: another color, to tell it apart */
+.illustration__bar--under {
+  fill: var(--amber-500);
+}
+
+.illustration__reference {
+  stroke: var(--text-body);
+  stroke-width: 2;
+}
+
 /* Clocks side by side, each with its label below */
 .clock-row {
   display: grid;
