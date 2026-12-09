@@ -165,6 +165,14 @@ await db.doc('families/family-6').set({
   groupIds: ['7-1'],
 });
 
+// To try the practice of exercise 2.12 (ADR 0075): its class is Diego's task
+await createUser('family-7', 'familia7');
+await db.doc('families/family-7').set({
+  username: 'familia7',
+  children: [{ id: 'practice-2-12', name: 'Diego', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
 // Progress of each child (ADR 0028), one case each. Lesson 1 of 7th grade:
 // class 1 has exercise 1 (items a–d); class 2 starts with exercise 2.
 // - Ana: the family marked up to class 2; the teacher reviewed class 1 with
@@ -176,6 +184,15 @@ await db.doc('families/family-6').set({
 const LATE_ENTRY = `${new Date().getFullYear()}-08-17`;
 
 const progress = [
+  {
+    childId: 'practice-2-12',
+    name: 'Diego',
+    groupId: '7-1',
+    familyUid: 'family-7',
+    markedUpTo: 14,
+    reviewedUpTo: 'g7-c014-e11-d',
+    wrongExercises: [],
+  },
   {
     childId: 'practice-2-10',
     name: 'Julia',

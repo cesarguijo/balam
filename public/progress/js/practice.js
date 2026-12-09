@@ -1,7 +1,14 @@
 // The practice of a class: questions made from templates (ADR 0022) or written
 // in the lesson file (ADR 0051).
 
-import { asAddition, markChanges, writeSum, writeTerms } from './flip.js';
+import {
+  asAddition,
+  markChanges,
+  opposite,
+  writeShort,
+  writeSum,
+  writeTerms,
+} from './flip.js';
 import { keepTogether } from '../../js/utils.js';
 
 /**
@@ -270,7 +277,31 @@ import { keepTogether } from '../../js/utils.js';
  * @property {ConvertCase[]} cases
  */
 
-/** @typedef {ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Removing the parentheses and then calculating (ADR 0075). The step 'flip'
+ * changes the subtractions; 'remove' chooses how it is written without
+ * parentheses; 'result' chooses the result. Its texts may use {given},
+ * {addition}, {short} and {result}.
+ * @typedef {object} UnparenCase
+ * @property {'flip' | 'remove' | 'result'} step
+ * @property {string[]} signs
+ * @property {string[]} operations - With at least one '-'.
+ * @property {string} prompt
+ * @property {string} [hint]
+ * @property {string} ifRight
+ * @property {string} [ifWrong]
+ * @property {string} solution
+ * @property {boolean} [mustBeRight]
+ */
+
+/**
+ * @typedef {object} UnparenTemplate
+ * @property {'unparen'} type
+ * @property {boolean} sameNumbers - True, so each step follows the last one.
+ * @property {UnparenCase[]} cases
+ */
+
+/** @typedef {UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -982,6 +1013,83 @@ export function fillConvertTemplate(template, numbers, caseIndex) {
   return { ...question, notebook };
 }
 
+/**
+ * Fills an unparen template. Its wrong options are real mistakes: not changing
+ * the sign after a subtraction, or ignoring the sign inside the parentheses.
+ * @param {UnparenTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Without sign, at least one per sign.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillUnparenTemplate(template, numbers, caseIndex) {
+  const { step, signs, operations, mustBeRight, ...texts } =
+    template.cases[caseIndex];
+  const sizes = numbers.sizes.slice(0, signs.length);
+  const addition = asAddition({ signs, operations, sizes });
+  const total = (list) =>
+    list.reduce((sum, sign, i) => sum + Number(`${sign}${sizes[i]}`), 0);
+  // A result of 0 would repeat options: the last number grows by one
+  if (total(addition.signs) === 0) sizes[sizes.length - 1] += 1;
+
+  const sum = { signs, operations, sizes };
+  const given = writeSum(sum);
+  const short = writeShort({ signs: addition.signs, sizes });
+  const result = total(addition.signs);
+  const values = {
+    given: keepTogether(given),
+    addition: keepTogether(writeSum({ ...addition, sizes })),
+    short: keepTogether(short),
+    result: signed(result),
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+
+  if (step === 'flip') {
+    // Its texts are the ones of the flip template: {operation} and {addition}
+    const cases = [{ ...texts, step, signs, operations, mustBeRight }];
+    return fillFlipTemplate({ type: 'flip', sameNumbers: true, cases }, { sizes }, 0);
+  }
+
+  const question = {
+    prompt: fill(texts.prompt),
+    hint: fillBlanks(texts.hint, values),
+    ifRight: fill(texts.ifRight),
+    ifWrong: fillBlanks(texts.ifWrong, values),
+    solution: fill(texts.solution),
+    mustBeRight,
+  };
+  const turn = (options) =>
+    turnOptions([...new Set(options)].slice(0, 3), sizes[0] + caseIndex);
+
+  if (step === 'remove') {
+    const mistakes = [
+      signs,
+      [signs[0], ...operations],
+      sizes.map(() => '+'),
+      [opposite(addition.signs[0]), ...addition.signs.slice(1)],
+    ].map((wrong) => writeShort({ signs: wrong, sizes }));
+    return {
+      ...question,
+      answer: short,
+      options: turn([short, ...mistakes]),
+      notebook: [given, `= ${short}`],
+    };
+  }
+
+  // With three numbers, the first two are added first
+  const first = total(addition.signs.slice(0, 2));
+  const halfway =
+    sizes.length > 2
+      ? [`= ${first} ${addition.signs[2]} ${sizes[2]}`]
+      : [];
+  const options = [result, total(signs), -result, result + 2].map(signed);
+  return {
+    ...question,
+    answer: signed(result),
+    options: turn(options),
+    notebook: [given, `= ${short}`, ...halfway, `= ${signed(result)}`],
+  };
+}
+
 /*
  * Numbers for the integer question. Both lists have 11 entries, so the 11
  * numbers the app sends (5, 10… 55) reach every one of them.
@@ -1201,6 +1309,7 @@ const FILLERS = {
   point: fillPointTemplate,
   simplify: fillSimplifyTemplate,
   undo: fillUndoTemplate,
+  unparen: fillUnparenTemplate,
   subtract: fillSubtractTemplate,
   compare: fillCompareTemplate,
   division: fillDivisionTemplate,

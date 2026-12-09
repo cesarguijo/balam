@@ -50,6 +50,20 @@ export function writeTerms({ signs, sizes }) {
 }
 
 /**
+ * The numbers of an addition without parentheses.
+ * @param {{ signs: string[], sizes: number[] }} terms
+ * @returns {string} E.g. "-2 + 7 - 5".
+ */
+export function writeShort({ signs, sizes }) {
+  return sizes
+    .map((size, i) => {
+      if (i > 0) return `${signs[i]} ${size}`;
+      return signs[i] === '-' ? `-${size}` : `${size}`;
+    })
+    .join(' ');
+}
+
+/**
  * The sum and its addition, as two lines of the notebook. Only what changes is
  * marked: one color for the operation, another for the sign of the number.
  * @param {Sum} sum

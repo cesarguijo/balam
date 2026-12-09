@@ -85,6 +85,7 @@ const SIMPLE_FRACTIONS = [
  * - flip: three different sizes from 2 to 9.
  * - boxes: four sizes from 1 to 9, for a sum of up to four numbers.
  * - convert: four different sizes from 2 to 9.
+ * - unparen: three different sizes from 2 to 9.
  * - arrow: places from zero on the number line, 1 to 5.
  * - point: halves from zero on the number line, 1 to 6, e.g. 3 for 1.5.
  * - the rest: 5, 10, 15… up to 55, like minutes on a clock.
@@ -107,9 +108,9 @@ function randomNumbers(type) {
     while (second === first) second = randomBetween(2, 9);
     return { first, second };
   }
-  if (type === 'flip' || type === 'convert') {
+  if (type === 'flip' || type === 'convert' || type === 'unparen') {
     // Different sizes from 2 to 9
-    const count = type === 'flip' ? 3 : 4;
+    const count = type === 'convert' ? 4 : 3;
     const sizes = new Set();
     while (sizes.size < count) sizes.add(randomBetween(2, 9));
     return { sizes: [...sizes] };
