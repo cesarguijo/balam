@@ -779,6 +779,66 @@ export const CLASSES = [
         number: 7,
         skill: 'Dividir con distinto signo',
         page: 29,
+        // Same template as 3.6, now with different signs (ADR 0088)
+        practiceTemplate: {
+          type: 'quotient',
+          cases: [
+            {
+              step: 'complete',
+              signs: ['+', '-'],
+              mustBeRight: true,
+              prompt:
+                'Dividir deshace multiplicar. {division} es el número que, multiplicado por {divisor}, da {dividend}.',
+              ask: '¿Cuánto es {division}?',
+              ifRight: '¡Correcto! {operation} = {dividend}.',
+              solution:
+                '{operation} = {dividend}, entonces {division} = <b>{answer}</b>.',
+            },
+            {
+              step: 'complete',
+              signs: ['-', '+'],
+              mustBeRight: true,
+              prompt: 'Ahora al revés:<br>{division}',
+              ask: '¿Qué número, multiplicado por {divisor}, da {dividend}?',
+              hint: 'El producto es negativo y {divisor} es positivo: el otro número tiene que ser negativo.',
+              ifRight:
+                '¡Correcto! {operation} = {dividend}. Con signos distintos, el resultado es negativo.',
+              solution:
+                '{operation} = {dividend}, entonces {division} = <b>{answer}</b>.',
+            },
+            {
+              step: 'complete',
+              signs: ['+', '-'],
+              prompt: 'Ahora tú:<br>{division}',
+              ask: '¿Cuánto es?',
+              hint: 'Comprueba multiplicando: el resultado × {divisor} tiene que dar {dividend}.',
+              ifRight:
+                '¡Correcto! Con signos distintos, el resultado es negativo.',
+              solution:
+                '{operation} = {dividend}, entonces {division} = <b>{answer}</b>.',
+            },
+            {
+              // Mixed in (Rohrer): a multiplication of different signs
+              step: 'multiply',
+              signs: ['-', '+'],
+              prompt: '¿Y esta multiplicación?<br>{operation}',
+              ask: '¿Cuánto es?',
+              ifRight:
+                '¡Correcto! Con signos distintos, el producto es negativo.',
+              solution: '{operation} = <b>{answer}</b>.',
+            },
+            {
+              step: 'complete',
+              signs: ['-', '+'],
+              prompt: 'Ahora sin ayuda:<br>{division}',
+              ask: '¿Cuánto es?',
+              hint: 'Multiplica para comprobar: ¿qué número × {divisor} da {dividend}?',
+              ifRight: '¡Correcto! Y se puede comprobar multiplicando.',
+              solution:
+                '{operation} = {dividend}, entonces {division} = <b>{answer}</b>.',
+            },
+          ],
+        },
         prompt: 'Calcule.',
         items: ['(+15) ÷ (-3)', '(-15) ÷ (+3)', '(+18) ÷ (-6)', '(-18) ÷ (+6)'],
         answers: ['-5', '-5', '-3', '-3'],
