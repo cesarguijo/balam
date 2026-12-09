@@ -4,6 +4,7 @@
  * the screen writes the labels.
  */
 
+import { notebook } from '../notebook/notebook.js';
 import { t } from '../../js/i18n/i18n.js';
 import { LINE_MARGIN } from '../../progress/js/number-line.js';
 
@@ -358,6 +359,7 @@ function numberLineJumps({ from, to, jumps = [], unknown }) {
  * The minutes match the worked example text.
  */
 const drawings = {
+  notebook: ({ title, lines }) => notebook(title, lines),
   'clocks-before-after': () => clockRow([-20, 0, 15]),
   'dot-array': (data) => dotArray(data),
   'nested-sets': (data) => nestedSets(data),

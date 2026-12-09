@@ -65,7 +65,7 @@ we start a new piece.
 | ✅ 42a | **Load lesson 2 in the apps** | Nine files now import both lessons; lección 2 (c009–c015) loads in all apps. |
 | ✅ 42b | **Seed data for lesson 2** | Ana has advanced to c009; Luis to c005; seed adds three families with group 7-1 to see lesson 2 classes in the families app. |
 | ✅ 42c | **Arrows on the number line** (ADR 0067) | Template `jumps` in exercises 2.1, 2.2 and 2.4; each arrow must match its number, in order. |
-| 42d | **Flip the minus** | Interactive input: tap − to flip to +, tap the number to negate it. No new logic needed. Use `'toggle-minus'` input type. 2.7 done another way, with arrows (ADR 0071). Left: 2.8, 2.10, 2.11. |
+| 42d | **Flip the minus** | Interactive input: tap − to flip to +, tap the number to negate it. No new logic needed. Use `'toggle-minus'` input type. 2.7 done another way, with arrows (ADR 0071). 2.8 done without arrows (ADR 0072). Left: 2.10, 2.11. |
 | 42e | **Two boxes** | Pure logic: separate positive and negative numbers, sum each box. Input: drag each number to the + or − box. Use `'boxes'` input type. 2.6 done (ADR 0070). Left: 2.11. |
 | 42f | **Calculation templates with wrong options** | 2.3 and 2.5 done (template `add`). Left: 2.9, 2.12–2.14: each is a multiple-choice with four options (the right answer plus three typical mistakes, e.g., sign error, operation error, missing step). No new logic. |
 

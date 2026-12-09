@@ -79,7 +79,7 @@ const SIMPLE_FRACTIONS = [
  * - simplify: a simple fraction and the number that makes it bigger, e.g. 2/5 and 3.
  * - rational: a fraction that may or may not be an integer, e.g. 8/4.
  * - jumps and undo: two sizes that add up to 6 at most, so the arrows fit on the line.
- * - add: two different sizes from 2 to 9, e.g. 6 and 2 for (+6) + (+2).
+ * - add and subtract: two different sizes from 2 to 9, e.g. 6 and 2 for (+6) + (+2).
  * - boxes: four sizes from 1 to 9, for a sum of up to four numbers.
  * - arrow: places from zero on the number line, 1 to 5.
  * - point: halves from zero on the number line, 1 to 6, e.g. 3 for 1.5.
@@ -97,7 +97,7 @@ function randomNumbers(type) {
     while (second === first) second = 5 * randomBetween(1, 11);
     return { first, second, swap: randomBetween(0, 1) === 1 };
   }
-  if (type === 'add') {
+  if (type === 'add' || type === 'subtract') {
     const first = randomBetween(2, 9);
     let second = first;
     while (second === first) second = randomBetween(2, 9);

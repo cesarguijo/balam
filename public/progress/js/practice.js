@@ -195,7 +195,35 @@ import { keepTogether } from '../../js/utils.js';
  * @property {UndoCase[]} cases
  */
 
-/** @typedef {UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Subtracting as adding, without arrows, for any signs (ADR 0072). Each case
+ * subtracts (a) - (b), with the `signs` of a and b; `swap` trades their sizes.
+ * The sign '0' makes that number zero, and then b takes the size of a, to see
+ * the same number on both sides of the zero.
+ * Its texts may use {first} (a), {second} (b), {opposite} (-b), {otherFirst}
+ * (-a), {result} (a - b), {minusResult} and {sum} (a + b).
+ * @typedef {object} SubtractCase
+ * @property {('+' | '-' | '0')[]} signs
+ * @property {boolean} [swap]
+ * @property {string} prompt
+ * @property {string[]} options - The right one first.
+ * @property {string} ifRight
+ * @property {string} ifWrong - A hint that does not give the answer.
+ * @property {string} solution
+ * @property {string[]} [notebook] - How to write it.
+ * @property {('+' | '-' | '0')[][]} [compare] - Signs of subtractions shown already
+ *   solved, to find the rule in them. It must be right to go on.
+ * @property {string} [compareTitle] - Title over them.
+ */
+
+/**
+ * @typedef {object} SubtractTemplate
+ * @property {'subtract'} type
+ * @property {boolean} sameNumbers - True, so `compare` shows the ones just done.
+ * @property {SubtractCase[]} cases
+ */
+
+/** @typedef {SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -749,6 +777,74 @@ export function fillUndoTemplate(template, { first, second }, caseIndex) {
   };
 }
 
+/**
+ * A subtraction and its addition, as two lines of the notebook. Only what
+ * changes is marked: the operation and the sign of the number. With a zero,
+ * the subtraction and its result.
+ * @param {number} a
+ * @param {number} b
+ * @returns {string[]}
+ */
+function rewritten(a, b) {
+  if (a === 0 || b === 0) {
+    const written = (number) => (number === 0 ? '0' : `(${signed(number)})`);
+    return [keepTogether(`${written(a)} - ${written(b)}`), `= ${signed(a - b)}`];
+  }
+  const marked = (operation, number) =>
+    `(${signed(a)}) <mark>${operation}</mark> (<mark class="notebook__sign">${number < 0 ? '-' : '+'}</mark>${Math.abs(number)})`;
+  return [marked('-', b), `= ${marked('+', -b)}`];
+}
+
+/**
+ * Fills a subtract template.
+ * @param {SubtractTemplate} template - The template to fill.
+ * @param {{ first: number, second: number }} sizes - Two different positive numbers.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSubtractTemplate(template, sizes, caseIndex) {
+  const { signs, swap, options, notebook, compare, ...texts } =
+    template.cases[caseIndex];
+  const [first, second] = swap
+    ? [sizes.second, sizes.first]
+    : [sizes.first, sizes.second];
+  const numbers = ([signA, signB]) => {
+    const withSign = (size, sign) => ({ '+': size, '-': -size, 0: 0 })[sign];
+    return [
+      withSign(first, signA),
+      withSign(signA === '0' ? first : second, signB),
+    ];
+  };
+  const [a, b] = numbers(signs);
+  const values = {
+    first: signed(a),
+    second: signed(b),
+    opposite: signed(-b),
+    otherFirst: signed(-a),
+    result: signed(a - b),
+    minusResult: signed(b - a),
+    sum: signed(a + b),
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  // Joined here, so the option tapped is the same text as the answer
+  const filled = options.map((option) => keepTogether(fill(option)));
+  return {
+    prompt: fill(texts.prompt),
+    answer: filled[0],
+    options: turnOptions(filled, sizes.first + caseIndex),
+    ifRight: fill(texts.ifRight),
+    ifWrong: fill(texts.ifWrong),
+    solution: fill(texts.solution),
+    notebook: notebook?.map(fill),
+    mustBeRight: Boolean(compare),
+    illustration: compare && {
+      name: 'notebook',
+      title: texts.compareTitle,
+      lines: compare.map((pair) => rewritten(...numbers(pair))),
+    },
+  };
+}
+
 /*
  * Numbers for the integer question. Both lists have 11 entries, so the 11
  * numbers the app sends (5, 10… 55) reach every one of them.
@@ -966,6 +1062,7 @@ const FILLERS = {
   point: fillPointTemplate,
   simplify: fillSimplifyTemplate,
   undo: fillUndoTemplate,
+  subtract: fillSubtractTemplate,
   compare: fillCompareTemplate,
   division: fillDivisionTemplate,
   fraction: fillFractionTemplate,

@@ -18,6 +18,18 @@
   white-space: nowrap;
 }
 
+/* One case of several to compare: the space and the border keep them apart */
+.notebook__case {
+  margin-top: var(--space-12);
+  padding: 0 var(--space-12);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.notebook__case .notebook__line:last-child {
+  border-bottom: 0;
+}
+
 /* What changes from one line to the next, like a highlighter: amber for the
    operation, blue for the sign of a number */
 .notebook__line mark {

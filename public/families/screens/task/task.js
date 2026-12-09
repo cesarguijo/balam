@@ -39,6 +39,17 @@ import { getMistakes, getSteps, saveStep } from '../../js/saved-steps.js';
 import { drawComplete, drawExerciseDone } from './complete.js';
 import { drawMarkDone, listenMarkDone } from './mark-done.js';
 
+/**
+ * The example of how to write the homework. With several cases, each item is
+ * only one of them, and the title says so.
+ * @param {any} lines - Lines of the notebook, or a list of them per case.
+ * @returns {string} HTML.
+ */
+function exampleNotebook(lines) {
+  const key = Array.isArray(lines[0]) ? 'task.notebook-cases' : 'task.notebook-example';
+  return notebook(t(key), lines);
+}
+
 /** @typedef {import('../../js/family-session.js').Child} Child */
 
 /**
@@ -239,14 +250,7 @@ export async function showTask(app, params = new URLSearchParams()) {
         { ...exercise, number: bookNumber(lessonOf(classId), exercise.number) },
         items.length > 0 ? items : undefined,
       )}
-      ${
-        'notebookExample' in exercise
-          ? notebook(
-              t('task.notebook-example'),
-              /** @type {string[]} */ (exercise.notebookExample),
-            )
-          : ''
-      }
+      ${'notebookExample' in exercise ? exampleNotebook(exercise.notebookExample) : ''}
       ${mainButton}
       ${
         canPractice

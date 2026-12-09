@@ -827,12 +827,93 @@ export const CLASSES = [
           },
         ],
         skill: 'Restar números negativos',
+        // Ejemplo 2.15: other numbers than the homework
+        notebookExample: [
+          '(+2) <mark>-</mark> (<mark class="notebook__sign">-</mark>3)',
+          '= (+2) <mark>+</mark> (<mark class="notebook__sign">+</mark>3)',
+          '= +5',
+        ],
         // Source: Ejemplo 2.15
         workedExample: {
           text: 'En (+2) - (-3), la resta se cambia por suma y el -3 por su opuesto, +3. Queda (+2) + (+3) = <b>+5</b>.',
         },
         keyIdea:
           'El primer número no cambia. Cambian la resta por suma y el segundo número por su opuesto.',
+        // ADR 0072
+        practiceTemplate: {
+          type: 'subtract',
+          sameNumbers: true,
+          cases: [
+            {
+              signs: ['+', '-'],
+              prompt: 'Completa:<br />({first}) - ({second}) = ({first}) + ___',
+              options: ['({opposite})', '({second})', '({otherFirst})'],
+              ifRight: '¡Correcto! Se suma el opuesto de {second}.',
+              ifWrong: 'Restar es deshacer: ¿qué número deshace ({second})?',
+              solution: 'Se suma el opuesto de {second}: <b>({opposite})</b>.',
+            },
+            {
+              signs: ['-', '-'],
+              prompt: 'Escribe como suma:<br />({first}) - ({second})',
+              options: [
+                '({first}) + ({opposite})',
+                '({otherFirst}) + ({opposite})',
+                '({first}) + ({second})',
+              ],
+              ifRight: '¡Correcto! El primer número no cambia.',
+              ifWrong: 'El primer número es donde estás parado. Cambia lo que restas.',
+              solution: 'El primer número queda igual: <b>({first}) + ({opposite})</b>.',
+            },
+            {
+              signs: ['-', '+'],
+              prompt: 'Escribe como suma:<br />({first}) - ({second})',
+              options: [
+                '({first}) + ({opposite})',
+                '({first}) + ({second})',
+                '({otherFirst}) + ({second})',
+              ],
+              ifRight: '¡Correcto! El opuesto de {second} es {opposite}.',
+              ifWrong: 'Restar es deshacer: ¿qué número deshace ({second})?',
+              solution: 'Se suma el opuesto de {second}: <b>({first}) + ({opposite})</b>.',
+            },
+            {
+              signs: ['-', '+'],
+              compare: [
+                ['+', '-'],
+                ['-', '-'],
+                ['-', '+'],
+              ],
+              compareTitle: 'Lo que cambiaste',
+              prompt: '¿Qué cambió en las tres?',
+              options: [
+                'La resta pasa a suma y el segundo número a su opuesto.',
+                'Cambian todos los signos.',
+                'Todos los números se vuelven positivos.',
+              ],
+              ifRight: '¡Correcto! Esa es la regla para cualquier resta.',
+              ifWrong: 'Mira cada cuadro: ¿qué está marcado con color?',
+              solution: 'Siempre cambian dos cosas: <b>la resta pasa a suma y el segundo número a su opuesto</b>.',
+            },
+            {
+              signs: ['-', '-'],
+              swap: true,
+              prompt: 'Calcula:<br />({first}) - ({second})',
+              options: ['{result}', '{sum}', '{minusResult}'],
+              ifRight: '¡Correcto! ({first}) + ({opposite}) = {result}.',
+              ifWrong: 'Primero escríbela como suma.',
+              solution: 'Es ({first}) + ({opposite}). Da <b>{result}</b>.',
+            },
+            {
+              signs: ['-', '+'],
+              swap: true,
+              prompt: 'Calcula:<br />({first}) - ({second})',
+              options: ['{result}', '{sum}', '{minusResult}'],
+              ifRight: '¡Correcto! ({first}) + ({opposite}) = {result}.',
+              ifWrong: 'Primero escríbela como suma.',
+              solution: 'Es ({first}) + ({opposite}). Da <b>{result}</b>.',
+            },
+          ],
+        },
       },
       {
         number: 9,
@@ -902,12 +983,85 @@ export const CLASSES = [
           },
         ],
         skill: 'Restar con el cero',
+        // Ejemplo 2.16: other numbers than the homework
+        notebookExample: [
+          ['<b>Si el 0 va después:</b>', '(-3) - 0', '= -3'],
+          ['<b>Si el 0 va primero:</b>', '0 - (+3)', '= 0 + (-3)', '= -3'],
+        ],
         // Source: Ejemplo 2.16
         workedExample: {
           text: 'En (-3) - 0 no se quita nada: da <b>-3</b>. En 0 - (+3) se suma el opuesto: 0 + (-3) = <b>-3</b>.',
         },
         keyIdea:
           'Restar 0 no cambia el número. Restarle un número al 0 da su opuesto.',
+        // ADR 0072
+        practiceTemplate: {
+          type: 'subtract',
+          sameNumbers: true,
+          cases: [
+            {
+              signs: ['+', '0'],
+              prompt: 'Calcula:<br />({first}) - 0',
+              options: ['{first}', '0', '{otherFirst}'],
+              ifRight: '¡Correcto! No quitaste nada.',
+              ifWrong: 'Restar 0 es no quitar nada.',
+              solution: 'Restar 0 no cambia el número: <b>{first}</b>.',
+            },
+            {
+              signs: ['0', '+'],
+              prompt: 'Escribe como suma:<br />0 - ({second})',
+              options: ['0 + ({opposite})', '0 + ({second})', '({second}) + 0'],
+              ifRight: '¡Correcto! Se suma el opuesto de {second}.',
+              ifWrong: 'El 0 se queda primero. Cambia lo que restas.',
+              solution: 'Se suma el opuesto de {second}: <b>0 + ({opposite})</b>.',
+            },
+            {
+              signs: ['0', '+'],
+              prompt: 'Calcula:<br />0 + ({opposite})',
+              options: ['{result}', '{second}', '0'],
+              ifRight: '¡Correcto! Entonces 0 - ({second}) = {result}.',
+              ifWrong: 'Sumar 0 no cambia al otro número.',
+              solution: 'Sumar 0 no cambia el número: <b>{result}</b>.',
+            },
+            {
+              signs: ['0', '-'],
+              swap: true,
+              prompt: 'Calcula:<br />0 - ({second})',
+              options: ['{result}', '{second}', '0'],
+              ifRight: '¡Correcto! 0 + ({opposite}) = {result}.',
+              ifWrong: 'Primero escríbela como suma.',
+              solution: 'Es 0 + ({opposite}). Da <b>{result}</b>.',
+            },
+            {
+              signs: ['+', '0'],
+              compare: [['+', '0']],
+              compareTitle: 'Lo que calculaste',
+              prompt: '¿Qué pasa al restar 0?',
+              options: [
+                'El número queda igual.',
+                'Da su opuesto.',
+                'Da 0.',
+              ],
+              ifRight: '¡Correcto! No se quita nada.',
+              ifWrong: 'Compara el número de antes con el resultado.',
+              solution: 'Al restar 0, <b>el número queda igual</b>.',
+            },
+            {
+              signs: ['0', '+'],
+              compare: [['0', '+']],
+              compareTitle: 'Lo que calculaste',
+              prompt: '¿Qué pasa al restar un número al 0?',
+              options: [
+                'Da su opuesto.',
+                'El número queda igual.',
+                'Siempre da un número negativo.',
+              ],
+              ifRight: '¡Correcto! Por eso el orden importa.',
+              ifWrong: 'Compara el número que restas con el resultado. Recuerda también cuando restaste un negativo.',
+              solution: 'Restarle un número al 0 <b>da su opuesto</b>.',
+            },
+          ],
+        },
       },
     ],
   },

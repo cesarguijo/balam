@@ -730,6 +730,8 @@ export const messages = {
   'practice.erase': 'Borrar',
   'practice.short-line': 'Quedó corta. Háganla de lado a lado.',
   'practice.notebook-write': 'Así se escribe en el cuaderno',
+  'task.notebook-cases':
+    'Cada inciso es un solo caso: elijan el que se le parezca (con otros números)',
   'task.notebook-example': 'Escriban cada inciso así (ejemplo con otros números)',
   'practice.box-positive': 'Caja +',
   'practice.box-negative': 'Caja −',
