@@ -235,6 +235,96 @@ export const CLASSES = [
         number: 2,
         skill: 'Multiplicar con distinto signo',
         page: 25,
+        // Same story as exercise 1, now the mixed cases (ADR 0082). The last
+        // product has the same signs on purpose: look at the signs, not at the
+        // exercise
+        practiceTemplate: {
+          type: 'signs',
+          cases: [
+            {
+              walk: 'east',
+              when: 'before',
+              mustBeRight: true,
+              prompt: 'María camina al Este cada minuto.',
+              ask: '¿Dónde estaba antes?',
+              hint: 'Mira la flecha: ¿de qué lado viene?',
+              options: ['En el Oeste (-)', 'En el Este (+)'],
+              ifRight: '¡Correcto! Venía del Oeste.',
+              solution:
+                'La flecha viene del Oeste: antes estaba en el <b>Oeste (-)</b>.',
+            },
+            {
+              walk: 'west',
+              when: 'after',
+              prompt: 'José camina al Oeste cada minuto.',
+              ask: '¿Dónde estará después?',
+              options: ['En el Oeste (-)', 'En el Este (+)'],
+              ifRight: '¡Correcto! Va al Oeste: después estará en el Oeste.',
+              solution:
+                'Camina al Oeste y avanza: queda en el <b>Oeste (-)</b>.',
+            },
+            {
+              mustBeRight: true,
+              prompt: 'María va al Este (+). Antes (-) estaba en el Oeste (-).',
+              ask: '¿Qué ley explica esto?',
+              options: [
+                '(+) × (-) = (-)',
+                '(+) × (-) = (+)',
+                '(-) × (-) = (+)',
+              ],
+              ifRight: '¡Correcto! Este por antes da Oeste.',
+              optionWords: [
+                ['Este', 'antes', 'Oeste'],
+                ['Este', 'antes', 'Este'],
+                ['Oeste', 'antes', 'Este'],
+              ],
+              solution:
+                'Este (+) por antes (-) da Oeste (-): <b>(+) × (-) = (-)</b>.',
+            },
+            {
+              prompt: 'Completa la ley.',
+              illustration: {
+                name: 'sign-law',
+                signs: ['-', '+', '?'],
+                words: ['Oeste', 'después', '?'],
+              },
+              solutionIllustration: {
+                name: 'sign-law',
+                signs: ['-', '+', '-'],
+                words: ['Oeste', 'después', 'Oeste'],
+              },
+              options: ['(-)', '(+)'],
+              optionWords: [['Oeste'], ['Este']],
+              ifRight: '¡Correcto! Distinto signo da negativo.',
+              solution:
+                'Como José: Oeste por después da Oeste. <b>(-) × (+) = (-)</b>.',
+            },
+            {
+              numbers: [4, -3],
+              prompt: '¿Cuánto es (+4) × (-3)?',
+              hint: 'Ley: (+) × (-) = (-). Tamaño: 4 × 3.',
+              ifRight: '¡Correcto! Distinto signo: negativo.',
+              solution:
+                'Signo: (+) × (-) = (-). Tamaño: 4 × 3 = 12. Es <b>-12</b>.',
+            },
+            {
+              numbers: [-5, 2],
+              prompt: '¿Cuánto es (-5) × (+2)?',
+              ifRight: '¡Correcto!',
+              solution:
+                'Signo: (-) × (+) = (-). Tamaño: 5 × 2 = 10. Es <b>-10</b>.',
+            },
+            {
+              numbers: [-7, -2],
+              prompt: '¿Cuánto es (-7) × (-2)?',
+              hint: 'Mira los signos: ¿son iguales o distintos?',
+              ifRight: '¡Correcto! Igual signo: positivo.',
+              solution:
+                'Signos iguales: (-) × (-) = (+). Tamaño: 7 × 2 = 14. Es <b>+14</b>. ' +
+                'Igual signo da <b>+</b>; distinto signo da <b>-</b>.',
+            },
+          ],
+        },
         prompt: 'Calcule.',
         items: [
           '(+4) × (-2)',
