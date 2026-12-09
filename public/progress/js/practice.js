@@ -168,6 +168,28 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * A product of the same number, written as a power (ADR 0092). Each case says
+ * how many `factors` it uses (2 or 3; without it, the app's number) and, with
+ * `expand`, goes the other way: from the power to the product. The app gives
+ * the base. The texts may use {product} (4 × 4), {power} (4²), {base},
+ * {factors} and {name} ("al cuadrado" or "al cubo").
+ * @typedef {object} PowerTemplate
+ * @property {'power'} type
+ * @property {{ factors?: 2 | 3, expand?: boolean, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * A power with a negative base, with or without parentheses (ADR 0093). Each
+ * case says how many `factors` it uses (2 or 3), whether it is `negative` and
+ * what is asked: the 'expand'ed product or the 'result'. A case without
+ * `parens` uses the app's choice. The app gives the size. The texts may use
+ * {power} ((-3)² or -3²), {size}, {factors}, {expanded} and {result}.
+ * @typedef {object} SignedPowerTemplate
+ * @property {'signed-power'} type
+ * @property {{ factors: 2 | 3, negative?: boolean, parens?: boolean, step: 'expand' | 'result', prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * A product of three numbers, done two at a time (ADR 0085). Each case gives
  * the three `signs`; the app gives the sizes. The `step` says what is asked:
  * the 'first' product, the 'second' one or the 'whole' thing. With `one`, the
@@ -405,7 +427,7 @@ import { longDivision } from './long-division.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -1883,6 +1905,150 @@ export function fillRationalTemplate(template, { top, bottom }, caseIndex) {
   };
 }
 
+/**
+ * Fills a reciprocal template: the number that, times the given one, makes 1.
+ * @param {Template} _template - The template to fill.
+ * @param {{ top: number, bottom: number }} numbers - The fraction, e.g. 3 and 10 for 3/10.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {{ answer: string, options: string[] }} The question (it will grow, test by test).
+ */
+export function fillReciprocalTemplate(template, numbers, caseIndex) {
+  const texts = template.cases[caseIndex];
+  // The case can ask for a whole number (7 = 7/1) or for a 1 on top (1/4),
+  // whatever fraction came: the pair is the same for every case
+  const top = texts.kind === 'unit' ? 1 : numbers.top;
+  const bottom = texts.kind === 'whole' ? 1 : numbers.bottom;
+  // A whole number is a fraction over 1, but it is written without it
+  const written = (up, down) =>
+    down === 1 ? String(up) : fractionHtml(up, down);
+  // Turning keeps the sign: the product of two negatives is +1
+  const sign = texts.sign === '-' ? '-' : '';
+  const answer = sign + written(bottom, top);
+  const notTurned = sign + written(top, bottom);
+  // The mistake: changing the sign instead of turning
+  const opposite = sign ? written(bottom, top) : `-${answer}`;
+  const inCheck = (number) => (sign ? `(${number})` : number);
+  const values = {
+    given: notTurned,
+    answer,
+    check: `${inCheck(notTurned)} × ${inCheck(answer)} = 1`,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  return {
+    prompt: fill(texts.prompt),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: fill(texts.ifRight),
+    solution: fill(texts.solution),
+    answer,
+    options: turnOptions([answer, notTurned, opposite], top + caseIndex),
+  };
+}
+
+/** Superscript digits, to write an exponent: 2 → ², 3 → ³. */
+const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/**
+ * Fills a power template: a product of the same number written as a power,
+ * or the other way round.
+ * @param {PowerTemplate} template - The template to fill.
+ * @param {{ base: number, factors: 2 | 3 }} numbers - e.g. 4 and 3 for 4 × 4 × 4. The base is not 2 or 3, so swapping it with the exponent always gives another power.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillPowerTemplate(template, numbers, caseIndex) {
+  const texts = template.cases[caseIndex];
+  const { base } = numbers;
+  const factors = texts.factors ?? numbers.factors;
+  const power = `${base}${SUPERSCRIPTS[factors]}`;
+  const product = Array(factors).fill(base).join(' × ');
+  const values = {
+    base,
+    factors,
+    power,
+    product,
+    name: factors === 2 ? 'al cuadrado' : 'al cubo',
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // The mistakes: base and exponent swapped, and the result of calculating it
+  const wrong = texts.expand
+    ? [`${base} × ${factors}`, `${product} × ${base}`]
+    : [`${factors}${SUPERSCRIPTS[base]}`, String(base ** factors)];
+  const answer = texts.expand ? product : power;
+  return {
+    prompt: fill(texts.prompt),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: fill(texts.ifRight),
+    solution: fill(texts.solution),
+    answer,
+    options: turnOptions([answer, ...wrong], base + caseIndex),
+  };
+}
+
+/**
+ * Fills a signed power template: a power such as (-3)³ or -3², written as a
+ * product or calculated.
+ * @param {SignedPowerTemplate} template - The template to fill.
+ * @param {{ size: number, parens: boolean }} numbers - The number without sign, e.g. 3, and whether a negative one has parentheses. The size is not 2, so base times exponent never equals the result.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSignedPowerTemplate(template, numbers, caseIndex) {
+  const texts = template.cases[caseIndex];
+  const { size } = numbers;
+  const { factors, negative = false } = texts;
+  const parens = texts.parens ?? numbers.parens;
+  const exponent = SUPERSCRIPTS[factors];
+  const repeated = (factor) => Array(factors).fill(factor).join(' × ');
+  // With parentheses the sign is part of the base; without, it stays outside
+  const insideBase = negative && parens;
+  const expanded = !negative
+    ? repeated(size)
+    : parens
+      ? repeated(`(-${size})`)
+      : `-(${repeated(size)})`;
+  const magnitude = size ** factors;
+  const negativeResult = negative && (!parens || factors === 3);
+  const result = negativeResult ? -magnitude : magnitude;
+  const power = !negative
+    ? `${size}${exponent}`
+    : parens
+      ? `(-${size})${exponent}`
+      : `-${size}${exponent}`;
+  const values = { power, size, factors, expanded, result };
+  const fill = (text) => fillBlanks(text, values);
+  // The mistakes: the sign misplaced, and base times exponent
+  const wrong =
+    texts.step === 'expand'
+      ? [
+          !negative
+            ? `${size} × ${factors}`
+            : insideBase
+              ? `-(${repeated(size)})`
+              : repeated(`(-${size})`),
+          negative ? `-${size} × ${factors}` : `${repeated(size)} × ${size}`,
+        ]
+      : [String(-result), String(Math.sign(result) * size * factors)];
+  // `keepTogether` here too: the screen applies it, and the option tapped
+  // must equal the answer
+  const answer = keepTogether(
+    texts.step === 'expand' ? expanded : String(result),
+  );
+  return {
+    prompt: fill(texts.prompt),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: fill(texts.ifRight),
+    solution: fill(texts.solution),
+    answer,
+    options: turnOptions(
+      [answer, ...wrong.map(keepTogether)],
+      size + caseIndex,
+    ),
+  };
+}
+
 /** The boxes of the lesson, and the answer for each kind of number. */
 const SET_BOXES = ['Naturales', 'Enteros', 'Racionales'];
 const SET_ANSWER = {
@@ -2012,6 +2178,9 @@ const FILLERS = {
   flip: fillFlipTemplate,
   inverse: fillInverseTemplate,
   quotient: fillQuotientTemplate,
+  reciprocal: fillReciprocalTemplate,
+  power: fillPowerTemplate,
+  'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,
   'long-division-point': fillLongDivisionTemplate,

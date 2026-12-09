@@ -84,6 +84,26 @@ const SIMPLE_FRACTIONS = [
   { top: 3, bottom: 5 },
 ];
 
+/** Pairs from 2 to 9 with nothing to simplify, e.g. 3/8 (and not 6/8). */
+const RECIPROCAL_PAIRS = [
+  [2, 3],
+  [2, 5],
+  [2, 7],
+  [2, 9],
+  [3, 4],
+  [3, 5],
+  [3, 7],
+  [3, 8],
+  [4, 5],
+  [4, 7],
+  [5, 6],
+  [5, 7],
+  [5, 8],
+  [7, 8],
+  [7, 9],
+  [8, 9],
+];
+
 /**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
@@ -92,6 +112,10 @@ const SIMPLE_FRACTIONS = [
  * - fraction: a simple fraction with an exact decimal, e.g. 2/5.
  * - simplify: a simple fraction and the number that makes it bigger, e.g. 2/5 and 3.
  * - rational: a fraction that may or may not be an integer, e.g. 8/4.
+ * - reciprocal: a fraction with nothing to simplify, from 2 to 9, in either
+ *   order, e.g. 3/8 or 8/3. A case can use only its top or its bottom.
+ * - signed-power: a size (3, 4, 6 or 7) and whether the negative base has parentheses.
+ * - power: a base from 4 to 9 and 2 or 3 factors, e.g. 4 and 3 for 4 × 4 × 4.
  * - jumps and undo: two sizes that add up to 6 at most, so the arrows fit on the line.
  * - add and subtract: two different sizes from 2 to 9, e.g. 6 and 2 for (+6) + (+2).
  * - flip: three different sizes from 2 to 9.
@@ -135,6 +159,24 @@ function randomNumbers(type) {
     let second = first;
     while (second === first) second = randomBetween(2, 9);
     return { sizes: [first, second] };
+  }
+  if (type === 'reciprocal') {
+    const [small, big] =
+      RECIPROCAL_PAIRS[randomBetween(0, RECIPROCAL_PAIRS.length - 1)];
+    return randomBetween(0, 1) === 0
+      ? { top: small, bottom: big }
+      : { top: big, bottom: small };
+  }
+  if (type === 'signed-power') {
+    // Not 2 (2 × 2 = 2²) and not 5 or 8 (the numbers of the task)
+    const sizes = [3, 4, 6, 7];
+    return {
+      size: sizes[randomBetween(0, sizes.length - 1)],
+      parens: randomBetween(0, 1) === 0,
+    };
+  }
+  if (type === 'power') {
+    return { base: randomBetween(4, 9), factors: randomBetween(2, 3) };
   }
   if (type === 'long-division') {
     // One step: a quotient of one digit and a remainder, e.g. 17 ÷ 5

@@ -174,6 +174,22 @@ await db.doc('families/family-7').set({
   groupIds: ['7-1'],
 });
 
+// To try the practice of exercise 3.9 (ADR 0091): its class is Sofia's task
+await createUser('family-10', 'familia10');
+await db.doc('families/family-10').set({
+  username: 'familia10',
+  children: [{ id: 'practice-3-9', name: 'Sofia', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
+// To try the practice of exercise 3.10 (ADR 0092): its class is Lucia's task
+await createUser('family-11', 'familia11');
+await db.doc('families/family-11').set({
+  username: 'familia11',
+  children: [{ id: 'practice-3-10', name: 'Lucia', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
 // To try the practices of exercises 2.13 and 2.14 (ADR 0076, 0077): their
 // class is Marco's task
 await createUser('family-8', 'familia8');
@@ -211,6 +227,24 @@ const progress = [
     reviewedUpTo: 'g7-c003',
     wrongExercises: [],
     notDone: ['g7-c002'],
+  },
+  {
+    childId: 'practice-3-9',
+    name: 'Sofia',
+    groupId: '7-1',
+    familyUid: 'family-10',
+    markedUpTo: 22,
+    reviewedUpTo: 'g7-c023-e9-f',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-3-10',
+    name: 'Lucia',
+    groupId: '7-1',
+    familyUid: 'family-11',
+    markedUpTo: 23,
+    reviewedUpTo: 'g7-c023-e9-f',
+    wrongExercises: [],
   },
   {
     childId: 'practice-2-13',

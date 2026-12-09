@@ -1161,6 +1161,71 @@ export const CLASSES = [
         number: 9,
         skill: 'Encontrar el recíproco',
         page: 31,
+        practiceTemplate: {
+          type: 'reciprocal',
+          cases: [
+            {
+              step: 'example',
+              prompt:
+                'El recíproco de {given} es el número que, multiplicado por {given}, da 1.',
+              ask: '¿Cuál es el recíproco de {given}?',
+              ifRight: '¡Correcto! {check}.',
+              solution:
+                'Volteamos {given} y queda {answer}. Se comprueba multiplicando: {check}.',
+            },
+            {
+              step: 'alone',
+              prompt: 'Ahora tú:<br>{given}',
+              ask: '¿Cuál es el recíproco?',
+              hint: 'Voltea la fracción: el de arriba pasa abajo.',
+              ifRight: '¡Correcto! {check}.',
+              solution:
+                'Volteamos {given} y queda {answer}. Se comprueba: {check}.',
+            },
+            {
+              step: 'whole',
+              kind: 'whole',
+              prompt:
+                'Un número entero esconde un 1 abajo: {given} = {given}/1.<br>¿Y su recíproco?',
+              ask: '¿Cuál es el recíproco de {given}?',
+              hint: 'Escribe {given}/1 y voltea la fracción.',
+              ifRight: '¡Correcto! {check}.',
+              solution:
+                '{given} = {given}/1. Volteamos y queda {answer}. Se comprueba: {check}.',
+            },
+            {
+              step: 'one-below',
+              kind: 'unit',
+              prompt: 'Ahora al revés:<br>{given}',
+              ask: '¿Cuál es el recíproco?',
+              hint: 'Voltea la fracción. Si abajo queda 1, se escribe solo el número.',
+              ifRight: '¡Correcto! {check}.',
+              solution:
+                'Volteamos {given} y queda {answer}/1, que es {answer}. Se comprueba: {check}.',
+            },
+            {
+              step: 'sign',
+              sign: '-',
+              prompt: 'Y si es negativo:<br>{given}',
+              ask: '¿Cuál es el recíproco?',
+              hint: 'Voltea la fracción. El signo se queda igual: negativo × negativo da +1.',
+              ifRight: '¡Correcto! El signo se queda igual: {check}.',
+              solution:
+                'Volteamos {given} y queda {answer}. Se comprueba: {check}. Con otro signo, el producto no daría 1.',
+            },
+            {
+              step: 'alone-mixed',
+              kind: 'whole',
+              sign: '-',
+              prompt: 'Ahora sin ayuda:<br>{given}',
+              ask: '¿Cuál es el recíproco?',
+              hint: 'Un entero es una fracción sobre 1. Voltea y deja el signo igual.',
+              ifRight: '¡Correcto! {check}.',
+              solution:
+                'Volteamos {given} y queda {answer}. Se comprueba: {check}.',
+            },
+          ],
+        },
         prompt: 'Encuentre el recíproco de los siguientes números.',
         items: [
           '<math><mfrac><mn>3</mn><mn>10</mn></mfrac></math>',
@@ -1192,6 +1257,66 @@ export const CLASSES = [
         number: 10,
         skill: 'Escribir potencias',
         page: 32,
+        practiceTemplate: {
+          type: 'power',
+          cases: [
+            {
+              prompt:
+                'Cuando un número se multiplica por sí mismo, se cuentan los factores.<br>{product}: el {base} aparece {factors} veces.',
+              ask: '¿Cómo se escribe {product} en forma de potencia?',
+              ifRight:
+                '¡Correcto! {power}: la base es {base} y el exponente es {factors}. Se lee "{base} {name}".',
+              solution:
+                'El {base} aparece {factors} veces, así que se escribe {power}. La base es {base} y el exponente es {factors}.',
+              factors: 2,
+            },
+            {
+              prompt: 'Ahora tú:<br>{product}',
+              ask: '¿Cómo se escribe en forma de potencia?',
+              hint: 'Cuenta cuántas veces aparece el {base}. Ese número es el exponente.',
+              ifRight: '¡Correcto! {power}: el {base} aparece {factors} veces.',
+              solution:
+                'El {base} aparece {factors} veces, así que se escribe {power}.',
+              factors: 2,
+            },
+            {
+              prompt:
+                'Con tres factores:<br>{product}: el {base} aparece {factors} veces.',
+              ask: '¿Cómo se escribe {product} en forma de potencia?',
+              ifRight:
+                '¡Correcto! {power}: el exponente es {factors}. Se lee "{base} {name}".',
+              solution:
+                'El {base} aparece {factors} veces, así que se escribe {power}. Se lee "{base} {name}".',
+              factors: 3,
+            },
+            {
+              prompt: 'Otra vez con tres factores:<br>{product}',
+              ask: '¿Cómo se escribe en forma de potencia?',
+              hint: 'Cuenta cuántas veces aparece el {base}. Ese número es el exponente.',
+              ifRight: '¡Correcto! {power}: el {base} aparece {factors} veces.',
+              solution:
+                'El {base} aparece {factors} veces, así que se escribe {power}.',
+              factors: 3,
+            },
+            {
+              prompt: 'Ahora al revés:<br>{power}',
+              ask: '¿Cuál es el producto que representa {power}?',
+              hint: 'El exponente dice cuántas veces se escribe la base: {factors} veces el {base}.',
+              ifRight: '¡Correcto! {power} = {product}.',
+              solution:
+                'El exponente es {factors}, así que el {base} se escribe {factors} veces: {product}.',
+              factors: 3,
+              expand: true,
+            },
+            {
+              prompt: 'Ahora sin ayuda:<br>{product}',
+              ask: '¿Cómo se escribe en forma de potencia?',
+              ifRight: '¡Correcto! {power}.',
+              solution:
+                'El {base} aparece {factors} veces, así que se escribe {power}.',
+            },
+          ],
+        },
         prompt: 'Escriba en forma de potencia.',
         items: ['7 × 7', '2 × 2 × 2', '5 × 5 × 5'],
         answers: ['7²', '2³', '5³'],
@@ -1200,6 +1325,85 @@ export const CLASSES = [
         number: 11,
         skill: 'Calcular potencias',
         page: 32,
+        // Ejemplo 3.21: a model to copy the form, not the answers
+        notebookExample: [
+          '(-2)⁴',
+          '= (-2) × (-2) × (-2) × (-2)',
+          '= +16',
+        ],
+        practiceTemplate: {
+          type: 'signed-power',
+          cases: [
+            {
+              factors: 3,
+              step: 'expand',
+              prompt:
+                'Para calcular una potencia, primero se escribe como multiplicación.<br>{power} = {expanded}',
+              ask: '¿Cómo se escribe {power} como multiplicación?',
+              ifRight: '¡Correcto! {power} = {expanded} = {result}.',
+              solution:
+                'El exponente es {factors}, así que el {size} se escribe {factors} veces: {expanded}.',
+            },
+            {
+              factors: 3,
+              step: 'result',
+              prompt: 'Ahora tú:<br>{power} = {expanded}',
+              ask: '¿Cuánto es {power}?',
+              hint: 'Multiplica el {size} {factors} veces, no {size} por {factors}.',
+              ifRight: '¡Correcto! {power} = {result}.',
+              solution: '{expanded} = {result}.',
+            },
+            {
+              factors: 3,
+              negative: true,
+              parens: true,
+              step: 'expand',
+              prompt:
+                'Con paréntesis, el signo menos es parte de la base: se repite con el número.<br>{power}',
+              ask: '¿Cómo se escribe {power} como multiplicación?',
+              ifRight:
+                '¡Correcto! {power} = {expanded} = {result}. Tres factores negativos dan un resultado negativo.',
+              solution:
+                'La base es -{size}, con su signo, así que se escribe {factors} veces: {expanded}.',
+            },
+            {
+              factors: 2,
+              negative: true,
+              parens: true,
+              step: 'expand',
+              prompt: 'Ahora tú:<br>{power}',
+              ask: '¿Cómo se escribe {power} como multiplicación?',
+              hint: 'La base es -{size}, con su signo. Escríbela {factors} veces.',
+              ifRight:
+                '¡Correcto! {power} = {expanded} = {result}. Dos factores negativos dan un resultado positivo.',
+              solution:
+                'La base es -{size}, así que se escribe {factors} veces: {expanded}.',
+            },
+            {
+              factors: 2,
+              negative: true,
+              parens: false,
+              step: 'expand',
+              prompt:
+                'Sin paréntesis, el exponente es solo del {size}: el signo menos se queda afuera.<br>{power}',
+              ask: '¿Cómo se escribe {power} como multiplicación?',
+              hint: 'Primero se repite el {size}. El signo menos se pone al final, afuera.',
+              ifRight:
+                '¡Correcto! {power} = {expanded} = {result}. Sin paréntesis, el resultado es negativo.',
+              solution:
+                'El exponente es solo del {size}, así que se escribe {size} × {size} y el menos queda afuera: {expanded}.',
+            },
+            {
+              factors: 2,
+              negative: true,
+              step: 'result',
+              prompt: 'Ahora sin ayuda:<br>{power}',
+              ask: '¿Cuánto es {power}?',
+              ifRight: '¡Correcto! {power} = {result}.',
+              solution: '{power} = {expanded} = {result}.',
+            },
+          ],
+        },
         prompt: 'Calcule las siguientes potencias.',
         items: ['(-8)²', '-8²', '5³', '(-5)³'],
         answers: ['64', '-64', '125', '-125'],
