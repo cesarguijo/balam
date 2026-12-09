@@ -515,7 +515,19 @@ import { longDivision } from './long-division.js';
  * @property {{ price: number | 'first' | 'second' | 'third' | 'fourth', amount?: number, letter?: string, table?: { headers: string[] }, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {ExpressionTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Total price of two things (Unit 2, exercise 1.3): add the two prices, each
+ * one price × amount (ADR 0100). Each case has two `items` (a price and a
+ * letter, each 'first' … 'fourth' for what the app gives) and what it asks
+ * (`find`): the price of the 'first' item, of the 'second', or the 'total'.
+ * The texts may use {price}, {price2}, {letter}, {letter2}, {part1}, {part2}
+ * and {expression}.
+ * @typedef {object} TotalTemplate
+ * @property {'total'} type
+ * @property {{ items: { price: 'first' | 'second' | 'third' | 'fourth', letter: 'first' | 'second' | 'third' | 'fourth' }[], find: 'first' | 'second' | 'total', prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {ExpressionTemplate | TotalTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2291,6 +2303,56 @@ export function fillExpressionTemplate(
 }
 
 /**
+ * Fills a total template: the operation that gives the price of one thing or
+ * of two things together (ADR 0100). The mistakes are the real ones: mixing
+ * the letters up, and forgetting the amount of the second item.
+ * @param {TotalTemplate} template - The template to fill.
+ * @param {{ prices: number[], letters: string[] }} numbers - Four different
+ *   prices and four different letters (the same the expression template gets).
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillTotalTemplate(template, { prices, letters }, caseIndex) {
+  const { items, find, ...texts } = template.cases[caseIndex];
+  const [first, second] = items.map((item) => ({
+    price: prices[ORDINALS.indexOf(item.price)],
+    letter: letters[ORDINALS.indexOf(item.letter)],
+  }));
+  const part = ({ price, letter }) => `${price} × ${variableHtml(letter)}`;
+  const parts = [part(first), part(second)];
+  // The total (not the order of the sum) is what the answer shows
+  const total = `${parts[0]} + ${parts[1]}`;
+  const swapped = `${first.price} × ${variableHtml(second.letter)} + ${second.price} × ${variableHtml(first.letter)}`;
+  const forgotten = `${parts[0]} + ${second.price}`;
+  const answer = { first: parts[0], second: parts[1], total }[find];
+  // Asking for one item: the mistakes are adding the amount, or forgetting it
+  const item = find === 'second' ? second : first;
+  const options =
+    find === 'total'
+      ? [total, swapped, forgotten]
+      : [answer, `${item.price} + ${variableHtml(item.letter)}`, `${item.price}`];
+  const fill = (text) =>
+    fillBlanks(text, {
+      price: first.price,
+      price2: second.price,
+      letter: first.letter,
+      letter2: second.letter,
+      part1: noBreak(parts[0]),
+      part2: noBreak(parts[1]),
+      expression: noBreak(answer),
+    });
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer,
+    options: turnOptions(options, first.price + caseIndex),
+  };
+}
+
+/**
  * Fills a seats template: how many people sit at some tables put together.
  * @param {SeatsTemplate} template - The template to fill.
  * @param {{ sizes: number[] }} numbers - Two different numbers of tables, from
@@ -2866,6 +2928,7 @@ const FILLERS = {
   reference: fillReferenceTemplate,
   seats: fillSeatsTemplate,
   expression: fillExpressionTemplate,
+  total: fillTotalTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

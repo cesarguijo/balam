@@ -201,6 +201,86 @@ export const CLASSES = [
           '¿Cuál es el precio total de <var>c</var> cuadernos si cuestan 80 lempiras cada uno y <var>d</var> bolígrafos que cuestan 20 lempiras cada uno?',
           '¿Cuál es el precio total de <var>y</var> camisas si cuestan 150 lempiras cada una y <var>z</var> camisetas que cuestan 60 lempiras cada una?',
         ],
+        // A model to copy the form, with numbers that are not in the task
+        notebookExample: [
+          'Precio de <var>a</var> cuadernos: 20 × <var>a</var>',
+          'Precio de <var>b</var> lápices: 10 × <var>b</var>',
+          'Precio total: 20 × <var>a</var> + 10 × <var>b</var>',
+        ],
+        practiceTemplate: {
+          type: 'total',
+          cases: [
+            {
+              items: [
+                { price: 'first', letter: 'first' },
+                { price: 'second', letter: 'second' },
+              ],
+              find: 'first',
+              prompt:
+                'En la papelería, cada cuaderno cuesta {price} lempiras y cada bolígrafo {price2}. Primero, solo los cuadernos.',
+              ask: '¿Qué operación da el precio de <var>{letter}</var> cuadernos?',
+              hint: 'El precio de uno, multiplicado por la cantidad.',
+              ifRight:
+                '¡Correcto! {price} por cada cuaderno: {expression}.',
+              solution: '{price} por cada cuaderno: {expression}.',
+            },
+            {
+              items: [
+                { price: 'first', letter: 'first' },
+                { price: 'second', letter: 'second' },
+              ],
+              find: 'second',
+              prompt:
+                'Cada cuaderno cuesta {price} lempiras y cada bolígrafo {price2}. Ahora, solo los bolígrafos.',
+              ask: '¿Qué operación da el precio de <var>{letter2}</var> bolígrafos?',
+              hint: 'Es igual que con los cuadernos.',
+              ifRight:
+                '¡Correcto! {price2} por cada bolígrafo: {expression}.',
+              solution: '{price2} por cada bolígrafo: {expression}.',
+            },
+            {
+              items: [
+                { price: 'first', letter: 'first' },
+                { price: 'second', letter: 'second' },
+              ],
+              find: 'total',
+              prompt:
+                'Se compran <var>{letter}</var> cuadernos y <var>{letter2}</var> bolígrafos.<br>Cuadernos: {part1}<br>Bolígrafos: {part2}',
+              ask: '¿Qué operación da el precio total?',
+              hint: 'El total junta el precio de los cuadernos y el de los bolígrafos.',
+              ifRight:
+                '¡Correcto! Se suman los dos precios: {expression}.<br>Una operación con números y letras se llama expresión algebraica.',
+              solution: 'Se suman los dos precios: {expression}.',
+            },
+            {
+              items: [
+                { price: 'third', letter: 'third' },
+                { price: 'fourth', letter: 'fourth' },
+              ],
+              find: 'total',
+              prompt:
+                'Cada camisa cuesta {price} lempiras y cada camiseta {price2}. Se compran <var>{letter}</var> camisas y <var>{letter2}</var> camisetas.',
+              ask: '¿Qué operación da el precio total?',
+              hint: 'Primero el precio de las camisas y el de las camisetas.',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'Camisas: {part1}. Camisetas: {part2}. Se suman: {expression}.',
+            },
+            {
+              items: [
+                { price: 'second', letter: 'fourth' },
+                { price: 'first', letter: 'third' },
+              ],
+              find: 'total',
+              prompt:
+                'Ahora sin ayuda. Cada libro cuesta {price} lempiras y cada lápiz {price2}. Se compran <var>{letter}</var> libros y <var>{letter2}</var> lápices.',
+              ask: '¿Qué operación da el precio total?',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'Libros: {part1}. Lápices: {part2}. Se suman: {expression}.',
+            },
+          ],
+        },
       },
     ],
   },
