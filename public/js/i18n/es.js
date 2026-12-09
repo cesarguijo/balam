@@ -733,6 +733,13 @@ export const messages = {
   'task.notebook-cases':
     'Cada inciso es un solo caso: elijan el que se le parezca (con otros números)',
   'task.notebook-example': 'Escriban cada inciso así (ejemplo con otros números)',
+  'practice.flip-yours': 'Tu PO:',
+  'practice.flip-wrong-number': 'Bien cambiada la resta. Falta el signo del número que va después de ella.',
+  'practice.flip-wrong-operation': 'Bien cambiado el signo. Falta la resta que va antes de ese número.',
+  'practice.flip-wrong-both': 'Todavía queda una resta sin cambiar.',
+  'practice.flip-wrong-extra': 'Cambiaste algo que no era. Solo cambian la resta y el número que va después de ella.',
+  'practice.flip-operation': 'Cambiar la operación',
+  'practice.flip-number': 'Cambiar el signo del número',
   'practice.box-positive': 'Caja +',
   'practice.box-negative': 'Caja −',
   'practice.box-now': 'Ahora toca su caja.',

@@ -1,6 +1,7 @@
 // The practice of a class: questions made from templates (ADR 0022) or written
 // in the lesson file (ADR 0051).
 
+import { asAddition, markChanges, writeSum, writeTerms } from './flip.js';
 import { keepTogether } from '../../js/utils.js';
 
 /**
@@ -223,7 +224,31 @@ import { keepTogether } from '../../js/utils.js';
  * @property {SubtractCase[]} cases
  */
 
-/** @typedef {SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * A sum with subtractions, turned into an addition (ADR 0073). The step 'flip'
+ * is answered by tapping what changes; 'terms', choosing the terms. Its texts
+ * may use {operation} (as given), {addition} and {terms}.
+ * @typedef {object} FlipCase
+ * @property {'flip' | 'terms'} step
+ * @property {string[]} signs
+ * @property {string[]} operations
+ * @property {string} prompt
+ * @property {string} [hint]
+ * @property {string} ifRight
+ * @property {string} [ifWrong] - For 'terms'. In 'flip' the screen says which
+ *   change is wrong.
+ * @property {string} solution
+ * @property {boolean} [mustBeRight]
+ */
+
+/**
+ * @typedef {object} FlipTemplate
+ * @property {'flip'} type
+ * @property {boolean} sameNumbers - True, so 'terms' asks about the sum just done.
+ * @property {FlipCase[]} cases
+ */
+
+/** @typedef {FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -246,13 +271,14 @@ import { keepTogether } from '../../js/utils.js';
  *   number of the point on a number line, e.g. -1.5.
  * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
  *   "25"]. Missing when `input` is used.
- * @property {'number-line' | 'jumps' | 'boxes' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
+ * @property {'number-line' | 'jumps' | 'boxes' | 'flip' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
  *   (ADR 0064), or on paper (ADR 0065).
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
  * @property {boolean} [hasSquares] - True if the child's notebook has squares.
  * @property {{ numbers: number[], operation: string, move: 'positive' | 'negative' | 'all' | '', shown: string[], hasTotals: boolean, steps: { box: 'positive' | 'negative' | 'sum', answer: string, options: string[], operation?: string }[] }} [boxes] -
  *   For `input: 'boxes'`.
+ * @property {import('./flip.js').Sum} [flip] - For `input: 'flip'`.
  * @property {string[]} [notebook] - How to write it, shown once answered.
  * @property {boolean} [mustBeRight] - True if the next question depends on it: it
  *   stays until it is right, and a mistake shows `ifWrong`.
@@ -845,6 +871,50 @@ export function fillSubtractTemplate(template, sizes, caseIndex) {
   };
 }
 
+/**
+ * Fills a flip template. Its wrong terms are real mistakes: the signs not
+ * changed, and the numbers without sign.
+ * @param {FlipTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Three different positive numbers.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillFlipTemplate(template, { sizes }, caseIndex) {
+  const { step, signs, operations, mustBeRight, ...texts } =
+    template.cases[caseIndex];
+  const sum = { signs, operations, sizes };
+  const addition = asAddition(sum);
+  const values = {
+    operation: writeSum(sum),
+    addition: writeSum(addition),
+    terms: writeTerms(addition),
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const question = {
+    prompt: fill(texts.prompt),
+    hint: fillBlanks(texts.hint, values),
+    ifRight: fill(texts.ifRight),
+    ifWrong: fillBlanks(texts.ifWrong, values),
+    solution: fill(texts.solution),
+    mustBeRight,
+  };
+  if (step === 'flip') {
+    return {
+      ...question,
+      input: 'flip',
+      flip: sum,
+      answer: values.addition,
+      notebook: markChanges(sum),
+    };
+  }
+  const options = [values.terms, writeTerms(sum), sizes.join(', ')];
+  return {
+    ...question,
+    answer: values.terms,
+    options: turnOptions(options, sizes[0] + caseIndex),
+  };
+}
+
 /*
  * Numbers for the integer question. Both lists have 11 entries, so the 11
  * numbers the app sends (5, 10… 55) reach every one of them.
@@ -1057,6 +1127,7 @@ const FILLERS = {
   absolute: fillAbsoluteTemplate,
   add: fillAddTemplate,
   boxes: fillBoxesTemplate,
+  flip: fillFlipTemplate,
   arrow: fillArrowTemplate,
   jumps: fillJumpsTemplate,
   point: fillPointTemplate,

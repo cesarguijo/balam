@@ -530,3 +530,46 @@
   font-weight: var(--font-weight-bold);
   pointer-events: none;
 }
+
+/* Flip the minus (ADR 0073): one line, which fits in 320 px */
+.flip-answer {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.flip-answer__part {
+  min-width: calc(var(--space-24) * 2);
+  min-height: calc(var(--space-24) * 2);
+  padding: 0;
+  border: 2px solid var(--text-body);
+  border-radius: var(--radius-12);
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
+.flip-answer__part:disabled {
+  border-style: dashed;
+}
+
+/* The operation is round, to tell it apart from a number */
+.flip-answer__part--operation {
+  border-radius: 50%;
+}
+
+/* The same colors as the notebook: amber for the operation, blue for a sign */
+.flip-answer__part--operation.flip-answer__part--changed {
+  background: var(--amber-200);
+}
+
+.flip-answer__part--number.flip-answer__part--changed {
+  background: var(--blue-200);
+}
+
+.flip-answer__title {
+  margin: 0;
+  text-align: center;
+  font-weight: var(--font-weight-bold);
+}

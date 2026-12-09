@@ -1129,6 +1129,57 @@ export const CLASSES = [
         },
         keyIdea:
           'Cuando todo es suma, cada número es un término.',
+        // Ejemplo 2.17: other numbers than the homework
+        notebookExample: [
+          '(+4) <mark>-</mark> (<mark class="notebook__sign">+</mark>6) <mark>-</mark> (<mark class="notebook__sign">-</mark>2)',
+          '= (+4) <mark>+</mark> (<mark class="notebook__sign">-</mark>6) <mark>+</mark> (<mark class="notebook__sign">+</mark>2)',
+          'Términos: +4, -6, +2',
+        ],
+        // ADR 0073
+        practiceTemplate: {
+          type: 'flip',
+          sameNumbers: true,
+          cases: [
+            {
+              step: 'flip',
+              signs: ['+', '-', '+'],
+              operations: ['+', '-'],
+              mustBeRight: true,
+              prompt: 'En este PO, ¿qué hay que cambiar para que sea solo suma?<br />{operation}',
+              hint: 'Restar es sumar el opuesto. Toca abajo lo que cambia.',
+              ifRight: '¡Correcto! Cambiaste la resta y el signo del número que sigue.',
+              solution: '{operation} se escribe como suma: <b>{addition}</b>.',
+            },
+            {
+              step: 'terms',
+              signs: ['+', '-', '+'],
+              operations: ['+', '-'],
+              prompt: 'Ya todo es suma:<br />{addition}<br />¿Cuáles son los términos?',
+              ifRight: '¡Correcto! Cada término lleva su signo.',
+              ifWrong: 'Mira la suma: cada número se escribe con el signo que tiene ahí.',
+              solution: 'Los términos de {addition} son <b>{terms}</b>.',
+            },
+            {
+              step: 'flip',
+              signs: ['+', '+', '-'],
+              operations: ['-', '-'],
+              prompt: 'Ahora con dos restas. ¿Qué hay que cambiar?<br />{operation}',
+              hint: 'Toca abajo lo que cambia.',
+              ifRight: '¡Correcto! Dos cambios en cada resta.',
+              solution: '{operation} se escribe como suma: <b>{addition}</b>.',
+            },
+            {
+              step: 'terms',
+              signs: ['-', '+', '-'],
+              operations: ['-', '+'],
+              prompt: '¿Cuáles son los términos?<br />{operation}',
+              hint: 'Primero piénsalo como suma.',
+              ifRight: '¡Correcto! Lo pensaste como suma: {addition}.',
+              ifWrong: 'Primero cambia la resta por suma del opuesto. Después mira los signos.',
+              solution: 'Como suma es {addition}. Los términos son <b>{terms}</b>.',
+            },
+          ],
+        },
       },
       {
         number: 11,

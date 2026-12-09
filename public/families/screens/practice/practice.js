@@ -32,6 +32,8 @@ import { drawNumberLine, listenNumberLine } from './number-line-input.js';
 import { notebook } from '../../../components/notebook/notebook.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
+import { drawFlip, listenFlip } from './flip-input.js';
+import { flipMistake } from '../../../progress/js/flip.js';
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -80,6 +82,7 @@ const SIMPLE_FRACTIONS = [
  * - rational: a fraction that may or may not be an integer, e.g. 8/4.
  * - jumps and undo: two sizes that add up to 6 at most, so the arrows fit on the line.
  * - add and subtract: two different sizes from 2 to 9, e.g. 6 and 2 for (+6) + (+2).
+ * - flip: three different sizes from 2 to 9.
  * - boxes: four sizes from 1 to 9, for a sum of up to four numbers.
  * - arrow: places from zero on the number line, 1 to 5.
  * - point: halves from zero on the number line, 1 to 6, e.g. 3 for 1.5.
@@ -102,6 +105,12 @@ function randomNumbers(type) {
     let second = first;
     while (second === first) second = randomBetween(2, 9);
     return { first, second };
+  }
+  if (type === 'flip') {
+    // Three different sizes from 2 to 9
+    const sizes = new Set();
+    while (sizes.size < 3) sizes.add(randomBetween(2, 9));
+    return { sizes: [...sizes] };
   }
   if (type === 'boxes') {
     return { sizes: [1, 2, 3, 4].map(() => randomBetween(1, 9)) };
@@ -201,6 +210,7 @@ function drawAnswer(question, chosen) {
   if (question.input === 'number-line') return drawNumberLine(question, chosen);
   if (question.input === 'jumps') return drawJumps(question, chosen);
   if (question.input === 'boxes') return drawBoxes(question, chosen);
+  if (question.input === 'flip') return drawFlip(question, chosen);
   if (isOnPaper(question)) return drawPaper(question, chosen);
   const answered = chosen !== '' && question.answeredIllustration;
   return /* HTML */ `
@@ -222,20 +232,25 @@ const cheerStart = randomBetween(0, 59);
  * Draws the panel under an answer: right or not yet, what Balam says, why,
  * and "Continuar".
  * @param {PracticeQuestion} question - The question on screen.
- * @param {boolean} isRight
+ * @param {string | number} chosen - The answer given.
  * @param {boolean} isRetry - True on a question that came back.
  * @param {string} name - The student's name.
  * @returns {string} HTML of the panel.
  */
-function drawFeedback(question, isRight, isRetry, name) {
+function drawFeedback(question, chosen, isRetry, name) {
+  const isRight = chosen === question.answer;
   // The same question again, right now
   const canTryAgain = !isRight && (isRetry || Boolean(question.mustBeRight));
   const balam = t(messageAt(momentOf(isRight, isRetry || canTryAgain), turn));
   turn += 1;
+  // Flipping signs has a hint for each kind of mistake
+  const hint = question.flip
+    ? t(`practice.flip-wrong-${flipMistake(question.flip, String(chosen))}`)
+    : (question.ifWrong ?? question.solution ?? '');
   // The title already says it is right
   const why = isRight
     ? (question.ifRight ?? '').replace(/^¡Correcto!\s*/, '')
-    : (question.ifWrong ?? question.solution ?? '');
+    : hint;
   const comesBack =
     isRight || canTryAgain ? '' : `${name} ${t('practice.comes-back')}`;
 
@@ -347,7 +362,6 @@ export async function showPractice(app, params = new URLSearchParams()) {
       : `${t('practice.question')} ${done + 1} ${t('practice.of')} ${total}`;
     // Not just "chosen": the point can be on 0, which counts as an answer
     const isAnswered = chosen !== '';
-    const isRight = chosen === question.answer;
     const cheer = t(
       source.isWarmUp ? 'practice.warm-up' : CHEERS[(cheerStart + done) % CHEERS.length],
     );
@@ -376,7 +390,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
         ${drawAnswer(question, chosen)}
         ${
           isAnswered
-            ? drawFeedback(question, isRight, Boolean(isRetry), child.name)
+            ? drawFeedback(question, chosen, Boolean(isRetry), child.name)
             : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
         }
         ${drawExampleSheet(question, source)}
@@ -433,6 +447,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     if (!isAnswered && question.input === 'boxes') {
       listenBoxes(app, question, check);
+    }
+    if (!isAnswered && question.input === 'flip') {
+      listenFlip(app, question, check);
     }
     if (!isAnswered && isOnPaper(question)) {
       listenPaper(app, question, check);
