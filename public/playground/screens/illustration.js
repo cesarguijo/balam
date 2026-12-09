@@ -4,7 +4,10 @@
  */
 
 import { drawCode } from '../js/catalog.js';
-import { clock } from '../../components/illustration/illustration.js';
+import {
+  clock,
+  longDivisionDrawing,
+} from '../../components/illustration/illustration.js';
 
 /**
  * Code to copy, written exactly as it goes in a screen's template.
@@ -30,6 +33,11 @@ export function showIllustration(app) {
         <div class="playground__clocks">
           ${clock(-20)}${clock(0)}${clock(15)}
         </div>
+      </div>
+      <div class="playground__sample">
+        <h3>long-division: 17 ÷ 5 and 75 ÷ 3 (ADR 0090)</h3>
+        ${longDivisionDrawing({ dividend: 17, divisor: 5 })}
+        ${longDivisionDrawing({ dividend: 75, divisor: 3 })}
       </div>
       ${drawCode(code)}
     </section>

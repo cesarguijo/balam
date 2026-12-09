@@ -10,6 +10,7 @@ import {
   writeTerms,
 } from './flip.js';
 import { keepTogether } from '../../js/utils.js';
+import { longDivision } from './long-division.js';
 
 /**
  * One way to fill the template: the phrase and the sign it gives.
@@ -204,6 +205,46 @@ import { keepTogether } from '../../js/utils.js';
  */
 
 /**
+ * A fraction turned into a decimal by dividing (ADR 0089, practice 4). Each
+ * case says which `fraction` it uses ('exact', 'repeating' with one digit that
+ * repeats, or 'twoDigits' that repeat) and which `step` it asks: 'as-division'
+ * (which division the fraction is), 'decimal' (the decimal), 'sign' (the
+ * decimal of the negative fraction) or 'repeats' (what happens when a
+ * remainder comes back; the case writes its `options`, the right one first).
+ * `drawing` is how many pieces of the division are drawn before answering
+ * (see `divisionCells`); without it, no drawing, except in 'repeats', which
+ * draws all. The texts may use {fraction}, {division}, {top}, {bottom},
+ * {decimal}, {remainder} (the one that comes back) and {period}.
+ * @typedef {object} FractionDecimalTemplate
+ * @property {'fraction-decimal'} type
+ * @property {number} [part] - Practice of the exercise it belongs to, from 1.
+ * @property {{ step: 'as-division' | 'decimal' | 'sign' | 'repeats', fraction: 'exact' | 'repeating' | 'twoDigits', drawing?: number, options?: string[], mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * A long division, asked one piece at a time, in the order of the notebook
+ * (ADR 0089, 0090). Each case says which `step` it asks: 'fits' (how many
+ * times the divisor fits), 'multiply' (that digit × the divisor), 'subtract'
+ * (the remainder), 'bring-down' (the number that is left with the next digit
+ * beside it), 'next-fits' and 'next-multiply' (the same, for the second digit
+ * of the quotient), 'check' (quotient × divisor + remainder) or 'whole' (the
+ * whole quotient). The drawing shows what the child already found, and adds
+ * the answer once it is right. The texts may use {division}, {dividend},
+ * {divisor}, {first} (the number the first step divides), {second} (the digit
+ * that comes down), {rest} (what is left to divide with it), {digit} (the
+ * first digit of the quotient), {next} (the second one), {product},
+ * {nextProduct}, {remainder} and {quotient}.
+ * @typedef {object} LongDivisionTemplate
+ * @property {'long-division' | 'long-division-bring-down' | 'long-division-point' | 'long-division-decimals'} type -
+ *   The first has a dividend with one step (17 ÷ 5); the second, two steps
+ *   (75 ÷ 3); the third goes on after the point once, with one decimal
+ *   (9 ÷ 2 = 4.5); the fourth, with two (7 ÷ 4 = 1.75).
+ * @property {boolean} [sameNumbers] - True to ask every case with the same numbers.
+ * @property {number} [part] - Practice of the exercise it belongs to, from 1.
+ * @property {{ step: 'fits' | 'multiply' | 'subtract' | 'bring-down' | 'next-fits' | 'next-multiply' | 'check' | 'whole', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * The sign of a product, first without numbers (ADR 0081). Somebody walks `east`
  * or `west` every minute: where is she `after` or `before`? The child taps a
  * side of the line; `options` are written, West first, as on the line. A case
@@ -364,13 +405,13 @@ import { keepTogether } from '../../js/utils.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
  * two numbers to compare, or a fraction. The quotient is 3 or more: with 2 ÷ 2,
  * two options would be the same.
- * @typedef {number | { divisor: number, quotient: number } | { first: number, second: number, swap?: boolean } | { top: number, bottom: number }} Numbers
+ * @typedef {number | { divisor: number, quotient: number } | { dividend: number, divisor: number } | { first: number, second: number, swap?: boolean } | { top: number, bottom: number }} Numbers
  */
 
 /**
@@ -981,6 +1022,208 @@ export function fillQuotientTemplate(template, { sizes }, caseIndex) {
       [answer, ...mistakes].map(signed),
       quotientSize + caseIndex,
     ),
+  };
+}
+
+/** The templates that go on after the decimal point. */
+const WITH_DECIMALS = ['long-division-point', 'long-division-decimals'];
+
+/**
+ * The fractions of the practice of fractions to decimals, by kind. None is in
+ * exercise 3.8 (-1/2, 3/5, -1/3, 4/33): the child practices with others.
+ * - exact: quarters and fifths, e.g. 3/4 = 0.75.
+ * - repeating: one digit repeats from the point on, e.g. 2/3 = 0.666….
+ * - twoDigits: two digits repeat from the point on, e.g. 7/33 = 0.212121….
+ */
+export const DECIMAL_FRACTIONS = {
+  exact: [
+    { top: 1, bottom: 4 },
+    { top: 3, bottom: 4 },
+    { top: 1, bottom: 5 },
+    { top: 2, bottom: 5 },
+    { top: 4, bottom: 5 },
+  ],
+  repeating: [
+    { top: 2, bottom: 3 },
+    { top: 1, bottom: 9 },
+    { top: 2, bottom: 9 },
+    { top: 4, bottom: 9 },
+    { top: 5, bottom: 9 },
+    { top: 7, bottom: 9 },
+    { top: 8, bottom: 9 },
+  ],
+  twoDigits: [
+    { top: 2, bottom: 11 },
+    { top: 3, bottom: 11 },
+    { top: 4, bottom: 11 },
+    { top: 5, bottom: 11 },
+    { top: 5, bottom: 33 },
+    { top: 7, bottom: 33 },
+  ],
+};
+
+/**
+ * Fills a template of fractions to decimals. Real mistakes: dividing the
+ * other way, forgetting the "0." or putting one 0 too many, losing the sign,
+ * and writing the period without "…" or only once.
+ * @param {FractionDecimalTemplate} template - The template to fill.
+ * @param {Record<'exact' | 'repeating' | 'twoDigits', { top: number, bottom: number }>} numbers -
+ *   One fraction of each kind (`DECIMAL_FRACTIONS`).
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillFractionDecimalTemplate(template, numbers, caseIndex) {
+  const { step, fraction, drawing, options, mustBeRight, ...texts } =
+    template.cases[caseIndex];
+  const { top, bottom } = numbers[fraction];
+  const { steps, quotient, period } = longDivision(top, bottom);
+  const digits = quotient.split('.')[1];
+  const division = `${top} ÷ ${bottom}`;
+  const values = {
+    fraction: `<math><mfrac><mn>${top}</mn><mn>${bottom}</mn></mfrac></math>`,
+    division: keepTogether(division),
+    top,
+    bottom,
+    decimal: quotient,
+    remainder: steps[steps.length - 1].remainder,
+    period,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Repeating: without "…", or the period once; exact: without "0.", or with one 0 more
+  const slips = period
+    ? [`0.${period}`, `0.${period.repeat(3)}`]
+    : [digits, `0.0${digits}`];
+  const [answer, ...mistakes] = {
+    'as-division': [division, `${bottom} ÷ ${top}`, `${top} × ${bottom}`],
+    decimal: [quotient, ...slips],
+    sign: [`-${quotient}`, quotient, `-${digits}`],
+    repeats: (options ?? []).map((option) => String(fill(option))),
+  }[step];
+  const drawn = {
+    name: 'long-division',
+    dividend: top,
+    divisor: bottom,
+    decimals: true,
+  };
+  const shown = step === 'repeats' ? undefined : drawing;
+  const hasDrawing = step === 'repeats' || drawing !== undefined;
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer,
+    options: turnOptions([answer, ...mistakes], top + bottom + caseIndex),
+    illustration: hasDrawing ? { ...drawn, pieces: shown } : undefined,
+    answeredIllustration: hasDrawing ? drawn : undefined,
+  };
+}
+
+/**
+ * For each step: how many pieces of the drawing the child has already found,
+ * and how many there are once it is answered (see `divisionCells`). Without a
+ * second number, the whole drawing.
+ */
+const LONG_DIVISION_PIECES = {
+  fits: [0, 1],
+  multiply: [1, 2],
+  subtract: [2, 3],
+  'bring-down': [3, 4],
+  'next-fits': [4, 5],
+  'next-multiply': [5],
+  check: [],
+  whole: [0],
+};
+
+/**
+ * Fills a long division template (ADR 0089, 0090). Real mistakes: one more or
+ * one less, a slip in the times table, adding the remainder and the digit that
+ * comes down instead of putting them side by side, and forgetting the second
+ * digit of the quotient. After the point, the 0 that comes down is not
+ * written beside the remainder (3 instead of 30), and the check forgets the
+ * point (45 × 2 instead of 4.5 × 2).
+ * @param {LongDivisionTemplate} template - The template to fill.
+ * @param {{ dividend: number, divisor: number }} numbers - e.g. 17 and 5.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillLongDivisionTemplate(
+  template,
+  { dividend, divisor },
+  caseIndex,
+) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { steps, quotient } = longDivision(dividend, divisor);
+  const [firstStep, secondStep] = steps;
+  const hasDecimals = WITH_DECIMALS.includes(template.type);
+  const [wholeText, decimalText = ''] = quotient.split('.');
+  const whole = Number(wholeText);
+  const second = Number(String(dividend).slice(-1));
+  // Without decimals the quotient stops at the remainder (17 ÷ 5 = 3)
+  const shownQuotient = hasDecimals ? quotient : wholeText;
+  const withoutPoint = Number(`${wholeText}${decimalText}`);
+  const values = {
+    division: keepTogether(`${dividend} ÷ ${divisor}`),
+    dividend,
+    divisor,
+    first: firstStep.partial,
+    second,
+    rest: secondStep?.partial,
+    digit: firstStep.digit,
+    next: secondStep?.digit,
+    nextProduct: secondStep?.product,
+    product: firstStep.product,
+    remainder: firstStep.remainder,
+    quotient: shownQuotient,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const around = (number) => [number + 1, number - 1];
+  const slip = (number) => [number + divisor, number - divisor];
+  const [answer, mistakes] = {
+    fits: [firstStep.digit, around(firstStep.digit)],
+    multiply: [firstStep.product, slip(firstStep.product)],
+    subtract: [firstStep.remainder, around(firstStep.remainder)],
+    'bring-down': [
+      secondStep?.partial,
+      hasDecimals
+        ? [firstStep.remainder, firstStep.remainder * 100]
+        : [second, firstStep.remainder + second],
+    ],
+    'next-fits': [secondStep?.digit, around(secondStep?.digit ?? 0)],
+    'next-multiply': [secondStep?.product, slip(secondStep?.product ?? 0)],
+    check: [
+      dividend,
+      hasDecimals
+        ? [withoutPoint * divisor, whole * divisor]
+        : [firstStep.product, dividend + 1],
+    ],
+    whole: hasDecimals
+      ? [quotient, [withoutPoint, `${wholeText}.${decimalText[0]}`]]
+      : [whole, [firstStep.digit, whole + 10]],
+  }[step];
+  const drawing = {
+    name: 'long-division',
+    dividend,
+    divisor,
+    decimals: hasDecimals,
+  };
+  const [before, after] = LONG_DIVISION_PIECES[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: String(answer),
+    options: turnOptions(
+      [answer, ...mistakes].map(String),
+      dividend + caseIndex,
+    ),
+    illustration: { ...drawing, pieces: before },
+    answeredIllustration: { ...drawing, pieces: after },
   };
 }
 
@@ -1769,6 +2012,11 @@ const FILLERS = {
   flip: fillFlipTemplate,
   inverse: fillInverseTemplate,
   quotient: fillQuotientTemplate,
+  'long-division': fillLongDivisionTemplate,
+  'long-division-bring-down': fillLongDivisionTemplate,
+  'long-division-point': fillLongDivisionTemplate,
+  'long-division-decimals': fillLongDivisionTemplate,
+  'fraction-decimal': fillFractionDecimalTemplate,
   arrow: fillArrowTemplate,
   jumps: fillJumpsTemplate,
   point: fillPointTemplate,
@@ -1814,6 +2062,18 @@ function templatesOf(exercise) {
   return Array.isArray(practiceTemplate)
     ? practiceTemplate
     : [practiceTemplate];
+}
+
+/**
+ * How many practices an exercise has. Its templates say which one they belong
+ * to (`part`, from 1); one without it is in the first. Each practice is done
+ * alone, so each brings one new idea.
+ * @param {PracticeExercise} exercise
+ * @returns {number} At least 1.
+ */
+export function practiceParts(exercise) {
+  const parts = templatesOf(exercise).map((template) => template.part ?? 1);
+  return Math.max(1, ...parts);
 }
 
 /**
@@ -1865,18 +2125,20 @@ function templateItems(template, exercise, nextNumbers) {
  * the function can be tested.
  * @param {PracticeExercise[]} exercises - In book order.
  * @param {NextNumbers} nextNumbers - Gives the numbers of each template question.
+ * @param {number} [part] - Which practice of the exercise to ask, from 1 (see
+ *   `practiceParts`). The warm-up is asked only in the first.
  * @returns {PracticeItem[]} The practice, first question first.
  */
-export function startPractice(exercises, nextNumbers) {
+export function startPractice(exercises, nextNumbers, part = 1) {
   const withWarmUps = exercises.flatMap((exercise) =>
-    exercise.warmUp ? [exercise.warmUp, exercise] : [exercise],
+    exercise.warmUp && part === 1 ? [exercise.warmUp, exercise] : [exercise],
   );
   return withWarmUps.flatMap((exercise) => {
     const templates = templatesOf(exercise);
     if (templates.length > 0) {
-      return templates.flatMap((template) =>
-        templateItems(template, exercise, nextNumbers),
-      );
+      return templates
+        .filter((template) => (template.part ?? 1) === part)
+        .flatMap((template) => templateItems(template, exercise, nextNumbers));
     }
     const written = writtenQuestions(exercise);
     return written

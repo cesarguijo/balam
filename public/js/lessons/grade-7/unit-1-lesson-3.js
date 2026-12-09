@@ -643,8 +643,7 @@ export const CLASSES = [
             mustBeRight: true,
             prompt: 'Sabemos que {given}.',
             ask: 'Entonces, ¿cuánto es {division}?',
-            ifRight:
-              '¡Correcto! Dividir deshace lo que hizo multiplicar.',
+            ifRight: '¡Correcto! Dividir deshace lo que hizo multiplicar.',
             solution:
               'Dividir deshace multiplicar: {division} = <b>{answer}</b>.',
           },
@@ -746,7 +745,8 @@ export const CLASSES = [
               prompt: 'Ahora tú:<br>{division}',
               ask: '¿Cuánto es?',
               hint: 'Comprueba multiplicando: el resultado × {divisor} tiene que dar {dividend}.',
-              ifRight: '¡Correcto! Con signos iguales, el resultado es positivo.',
+              ifRight:
+                '¡Correcto! Con signos iguales, el resultado es positivo.',
               solution:
                 '{operation} = {dividend}, entonces {division} = <b>{answer}</b>.',
             },
@@ -756,7 +756,8 @@ export const CLASSES = [
               signs: ['-', '-'],
               prompt: '¿Y esta multiplicación?<br>{operation}',
               ask: '¿Cuánto es?',
-              ifRight: '¡Correcto! Con signos iguales, el producto es positivo.',
+              ifRight:
+                '¡Correcto! Con signos iguales, el producto es positivo.',
               solution: '{operation} = <b>{answer}</b>.',
             },
             {
@@ -856,6 +857,287 @@ export const CLASSES = [
         number: 8,
         skill: 'Pasar fracción a decimal',
         page: 30,
+        // Long division first, step by step, with the divisor on the left as
+        // the CNB asks (ADR 0089, 0090)
+        // Each `part` is a practice of its own, done alone (ADR 0089): one
+        // idea each. The exercise opens after the last one
+        practiceTemplate: [
+          {
+            type: 'long-division',
+            part: 1,
+            sameNumbers: true,
+            cases: [
+              {
+                step: 'fits',
+                mustBeRight: true,
+                prompt:
+                  'Así se escribe {division} en el cuaderno: el divisor a la izquierda y el número que se divide dentro.',
+                ask: '¿Cuántas veces cabe {divisor} en {dividend}?',
+                hint: 'Busca en la tabla del {divisor} el número más cercano a {dividend} sin pasarse.',
+                ifRight:
+                  '¡Correcto! El {divisor} cabe {digit} veces. Se escribe {digit} arriba.',
+                solution:
+                  '{digit} × {divisor} = {product}, y {product} no se pasa de {dividend}. Entonces cabe <b>{digit}</b> veces.',
+              },
+              {
+                step: 'multiply',
+                mustBeRight: true,
+                prompt:
+                  'Ahora se multiplica ese número por el divisor: {digit} por {divisor}.',
+                ask: '¿Cuánto es {digit} × {divisor}?',
+                hint: 'Usa la tabla del {divisor}.',
+                ifRight:
+                  '¡Correcto! Se escribe {product} debajo de {dividend}.',
+                solution: '{digit} × {divisor} = <b>{product}</b>.',
+              },
+              {
+                step: 'subtract',
+                mustBeRight: true,
+                prompt: 'Ahora se resta: {dividend} menos {product}.',
+                ask: '¿Cuánto es {dividend} − {product}?',
+                ifRight:
+                  '¡Correcto! Sobran {remainder}. Es el residuo: lo que ya no alcanza para otro {divisor}.',
+                solution: '{dividend} − {product} = <b>{remainder}</b>.',
+              },
+              {
+                step: 'check',
+                prompt:
+                  'Se comprueba multiplicando: el cociente por el divisor, más el residuo.',
+                ask: '¿Cuánto es {digit} × {divisor} + {remainder}?',
+                hint: 'Primero {digit} × {divisor}; a eso súmale {remainder}.',
+                ifRight: '¡Correcto! Da {dividend}, el número que se dividió.',
+                solution:
+                  '{digit} × {divisor} = {product}, y {product} + {remainder} = <b>{dividend}</b>.',
+              },
+            ],
+          },
+          {
+            type: 'long-division-bring-down',
+            part: 2,
+            sameNumbers: true,
+            cases: [
+              {
+                step: 'fits',
+                mustBeRight: true,
+                prompt:
+                  'Ahora con dos cifras: {division}. Se empieza con la primera cifra, el {first}.',
+                ask: '¿Cuántas veces cabe {divisor} en {first}?',
+                hint: 'Busca en la tabla del {divisor}.',
+                ifRight: '¡Correcto! Se escribe {digit} arriba.',
+                solution:
+                  '{digit} × {divisor} = {product}, y {product} no se pasa de {first}. Entonces cabe <b>{digit}</b>.',
+              },
+              {
+                step: 'multiply',
+                mustBeRight: true,
+                prompt: 'Se multiplica igual que antes: {digit} por {divisor}.',
+                ask: '¿Cuánto es {digit} × {divisor}?',
+                hint: 'Usa la tabla del {divisor}.',
+                ifRight: '¡Correcto! Se escribe {product} debajo de {first}.',
+                solution: '{digit} × {divisor} = <b>{product}</b>.',
+              },
+              {
+                step: 'subtract',
+                mustBeRight: true,
+                prompt: 'Y se resta: {first} menos {product}.',
+                ask: '¿Cuánto es {first} − {product}?',
+                ifRight: '¡Correcto! Sobran {remainder}.',
+                solution: '{first} − {product} = <b>{remainder}</b>.',
+              },
+              {
+                step: 'bring-down',
+                mustBeRight: true,
+                prompt:
+                  'Ahora se baja la siguiente cifra, el {second}, y se escribe al lado de {remainder}.',
+                ask: '¿Qué número queda?',
+                hint: 'No se suman: el {second} se escribe pegado al {remainder}.',
+                ifRight: '¡Correcto! Queda {rest}.',
+                solution:
+                  'Pegado al {remainder}, el {second} forma <b>{rest}</b>.',
+              },
+              {
+                step: 'next-fits',
+                mustBeRight: true,
+                prompt: 'Se repite lo mismo con {rest}.',
+                ask: '¿Cuántas veces cabe {divisor} en {rest}?',
+                hint: 'Busca en la tabla del {divisor}.',
+                ifRight:
+                  '¡Correcto! Se escribe {next} arriba, junto al {digit}.',
+                solution:
+                  '{next} × {divisor} = {nextProduct}, y {nextProduct} no se pasa de {rest}. Entonces cabe <b>{next}</b>.',
+              },
+              {
+                step: 'next-multiply',
+                mustBeRight: true,
+                prompt: 'Se multiplica otra vez: {next} por {divisor}.',
+                ask: '¿Cuánto es {next} × {divisor}?',
+                hint: 'Usa la tabla del {divisor}.',
+                ifRight:
+                  '¡Correcto! Es {nextProduct}, igual que {rest}: al restar no sobra nada. El cociente es {quotient}.',
+                solution: '{next} × {divisor} = <b>{nextProduct}</b>.',
+              },
+            ],
+          },
+          {
+            type: 'long-division-bring-down',
+            part: 2,
+            cases: [
+              {
+                step: 'whole',
+                prompt: 'Ahora tú:<br>{division}',
+                ask: '¿Cuánto es?',
+                hint: 'Primero, cuántas veces cabe {divisor} en {first}; después baja la siguiente cifra.',
+                ifRight:
+                  '¡Correcto! Y se puede comprobar: {quotient} × {divisor} = {dividend}.',
+                solution: '{division} = <b>{quotient}</b>.',
+              },
+            ],
+          },
+          {
+            type: 'long-division-point',
+            part: 3,
+            sameNumbers: true,
+            cases: [
+              {
+                step: 'bring-down',
+                mustBeRight: true,
+                prompt:
+                  'Hasta aquí: {division} da {digit} y sobra {remainder}. Pero se puede seguir dividiendo: se escribe un punto arriba y se baja un 0 al lado de {remainder}.',
+                ask: '¿Qué número queda?',
+                hint: 'El 0 se escribe pegado al {remainder}.',
+                ifRight:
+                  '¡Correcto! Queda {rest}. Poner un 0 después del punto no cambia el número: {dividend} es lo mismo que {dividend}.0.',
+                solution: 'Pegado al {remainder}, el 0 forma <b>{rest}</b>.',
+              },
+              {
+                step: 'next-fits',
+                mustBeRight: true,
+                prompt: 'Se repite lo mismo con {rest}.',
+                ask: '¿Cuántas veces cabe {divisor} en {rest}?',
+                hint: 'Busca en la tabla del {divisor}.',
+                ifRight:
+                  '¡Correcto! Se escribe {next} arriba, después del punto.',
+                solution:
+                  '{next} × {divisor} = {nextProduct}, y {nextProduct} no se pasa de {rest}. Entonces cabe <b>{next}</b>.',
+              },
+              {
+                step: 'next-multiply',
+                mustBeRight: true,
+                prompt: 'Se multiplica: {next} por {divisor}.',
+                ask: '¿Cuánto es {next} × {divisor}?',
+                hint: 'Usa la tabla del {divisor}.',
+                ifRight:
+                  '¡Correcto! Es {nextProduct}, igual que {rest}: al restar no sobra nada. El cociente es {quotient}.',
+                solution: '{next} × {divisor} = <b>{nextProduct}</b>.',
+              },
+              {
+                step: 'check',
+                prompt:
+                  'Se comprueba multiplicando: el cociente por el divisor.',
+                ask: '¿Cuánto es {quotient} × {divisor}?',
+                hint: 'Multiplica por separado la parte entera y la parte decimal, y suma.',
+                ifRight: '¡Correcto! Da {dividend}, el número que se dividió.',
+                solution: '{quotient} × {divisor} = <b>{dividend}</b>.',
+              },
+            ],
+          },
+          {
+            type: 'long-division-decimals',
+            part: 3,
+            cases: [
+              {
+                step: 'whole',
+                prompt: 'Ahora tú:<br>{division}',
+                ask: '¿Cuánto es?',
+                hint: 'Sigue dividiendo, bajando un 0 cada vez, hasta que no sobre nada.',
+                ifRight:
+                  '¡Correcto! Y se puede comprobar: {quotient} × {divisor} = {dividend}.',
+                solution: '{division} = <b>{quotient}</b>.',
+              },
+            ],
+          },
+          {
+            // The exercise itself: a fraction is a division, the sign, and
+            // the period (ADR 0089, practice 4)
+            type: 'fraction-decimal',
+            part: 4,
+            cases: [
+              {
+                step: 'as-division',
+                fraction: 'exact',
+                mustBeRight: true,
+                prompt:
+                  'Una fracción también es una división: el número de arriba entre el de abajo.',
+                ask: '¿Qué división es {fraction}?',
+                ifRight: '¡Correcto! {fraction} = {division}.',
+                solution: 'Arriba entre abajo: {fraction} = <b>{division}</b>.',
+              },
+              {
+                step: 'decimal',
+                fraction: 'exact',
+                drawing: 3,
+                mustBeRight: true,
+                prompt:
+                  '{division}: el {bottom} no cabe en {top}. Se escribe 0 arriba, el punto, y se baja un 0, como antes.',
+                ask: '¿Cuánto es {fraction} en decimal?',
+                hint: 'Sigue dividiendo hasta que no sobre nada.',
+                ifRight: '¡Correcto! {fraction} = {decimal}.',
+                solution: '{division} = <b>{decimal}</b>.',
+              },
+              {
+                step: 'sign',
+                fraction: 'exact',
+                prompt:
+                  'Con signo menos: primero se divide sin el signo, y después se copia el signo.',
+                ask: '¿Cuánto es -{fraction} en decimal?',
+                hint: '{fraction} = {decimal}. ¿Y con el signo?',
+                ifRight: '¡Correcto! -{fraction} = -{decimal}.',
+                solution:
+                  '{fraction} = {decimal}, entonces -{fraction} = <b>-{decimal}</b>.',
+              },
+              {
+                step: 'repeats',
+                fraction: 'repeating',
+                mustBeRight: true,
+                prompt:
+                  'Ahora {division}. Mira el último residuo: el {remainder} volvió a salir, como al principio.',
+                ask: '¿Qué pasa si se sigue dividiendo?',
+                options: [
+                  'El {period} se repite sin fin',
+                  'Se termina la división',
+                  'Sale un número distinto',
+                ],
+                hint: 'Con el mismo residuo, ¿qué número sale arriba?',
+                ifRight:
+                  '¡Correcto! Cada vez sobra {remainder} y sale otro {period}. Nunca termina.',
+                solution:
+                  'El residuo {remainder} se repite, así que el {period} se repite <b>sin fin</b>.',
+              },
+              {
+                step: 'decimal',
+                fraction: 'repeating',
+                drawing: 0,
+                prompt:
+                  'Lo que se repite sin fin se escribe tres veces, y después "…".',
+                ask: '¿Cómo se escribe {fraction} en decimal?',
+                ifRight: '¡Correcto! {fraction} = {decimal}.',
+                solution:
+                  'El {period} se repite: {fraction} = <b>{decimal}</b>.',
+              },
+              {
+                step: 'decimal',
+                fraction: 'twoDigits',
+                drawing: 0,
+                prompt: 'Ahora tú:<br>{fraction}',
+                ask: '¿Cuánto es en decimal?',
+                hint: 'Divide hasta que un residuo vuelva a salir.',
+                ifRight:
+                  '¡Correcto! Se repiten dos cifras, {period}: {decimal}.',
+                solution: '{division} = <b>{decimal}</b>.',
+              },
+            ],
+          },
+        ],
         prompt:
           'Convierta a su equivalente decimal. Si no es exacta, entonces hasta encontrar el período.',
         items: [

@@ -28,12 +28,15 @@ import { rowState } from '../../../progress/js/row-state.js';
 import { buildTasks, findLearn } from '../../js/child-task.js';
 import {
   bubbleKind,
-  exerciseId,
   pathState,
+  isPracticed,
+  learnedPieces,
   ringCount,
+  ringPieces,
+  wrongPieces,
 } from '../../js/learn.js';
 import { getSteps } from '../../js/saved-steps.js';
-import { hasPractice } from '../../../progress/js/practice.js';
+import { hasPractice, practiceParts } from '../../../progress/js/practice.js';
 import { listenBubbles } from './bubble.js';
 import { animateRings } from './animate-rings.js';
 import { drawGrades, listenGrades } from './grades.js';
@@ -89,15 +92,21 @@ function drawTop(family, child, progress) {
 }
 
 /**
- * Counts the exercises of the current class that need nothing else: all but
- * the steps still to do.
+ * Counts the pieces of the ring of the current class that are done: the
+ * practices finished and the exercises done in the notebook or reviewed.
  * @param {string} childId
  * @param {(typeof LESSON_1)[number]} lessonClass
  * @returns {number}
  */
 function learnedCount(childId, { id, exercises }) {
   const learn = findLearn(childId, id);
-  return learn ? exercises.length - (learn.steps.length - learn.done) : 0;
+  if (!learn) return 0;
+  return learnedPieces({
+    classId: id,
+    exercises,
+    doneIds: learn.doneIds,
+    practiced: getSteps('practiced', childId),
+  });
 }
 
 /**
@@ -126,7 +135,8 @@ function bubbleOf(progress, child, classId) {
     ...(introPractice ? [introPractice] : []),
   ].every(
     (exercise) =>
-      !hasPractice(exercise) || seen.includes(exerciseId(id, exercise.number)),
+      !hasPractice(exercise) ||
+      isPracticed(id, exercise.number, practiceParts(exercise), seen),
   );
   return {
     number: String(classNumber(id)),
@@ -137,7 +147,7 @@ function bubbleOf(progress, child, classId) {
       allPracticed,
     }),
     done: learnedCount(child.id, lessonClass),
-    total: exercises.length,
+    total: ringPieces(exercises),
     onlyPractice: Boolean(introPractice),
     href: state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`,
   };
@@ -171,10 +181,14 @@ function drawLesson(progress, child) {
           const state = pathState(rowState({ task, currentId }));
           const done = ringCount({
             state,
-            total: exercises.length,
+            total: ringPieces(exercises),
             learned:
               state === 'current' ? learnedCount(child.id, lessonClass) : 0,
-            wrong: findToFix(lessonClass, progress.wrongExercises).length,
+            wrong: wrongPieces(
+              findToFix(lessonClass, progress.wrongExercises).map(
+                ({ exercise }) => exercise,
+              ),
+            ),
           });
           return /* HTML */ `
             <balam-path-node
@@ -182,7 +196,7 @@ function drawLesson(progress, child) {
               state="${state}"
               number="${classNumber(id)}"
               name="${lessonClass.shortName}"
-              exercises="${exercises.length}"
+              exercises="${ringPieces(exercises)}"
               done="${done}"
               href="${state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`}"
             ></balam-path-node>

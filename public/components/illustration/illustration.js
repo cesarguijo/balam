@@ -7,6 +7,7 @@
 import { notebook } from '../notebook/notebook.js';
 import { t } from '../../js/i18n/i18n.js';
 import { LINE_MARGIN } from '../../progress/js/number-line.js';
+import { divisionCells } from '../../progress/js/long-division.js';
 
 /**
  * Turns minutes from now into the angle of the minute hand, in degrees
@@ -608,6 +609,50 @@ function mirrorShine(zero, width, side) {
 }
 
 /**
+ * Draws a long division of whole numbers as the CNB writes it (ADR 0090):
+ * the divisor on the left and the quotient on top.
+ * @param {object} data
+ * @param {number} data.dividend - e.g. 17.
+ * @param {number} data.divisor - e.g. 5.
+ * @param {number} [data.pieces] - How many pieces to draw (see
+ *   `divisionCells`), to ask about the next one; all by default.
+ * @param {boolean} [data.decimals] - True to go on after the point.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * longDivisionDrawing({ dividend: 17, divisor: 5 });
+ */
+export function longDivisionDrawing({ dividend, divisor, pieces, decimals }) {
+  const { cells, columns, quotient, remainder } = divisionCells(
+    dividend,
+    divisor,
+    { shown: pieces, decimals },
+  );
+  // A drawing still being solved must not read the answer aloud
+  const left =
+    remainder === 0 ? '' : `, ${t('illustration.remainder')} ${remainder}`;
+  const label =
+    pieces === undefined
+      ? `${dividend} ÷ ${divisor} = ${quotient}${left}`
+      : `${dividend} ÷ ${divisor}`;
+  return /* HTML */ `
+    <div
+      class="long-division"
+      style="--_columns: ${columns}"
+      role="img"
+      aria-label="${label}"
+    >
+      <span class="long-division__bracket"></span>
+      ${cells
+        .map(
+          ({ text, row, column, kind }) =>
+            `<span class="long-division__cell long-division__cell--${kind}" style="grid-area: ${row} / ${column}">${text}</span>`,
+        )
+        .join('')}
+    </div>
+  `;
+}
+
+/**
  * Each illustration named in the lesson files and how to draw it.
  * The minutes match the worked example text.
  */
@@ -615,6 +660,7 @@ const drawings = {
   notebook: ({ title, lines }) => notebook(title, lines),
   'clocks-before-after': () => clockRow([-20, 0, 15]),
   'dot-array': (data) => dotArray(data),
+  'long-division': (data) => longDivisionDrawing(data),
   'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),
   'number-line-jumps': (data) => numberLineJumps(data),

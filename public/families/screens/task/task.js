@@ -16,7 +16,7 @@ import { playSound } from '../../../js/sound.js';
 import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { bookNumber } from '../../../js/lessons.js';
 import { notebook } from '../../../components/notebook/notebook.js';
-import { hasPractice } from '../../../progress/js/practice.js';
+import { hasPractice, practiceParts } from '../../../progress/js/practice.js';
 import {
   canMarkDone,
   countDoneClasses,
@@ -35,6 +35,7 @@ import {
   currentStep,
   exerciseId,
   inReviewOrder,
+  isPracticed,
   reviewOrder,
 } from '../../js/learn.js';
 import { getMistakes, getSteps, saveStep } from '../../js/saved-steps.js';
@@ -212,12 +213,15 @@ export async function showTask(app, params = new URLSearchParams()) {
 
   // Practice comes first. While learning, only once: closing the app while
   // writing in the notebook does not repeat the questions.
-  const isPracticed =
+  const hasPracticed =
     kind === 'learn' &&
-    getSteps('practiced', child.id).includes(
-      exerciseId(classId, exercise.number),
+    isPracticed(
+      classId,
+      exercise.number,
+      practiceParts(exercise),
+      getSteps('practiced', child.id),
     );
-  if (canPractice && !isBack && !isPracticed) {
+  if (canPractice && !isBack && !hasPracticed) {
     location.replace(practiceRoute);
     return;
   }
@@ -320,13 +324,13 @@ export async function showTask(app, params = new URLSearchParams()) {
         class: classId,
         exercise: String(introPractice.number),
       });
-    const isPracticed =
+    const introDone =
       canMark &&
       introPractice &&
       getSteps('practiced', child.id).includes(
         exerciseId(classId, introPractice.number),
       );
-    if (introPractice && !isBack && !isPracticed) {
+    if (introPractice && !isBack && !introDone) {
       location.replace(practiceRoute);
       return;
     }

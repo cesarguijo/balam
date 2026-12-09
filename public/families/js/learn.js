@@ -6,6 +6,7 @@
  */
 
 import { classPoints, reviewedCount } from '../../progress/js/review-state.js';
+import { practiceParts } from '../../progress/js/practice.js';
 import { findToFix } from '../../progress/js/task-state.js';
 
 /**
@@ -88,6 +89,70 @@ export function exerciseId(classId, number) {
 }
 
 /**
+ * Names one practice of an exercise that has several, to save it on the
+ * phone.
+ * @param {string} classId - e.g. 'g7-c022'.
+ * @param {number} number - The exercise number, e.g. 8.
+ * @param {number} part - The practice, from 1.
+ * @returns {string} e.g. 'g7-c022-e8-p2'.
+ */
+export function partId(classId, number, part) {
+  return `${exerciseId(classId, number)}-p${part}`;
+}
+
+/**
+ * Names what is saved when a practice is over. With several practices, each
+ * one has its own name, the last too: the name of the exercise alone belongs
+ * to an exercise with one practice (a record from before it had parts must
+ * not count for them).
+ * @param {string} classId - e.g. 'g7-c022'.
+ * @param {number} number - The exercise number, e.g. 8.
+ * @param {number} part - The practice, from 1.
+ * @param {number} parts - How many practices the exercise has.
+ * @returns {string} e.g. 'g7-c022-e8-p2', or 'g7-c005-e9' with one practice.
+ */
+export function practiceId(classId, number, part, parts) {
+  return parts === 1
+    ? exerciseId(classId, number)
+    : partId(classId, number, part);
+}
+
+/**
+ * Says whether the child finished every practice of an exercise.
+ * @param {string} classId - e.g. 'g7-c022'.
+ * @param {number} number - The exercise number, e.g. 8.
+ * @param {number} parts - How many practices it has, e.g. 3.
+ * @param {string[]} practiced - What the child already practiced.
+ * @returns {boolean}
+ */
+export function isPracticed(classId, number, parts, practiced) {
+  for (let part = 1; part <= parts; part++) {
+    if (!practiced.includes(practiceId(classId, number, part, parts))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Says which practice of an exercise comes now: the first one not saved. When
+ * all are saved, the first one, to practice again.
+ * @param {string} classId - e.g. 'g7-c022'.
+ * @param {number} number - The exercise number, e.g. 8.
+ * @param {number} parts - How many practices it has, e.g. 3.
+ * @param {string[]} practiced - What the child already practiced.
+ * @returns {number} From 1.
+ */
+export function nextPart(classId, number, parts, practiced) {
+  for (let part = 1; part <= parts; part++) {
+    if (!practiced.includes(practiceId(classId, number, part, parts))) {
+      return part;
+    }
+  }
+  return 1;
+}
+
+/**
  * Gives the exercises of a class that the teacher already reviewed, every
  * item of them. The family does not have to do them again.
  * @param {import('../../progress/js/review-state.js').ReviewClass[]} classes - The grade's classes, in order.
@@ -136,6 +201,52 @@ export function currentStep({ kind, steps, done, wanted }) {
   if (kind !== 'learn') return 0;
   const next = steps.findIndex((step) => !done.includes(step.id));
   return next === -1 ? steps.length - 1 : next;
+}
+
+/**
+ * Counts the pieces of a class's ring on the path: one per practice of each
+ * exercise (an exercise with a single practice has one piece).
+ * @param {{ practiceTemplate?: any }[]} exercises - From the lesson file.
+ * @returns {number}
+ */
+export function ringPieces(exercises) {
+  return exercises.reduce((sum, exercise) => sum + practiceParts(exercise), 0);
+}
+
+/**
+ * Counts the pieces of the exercises the teacher asked to fix.
+ * @param {{ practiceTemplate?: any }[]} exercises - The ones to fix.
+ * @returns {number}
+ */
+export function wrongPieces(exercises) {
+  return ringPieces(exercises);
+}
+
+/**
+ * Counts the pieces with color in the ring of the class to do now. Each
+ * practice finished colors its piece. The last practice of an exercise has
+ * the notebook after it, so its piece is colored when the exercise is done.
+ * @param {object} input
+ * @param {string} input.classId - e.g. 'g7-c022'.
+ * @param {{ number: number, practiceTemplate?: any }[]} input.exercises
+ * @param {string[]} input.doneIds - Exercises done or reviewed, e.g. ['g7-c022-e8'].
+ * @param {string[]} input.practiced - What the child practiced (`partId`, `exerciseId`).
+ * @returns {number}
+ */
+export function learnedPieces({ classId, exercises, doneIds, practiced }) {
+  return exercises.reduce((sum, exercise) => {
+    const parts = practiceParts(exercise);
+    if (doneIds.includes(exerciseId(classId, exercise.number))) {
+      return sum + parts;
+    }
+    let finished = 0;
+    for (let part = 1; part < parts; part++) {
+      if (practiced.includes(partId(classId, exercise.number, part))) {
+        finished += 1;
+      }
+    }
+    return sum + finished;
+  }, 0);
 }
 
 /**

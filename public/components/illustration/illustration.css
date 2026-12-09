@@ -248,3 +248,55 @@
   font-weight: var(--font-weight-bold);
   text-anchor: middle;
 }
+
+/* Long division (ADR 0090): one digit per column, as in the notebook */
+.long-division {
+  display: inline-grid;
+  /* Column 2 is the gap between the line and the first digit; it also holds
+     the minus signs */
+  grid-template-columns:
+    min-content var(--space-16)
+    repeat(calc(var(--_columns) - 2), min-content);
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--font-line-height-title);
+}
+
+.long-division__cell {
+  padding: 0 var(--space-4);
+  text-align: center;
+}
+
+/* The decimal point: on the right edge of the digit before it, half in each
+   column, so it takes no room of its own */
+.long-division__cell--point {
+  justify-self: end;
+  padding: 0;
+  transform: translateX(50%);
+}
+
+/* The minus sign stays next to its number, away from the line */
+.long-division__cell--minus {
+  text-align: right;
+}
+
+/* What is subtracted is underlined, as in the notebook */
+.long-division__cell--product {
+  border-bottom: 2px solid var(--text-primary);
+}
+
+.long-division__cell--divisor {
+  padding: 0 var(--space-8);
+}
+
+.long-division__cell--quotient {
+  font-weight: var(--font-weight-bold);
+}
+
+/* The line between the divisor and the dividend: on its left and above it */
+.long-division__bracket {
+  grid-area: 2 / 2 / 3 / -1;
+  border-top: 2px solid var(--text-primary);
+  border-left: 2px solid var(--text-primary);
+}

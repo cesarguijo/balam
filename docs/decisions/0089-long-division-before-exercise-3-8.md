@@ -1,7 +1,7 @@
 # 0089. Long division before exercise 3.8, in the family's own layout
 
 - **Date:** 2026-12-09
-- **Status:** accepted
+- **Status:** accepted; the layout choice is superseded by [0090](0090-long-division-divisor-on-the-left.md)
 
 ## Context
 
@@ -68,3 +68,27 @@ classes in 7.º) does not change.
 - The layout choice and the long division can be reused by later exercises
   that divide.
 - If a family uses two phones, they may be asked twice. We accept it.
+
+## Update: how the practices are separated (2026-12-09)
+
+Putting all the questions in one run gave 16 questions in a row. Each
+practice is now done **alone**: when it ends, the family goes back to the path
+and the class offers the next one. A template says which practice it belongs
+to with `part` (from 1); `practiceParts` counts them and `startPractice` asks
+one. The practice screen shows "Práctica 2 de 3".
+
+Each practice is saved on the phone with its own name (`g7-c022-e8-p1`,
+`-p2`…), the last one too; the exercise opens in the notebook when all are
+saved. The name of the exercise alone (`g7-c022-e8`) belongs only to an
+exercise with one practice, so a record saved before an exercise was split
+does not count for its parts. Exercise 3.8 has these practices:
+
+1. One step: how many times it fits, multiply, subtract (17 ÷ 5).
+2. Bring a digit down (75 ÷ 3), and one alone.
+3. After the point (9 ÷ 2 = 4.5, 7 ÷ 4 = 1.75).
+4. The fractions (3/4, 2/3, 7/33…, never the ones of the exercise): a
+   fraction is a division, the 0 when the divisor does not fit, the sign, and
+   the period (a remainder comes back; written three times and "…").
+
+Practice 1 of this list (the old "long division") became two, so each one
+brings only one new idea (Sweller).

@@ -136,3 +136,34 @@ describe('illustration number-line-mirror', () => {
     );
   });
 });
+
+describe('illustration long-division', () => {
+  test('reads the division and its remainder aloud', () => {
+    const html = illustration({
+      name: 'long-division',
+      dividend: 17,
+      divisor: 5,
+    });
+    assert.match(html, /aria-label="17 ÷ 5 = 3, residuo 2"/);
+  });
+
+  test('with decimals, reads the whole quotient and no remainder', () => {
+    const html = illustration({
+      name: 'long-division',
+      dividend: 7,
+      divisor: 4,
+      decimals: true,
+    });
+    assert.match(html, /aria-label="7 ÷ 4 = 1.75"/);
+  });
+
+  test('draws the decimal point on the digit before it', () => {
+    const html = illustration({
+      name: 'long-division',
+      dividend: 7,
+      divisor: 4,
+      decimals: true,
+    });
+    assert.equal(html.match(/long-division__cell--point/g)?.length, 2);
+  });
+});

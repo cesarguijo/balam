@@ -27,8 +27,8 @@ const iconNames = {
  * - `number`: the class number in the lesson, e.g. `1`.
  * - `name`: the class name, e.g. `Recta numérica`. Only screen readers say it.
  * - `href`: route that opens the class. Without it, it is not a link.
- * - `exercises` and `done`: how many exercises the class has and how many
- *   are done. They draw the ring (ADR 0053).
+ * - `exercises` and `done`: how many pieces the ring has (one per practice of
+ *   each exercise) and how many are done. They draw the ring (ADR 0053).
  *
  * @example
  * <balam-path-node state="current" number="3" name="Recta numérica"

@@ -4,14 +4,20 @@ import {
   bubbleKind,
   countDone,
   currentStep,
+  isPracticed,
   learnKind,
+  learnedPieces,
   inReviewOrder,
   reviewOrder,
   updateMistakes,
   learnSteps,
+  nextPart,
+  practiceId,
   pathState,
   reviewedExercises,
   ringCount,
+  ringPieces,
+  wrongPieces,
 } from '../../public/families/js/learn.js';
 
 const lessonClass = {
@@ -211,7 +217,9 @@ describe('review order', () => {
   });
 
   test('puts the steps in the order of the route', () => {
-    const numbers = inReviewOrder(book, [8, 9, 5]).map((step) => step.exercise.number);
+    const numbers = inReviewOrder(book, [8, 9, 5]).map(
+      (step) => step.exercise.number,
+    );
     assert.deepEqual(numbers, [8, 9, 5]);
   });
 
@@ -219,5 +227,122 @@ describe('review order', () => {
     assert.deepEqual(inReviewOrder(book, []), book);
     assert.equal(inReviewOrder(book, [9]).length, 3);
     assert.equal(inReviewOrder(book, [9])[0].exercise.number, 9);
+  });
+});
+
+describe('practiceId', () => {
+  test('with several practices, each one is named by its part', () => {
+    assert.equal(practiceId('g7-c022', 8, 2, 3), 'g7-c022-e8-p2');
+    assert.equal(practiceId('g7-c022', 8, 3, 3), 'g7-c022-e8-p3');
+  });
+
+  test('an exercise with one practice is named by the exercise', () => {
+    assert.equal(practiceId('g7-c005', 9, 1, 1), 'g7-c005-e9');
+  });
+});
+
+describe('nextPart', () => {
+  test('starts with the first one', () => {
+    assert.equal(nextPart('g7-c022', 8, 3, []), 1);
+  });
+
+  test('goes on with the first one not saved', () => {
+    assert.equal(nextPart('g7-c022', 8, 3, ['g7-c022-e8-p1']), 2);
+    assert.equal(
+      nextPart('g7-c022', 8, 3, ['g7-c022-e8-p1', 'g7-c022-e8-p2']),
+      3,
+    );
+  });
+
+  test('when all are saved, the first one, to practice again', () => {
+    const all = ['g7-c022-e8-p1', 'g7-c022-e8-p2', 'g7-c022-e8-p3'];
+    assert.equal(nextPart('g7-c022', 8, 3, all), 1);
+  });
+
+  test('an exercise with one practice saves the exercise itself', () => {
+    assert.equal(nextPart('g7-c005', 9, 1, []), 1);
+    assert.equal(nextPart('g7-c005', 9, 1, ['g7-c005-e9']), 1);
+  });
+
+  test('a record saved before the exercise had parts does not count', () => {
+    assert.equal(nextPart('g7-c022', 8, 3, ['g7-c022-e8']), 1);
+    assert.equal(
+      nextPart('g7-c022', 8, 3, [
+        'g7-c022-e8',
+        'g7-c022-e8-p1',
+        'g7-c022-e8-p2',
+      ]),
+      3,
+    );
+  });
+});
+
+describe('ring pieces (one per practice)', () => {
+  const part = (number) => ({ part: number, type: 'division', cases: [] });
+  // Exercise 8 has three practices; exercise 9 has one
+  const exercises = [
+    { number: 8, practiceTemplate: [part(1), part(2), part(3)] },
+    { number: 9 },
+  ];
+
+  test('an exercise has one piece per practice, and one without parts has one', () => {
+    assert.equal(ringPieces(exercises), 4);
+    assert.equal(ringPieces([{ number: 2 }, { number: 3 }]), 2);
+    assert.equal(ringPieces([]), 0);
+  });
+
+  test('wrong pieces are the pieces of the exercises to fix', () => {
+    assert.equal(wrongPieces([exercises[0]]), 3);
+    assert.equal(wrongPieces([exercises[1]]), 1);
+    assert.equal(wrongPieces([]), 0);
+  });
+
+  const learned = (doneIds, practiced) =>
+    learnedPieces({ classId: 'g7-c022', exercises, doneIds, practiced });
+
+  test('nothing is colored at the start', () => {
+    assert.equal(learned([], []), 0);
+  });
+
+  test('each practice finished colors its piece', () => {
+    assert.equal(learned([], ['g7-c022-e8-p1']), 1);
+    assert.equal(learned([], ['g7-c022-e8-p1', 'g7-c022-e8-p2']), 2);
+  });
+
+  test('the last practice colors its piece with the notebook, not before', () => {
+    const practiced = ['g7-c022-e8-p1', 'g7-c022-e8-p2', 'g7-c022-e8-p3'];
+    assert.equal(learned([], practiced), 2);
+    assert.equal(learned(['g7-c022-e8'], practiced), 3);
+  });
+
+  test('an exercise done colors all its pieces, even if not practiced here', () => {
+    assert.equal(learned(['g7-c022-e8', 'g7-c022-e9'], []), 4);
+    assert.equal(learned(['g7-c022-e9'], []), 1);
+  });
+});
+
+describe('isPracticed', () => {
+  test('an exercise with one practice is practiced when it is saved', () => {
+    assert.equal(isPracticed('g7-c005', 9, 1, []), false);
+    assert.equal(isPracticed('g7-c005', 9, 1, ['g7-c005-e9']), true);
+  });
+
+  test('with several practices, every one has to be saved', () => {
+    const all = ['g7-c022-e8-p1', 'g7-c022-e8-p2', 'g7-c022-e8-p3'];
+    assert.equal(isPracticed('g7-c022', 8, 3, all), true);
+    assert.equal(isPracticed('g7-c022', 8, 3, all.slice(0, 2)), false);
+  });
+
+  test('a record saved before the exercise had parts adds nothing', () => {
+    // It was one practice, then it was split in three
+    assert.equal(isPracticed('g7-c022', 8, 3, ['g7-c022-e8']), false);
+    assert.equal(
+      isPracticed('g7-c022', 8, 3, [
+        'g7-c022-e8',
+        'g7-c022-e8-p1',
+        'g7-c022-e8-p2',
+      ]),
+      false,
+    );
   });
 });

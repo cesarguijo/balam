@@ -21,12 +21,14 @@ import {
   findLearn,
 } from '../../js/child-task.js';
 import { messageAt, momentOf } from '../../js/balam-messages.js';
-import { exerciseId } from '../../js/learn.js';
-import { saveMistake, saveStep } from '../../js/saved-steps.js';
+import { exerciseId, nextPart, practiceId } from '../../js/learn.js';
+import { getSteps, saveMistake, saveStep } from '../../js/saved-steps.js';
 import {
+  DECIMAL_FRACTIONS,
   answerPractice,
   firstRoundDone,
   hasPractice,
+  practiceParts,
   startPractice,
 } from '../../../progress/js/practice.js';
 import {
@@ -43,6 +45,7 @@ import { drawMirror, listenMirror } from './mirror-input.js';
 import { drawRepeat, listenRepeat } from './repeat-input.js';
 import { drawFlip, listenFlip } from './flip-input.js';
 import { flipMistake } from '../../../progress/js/flip.js';
+import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -132,6 +135,46 @@ function randomNumbers(type) {
     let second = first;
     while (second === first) second = randomBetween(2, 9);
     return { sizes: [first, second] };
+  }
+  if (type === 'long-division') {
+    // One step: a quotient of one digit and a remainder, e.g. 17 ÷ 5
+    const divisor = randomBetween(2, 9);
+    let dividend = 0;
+    while (dividend < 10) {
+      dividend = divisor * randomBetween(2, 9) + randomBetween(1, divisor - 1);
+    }
+    return { dividend, divisor };
+  }
+  if (type === 'fraction-decimal') {
+    // One fraction of each kind; each case takes the one it needs
+    const pick = (list) => list[randomBetween(0, list.length - 1)];
+    return {
+      exact: pick(DECIMAL_FRACTIONS.exact),
+      repeating: pick(DECIMAL_FRACTIONS.repeating),
+      twoDigits: pick(DECIMAL_FRACTIONS.twoDigits),
+    };
+  }
+  if (type === 'long-division-point') {
+    // One decimal: halves and fifths, e.g. 9 ÷ 2 = 4.5 and 6 ÷ 5 = 1.2
+    const pairs = [3, 5, 7, 9]
+      .map((dividend) => ({ dividend, divisor: 2 }))
+      .concat([6, 7, 8, 9].map((dividend) => ({ dividend, divisor: 5 })));
+    return pairs[randomBetween(0, pairs.length - 1)];
+  }
+  if (type === 'long-division-decimals') {
+    // Two decimals: quarters, e.g. 7 ÷ 4 = 1.75
+    return { dividend: [5, 7, 9][randomBetween(0, 2)], divisor: 4 };
+  }
+  if (type === 'long-division-bring-down') {
+    // Two steps, exact, e.g. 75 ÷ 3: the first digit is not a multiple of the
+    // divisor (something is left to bring the next digit down to) and the
+    // second digit of the quotient is not 0
+    const divisor = randomBetween(2, 5);
+    let dividend = 0;
+    while (!isBringDown(dividend, divisor)) {
+      dividend = divisor * randomBetween(10, 49);
+    }
+    return { dividend, divisor };
   }
   if (type === 'chain') {
     const sizes = new Set();
@@ -285,6 +328,7 @@ const cheerStart = randomBetween(0, 59);
 
 /**
  * Draws the panel under an answer: right or not yet, what Balam says, why,
+ * the drawing with the answer (it is what the child looks at after answering)
  * and "Continuar".
  * @param {PracticeQuestion} question - The question on screen.
  * @param {string | number} chosen - The answer given.
@@ -322,7 +366,7 @@ function drawFeedback(question, chosen, isRetry, name) {
       </div>
       <p>${why} ${comesBack}</p>
       ${question.notebook && (isRight || !question.mustBeRight) ? notebook(t('practice.notebook-write'), question.notebook) : ''}
-      ${isRight ? '' : illustration(question.solutionIllustration ?? '')}
+      ${illustration((isRight ? question.answeredIllustration : question.solutionIllustration) ?? '')}
       ${
         canTryAgain
           ? `<button class="flat-button practice__try-again">${t('practice.try-again')}</button>`
@@ -337,7 +381,8 @@ function drawFeedback(question, chosen, isRetry, name) {
  * `#/practice?child=ana-123&class=g7-c003&exercise=5`.
  * @param {HTMLElement} app - Container where the screen is drawn.
  * @param {URLSearchParams} [params] - `child`, `class` and `exercise` from the
- * route.
+ * route; `part` to ask a practice of an exercise that has several (without it,
+ * the one that comes now).
  */
 export async function showPractice(app, params = new URLSearchParams()) {
   const child = await findChild(params);
@@ -360,7 +405,14 @@ export async function showPractice(app, params = new URLSearchParams()) {
     return;
   }
 
-  let practice = startPractice([exercise], randomNumbers);
+  // An exercise may have several practices, each alone (ADR 0089): the one
+  // that comes now, unless the route asks for another
+  const parts = practiceParts(exercise);
+  const part =
+    Number(params.get('part')) ||
+    nextPart(classId, number, parts, getSteps('practiced', childId));
+
+  let practice = startPractice([exercise], randomNumbers, part);
   // The total never changes: a retry does not add a question to the count
   const total = practice.length;
   let hasMistake = false;
@@ -369,7 +421,15 @@ export async function showPractice(app, params = new URLSearchParams()) {
 
   /** Saves the practice, finished or skipped, and opens the exercise. */
   function openExercise() {
-    saveStep('practiced', childId, exerciseId(classId, number));
+    const saved = practiceId(classId, number, part, parts);
+    // A practice that is not the last one goes back to the path, which
+    // offers the next one
+    if (part < parts) {
+      saveStep('practiced', childId, saved);
+      location.replace(back);
+      return;
+    }
+    saveStep('practiced', childId, saved);
     const task = new URLSearchParams(params);
     task.set('step', 'do');
     // replace: going back from the exercise does not return to the questions
@@ -437,6 +497,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
         end: `<button class="lesson-top__end practice__bulb ripple" type="button" aria-label="${t('practice.example')}">${icon('bulb')}</button>`,
       })}
       <main class="practice">
+        ${parts > 1 ? `<p class="practice__detail">${t('practice.part')} ${part} ${t('practice.of')} ${parts}</p>` : ''}
         <p class="practice__detail">${cheer}</p>
         <h1 class="practice__prompt">${question.prompt}</h1>
         ${

@@ -632,6 +632,7 @@ export const messages = {
   'practice.next': 'Continuar',
   'practice.try-again': 'Volver a intentar',
   'practice.question': 'Pregunta',
+  'practice.part': 'Práctica',
   'practice.right': 'Respuesta correcta',
   'practice.not-yet': 'Todavía no es la respuesta',
   // What Balam says after an answer (balam-messages.js)
@@ -784,6 +785,7 @@ export const messages = {
   'illustration.mirror': 'Espejo',
   'illustration.min': 'min',
   'illustration.rows-of': 'filas de',
+  'illustration.remainder': 'residuo',
   'illustration.minutes': 'minutos',
   'illustration.set-rational': 'Racionales',
   'illustration.set-integer': 'Enteros',
