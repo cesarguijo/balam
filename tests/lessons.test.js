@@ -219,10 +219,22 @@ describe('bookNumber', () => {
 });
 
 describe('lessonOfClass', () => {
-  const lessons = [[{ id: 'g7-c001' }], [{ id: 'g7-c009' }]];
+  const lessons = [
+    { unit: 1, lesson: 1, classes: [{ id: 'g7-c001' }] },
+    { unit: 1, lesson: 2, classes: [{ id: 'g7-c009' }] },
+    { unit: 2, lesson: 1, classes: [{ id: 'g7-c030' }] },
+  ];
 
-  test('gives the lesson that has the class, counting from 1', () => {
+  test('gives the lesson that has the class', () => {
     assert.equal(lessonOfClass(lessons, 'g7-c009'), 2);
+  });
+
+  test('starts again at 1 in a new unit', () => {
+    assert.equal(lessonOfClass(lessons, 'g7-c030'), 1);
+  });
+
+  test('gives 0 when no lesson has the class', () => {
+    assert.equal(lessonOfClass(lessons, 'g7-c999'), 0);
   });
 });
 

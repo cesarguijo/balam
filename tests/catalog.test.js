@@ -3,14 +3,12 @@ import assert from 'node:assert/strict';
 import { GRADE_7, UNITS_7 } from '../public/js/catalog/grade-7.js';
 import { GRADE_8, UNITS_8 } from '../public/js/catalog/grade-8.js';
 import { GRADE_9, UNITS_9 } from '../public/js/catalog/grade-9.js';
-import { CLASSES as UNIT_1_LESSON_1 } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
-import { CLASSES as UNIT_1_LESSON_2 } from '../public/js/lessons/grade-7/unit-1-lesson-2.js';
-import { CLASSES as UNIT_1_LESSON_3 } from '../public/js/lessons/grade-7/unit-1-lesson-3.js';
+import { LESSONS_7 } from '../public/js/lessons/grade-7/index.js';
 
 // Classes already moved to lesson files (ADR 0021). The file name gives
 // their grade, unit and lesson, so they are added back here.
-const moved7 = [UNIT_1_LESSON_1, UNIT_1_LESSON_2, UNIT_1_LESSON_3].flatMap((classes, i) =>
-  classes.map((c) => ({ ...c, grade: 7, unit: 1, lesson: i + 1 })),
+const moved7 = LESSONS_7.flatMap(({ unit, lesson, classes }) =>
+  classes.map((c) => ({ ...c, grade: 7, unit, lesson })),
 );
 
 /**

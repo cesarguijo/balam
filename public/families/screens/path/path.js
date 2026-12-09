@@ -15,9 +15,7 @@ import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
-import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
-import { CLASSES as LESSON_3 } from '../../../js/lessons/grade-7/unit-1-lesson-3.js';
+import { CLASSES_7, LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import {
   findToFix,
   oldestPendingTask,
@@ -95,7 +93,7 @@ function drawTop(family, child, progress) {
  * Counts the pieces of the ring of the current class that are done: the
  * practices finished and the exercises done in the notebook or reviewed.
  * @param {string} childId
- * @param {(typeof LESSON_1)[number]} lessonClass
+ * @param {import('../../../js/lessons/grade-7/index.js').LessonClass} lessonClass
  * @returns {number}
  */
 function learnedCount(childId, { id, exercises }) {
@@ -117,9 +115,7 @@ function learnedCount(childId, { id, exercises }) {
  * @returns {import('./bubble.js').Bubble}
  */
 function bubbleOf(progress, child, classId) {
-  const lessonClass = [...LESSON_1, ...LESSON_2, ...LESSON_3].find(
-    (value) => value.id === classId,
-  );
+  const lessonClass = CLASSES_7.find((value) => value.id === classId);
   const { id, exercises, shortName } = lessonClass;
   const tasks = buildTasks(progress);
   const task = tasks.find((value) => value.classId === id) ?? null;
@@ -163,70 +159,76 @@ function bubbleOf(progress, child, classId) {
 function drawLesson(progress, child) {
   const tasks = buildTasks(progress);
   const currentId = oldestPendingTask(tasks)?.classId ?? null;
-  const unit = UNITS_7[0];
 
-  // Same order as unit.lessons
-  const lessons = [LESSON_1, LESSON_2, LESSON_3]
-    .map((lessonClasses, index) => {
-      const lesson = unit.lessons[index];
-      // The banner already names the first one
-      const name =
-        index === 0
-          ? ''
-          : `<h2 class="path__lesson-name">${t('lesson-block.lesson')} ${lesson.lesson}: ${lesson.title}</h2>`;
-      const nodes = lessonClasses
-        .map((lessonClass) => {
-          const { id, exercises } = lessonClass;
-          const task = tasks.find((value) => value.classId === id) ?? null;
-          const state = pathState(rowState({ task, currentId }));
-          const done = ringCount({
-            state,
-            total: ringPieces(exercises),
-            learned:
-              state === 'current' ? learnedCount(child.id, lessonClass) : 0,
-            wrong: wrongPieces(
-              findToFix(lessonClass, progress.wrongExercises).map(
-                ({ exercise }) => exercise,
-              ),
+  const lessons = LESSONS_7.map(({ unit, lesson, classes }, index) => {
+    const { title } = UNITS_7[unit - 1].lessons[lesson - 1];
+    // A new unit says so; the banner already names the first lesson
+    const place =
+      lesson === 1
+        ? `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`
+        : `${t('lesson-block.lesson')} ${lesson}`;
+    const name =
+      index === 0
+        ? ''
+        : `<h2 class="path__lesson-name">${place}: ${title}</h2>`;
+    const nodes = classes
+      .map((lessonClass) => {
+        const { id, exercises } = lessonClass;
+        const task = tasks.find((value) => value.classId === id) ?? null;
+        const state = pathState(rowState({ task, currentId }));
+        const done = ringCount({
+          state,
+          total: ringPieces(exercises),
+          learned:
+            state === 'current' ? learnedCount(child.id, lessonClass) : 0,
+          wrong: wrongPieces(
+            findToFix(lessonClass, progress.wrongExercises).map(
+              ({ exercise }) => exercise,
             ),
-          });
-          return /* HTML */ `
-            <balam-path-node
-              data-class="${id}"
-              state="${state}"
-              number="${classNumber(id)}"
-              name="${lessonClass.shortName}"
-              exercises="${ringPieces(exercises)}"
-              done="${done}"
-              href="${state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`}"
-            ></balam-path-node>
-          `;
-        })
-        .join('');
+          ),
+        });
+        return /* HTML */ `
+          <balam-path-node
+            data-class="${id}"
+            state="${state}"
+            number="${classNumber(id)}"
+            name="${lessonClass.shortName}"
+            exercises="${ringPieces(exercises)}"
+            done="${done}"
+            href="${state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`}"
+          ></balam-path-node>
+        `;
+      })
+      .join('');
 
-      return /* HTML */ `
-        <div
-          class="path__lesson"
-          data-lesson="${lesson.lesson}"
-          data-title="${lesson.title}"
-        >
-          ${name} ${nodes}
-        </div>
-      `;
-    })
-    .join('');
+    return /* HTML */ `
+      <div
+        class="path__lesson"
+        data-unit="${unit}"
+        data-lesson="${lesson}"
+        data-title="${title}"
+      >
+        ${name} ${nodes}
+      </div>
+    `;
+  }).join('');
 
   // One banner for the whole path: it changes while scrolling (ADR 0068)
-  const first = unit.lessons[0];
+  const first = UNITS_7[0].lessons[0];
+  // The lesson after the last one the app has, in the same unit or the next
+  const last = LESSONS_7.at(-1);
+  const next =
+    UNITS_7[last.unit - 1].lessons[last.lesson] ??
+    UNITS_7[last.unit]?.lessons[0];
   return /* HTML */ `
     <balam-lesson-block
       state="open"
-      unit="${unit.unit}"
+      unit="${UNITS_7[0].unit}"
       lesson="${first.lesson}"
       name="${first.title}"
       href="#/progress?child=${child.id}"
       guide="#/guide?child=${child.id}"
-      next="${unit.lessons[3]?.title ?? ''}"
+      next="${next?.title ?? ''}"
     >
       ${lessons}
     </balam-lesson-block>
@@ -264,15 +266,15 @@ function followScroll(container) {
       lessons.map((lesson) => lesson.getBoundingClientRect().top),
       banner.getBoundingClientRect().bottom,
     );
-    const { lesson, title } = lessons[index].dataset;
+    const { unit, lesson, title } = lessons[index].dataset;
     block.querySelector('.lesson-block__unit').textContent =
-      `${t('lesson-block.unit')} ${UNITS_7[0].unit}, ${t('lesson-block.lesson')} ${lesson}`;
+      `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`;
     block.querySelector('.lesson-block__title').textContent = title;
     block.classList.toggle('path__block_alternate', index % 2 === 1);
     // The book opens the guide of that lesson
     const guide = block.querySelector('.lesson-block__guide');
-    const route = guide.getAttribute('href').split('&lesson=')[0];
-    guide.setAttribute('href', `${route}&lesson=${lesson}`);
+    const route = guide.getAttribute('href').split('&unit=')[0];
+    guide.setAttribute('href', `${route}&unit=${unit}&lesson=${lesson}`);
   };
   // Not addEventListener: drawing the path again must not add another one
   scroller.onscroll = update;

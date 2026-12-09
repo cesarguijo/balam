@@ -4,13 +4,11 @@
  * with its lesson number from the catalog (ADR 0021).
  */
 
-import { UNITS_7 } from '../../js/catalog/grade-7.js';
-import { CLASSES as GRADE_7_UNIT_1_LESSON_1 } from '../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { CLASSES as GRADE_7_UNIT_1_LESSON_2 } from '../../js/lessons/grade-7/unit-1-lesson-2.js';
-import { CLASSES as GRADE_7_UNIT_1_LESSON_3 } from '../../js/lessons/grade-7/unit-1-lesson-3.js';
 import { bookNumber } from '../../js/lessons.js';
 
-/** @typedef {(typeof GRADE_7_UNIT_1_LESSON_1)[number]} LessonClass */
+import { LESSONS_7 } from '../../js/lessons/grade-7/index.js';
+
+/** @typedef {import('../../js/lessons/grade-7/index.js').LessonClass} LessonClass */
 
 /**
  * The lesson files of each grade, in teaching order, each with its lesson
@@ -18,11 +16,7 @@ import { bookNumber } from '../../js/lessons.js';
  * @type {Record<string, { lesson: number, classes: LessonClass[] }[]>}
  */
 const LESSONS_BY_GRADE = {
-  7: [
-    { lesson: UNITS_7[0].lessons[0].lesson, classes: GRADE_7_UNIT_1_LESSON_1 },
-    { lesson: UNITS_7[0].lessons[1].lesson, classes: GRADE_7_UNIT_1_LESSON_2 },
-    { lesson: UNITS_7[0].lessons[2].lesson, classes: GRADE_7_UNIT_1_LESSON_3 },
-  ],
+  7: LESSONS_7,
 };
 
 /**

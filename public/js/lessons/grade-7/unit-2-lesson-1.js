@@ -1,0 +1,297 @@
+// Unit 2, Lesson 1: variables and expressions. Moved from the catalog as it was
+// (ADR 0021); help, answer keys and practice come class by class.
+
+export const CLASSES = [
+  {
+    id: 'g7-c030',
+    number: 1,
+    shortName: 'Variables',
+    objective: 'Definir el concepto de variable y expresión algebraica.',
+    bookPage: 40,
+    exercises: [
+      // Figure in the book: Table: number of tables 1 to 6 and people seated (4 × 1 + 2 = 6, 4 × 2 + 2 = 10, 4 × 3 + 2 = 14).
+      {
+        number: 1,
+        page: 40,
+        prompt:
+          'Complete la tabla y responda ¿Cuántas personas se pueden sentar en 4, 5 y 6 mesas? Con 1 mesa: 4 × 1 + 2 = 6 personas; con 2 mesas: 4 × 2 + 2 = 10 personas; con 3 mesas: 4 × 3 + 2 = 14 personas.',
+        items: [],
+      },
+    ],
+  },
+  {
+    id: 'g7-c031',
+    number: 2,
+    shortName: 'Problemas con variables',
+    objective:
+      'Expresar con variables problemas verbales sobre situaciones de la vida real.',
+    bookPage: 41,
+    exercises: [
+      {
+        number: 2,
+        page: 41,
+        prompt:
+          '¿Cuál es el precio de y camisetas si cada una cuesta 90 lempiras?',
+        items: [],
+      },
+      {
+        number: 3,
+        page: 41,
+        prompt: 'Responda.',
+        items: [
+          '¿Cuál es el precio total de c cuadernos si cuestan 80 lempiras cada uno y d bolígrafos que cuestan 20 lempiras cada uno?',
+          '¿Cuál es el precio total de y camisas si cuestan 150 lempiras cada una y z camisetas que cuestan 60 lempiras cada una?',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g7-c032',
+    number: 3,
+    shortName: 'Expresión algebraica',
+    objective: 'Identificar una expresión algebraica y una variable.',
+    bookPage: 42,
+    exercises: [
+      {
+        number: 4,
+        page: 42,
+        prompt: 'Responda.',
+        items: [
+          'Si expresamos la edad de Donaldo con la letra b, ¿cuál será la edad de Donaldo dentro de 6 años?',
+          'Si la edad de Gustavo la representamos con la letra c, ¿cuál era su edad hace 10 años?',
+        ],
+      },
+      {
+        number: 5,
+        page: 42,
+        prompt:
+          'Complete la tabla. Identifique la variable en cada expresión algebraica.',
+        items: [
+          '2 + c + 7',
+          '5 × d - 3',
+          '3 - z + 5',
+          '4 × e - <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>',
+          '3 + 6 × a',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g7-c033',
+    number: 4,
+    shortName: 'Escribir productos',
+    objective:
+      'Aplicar las reglas convencionales para la escritura de multiplicación de expresiones algebraicas.',
+    bookPage: 43,
+    exercises: [
+      {
+        number: 6,
+        page: 43,
+        prompt: 'Escriba las siguientes expresiones omitiendo el signo ×.',
+        items: ['d × c', 'd × 4', 'a × a × a', '3 × (b + c)'],
+      },
+      {
+        number: 7,
+        page: 43,
+        prompt: 'Aplique la regla de la multiplicación.',
+        items: ['1 × b', 'c × 1', '-1 × d', 'e × (-1)'],
+      },
+      {
+        number: 8,
+        page: 43,
+        prompt: 'Escriba con el signo × las expresiones.',
+        items: ['5m', 'b²', '2y²', '-c'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c034',
+    number: 5,
+    shortName: 'División como fracción',
+    objective:
+      'Expresar la división de expresiones algebraicas como una fracción.',
+    bookPage: 44,
+    exercises: [
+      {
+        number: 9,
+        page: 44,
+        prompt: 'Escriba como fracción las siguientes expresiones algebraicas.',
+        items: ['b ÷ 3', '3 ÷ b', 'x ÷ y', '(x + y) ÷ 4'],
+      },
+      {
+        number: 10,
+        page: 44,
+        prompt: 'Escriba las siguientes expresiones con el signo ÷.',
+        items: [
+          '<math><mfrac><mi>y</mi><mn>5</mn></mfrac></math>',
+          '<math><mfrac><mn>2</mn><mi>x</mi></mfrac></math>',
+          '<math><mfrac><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mn>2</mn></mfrac></math>',
+          '<math><mfrac><mrow><mi>a</mi><mo>-</mo><mi>b</mi></mrow><mn>5</mn></mfrac></math>',
+        ],
+      },
+      {
+        number: 11,
+        page: 44,
+        prompt: 'En las siguientes expresiones omita el signo × y ÷.',
+        items: ['10 × m + n ÷ 5', 'x ÷ 2 - y × 2'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c035',
+    number: 6,
+    shortName: 'Cantidades con variables',
+    objective: 'Expresar cantidades con variables.',
+    bookPage: 45,
+    exercises: [
+      {
+        number: 12,
+        page: 45,
+        prompt:
+          '¿Cuál es el perímetro de un pentágono regular (lados iguales) cuyos lados miden y cm?',
+        items: [],
+      },
+      // Figure in the book: Box 20 cm long, b cm wide and h cm high.
+      {
+        number: 13,
+        page: 45,
+        prompt:
+          'Encuentre el volumen de una caja que mide 20 cm de largo, b cm de ancho y h cm de alto.',
+        items: [],
+      },
+    ],
+  },
+  {
+    id: 'g7-c036',
+    number: 7,
+    shortName: 'Varias operaciones',
+    objective:
+      'Expresar con variables problemas verbales con más de dos operaciones.',
+    bookPage: 46,
+    exercises: [
+      {
+        number: 14,
+        page: 46,
+        prompt:
+          'Si tenemos n huevos y cada uno cuesta 3 lempiras. ¿Cómo se expresaría el costo total?',
+        items: [],
+      },
+      {
+        number: 15,
+        page: 46,
+        prompt:
+          'Pedro va a repartir n lempiras en partes iguales a 20 niños. ¿Cómo expresaría la cantidad dada a cada niño?',
+        items: [],
+      },
+    ],
+  },
+  {
+    id: 'g7-c037',
+    number: 8,
+    shortName: 'Varias variables',
+    objective: 'Expresar problemas verbales con más de dos variables.',
+    bookPage: 47,
+    exercises: [
+      {
+        number: 16,
+        page: 47,
+        prompt: 'Exprese en forma algebraica los siguientes enunciados:',
+        items: [
+          '¿Cuál es la cantidad de naranjas que quedan en el árbol si se cosechan b naranjas de a naranjas que había?',
+          'De una cinta que mide 60 cm de longitud se cortan 4 pedazos que miden y cm de longitud cada uno y sobra cinta. ¿Cuál es la longitud de la parte que sobra?',
+          '¿Cuál es el número cuya decena es a y cuya unidad es b?',
+          'José compró x bolígrafos azules por 4 lempiras cada uno y y bolígrafos rojos por 3 lempiras cada uno. ¿Cuánto gastó en total?',
+          'En una empresa, a trabajadores ganan 300 lempiras diarios y b trabajadores ganan 400 lempiras diarios. ¿Cuánto debe pagar la empresa en total al día?',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g7-c038',
+    number: 9,
+    shortName: 'Valor numérico',
+    objective:
+      'Encontrar el valor numérico de expresiones algebraicas con una variable.',
+    bookPage: 48,
+    exercises: [
+      {
+        number: 17,
+        page: 48,
+        prompt:
+          'Sea a el pago diario que recibe un obrero, si recibe una bonificación de 150 lempiras. ¿Cuánto recibe de salario al día? Si:',
+        items: ['a = 200', 'a = 300'],
+      },
+      {
+        number: 18,
+        page: 48,
+        prompt: 'Encuentre el valor numérico de 10 - 2x cuando:',
+        items: ['x = 6', 'x = -6'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c039',
+    number: 10,
+    shortName: 'Valor numérico: potencias',
+    objective:
+      'Encontrar el valor numérico de un cociente y una potencia con expresiones algebraicas con una variable.',
+    bookPage: 49,
+    exercises: [
+      {
+        number: 19,
+        page: 49,
+        prompt: 'Encuentre el valor numérico de la expresión -a - 3 cuando:',
+        items: ['a = 3', 'a = -4'],
+      },
+      {
+        number: 20,
+        page: 49,
+        prompt: 'Si x = -2, encuentre el valor numérico con las expresiones.',
+        items: [
+          '<math><mfrac><mn>12</mn><mi>x</mi></mfrac></math>',
+          '-<math><mfrac><mn>14</mn><mi>x</mi></mfrac></math>',
+        ],
+      },
+      {
+        number: 21,
+        page: 49,
+        prompt: 'Con la expresión a² y -a², encuentre el valor numérico.',
+        items: ['Si a = 2', 'Si a = -1'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c040',
+    number: 11,
+    shortName: 'Valor con dos variables',
+    objective:
+      'Encontrar el valor numérico de expresiones algebraicas con dos variables.',
+    bookPage: 50,
+    exercises: [
+      {
+        number: 22,
+        page: 50,
+        prompt:
+          'Si a = -2 y b = 6, encuentre el valor numérico en las expresiones.',
+        items: [
+          '2a + b',
+          '2a - 3b',
+          '-a + b',
+          '<math><mfrac><mn>5</mn><mn>2</mn></mfrac></math>a + b',
+        ],
+      },
+      {
+        number: 23,
+        page: 50,
+        prompt:
+          'Si a = 3 y b = -6, encuentre el valor numérico en las expresiones.',
+        items: [
+          '2a + 3b',
+          'a - b',
+          'a - 2b',
+          '-2a + <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>b',
+        ],
+      },
+    ],
+  },
+];

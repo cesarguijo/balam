@@ -8,18 +8,13 @@ import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { bookNumber, classNumber } from '../../../js/lessons.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
-import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
-import { CLASSES as LESSON_3 } from '../../../js/lessons/grade-7/unit-1-lesson-3.js';
+import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import { findChild } from '../../js/child-task.js';
-
-// Same order as the lessons of the unit
-const LESSONS = [LESSON_1, LESSON_2, LESSON_3];
 
 /**
  * Draws one exercise, with the number it has in the book.
  * @param {number} lesson - The lesson number, e.g. `2`.
- * @param {(typeof LESSON_1)[number]['exercises'][number]} exercise
+ * @param {import('../../../js/lessons/grade-7/index.js').LessonClass['exercises'][number]} exercise
  * @returns {string} HTML of the exercise.
  */
 function drawExercise(lesson, exercise) {
@@ -45,10 +40,10 @@ function showPlaceOnScroll(app) {
 }
 
 /**
- * Shows the guide of one lesson: `#/guide?child=ana-123&lesson=2`. An X on top closes it, like the
+ * Shows the guide of one lesson: `#/guide?child=ana-123&unit=1&lesson=2`. An X on top closes it, like the
  * other lesson screens.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {URLSearchParams} [params] - `child`, to go back to its path, and `lesson` (1 if missing).
+ * @param {URLSearchParams} [params] - `child`, to go back to its path, `unit` (1 if missing) and `lesson`.
  */
 export async function showGuide(app, params = new URLSearchParams()) {
   const child = await findChild(params);
@@ -57,14 +52,19 @@ export async function showGuide(app, params = new URLSearchParams()) {
     return;
   }
 
-  const { unit, lessons } = UNITS_7[0];
-  // An unknown number in the route shows the first lesson
-  const index = LESSONS[Number(params.get('lesson')) - 1]
-    ? Number(params.get('lesson')) - 1
-    : 0;
-  const { lesson, title } = lessons[index];
+  // An unknown unit or lesson in the route shows the first lesson
+  const {
+    unit,
+    lesson,
+    classes: lessonClasses,
+  } = LESSONS_7.find(
+    (item) =>
+      item.unit === Number(params.get('unit') ?? 1) &&
+      item.lesson === Number(params.get('lesson')),
+  ) ?? LESSONS_7[0];
+  const { title } = UNITS_7[unit - 1].lessons[lesson - 1];
   const place = `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`;
-  const classes = LESSONS[index]
+  const classes = lessonClasses
     .map(
       ({ id, shortName, exercises }) => /* HTML */ `
         <section class="guide__class">

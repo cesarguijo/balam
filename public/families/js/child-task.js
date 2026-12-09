@@ -10,9 +10,6 @@ import {
   markTaskDone,
 } from '../../js/progress.js';
 import { ProgressError } from '../../js/progress.js';
-import { CLASSES as LESSON_1 } from '../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { CLASSES as LESSON_2 } from '../../js/lessons/grade-7/unit-1-lesson-2.js';
-import { CLASSES as LESSON_3 } from '../../js/lessons/grade-7/unit-1-lesson-3.js';
 
 import { expectedLesson, lessonOfClass } from '../../js/lessons.js';
 import { SCHOOL_CALENDAR } from '../../js/school-calendar.js';
@@ -31,6 +28,10 @@ import {
   reviewedExercises,
 } from './learn.js';
 import { getSteps } from './saved-steps.js';
+import {
+  CLASSES_7 as CLASSES,
+  LESSONS_7,
+} from '../../js/lessons/grade-7/index.js';
 
 /**
  * @typedef {import('../../progress/js/task-state.js').ClassTask} ClassTask
@@ -41,15 +42,13 @@ import { getSteps } from './saved-steps.js';
 /** Classes in 7th grade (ADR 0018). */
 export const TOTAL_CLASSES = 115;
 
-const CLASSES = [...LESSON_1, ...LESSON_2, ...LESSON_3];
-
 /**
  * Gives the lesson number of a class: the classes do not carry it (ADR 0021).
  * @param {string} classId - E.g. `'g7-c009'`.
  * @returns {number} E.g. `2`.
  */
 export function lessonOf(classId) {
-  return lessonOfClass([LESSON_1, LESSON_2, LESSON_3], classId);
+  return lessonOfClass(LESSONS_7, classId);
 }
 
 /**

@@ -12,11 +12,7 @@ import { withdrawnLabel } from '../../../components/withdrawn-label/withdrawn-la
 import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
-import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
-import { CLASSES as LESSON_3 } from '../../../js/lessons/grade-7/unit-1-lesson-3.js';
 
-const CLASSES = [...LESSON_1, ...LESSON_2, ...LESSON_3];
 import {
   GRADE_7_YEAR_END,
   studentGrade,
@@ -30,6 +26,7 @@ import { PARTIALS, SUBJECTS, parseGrade } from '../../js/grades.js';
 import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
 import { listGroups } from '../../js/students.js';
+import { CLASSES_7 as CLASSES } from '../../../js/lessons/grade-7/index.js';
 
 /**
  * The app bar with the back arrow and the title of the step.

@@ -66,5 +66,8 @@ seen works offline.
 - Opening a done lesson without internet works only if it was loaded before.
   That is the usual case, because every done lesson was once the current one.
 - The screen needs a loading state while a lesson file arrives.
+- `public/js/lessons/grade-N/index.js` lists the lesson files of a grade with
+  their unit and lesson numbers, so screens import one list instead of each
+  file. A new lesson file is added there once.
 - 52 lesson files across three grades (19 + 16 + 17). Worth revisiting if that number
   becomes hard to manage.

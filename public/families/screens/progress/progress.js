@@ -12,11 +12,7 @@ import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
-import { CLASSES as LESSON_1 } from '../../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { CLASSES as LESSON_2 } from '../../../js/lessons/grade-7/unit-1-lesson-2.js';
-import { CLASSES as LESSON_3 } from '../../../js/lessons/grade-7/unit-1-lesson-3.js';
 
-const CLASSES = [...LESSON_1, ...LESSON_2, ...LESSON_3];
 import {
   countDoneClasses,
   tasksNotDone,
@@ -33,6 +29,7 @@ import {
 } from '../../js/family-grades.js';
 import { today } from '../../../js/today.js';
 import { buildTasks, findChild, TOTAL_CLASSES } from '../../js/child-task.js';
+import { CLASSES_7 as CLASSES } from '../../../js/lessons/grade-7/index.js';
 
 /**
  * @typedef {import('../../../progress/js/task-state.js').ClassTask} ClassTask

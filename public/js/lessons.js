@@ -185,15 +185,17 @@ export function bookNumber(lesson, exercise) {
 
 /**
  * Finds the lesson a class belongs to, for the book number of its exercises.
- * @param {{ id: string }[][]} lessons - The classes of each lesson, in order.
+ * @param {{ lesson: number, classes: { id: string }[] }[]} lessons - Each
+ *   lesson with its number inside the unit and its classes.
  * @param {string} classId - E.g. `'g7-c009'`.
- * @returns {number} The lesson number, from 1; `0` if no lesson has the class.
+ * @returns {number} The lesson number inside its unit; `0` if no lesson has
+ *   the class.
  */
 export function lessonOfClass(lessons, classId) {
-  const index = lessons.findIndex((classes) =>
+  const found = lessons.find(({ classes }) =>
     classes.some(({ id }) => id === classId),
   );
-  return index + 1;
+  return found?.lesson ?? 0;
 }
 
 /**

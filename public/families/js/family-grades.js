@@ -5,16 +5,13 @@
  */
 
 import { SCHOOL_YEAR, toDay } from '../../js/school-calendar.js';
-import { CLASSES as LESSON_1 } from '../../js/lessons/grade-7/unit-1-lesson-1.js';
-import { CLASSES as LESSON_2 } from '../../js/lessons/grade-7/unit-1-lesson-2.js';
-import { CLASSES as LESSON_3 } from '../../js/lessons/grade-7/unit-1-lesson-3.js';
 
-const CLASSES = [...LESSON_1, ...LESSON_2, ...LESSON_3];
 import { currentPartial } from '../../progress/js/current-partial.js';
 import {
   GRADE_7_YEAR_END,
   studentGrade,
 } from '../../progress/js/student-grade.js';
+import { CLASSES_7 as CLASSES } from '../../js/lessons/grade-7/index.js';
 
 /** The lowest grade that passes. */
 export const PASSING_GRADE = 70;
