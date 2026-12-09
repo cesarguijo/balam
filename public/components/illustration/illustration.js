@@ -8,6 +8,7 @@ import { notebook } from '../notebook/notebook.js';
 import { t } from '../../js/i18n/i18n.js';
 import { LINE_MARGIN } from '../../progress/js/number-line.js';
 import { divisionCells } from '../../progress/js/long-division.js';
+import { veeCells } from '../../progress/js/vee.js';
 
 /**
  * Turns minutes from now into the angle of the minute hand, in degrees
@@ -232,35 +233,80 @@ export function numberLinePoints({ from, to, step, points = [] }) {
 /**
  * Draws dots in rows, to see a multiplication or a division: 3 rows of 4
  * are 12. Dots keep their size, so fewer columns leave space at the sides.
+ * With `more`, a second group in the same rows, in another color: 3 rows of 2
+ * and 3 rows of 4. Apart, with a gap; `joined`, they are 3 rows of 6 (ADR 0097).
  * @param {object} array
  * @param {number} array.rows - e.g. 3.
  * @param {number} array.columns - Dots in each row, e.g. 4; at most 9.
+ * @param {number} [array.more] - Dots of the second group in each row; with
+ *   the gap, columns + more is at most 8.
+ * @param {boolean} [array.joined] - True to draw both groups together.
  * @returns {string} SVG of the dots.
  * @example
  * dotArray({ rows: 3, columns: 4 });
+ * dotArray({ rows: 3, columns: 2, more: 4, joined: true });
  */
-export function dotArray({ rows, columns }) {
+export function dotArray({ rows, columns, more = 0, joined = false }) {
   const gap = 24; // space between two dots
   const width = 9 * gap;
-  const left = (width - columns * gap) / 2;
+  const space = more > 0 && !joined ? 1 : 0;
+  const left = (width - (columns + space + more) * gap) / 2;
   const dots = [];
   for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
-      const x = left + (column + 0.5) * gap;
+    for (let column = 0; column < columns + more; column += 1) {
+      const isSecond = column >= columns;
+      const x = left + (column + (isSecond ? space : 0) + 0.5) * gap;
       const y = (row + 0.5) * gap;
+      const kind = isSecond ? ' illustration__dot--second' : '';
       dots.push(
-        `<circle class="illustration__dot" cx="${x}" cy="${y}" r="8" />`,
+        `<circle class="illustration__dot${kind}" cx="${x}" cy="${y}" r="8" />`,
       );
     }
   }
+  const rowsOf = (count) => `${rows} ${t('illustration.rows-of')} ${count}`;
+  const label =
+    more > 0
+      ? `${rowsOf(columns)} ${t('illustration.and')} ${rowsOf(more)}${joined ? ` = ${rowsOf(columns + more)}` : ''}`
+      : rowsOf(columns);
+  // Room around the dots for the labels: columns on top, rows on the left
+  const top = 24;
+  const side = 36;
+  const rowsLabelX = 16;
+  const rowsLabelY = top + (rows * gap) / 2;
+  // One label over each group of columns (just one if there is no second group)
+  const groups =
+    more > 0
+      ? [
+          { count: columns, center: left + (columns * gap) / 2 },
+          {
+            count: more,
+            center: left + (columns + space + more / 2) * gap,
+          },
+        ]
+      : [{ count: columns, center: left + (columns * gap) / 2 }];
+  const columnLabels = groups
+    .map(
+      ({ count, center }) =>
+        `<text class="illustration__dots-label" x="${side + center}" y="14">${count} ${t('illustration.columns')}</text>`,
+    )
+    .join('');
   return /* HTML */ `
     <svg
       class="illustration"
-      viewBox="0 0 ${width} ${rows * gap}"
+      viewBox="0 0 ${width + side} ${top + rows * gap}"
       role="img"
-      aria-label="${rows} ${t('illustration.rows-of')} ${columns}"
+      aria-label="${label}"
     >
-      ${dots.join('')}
+      ${columnLabels}
+      <text
+        class="illustration__dots-label"
+        x="${rowsLabelX}"
+        y="${rowsLabelY}"
+        transform="rotate(-90 ${rowsLabelX} ${rowsLabelY})"
+      >
+        ${rows} ${t('illustration.rows')}
+      </text>
+      <g transform="translate(${side} ${top})">${dots.join('')}</g>
     </svg>
   `;
 }
@@ -653,6 +699,54 @@ export function longDivisionDrawing({ dividend, divisor, pieces, decimals }) {
 }
 
 /**
+ * Draws an operation as the notebook writes it with a V (ADR 0096): two
+ * lines join the numbers that are operated, and the result goes under the
+ * point where they meet.
+ * @param {object} data
+ * @param {string[]} data.tokens - The pieces of the operation.
+ * @param {import('../../progress/js/vee.js').VeeJoin[][]} data.steps - Its steps.
+ * @param {number} [data.shown] - How many steps to draw; all by default.
+ * @param {boolean} [data.unknown] - True to ask for the last result with "?".
+ * @returns {string} HTML of the drawing.
+ * @example
+ * veeDrawing({ tokens: ['3', '+', '4', '×', '5'], steps: [[{ op: 3, result: '20' }]], shown: 1 });
+ */
+export function veeDrawing({ tokens, steps, shown, unknown }) {
+  const { cells, rows, units } = veeCells(tokens, steps, { shown, unknown });
+  // A drawing still being solved must not read the answer aloud
+  const isSolved = !unknown && (shown ?? steps.length) === steps.length;
+  const last = steps[steps.length - 1]?.[0].result;
+  const label = `${tokens.join(' ')}${isSolved && last ? ` = ${last}` : ''}`;
+  // The two lines of a V, from the center of each number to the tip
+  const lines = ({ width, left, right, tip }) =>
+    `<svg class="vee__lines" viewBox="0 0 ${width} 1" preserveAspectRatio="none" aria-hidden="true"><path d="M${left} 0L${tip} 1M${right} 0L${tip} 1"/></svg>`;
+  // Each column is as wide as its digits (`units`), so the lines can meet
+  const columns = units
+    .map((unit) => `calc(${unit} * var(--vee-unit))`)
+    .join(' ');
+  return /* HTML */ `
+    <div
+      class="vee"
+      style="grid-template-columns: ${columns}; --_pairs: ${(rows - 1) / 2}"
+      role="img"
+      aria-label="${label}"
+    >
+      ${cells
+        .map(({ text, row, column, span, kind, lines: cellLines }) => {
+          // A parenthesis sticks to its number, as it is written
+          const side = /^[([]$/.test(text)
+            ? ' vee__cell--open'
+            : /^[)\]]$/.test(text)
+              ? ' vee__cell--close'
+              : '';
+          return `<span class="vee__cell vee__cell--${kind}${side}" style="grid-area: ${row} / ${column} / auto / span ${span}">${kind === 'vee' ? lines(cellLines) : text}</span>`;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+/**
  * Each illustration named in the lesson files and how to draw it.
  * The minutes match the worked example text.
  */
@@ -667,6 +761,7 @@ const drawings = {
   'number-line-mirror': (data) => numberLineMirror(data),
   'number-line-sides': (data) => numberLineSides(data),
   'sign-law': (data) => signLaw(data),
+  vee: (data) => veeDrawing(data),
   'number-line-points': (data) => numberLinePoints(data),
 };
 

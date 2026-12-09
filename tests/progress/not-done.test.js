@@ -13,8 +13,15 @@ import {
 } from '../../public/progress/js/review-state.js';
 import { quizClasses } from '../../public/progress/js/weekly-quiz.js';
 import { rowState } from '../../public/progress/js/row-state.js';
-import { bubbleKind, learnKind, ringCount } from '../../public/families/js/learn.js';
-import { countChanges, nextClasses } from '../../public/teachers/js/review-view.js';
+import {
+  bubbleKind,
+  learnKind,
+  ringCount,
+} from '../../public/families/js/learn.js';
+import {
+  countChanges,
+  nextClasses,
+} from '../../public/teachers/js/review-view.js';
 import { removeSent } from '../../public/teachers/js/outbox.js';
 import { startYearAt } from '../../public/admin/js/re-enroll.js';
 

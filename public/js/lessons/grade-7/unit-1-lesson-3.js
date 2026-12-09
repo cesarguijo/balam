@@ -1326,11 +1326,7 @@ export const CLASSES = [
         skill: 'Calcular potencias',
         page: 32,
         // Ejemplo 3.21: a model to copy the form, not the answers
-        notebookExample: [
-          '(-2)⁴',
-          '= (-2) × (-2) × (-2) × (-2)',
-          '= +16',
-        ],
+        notebookExample: ['(-2)⁴', '= (-2) × (-2) × (-2) × (-2)', '= +16'],
         practiceTemplate: {
           type: 'signed-power',
           cases: [
@@ -1422,6 +1418,92 @@ export const CLASSES = [
         number: 12,
         skill: 'Dividir multiplicando',
         page: 33,
+        // Ejemplo 3.23: a model to copy the form, not the answers
+        notebookExample: [
+          '(-2) ÷ (-<math><mfrac><mn>4</mn><mn>7</mn></mfrac></math>) × 6',
+          '= (-2) × (-<math><mfrac><mn>7</mn><mn>4</mn></mfrac></math>) × 6',
+          '= +21',
+        ],
+        practiceTemplate: [
+          {
+            type: 'divide-chain',
+            cases: [
+              {
+                step: 'times',
+                prompt:
+                  'Multiplicar por una fracción es multiplicar por el número de arriba y dividir entre el de abajo.<br>{given}: {y} × {bottom} = {times}, y {times} ÷ {top} = {timesValue}.',
+                ask: '¿Cuánto es {given}?',
+                ifRight:
+                  '¡Correcto! {y} × {bottom} = {times}, y {times} ÷ {top} = {timesValue}.',
+                solution:
+                  'Se multiplica por {bottom}: {y} × {bottom} = {times}. Luego se divide entre {top}: {times} ÷ {top} = {timesValue}.',
+              },
+              {
+                step: 'convert',
+                form: 'end',
+                prompt:
+                  'Dividir entre una fracción es multiplicar por su recíproco. Cambian dos cosas: el ÷ pasa a ×, y la fracción se voltea.<br>{given}',
+                ask: '¿Cómo se escribe {given} sin dividir?',
+                ifRight: '¡Correcto! {markedGiven} = {markedConverted}.',
+                solution:
+                  'El ÷ pasa a ×, y la fracción se voltea: {markedGiven} = {markedConverted}.',
+              },
+            ],
+          },
+          {
+            type: 'divide-chain',
+            sameNumbers: true,
+            cases: [
+              {
+                step: 'convert',
+                signs: ['-', '-', '+'],
+                prompt: 'Ahora con signos:<br>{given}',
+                ask: '¿Cómo se escribe {given} sin dividir?',
+                hint: 'El ÷ pasa a ×, y la fracción se voltea. El recíproco de un número negativo sigue siendo negativo.',
+                ifRight: '¡Correcto! {markedGiven} = {markedConverted}.',
+                solution:
+                  'El ÷ pasa a ×, y la fracción se voltea sin cambiar su signo: {markedGiven} = {markedConverted}.',
+              },
+              {
+                step: 'sign',
+                signs: ['-', '-', '+'],
+                prompt:
+                  'Ya tenemos que: {given} = {converted}<br>Ahora el signo: con dos negativos el resultado es positivo, y con un negativo el resultado es negativo.',
+                ask: '¿Qué signo tiene el resultado?',
+                hint: 'Cuenta cuántos números negativos hay.',
+                ifRight:
+                  '¡Correcto! Hay dos números negativos, así que el resultado es positivo.',
+                solution:
+                  'Hay dos números negativos, así que el resultado es positivo.',
+              },
+              {
+                step: 'value',
+                signs: ['-', '-', '+'],
+                prompt:
+                  'Ahora el número, sin el signo: se multiplica todo lo de arriba y al final se divide entre el de abajo.<br>{converted}',
+                ask: '¿Cuánto vale sin tener en cuenta el signo?',
+                hint: 'Todo lo de arriba da {product}. Después se divide entre {top}.',
+                ifRight: '¡Correcto! {product} ÷ {top} = {value}.',
+                solution:
+                  'Todo lo de arriba da {product}, y {product} ÷ {top} = {value}.',
+              },
+            ],
+          },
+          {
+            type: 'divide-chain',
+            cases: [
+              {
+                step: 'whole',
+                signs: ['+', '-', '+'],
+                prompt: 'Ahora sin ayuda:<br>{given}',
+                ask: '¿Cuánto es?',
+                ifRight: '¡Correcto! {given} = {result}.',
+                solution:
+                  '{given} = {converted}. Hay un número negativo, así que el resultado es negativo: {result}.',
+              },
+            ],
+          },
+        ],
         prompt: 'Calcule convirtiendo a un PO solo con multiplicación.',
         items: [
           '(-3) ÷ (-<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>) × 4',
@@ -1433,6 +1515,116 @@ export const CLASSES = [
         number: 13,
         skill: 'Operaciones combinadas',
         page: 33,
+        // Ejemplo 3.24: a model to copy the form, not the answers; drawn with
+        // its V (ADR 0096): 18 ÷ (7 - 4) + 3 × 5 = 21
+        notebookExample: {
+          vee: {
+            tokens: ['18', '÷', '(', '7', '-', '4', ')', '+', '3', '×', '5'],
+            steps: [
+              [{ op: 4, wrap: 1, result: '3' }],
+              [
+                { op: 1, result: '6' },
+                { op: 5, result: '15' },
+              ],
+              [{ op: 1, result: '21' }],
+            ],
+          },
+        },
+        practiceTemplate: [
+          {
+            type: 'order',
+            cases: [
+              {
+                shape: 'times-first',
+                op: '+',
+                kind: 'whole',
+                show: 'all',
+                prompt:
+                  'Se multiplica antes de sumar. Se unen con una V los números que se operan.',
+                ask: '¿Cuánto da {given}?',
+                ifRight:
+                  '¡Correcto! Primero la multiplicación, después la suma: {given} = {result}.',
+                solution:
+                  'Primero la multiplicación, después la suma: {given} = {result}. De izquierda a derecha da otro número.',
+              },
+              {
+                shape: 'times-first',
+                op: '-',
+                kind: 'which',
+                prompt: 'Ahora tú:<br>{given}',
+                ask: '¿Qué operación se hace primero en {given}?',
+                hint: '× y ÷ van antes que + y -, estén donde estén.',
+                ifRight: '¡Correcto! Primero {answer}, y después la resta.',
+                solution:
+                  '× y ÷ van antes que + y -, así que primero {answer}.',
+              },
+              {
+                shape: 'parens-end',
+                kind: 'whole',
+                show: 'all',
+                prompt:
+                  'Primero va lo que está entre paréntesis, esté donde esté.',
+                ask: '¿Cuánto da {given}?',
+                ifRight:
+                  '¡Correcto! Primero el paréntesis: {given} = {result}.',
+                solution:
+                  'Primero el paréntesis, después la multiplicación: {given} = {result}.',
+              },
+            ],
+          },
+          {
+            type: 'order',
+            sameNumbers: true,
+            cases: [
+              {
+                shape: 'layers',
+                kind: 'step',
+                step: 0,
+                prompt:
+                  'Paso a paso: primero los paréntesis, después × y ÷, al final + y -.',
+                ask: '¿Qué va en la punta de la V?',
+                hint: 'Primero va lo que está entre paréntesis.',
+                ifRight: '¡Correcto! El paréntesis da {answer}.',
+                solution: 'El paréntesis va primero, y da {answer}.',
+              },
+              {
+                shape: 'layers',
+                kind: 'step',
+                step: 1,
+                prompt: 'Ahora la división y la multiplicación a la vez.',
+                ask: '¿Qué queda en las puntas de las V?',
+                hint: 'Haz cada operación por separado. La suma va al final.',
+                ifRight: '¡Correcto! Queda {answer}.',
+                solution:
+                  'Cada operación por separado, y la suma espera: queda {answer}.',
+              },
+              {
+                shape: 'layers',
+                kind: 'step',
+                step: 2,
+                prompt: 'Al final, la suma.',
+                ask: '¿Qué va en la punta de la V?',
+                ifRight: '¡Correcto! {given} = {result}.',
+                solution: '{answer}. Así, {given} = {result}.',
+              },
+            ],
+          },
+          {
+            type: 'order',
+            cases: [
+              {
+                shape: 'brackets',
+                kind: 'whole',
+                prompt: 'Ahora con corchetes y un negativo:<br>{given}',
+                ask: '¿Cuánto da?',
+                hint: 'Une con una V lo que se opera, paso a paso: primero el corchete, después × y ÷, al final + y -.',
+                ifRight: '¡Correcto! {given} = {result}.',
+                solution:
+                  'Primero el corchete, después × y ÷, al final + y -: {given} = {result}.',
+              },
+            ],
+          },
+        ],
         prompt: 'Calcule.',
         items: [
           '(12 ÷ 3) × 4 - 2 × 6',
@@ -1454,6 +1646,88 @@ export const CLASSES = [
         number: 14,
         skill: 'Propiedad distributiva',
         page: 34,
+        // Ejemplo 3.25: a model to copy the form, not the answers; the
+        // repeated number in blue
+        notebookExample: [
+          '<mark class="notebook__sign">4</mark> × 7 + <mark class="notebook__sign">4</mark> × 3',
+          '= <mark class="notebook__sign">4</mark> × (7 + 3)',
+          '= 4 × 10',
+          '= 40',
+        ],
+        practiceTemplate: {
+          type: 'group',
+          cases: [
+            {
+              step: 'group',
+              side: 'front',
+              op: '+',
+              dots: true,
+              prompt:
+                '{repeated} filas de {first} y {repeated} filas de {second} son {repeated} filas de {inside}. Por eso el número que se repite se escribe una vez, y lo demás va entre paréntesis:<br>{marked} = {markedGrouped}',
+              ask: '¿Cómo se agrupa {given}?',
+              ifRight: '¡Correcto! {markedGrouped}.',
+              solution:
+                'El {mark} se repite: se escribe una vez, y lo demás va entre paréntesis: {markedGrouped}.',
+            },
+            {
+              step: 'which',
+              side: 'front',
+              op: '+',
+              prompt: 'Ahora tú:<br>{given}',
+              ask: '¿Qué número se repite en {given}?',
+              hint: 'Busca el número que está en las dos multiplicaciones.',
+              ifRight: '¡Correcto! El {mark} se repite: {marked}.',
+              solution:
+                'El {mark} está en las dos multiplicaciones: {marked}.',
+            },
+            {
+              step: 'group',
+              side: 'front',
+              op: '+',
+              prompt: 'Ahora tú:<br>{marked}',
+              ask: '¿Cómo se agrupa {given}?',
+              hint: 'El {mark} se escribe una vez. Lo demás va entre paréntesis.',
+              ifRight: '¡Correcto! {markedGrouped}.',
+              solution:
+                'El {mark} se escribe una vez, y lo demás entre paréntesis: {markedGrouped}.',
+            },
+            {
+              step: 'group',
+              side: 'back',
+              op: '-',
+              prompt:
+                'El número que se repite puede estar al final, y la resta se queda dentro del paréntesis:<br>{marked}',
+              ask: '¿Cómo se agrupa {given}?',
+              hint: 'El {mark} va una vez, al final. La resta no cambia.',
+              ifRight: '¡Correcto! {markedGrouped}.',
+              solution:
+                'El {mark} va una vez, al final, y la resta se queda: {markedGrouped}.',
+            },
+            {
+              step: 'value',
+              side: 'back',
+              op: '+',
+              decimals: true,
+              prompt:
+                'Con decimales, agrupar ayuda: la suma del paréntesis da un número entero.<br>{marked}',
+              ask: '¿Cuánto da?',
+              hint: 'Agrupa: {markedGrouped}. Después, primero el paréntesis.',
+              ifRight: '¡Correcto! {marked} = {markedGrouped} = {result}.',
+              solution:
+                '{marked} = {markedGrouped}. El paréntesis da {inside}, y {inside} × {mark} = {result}.',
+            },
+            {
+              step: 'value',
+              side: 'front',
+              op: '-',
+              prompt: 'Ahora sin ayuda:<br>{given}',
+              ask: '¿Cuánto da?',
+              ifRight: '¡Correcto! {marked} = {markedGrouped} = {result}.',
+              solution:
+                '{marked} = {markedGrouped}. El paréntesis da {inside}, y {mark} × {inside} = {result}.',
+            },
+          ],
+        },
         prompt: 'Calcule aplicando la propiedad distributiva.',
         items: [
           '5 × 2 + 5 × 3',

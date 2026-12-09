@@ -5,7 +5,9 @@ import { CLASSES } from '../../public/js/lessons/grade-7/unit-1-lesson-2.js';
 
 const { practiceTemplate } = CLASSES[5].exercises[1];
 const fillAll = (sizes) =>
-  practiceTemplate.cases.map((_, i) => fillTemplate(practiceTemplate, { sizes }, i));
+  practiceTemplate.cases.map((_, i) =>
+    fillTemplate(practiceTemplate, { sizes }, i),
+  );
 const steps = fillAll([2, 7, 5, 9]);
 
 test('convert: change, group, add; then all again with four numbers', () => {

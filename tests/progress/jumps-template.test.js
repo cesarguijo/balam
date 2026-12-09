@@ -43,7 +43,11 @@ test('sum: both arrows drawn, choose where they end', () => {
 });
 
 test('finish: the first arrow is given, the child draws the second', () => {
-  const question = fillJumpsTemplate(templateOf('finish', ['-', '+']), sizes, 0);
+  const question = fillJumpsTemplate(
+    templateOf('finish', ['-', '+']),
+    sizes,
+    0,
+  );
 
   assert.equal(question.input, 'jumps');
   assert.equal(question.answer, '-3,2');

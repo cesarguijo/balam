@@ -190,6 +190,49 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * Grouping a number that repeats (ADR 0097): a × b + a × c = a × (b + c).
+ * Each case gives the `side` of the repeated number ('front' or 'back'), the
+ * operation `op` ('+' or '-') and what is asked (`step`): 'which' number
+ * repeats, how to 'group' it, or the 'value'. With `decimals`, the two other
+ * numbers are decimals whose sum is whole; with `dots`, the question draws
+ * the dots of both groups. The texts may use {given}, {marked} (the repeated
+ * number in blue), {grouped}, {markedGrouped}, {inside} (the parentheses'
+ * result), {repeated}, {first}, {second} (the other two) and {result}.
+ * @typedef {object} GroupTemplate
+ * @property {'group'} type
+ * @property {{ step: 'which' | 'group' | 'value', side: 'front' | 'back', op: '+' | '-', decimals?: boolean, dots?: boolean, prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * The order of the operations (ADR 0095, 0096): first the parentheses, then × and ÷,
+ * then + and -. Each case gives the `shape` of the operation and the `kind` of
+ * question: the 'whole' result, 'which' operation goes first, or the result of
+ * one `step` (from 0). 'times-first' uses `op` ('+' or '-'). The app gives five
+ * sizes. With `show: 'all'` the whole V is drawn before asking (a worked
+ * example). The texts may use {given}, {answer} and {result}.
+ * @typedef {object} OrderTemplate
+ * @property {'order'} type
+ * @property {boolean} [sameNumbers] - True if every case uses the same numbers.
+ * @property {{ shape: 'times-first' | 'parens-end' | 'layers' | 'brackets', op?: '+' | '-', kind: 'whole' | 'which' | 'step', step?: number, show?: 'all', prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * A division turned into a multiplication, inside a chain of three numbers
+ * (ADR 0094). Each case gives the three `signs` (the whole number, the
+ * fraction and the last number) and the `form` of the operation: 'middle' is
+ * x ÷ fraction × y, 'end' is x × y ÷ fraction. The `step` says what is asked:
+ * a whole number 'times' a fraction, to 'convert' the division, the 'sign' of
+ * the result, the 'value' without sign or the 'whole' result. The app gives
+ * the numbers. The texts may use {given}, {converted}, {product}, {value},
+ * {result}, {y}, {top} and {bottom}; {markedGiven} and {markedConverted} mark
+ * what changes: the operation and the fraction.
+ * @typedef {object} DivideChainTemplate
+ * @property {'divide-chain'} type
+ * @property {boolean} [sameNumbers] - True if every case uses the same numbers.
+ * @property {{ step: 'times' | 'convert' | 'sign' | 'value' | 'whole', signs?: string[], form?: 'middle' | 'end', prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * A product of three numbers, done two at a time (ADR 0085). Each case gives
  * the three `signs`; the app gives the sizes. The `step` says what is asked:
  * the 'first' product, the 'second' one or the 'whole' thing. With `one`, the
@@ -427,7 +470,7 @@ import { longDivision } from './long-division.js';
  * @property {UnparenCase[]} cases
  */
 
-/** @typedef {SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -515,6 +558,17 @@ import { longDivision } from './long-division.js';
 
 /** Written questions asked per exercise; the one after them is the retry. */
 const PER_EXERCISE = 2;
+
+/**
+ * Keeps an operation on one line: the browser may break after a "-" even with
+ * non-breaking spaces, so the whole operation goes in a span that never
+ * breaks (`.practice__math`).
+ * @param {string} html - The operation, e.g. "5 × 2 - 3 × 2".
+ * @returns {string}
+ */
+function noBreak(html) {
+  return `<span class="practice__math">${html}</span>`;
+}
 
 /**
  * Puts the blanks of a text: {n} becomes the number, and so on. A text that
@@ -1945,6 +1999,401 @@ export function fillReciprocalTemplate(template, numbers, caseIndex) {
   };
 }
 
+/**
+ * Fills a group template: the number that repeats in two multiplications is
+ * written once, and the others go in parentheses (ADR 0097).
+ * @param {GroupTemplate} template - The template to fill.
+ * @param {{ a: number, b: number, c: number }} numbers - The repeated number
+ *   and the other two, all different, b bigger than c, and b + c at most 8 so
+ *   the dots fit. e.g. 3, 5 and 2 for 3 × 5 + 3 × 2.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillGroupTemplate(template, { a, b, c }, caseIndex) {
+  const { step, side, op, decimals, dots, ...texts } =
+    template.cases[caseIndex];
+  // With decimals the two numbers add up to b: 4.8 + 0.2 = 5
+  const [first, second] = decimals
+    ? [(b - 1 + (10 - c) / 10).toFixed(1), (c / 10).toFixed(1)]
+    : [`${b}`, `${c}`];
+  const inside = op === '-' ? b - c : decimals ? b : b + c;
+  const result = a * inside;
+  const write = (repeated, operation = op) =>
+    side === 'front'
+      ? `${repeated} × ${first} ${operation} ${repeated} × ${second}`
+      : `${first} × ${repeated} ${operation} ${second} × ${repeated}`;
+  const group = (repeated, operation = op) =>
+    side === 'front'
+      ? `${repeated} × (${first} ${operation} ${second})`
+      : `(${first} ${operation} ${second}) × ${repeated}`;
+  const blue = `<mark class="notebook__sign">${a}</mark>`;
+  const grouped = group(a);
+  const values = {
+    given: noBreak(write(a)),
+    marked: noBreak(write(blue)),
+    grouped: noBreak(grouped),
+    markedGrouped: noBreak(group(blue)),
+    inside,
+    repeated: a,
+    mark: blue,
+    first,
+    second,
+    result,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const other = op === '-' ? '+' : '-';
+  // The real mistakes: the parentheses forgotten, and the sign changed
+  const [x, y] = [Number(first), Number(second)];
+  const calc = (left, operation, right) =>
+    operation === '-' ? left - right : left + right;
+  const withoutParens =
+    side === 'front' ? calc(a * x, op, y) : calc(x, op, y * a);
+  const signChanged = a * calc(x, other, y);
+  // Decimals keep one digit: 5.4, not 5.3999999
+  const tenths = (number) => String(Math.round(number * 10) / 10);
+  const noParens =
+    side === 'front'
+      ? `${a} × ${first} ${op} ${second}`
+      : `${first} ${op} ${second} × ${a}`;
+  const [answer, wrong] = {
+    which: [`${a}`, [`${b}`, `${c}`]],
+    group: [grouped, [noParens, group(a, other)]],
+    value: [`${result}`, [tenths(withoutParens), tenths(signChanged)]],
+  }[step];
+  const options = [...new Set([answer, ...wrong])];
+  for (let extra = 1; options.length < 3; extra++) {
+    const near = String(Number(answer) + extra);
+    if (!options.includes(near)) options.push(near);
+  }
+  // The grouped operation, done with its V (ADR 0096)
+  const vee = {
+    name: 'vee',
+    tokens:
+      side === 'front'
+        ? [`${a}`, '×', '(', first, op, second, ')']
+        : ['(', first, op, second, ')', '×', `${a}`],
+    steps: [
+      [{ op: side === 'front' ? 4 : 2, wrap: 1, result: `${inside}` }],
+      [{ op: 1, result: `${result}` }],
+    ],
+  };
+  const dotDrawing = { name: 'dot-array', rows: a, columns: b, more: c };
+  const kept = options.map(keepTogether);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer: kept[0],
+    options: turnOptions(kept, a + caseIndex),
+    illustration: dots ? dotDrawing : undefined,
+    answeredIllustration: dots
+      ? { ...dotDrawing, joined: true }
+      : step === 'value'
+        ? vee
+        : undefined,
+    solutionIllustration: step === 'value' ? vee : undefined,
+  };
+}
+
+/**
+ * The pieces of an operation, the steps of its V and the answer and mistakes
+ * of each step (see `veeCells`).
+ * @param {OrderTemplate['cases'][number]} texts - The case.
+ * @param {number[]} sizes - Five sizes from 2 to 6.
+ * @returns {{ given: string, tokens: string[], steps: import('./vee.js').VeeJoin[][], answers: string[], mistakes: string[][], which?: string[] }}
+ */
+function orderParts({ shape, op = '+' }, sizes) {
+  const [n1, n2, n3, n4, n5] = sizes;
+  // A negative number goes in parentheses when it is operated again
+  const written = (number) => (number < 0 ? `(${number})` : `${number}`);
+  if (shape === 'times-first') {
+    // With "-", the first number is big enough to stay above zero
+    const [b, c] = [n2, n3];
+    const a = op === '-' ? b * c + n1 : n1;
+    const calc = (x, y) => (op === '-' ? x - y : x + y);
+    const result = calc(a, b * c);
+    return {
+      given: `${a} ${op} ${b} × ${c}`,
+      tokens: [`${a}`, op, `${b}`, '×', `${c}`],
+      steps: [
+        [{ op: 3, result: `${b * c}` }],
+        [{ op: 1, result: `${result}` }],
+      ],
+      answers: [String(result)],
+      // Left to right, and adding everything
+      mistakes: [[String(calc(a, b) * c), String(a + b + c)]],
+      which: [`${b} × ${c}`, `${a} ${op} ${b}`],
+    };
+  }
+  if (shape === 'parens-end') {
+    // c × (a + b): the parentheses are not at the start
+    const [a, b, c] = [n1, n2, n3];
+    return {
+      given: `${c} × (${a} + ${b})`,
+      tokens: [`${c}`, '×', '(', `${a}`, '+', `${b}`, ')'],
+      steps: [
+        [{ op: 4, wrap: 1, result: `${a + b}` }],
+        [{ op: 1, result: `${c * (a + b)}` }],
+      ],
+      answers: [String(c * (a + b))],
+      // The parentheses forgotten (left to right), and adding everything
+      mistakes: [[String(c * a + b), String(a + b + c)]],
+    };
+  }
+  if (shape === 'layers') {
+    // u ÷ (a - b) + s × t: the parentheses are in the middle
+    const [Q, b, n] = [n1, n2, n3];
+    const a = b + Q;
+    const u = Q * n;
+    const [s, t] = [n4, n5];
+    const result = n + s * t;
+    return {
+      given: `${u} ÷ (${a} - ${b}) + ${s} × ${t}`,
+      tokens: [
+        `${u}`,
+        '÷',
+        '(',
+        `${a}`,
+        '-',
+        `${b}`,
+        ')',
+        '+',
+        `${s}`,
+        '×',
+        `${t}`,
+      ],
+      steps: [
+        [{ op: 4, wrap: 1, result: `${Q}` }],
+        [
+          { op: 1, result: `${n}` },
+          { op: 5, result: `${s * t}` },
+        ],
+        [{ op: 1, result: `${result}` }],
+      ],
+      answers: [String(Q), `${n} + ${s * t}`, String(result)],
+      mistakes: [
+        // The sum instead of the difference, and the product
+        [String(a + b), String(a * b)],
+        // Left to right, and adding instead of multiplying
+        [`${n + s} × ${t}`, `${n} + ${s + t}`],
+        [String((n + s) * t), String(n + s + t)],
+      ],
+    };
+  }
+  // [p ÷ (-q)] + r × s - u ÷ v
+  const [q, Q, r, s, v] = [n1, n2, n3, n4, n5];
+  const p = q * Q;
+  const u = v * Q;
+  const result = -Q + r * s - Q;
+  return {
+    given: `[${p} ÷ (-${q})] + ${r} × ${s} - ${u} ÷ ${v}`,
+    tokens: [
+      '[',
+      `${p}`,
+      '÷',
+      `(-${q})`,
+      ']',
+      '+',
+      `${r}`,
+      '×',
+      `${s}`,
+      '-',
+      `${u}`,
+      '÷',
+      `${v}`,
+    ],
+    steps: [
+      [{ op: 2, wrap: 1, result: written(-Q) }],
+      [
+        { op: 3, result: `${r * s}` },
+        { op: 7, result: `${Q}` },
+      ],
+      [{ op: 1, result: written(-Q + r * s) }],
+      [{ op: 1, result: `${result}` }],
+    ],
+    answers: [String(-Q), '', String(result)],
+    // The sign lost, and the division forgotten
+    mistakes: [[], [], [String(Q + r * s - Q), String(-Q + r * s - u)]],
+  };
+}
+
+/**
+ * Fills an order template: one step of an operation, which operation goes
+ * first, or the whole result. The operation is drawn as a V (ADR 0096).
+ * @param {OrderTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Five sizes from 2 to 6.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillOrderTemplate(template, { sizes }, caseIndex) {
+  const texts = template.cases[caseIndex];
+  const { given, tokens, steps, answers, mistakes, which } = orderParts(
+    texts,
+    sizes,
+  );
+  const last = answers.length - 1;
+  const step = texts.kind === 'step' ? (texts.step ?? 0) : last;
+  const isWhich = texts.kind === 'which' && which !== undefined;
+  const [answer, wrong] = isWhich
+    ? [which[0], which.slice(1)]
+    : [answers[step], mistakes[step]];
+  // Without enough real mistakes, the numbers next to the answer
+  const options = [...new Set([answer, ...wrong])];
+  for (let extra = 1; !isWhich && options.length < 3; extra++) {
+    const near = String(Number(answer) + extra);
+    if (!options.includes(near)) options.push(near);
+  }
+  const values = { given: noBreak(given), answer, result: answers[last] };
+  const fill = (text) => fillBlanks(text, values);
+  // The V: the whole thing in a worked example, only what is known in a step
+  // question, and only the operation otherwise. Answered, it shows the step.
+  const drawing = (shown, unknown) => ({
+    name: 'vee',
+    tokens,
+    steps,
+    shown,
+    unknown,
+  });
+  const solved = drawing(texts.kind === 'step' ? step + 1 : steps.length);
+  const open =
+    texts.show === 'all'
+      ? solved
+      : texts.kind === 'step'
+        ? drawing(step + 1, true)
+        : drawing(0);
+  const kept = options.map(keepTogether);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer: kept[0],
+    options: turnOptions(kept, sizes[0] + caseIndex),
+    illustration: open,
+    answeredIllustration: isWhich ? drawing(1) : solved,
+    solutionIllustration: isWhich ? drawing(1) : solved,
+  };
+}
+
+/**
+ * Like `keepTogether`, for an operation whose sign is inside a `<mark>`.
+ * @param {string} html - Text or HTML to show.
+ * @returns {string}
+ */
+function keepMarked(html) {
+  return html.replace(
+    /\) (<mark>)?([×÷])(<\/mark>)? (?=\()/g,
+    ')\u00a0$1$2$3\u00a0',
+  );
+}
+
+/**
+ * Fills a divide-chain template: dividing by a fraction is multiplying by its
+ * reciprocal, and the value is everything on top divided by the bottom, at the
+ * end (ADR 0094). The sign goes apart, two at a time.
+ * @param {DivideChainTemplate} template - The template to fill.
+ * @param {{ x: number, k: number, top: number, bottom: number }} numbers - The first number, a multiplier k and the fraction top/bottom. The last number is top × k, so the division is exact. e.g. 3, 2 and 2/5 for 3 ÷ 2/5 × 4.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillDivideChainTemplate(template, numbers, caseIndex) {
+  const { x, k, top, bottom } = numbers;
+  const y = top * k;
+  const {
+    step,
+    form = 'middle',
+    signs = ['+', '+', '+'],
+    ...texts
+  } = template.cases[caseIndex];
+  const [signX, signFraction, signY] = signs;
+  const negative = (sign) => sign === '-';
+  // A negative goes in parentheses, as in the book
+  const written = (sign, text) => (negative(sign) ? `(-${text})` : text);
+  const numberX = written(signX, String(x));
+  const numberY = written(signY, String(y));
+  const fractionOf = (up, down, sign) => written(sign, fractionHtml(up, down));
+  const original = fractionOf(top, bottom, signFraction);
+  const flipped = fractionOf(bottom, top, signFraction);
+  // The mistake: the sign changed on the reciprocal
+  const oppositeSign = negative(signFraction) ? '+' : '-';
+  const opposite = fractionOf(bottom, top, oppositeSign);
+  const operation = (fraction, sign) =>
+    form === 'end'
+      ? `${numberX} × ${numberY} ${sign} ${fraction}`
+      : `${numberX} ${sign} ${fraction} × ${numberY}`;
+  // What changes when turning ÷ into ×: the operation (amber) and the number,
+  // which turns into its reciprocal (blue, as the sign in the notebook)
+  const markedFraction = (up, down) =>
+    written(
+      signFraction,
+      `<mark class="notebook__sign">${fractionHtml(up, down)}</mark>`,
+    );
+  const marked = (fraction, sign) =>
+    keepMarked(operation(fraction, `<mark>${sign}</mark>`));
+  const value = x * k * bottom;
+  const product = x * y * bottom;
+  const result = [signX, signFraction, signY].filter(negative).length % 2;
+  const signedResult = result === 1 ? -value : value;
+  const timesValue = k * bottom;
+  const values = {
+    given: noBreak(
+      step === 'times'
+        ? `${y} × ${fractionHtml(bottom, top)}`
+        : operation(original, '÷'),
+    ),
+    converted: noBreak(operation(flipped, '×')),
+    markedGiven: noBreak(marked(markedFraction(top, bottom), '÷')),
+    markedConverted: noBreak(marked(markedFraction(bottom, top), '×')),
+    product,
+    value,
+    result: signed(signedResult),
+    y,
+    top,
+    bottom,
+    k,
+    times: y * bottom,
+    timesValue,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const [answer, options] = {
+    times: [String(timesValue), [y * bottom, k * top]],
+    // The answer without the span of the text: it is an option's value
+    convert: [
+      operation(flipped, '×'),
+      [operation(original, '×'), operation(opposite, '×')],
+    ],
+    sign: [result === 1 ? '-' : '+', ['+', '-']],
+    value: [String(value), [product, x * k * top]],
+    whole: [
+      signed(signedResult),
+      [signed(-signedResult), signed(signedResult < 0 ? -product : product)],
+    ],
+  }[step];
+  const unique = [...new Set([answer, ...options.map(String)])].slice(0, 3);
+  // `keepTogether` here too: the screen applies it to every option
+  const kept = unique.map(keepTogether);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer: kept[0],
+    options: turnOptions(kept, x + caseIndex),
+    notebook:
+      step === 'value' || step === 'whole'
+        ? [
+            values.markedGiven,
+            `= ${values.markedConverted}`,
+            `= ${signed(signedResult)}`,
+          ]
+        : undefined,
+  };
+}
+
 /** Superscript digits, to write an exponent: 2 → ², 3 → ³. */
 const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
@@ -2180,6 +2629,9 @@ const FILLERS = {
   quotient: fillQuotientTemplate,
   reciprocal: fillReciprocalTemplate,
   power: fillPowerTemplate,
+  'divide-chain': fillDivideChainTemplate,
+  order: fillOrderTemplate,
+  group: fillGroupTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

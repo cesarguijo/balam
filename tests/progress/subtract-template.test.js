@@ -5,7 +5,9 @@ import { CLASSES } from '../../public/js/lessons/grade-7/unit-1-lesson-2.js';
 
 const { practiceTemplate } = CLASSES[4].exercises[0];
 const fillAll = (sizes) =>
-  practiceTemplate.cases.map((_, i) => fillTemplate(practiceTemplate, sizes, i));
+  practiceTemplate.cases.map((_, i) =>
+    fillTemplate(practiceTemplate, sizes, i),
+  );
 const steps = fillAll({ first: 2, second: 3 });
 /** Non-breaking spaces as normal ones, to read the test. */
 const plain = (text) => text.replaceAll(' ', ' ');
@@ -58,11 +60,14 @@ test('subtract: the rule compares the three subtractions just rewritten', () => 
 });
 
 const withZero = CLASSES[4].exercises[1].practiceTemplate;
-const zeroSteps = (sizes) => withZero.cases.map((_, i) => fillTemplate(withZero, sizes, i));
+const zeroSteps = (sizes) =>
+  withZero.cases.map((_, i) => fillTemplate(withZero, sizes, i));
 
 test('subtract with zero: the right answer of each step, in order', () => {
   assert.deepEqual(
-    zeroSteps({ first: 4, second: 6 }).map(({ answer }) => plain(String(answer))),
+    zeroSteps({ first: 4, second: 6 }).map(({ answer }) =>
+      plain(String(answer)),
+    ),
     ['+4', '0 + (-4)', '-4', '+6', 'El número queda igual.', 'Da su opuesto.'],
   );
 });
@@ -70,7 +75,9 @@ test('subtract with zero: the right answer of each step, in order', () => {
 test('subtract with zero: each rule is asked over its own case', () => {
   const read = zeroSteps({ first: 4, second: 6 })
     .slice(4)
-    .map(({ illustration }) => illustration.lines.map((pair) => pair.map(plain)));
+    .map(({ illustration }) =>
+      illustration.lines.map((pair) => pair.map(plain)),
+    );
 
   assert.deepEqual(read, [[['(+4) - 0', '= +4']], [['0 - (+4)', '= -4']]]);
 });

@@ -38,7 +38,11 @@ test('add: different signs, adding instead is a wrong option', () => {
 });
 
 test('add: different signs, the sign of the bigger size wins', () => {
-  const question = fillTemplate(templateOf(['-', '+']), { first: 3, second: 7 }, 0);
+  const question = fillTemplate(
+    templateOf(['-', '+']),
+    { first: 3, second: 7 },
+    0,
+  );
 
   assert.equal(question.prompt, '(-3) + (+7)');
   assert.equal(question.answer, '+4');

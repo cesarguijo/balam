@@ -592,3 +592,24 @@
   text-align: center;
   font-weight: var(--font-weight-bold);
 }
+
+/* What changes, like a highlighter (as in the notebook): amber for the
+   operation, blue for the number */
+.practice__prompt mark,
+.practice__feedback mark {
+  padding: 0 var(--space-4);
+  border-radius: var(--space-4);
+  background: var(--amber-200);
+  color: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
+.practice__prompt mark.notebook__sign,
+.practice__feedback mark.notebook__sign {
+  background: var(--blue-200);
+}
+
+/* An operation stays on one line: the browser may break after a "-" */
+.practice__math {
+  white-space: nowrap;
+}

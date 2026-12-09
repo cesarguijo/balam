@@ -75,14 +75,25 @@ describe('isLongEnough', () => {
 });
 
 test('the drawing is asked before the written questions', () => {
-  const written = { prompt: '', answer: 1, input: /** @type {const} */ ('number-line') };
+  const written = {
+    prompt: '',
+    answer: 1,
+    input: /** @type {const} */ ('number-line'),
+  };
   const practice = startPractice(
     [{ warmUp: DRAW_NUMBER_LINE, practice: [written, written] }],
     () => 0,
   );
   assert.deepEqual(
     practice.map(({ question }) => question.input),
-    ['place-ruler', 'draw-line', 'place-marks', 'place-numbers', 'number-line', 'number-line'],
+    [
+      'place-ruler',
+      'draw-line',
+      'place-marks',
+      'place-numbers',
+      'number-line',
+      'number-line',
+    ],
   );
 });
 
@@ -185,15 +196,24 @@ describe('checkNumber', () => {
 
 describe('demoPath', () => {
   test('the ruler goes down to the line, from where it is', () => {
-    assert.deepEqual(demoPath('place-ruler', 2, []), { from: [8, 3], to: [8, 5] });
+    assert.deepEqual(demoPath('place-ruler', 2, []), {
+      from: [8, 3],
+      to: [8, 5],
+    });
   });
 
   test('the line goes from side to side', () => {
-    assert.deepEqual(demoPath('draw-line', 4, []), { from: [2, 4], to: [14, 4] });
+    assert.deepEqual(demoPath('draw-line', 4, []), {
+      from: [2, 4],
+      to: [14, 4],
+    });
   });
 
   test('the next mark', () => {
-    assert.deepEqual(demoPath('place-marks', 4, [2, 4]), { from: [4, 5], to: [6, 5] });
+    assert.deepEqual(demoPath('place-marks', 4, [2, 4]), {
+      from: [4, 5],
+      to: [6, 5],
+    });
   });
 
   test('nothing to drag if the marks only need checking', () => {
@@ -203,6 +223,12 @@ describe('demoPath', () => {
 
   test('with the numbers, it does not stop on the answer', () => {
     const { from, to } = demoPath('place-numbers', 4, []);
-    assert.deepEqual([from, to], [[2, 4], [14, 4]]);
+    assert.deepEqual(
+      [from, to],
+      [
+        [2, 4],
+        [14, 4],
+      ],
+    );
   });
 });

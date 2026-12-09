@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answerPractice, fillTemplate } from '../../public/progress/js/practice.js';
+import {
+  answerPractice,
+  fillTemplate,
+} from '../../public/progress/js/practice.js';
 import { CLASSES } from '../../public/js/lessons/grade-7/unit-1-lesson-2.js';
 
 const { practiceTemplate } = CLASSES[3].exercises[0];
@@ -55,8 +58,14 @@ test('undo: the notebook goes with the last step only', () => {
 });
 
 test('a question that must be right stays first until it is', () => {
-  const practice = steps.map((question, caseIndex) => ({ question, caseIndex }));
+  const practice = steps.map((question, caseIndex) => ({
+    question,
+    caseIndex,
+  }));
 
-  assert.equal(answerPractice(practice, '-6', () => {}), practice);
+  assert.equal(
+    answerPractice(practice, '-6', () => {}),
+    practice,
+  );
   assert.equal(answerPractice(practice, '+6', () => {}).length, 7);
 });

@@ -5,7 +5,9 @@ import { CLASSES } from '../../public/js/lessons/grade-7/unit-1-lesson-2.js';
 
 const { practiceTemplate } = CLASSES[6].exercises[0];
 const fillAll = (sizes) =>
-  practiceTemplate.cases.map((_, i) => fillTemplate(practiceTemplate, { sizes }, i));
+  practiceTemplate.cases.map((_, i) =>
+    fillTemplate(practiceTemplate, { sizes }, i),
+  );
 const steps = fillAll([2, 7, 5]);
 
 test('unparen: change, remove parentheses, calculate; then with less help', () => {
@@ -16,7 +18,12 @@ test('unparen: change, remove parentheses, calculate; then with less help', () =
 });
 
 test('unparen: the options are different and hold the answer', () => {
-  for (const sizes of [[2, 7, 5], [7, 5, 2], [4, 4, 4], [9, 2, 7]]) {
+  for (const sizes of [
+    [2, 7, 5],
+    [7, 5, 2],
+    [4, 4, 4],
+    [9, 2, 7],
+  ]) {
     for (const { options, answer } of fillAll(sizes)) {
       if (!options) continue;
       assert.equal(new Set(options).size, 3);

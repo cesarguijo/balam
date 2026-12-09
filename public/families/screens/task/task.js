@@ -16,6 +16,7 @@ import { playSound } from '../../../js/sound.js';
 import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { bookNumber } from '../../../js/lessons.js';
 import { notebook } from '../../../components/notebook/notebook.js';
+import { illustration } from '../../../components/illustration/illustration.js';
 import { hasPractice, practiceParts } from '../../../progress/js/practice.js';
 import {
   canMarkDone,
@@ -44,15 +45,29 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
 
 /**
  * The example of how to write the homework. With several cases, each item is
- * only one of them, and the title says so.
- * @param {any} lines - Lines of the notebook, or a list of them per case.
+ * only one of them, and the title says so. An operation is drawn with its V,
+ * as in the practice (ADR 0096).
+ * @param {any} example - Lines of the notebook, a list of them per case, or
+ *   `{ vee: { tokens, steps } }`.
  * @returns {string} HTML.
  */
-function exampleNotebook(lines) {
-  const key = Array.isArray(lines[0])
+function exampleNotebook(example) {
+  if ('vee' in example) {
+    return /* HTML */ `
+      <figure class="notebook">
+        <figcaption class="notebook__title">
+          ${t('task.notebook-example')}
+        </figcaption>
+        <div class="notebook__line">
+          ${illustration({ name: 'vee', ...example.vee })}
+        </div>
+      </figure>
+    `;
+  }
+  const key = Array.isArray(example[0])
     ? 'task.notebook-cases'
     : 'task.notebook-example';
-  return notebook(t(key), lines);
+  return notebook(t(key), example);
 }
 
 /** @typedef {import('../../js/family-session.js').Child} Child */

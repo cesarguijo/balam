@@ -18,7 +18,8 @@ function templateOf(step, signs = ['-', '+', '+', '-']) {
   return { type: 'boxes', cases: [{ step, signs, ...texts }] };
 }
 
-const fill = (step, numbers = sizes) => fillTemplate(templateOf(step), numbers, 0);
+const fill = (step, numbers = sizes) =>
+  fillTemplate(templateOf(step), numbers, 0);
 
 test('count: only choose how many have that sign, without boxes', () => {
   const question = fill('count-negative');
@@ -63,9 +64,17 @@ test('all: move every number and answer the three sums', () => {
 });
 
 test('a box that adds 1 has no 0 among the options', () => {
-  const question = fillTemplate(templateOf('add', ['-', '+', '+']), { sizes: [1, 7, 5] }, 0);
+  const question = fillTemplate(
+    templateOf('add', ['-', '+', '+']),
+    { sizes: [1, 7, 5] },
+    0,
+  );
 
-  assert.deepEqual([...question.boxes.steps[1].options].sort(), ['+1', '-1', '-2']);
+  assert.deepEqual([...question.boxes.steps[1].options].sort(), [
+    '+1',
+    '-1',
+    '-2',
+  ]);
 });
 
 test('boxes with the same size are changed, so the sum is never 0', () => {

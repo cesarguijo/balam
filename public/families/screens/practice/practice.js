@@ -114,6 +114,9 @@ const RECIPROCAL_PAIRS = [
  * - rational: a fraction that may or may not be an integer, e.g. 8/4.
  * - reciprocal: a fraction with nothing to simplify, from 2 to 9, in either
  *   order, e.g. 3/8 or 8/3. A case can use only its top or its bottom.
+ * - group: a repeated number and two others, all different, e.g. 3, 5 and 2.
+ * - order: five sizes from 2 to 6.
+ * - divide-chain: a number from 2 to 6, a multiplier from 1 to 3 and a fraction such as 2/5.
  * - signed-power: a size (3, 4, 6 or 7) and whether the negative base has parentheses.
  * - power: a base from 4 to 9 and 2 or 3 factors, e.g. 4 and 3 for 4 × 4 × 4.
  * - jumps and undo: two sizes that add up to 6 at most, so the arrows fit on the line.
@@ -166,6 +169,31 @@ function randomNumbers(type) {
     return randomBetween(0, 1) === 0
       ? { top: small, bottom: big }
       : { top: big, bottom: small };
+  }
+  if (type === 'group') {
+    // c from 2 to 3 and b bigger, with b + c at most 8 so the dots fit;
+    // the repeated number is different from both
+    const c = randomBetween(2, 3);
+    const b = randomBetween(c + 1, 8 - c);
+    let a = randomBetween(2, 6);
+    while (a === b || a === c) a = randomBetween(2, 6);
+    return { a, b, c };
+  }
+  if (type === 'order') {
+    // Small, so the divisions made from them stay easy
+    return { sizes: Array.from({ length: 5 }, () => randomBetween(2, 6)) };
+  }
+  if (type === 'divide-chain') {
+    // The fraction top/bottom: the last number is a multiple of its top
+    const fractions = [
+      [2, 3],
+      [2, 5],
+      [2, 7],
+      [3, 5],
+      [3, 7],
+    ];
+    const [top, bottom] = fractions[randomBetween(0, fractions.length - 1)];
+    return { x: randomBetween(2, 6), k: randomBetween(1, 3), top, bottom };
   }
   if (type === 'signed-power') {
     // Not 2 (2 × 2 = 2²) and not 5 or 8 (the numbers of the task)

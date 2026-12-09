@@ -65,12 +65,6 @@ test('power practice: the case that goes backwards turns 5³ into 5 × 5 × 5', 
 });
 
 test('power practice: the last case uses the factors the app gives', () => {
-  assert.equal(
-    fillTemplate(template, { base: 6, factors: 2 }, 5).answer,
-    '6²',
-  );
-  assert.equal(
-    fillTemplate(template, { base: 6, factors: 3 }, 5).answer,
-    '6³',
-  );
+  assert.equal(fillTemplate(template, { base: 6, factors: 2 }, 5).answer, '6²');
+  assert.equal(fillTemplate(template, { base: 6, factors: 3 }, 5).answer, '6³');
 });

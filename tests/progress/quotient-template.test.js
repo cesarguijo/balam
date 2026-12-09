@@ -13,8 +13,7 @@ const plain = (text) =>
     .replaceAll(/<[^>]*>/g, '')
     .replaceAll(' ', ' ');
 // Sizes are [quotient, divisor]
-const fill = (caseIndex, sizes) =>
-  fillTemplate(template, { sizes }, caseIndex);
+const fill = (caseIndex, sizes) => fillTemplate(template, { sizes }, caseIndex);
 
 test('quotient: exercise 3.6 has a practice', () => {
   assert.ok(hasPractice(exercise));

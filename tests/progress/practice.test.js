@@ -1,6 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FRACTION_AS_DIVISION, SIMPLIFY_FRACTION } from '../../public/js/lessons/warm-ups.js';
+import {
+  FRACTION_AS_DIVISION,
+  SIMPLIFY_FRACTION,
+} from '../../public/js/lessons/warm-ups.js';
 import { movePoint } from '../../public/progress/js/number-line.js';
 import { CLASSES } from '../../public/js/lessons/grade-7/unit-1-lesson-1.js';
 import {
@@ -102,7 +105,9 @@ describe('answerPractice', () => {
     const next = answerPractice(practice, '-25', () => 15);
     assert.deepEqual(
       next.map((item) => item.question.prompt),
-      ['Expresa 40 minutos <span class="practice__key">después</span> de ahora.'],
+      [
+        'Expresa 40 minutos <span class="practice__key">después</span> de ahora.',
+      ],
     );
   });
 
@@ -271,7 +276,9 @@ describe('sign template with a unit', () => {
     type: 'sign',
     template: 'Expresa {n} m {phrase} el nivel del mar.',
     unit: 'm',
-    cases: [{ phrase: 'bajo', sign: '-', solution: '{n} m bajo: <b>-{n} m</b>.' }],
+    cases: [
+      { phrase: 'bajo', sign: '-', solution: '{n} m bajo: <b>-{n} m</b>.' },
+    ],
   };
 
   test('adds the unit to the answer and the options', () => {
@@ -281,7 +288,10 @@ describe('sign template with a unit', () => {
   });
 
   test('puts the number and the unit in the solution', () => {
-    assert.equal(fillSignTemplate(METERS, 15, 0).solution, '15 m bajo: <b>-15 m</b>.');
+    assert.equal(
+      fillSignTemplate(METERS, 15, 0).solution,
+      '15 m bajo: <b>-15 m</b>.',
+    );
   });
 });
 
@@ -356,7 +366,9 @@ describe('compare template', () => {
           { first: 5, second: 15 },
           { first: 15, second: 5 },
           { first: 5, second: 15, swap: true },
-        ].map((numbers) => fillCompareTemplate(template, numbers, caseIndex).answer);
+        ].map(
+          (numbers) => fillCompareTemplate(template, numbers, caseIndex).answer,
+        );
         assert.deepEqual([...new Set(answers)].sort(), ['<', '>']);
       });
     }
@@ -381,7 +393,9 @@ describe('compare template', () => {
   });
 
   test('refuses two equal values, because no sign would be right', () => {
-    assert.throws(() => fillCompareTemplate(COMPARE, { first: 5, second: 5 }, 1));
+    assert.throws(() =>
+      fillCompareTemplate(COMPARE, { first: 5, second: 5 }, 1),
+    );
   });
 });
 
@@ -417,9 +431,13 @@ describe('integer template', () => {
   /** The numbers the practice screen sends: 5, 10, 15… 55. */
   const APP_NUMBERS = Array.from({ length: 11 }, (_, i) => 5 * (i + 1));
   const askAll = (caseIndex) =>
-    APP_NUMBERS.map((number) => fillIntegerTemplate(INTEGER, number, caseIndex));
-  const decimalOf = (question) => question.options.find((option) => option.includes('.'));
-  const integerOf = (question) => question.options.find((option) => !option.includes('.'));
+    APP_NUMBERS.map((number) =>
+      fillIntegerTemplate(INTEGER, number, caseIndex),
+    );
+  const decimalOf = (question) =>
+    question.options.find((option) => option.includes('.'));
+  const integerOf = (question) =>
+    question.options.find((option) => !option.includes('.'));
 
   test('asks for the integer, which has no decimals', () => {
     const question = fillIntegerTemplate(INTEGER, 5, 0);
@@ -450,13 +468,18 @@ describe('integer template', () => {
   });
 
   test('positive numbers are written without a sign', () => {
-    const positive = { ...INTEGER, cases: [{ ask: 'es entero', sign: '+', kind: 'integer' }] };
+    const positive = {
+      ...INTEGER,
+      cases: [{ ask: 'es entero', sign: '+', kind: 'integer' }],
+    };
     const question = fillIntegerTemplate(positive, 5, 0);
     assert.ok(question.options.every((option) => !/^[+-]/.test(option)));
   });
 
   test('the right answer is not always in the same place', () => {
-    const places = askAll(0).map(({ options, answer }) => options.indexOf(answer));
+    const places = askAll(0).map(({ options, answer }) =>
+      options.indexOf(answer),
+    );
     assert.deepEqual(new Set(places), new Set([0, 1]));
   });
 });
@@ -477,8 +500,16 @@ describe('fraction template', () => {
 
   test('the wrong options are the unsimplified fraction and the inverse', () => {
     const question = fillFractionTemplate(FRACTION, { top: 2, bottom: 5 }, 0);
-    assert.ok(question.options.includes('<math><mfrac><mn>4</mn><mn>10</mn></mfrac></math>'));
-    assert.ok(question.options.includes('<math><mfrac><mn>5</mn><mn>2</mn></mfrac></math>'));
+    assert.ok(
+      question.options.includes(
+        '<math><mfrac><mn>4</mn><mn>10</mn></mfrac></math>',
+      ),
+    );
+    assert.ok(
+      question.options.includes(
+        '<math><mfrac><mn>5</mn><mn>2</mn></mfrac></math>',
+      ),
+    );
   });
 
   test('a negative decimal keeps the sign in the answer', () => {
@@ -489,7 +520,11 @@ describe('fraction template', () => {
 });
 
 describe('rational template', () => {
-  const RATIONAL = { type: 'rational', template: '¿Qué es {fraction}?', cases: [{}] };
+  const RATIONAL = {
+    type: 'rational',
+    template: '¿Qué es {fraction}?',
+    cases: [{}],
+  };
 
   test('a fraction that is an integer is also rational', () => {
     const question = fillRationalTemplate(RATIONAL, { top: 8, bottom: 4 }, 0);
@@ -508,9 +543,21 @@ describe('set template', () => {
     type: 'set',
     template: '¿En qué caja va {value}?',
     cases: [
-      { kind: 'natural', ifRight: '¡Bien! {value} va en {box}.', solution: '{value} va en <b>{box}</b>.' },
-      { kind: 'integer', ifRight: 'Bien.', solution: '{value} va en <b>{box}</b>.' },
-      { kind: 'rational', ifRight: 'Bien.', solution: '{value} va en <b>{box}</b>.' },
+      {
+        kind: 'natural',
+        ifRight: '¡Bien! {value} va en {box}.',
+        solution: '{value} va en <b>{box}</b>.',
+      },
+      {
+        kind: 'integer',
+        ifRight: 'Bien.',
+        solution: '{value} va en <b>{box}</b>.',
+      },
+      {
+        kind: 'rational',
+        ifRight: 'Bien.',
+        solution: '{value} va en <b>{box}</b>.',
+      },
     ],
   };
 
@@ -543,28 +590,47 @@ describe('set template', () => {
   });
 
   test('always offers the three boxes', () => {
-    assert.deepEqual(
-      [...fillSetTemplate(SET, 15, 0).options].sort(),
-      ['Enteros', 'Naturales', 'Racionales'],
-    );
+    assert.deepEqual([...fillSetTemplate(SET, 15, 0).options].sort(), [
+      'Enteros',
+      'Naturales',
+      'Racionales',
+    ]);
   });
 });
 
 describe('an exercise with several templates', () => {
   const prompts = (practice) => practice.map((item) => item.question.prompt);
-  const SIGN = { type: 'sign', template: 'Expresa {n} {phrase}.', cases: [{ phrase: 'bajo', sign: '-' }] };
-  const PICK = { type: 'pick', template: 'Está en {value}.', cases: [{ sign: '+', answer: 'A', other: 'B' }, { sign: '-', answer: 'B', other: 'A' }] };
+  const SIGN = {
+    type: 'sign',
+    template: 'Expresa {n} {phrase}.',
+    cases: [{ phrase: 'bajo', sign: '-' }],
+  };
+  const PICK = {
+    type: 'pick',
+    template: 'Está en {value}.',
+    cases: [
+      { sign: '+', answer: 'A', other: 'B' },
+      { sign: '-', answer: 'B', other: 'A' },
+    ],
+  };
 
   test('asks every case of every template, in order', () => {
-    const practice = startPractice([{ practiceTemplate: [SIGN, PICK] }], numbers(25, 15, 20));
-    assert.deepEqual(
-      prompts(practice),
-      ['Expresa 25 <span class="practice__key">bajo</span>.', 'Está en +15.', 'Está en -20.'],
+    const practice = startPractice(
+      [{ practiceTemplate: [SIGN, PICK] }],
+      numbers(25, 15, 20),
     );
+    assert.deepEqual(prompts(practice), [
+      'Expresa 25 <span class="practice__key">bajo</span>.',
+      'Está en +15.',
+      'Está en -20.',
+    ]);
   });
 
   test('a mistake comes back from the template it came from', () => {
-    const practice = startPractice([{ practiceTemplate: [SIGN, PICK] }], numbers(25, 15, 20));
+    const practice = startPractice(
+      [{ practiceTemplate: [SIGN, PICK] }],
+      numbers(25, 15, 20),
+    );
     const next = answerPractice(practice, 'nunca', numbers(30, 45));
     assert.match(next.at(-1).question.prompt, /Expresa 30/);
   });
@@ -576,9 +642,11 @@ describe('simplify template', () => {
     cases: [
       {
         ask: 'factor',
-        prompt: 'Simplifica {fraction}. ¿Entre qué número se dividen el {top} y el {bottom}?',
+        prompt:
+          'Simplifica {fraction}. ¿Entre qué número se dividen el {top} y el {bottom}?',
         ifRight: '{top} ÷ {factor} = {smallTop}.',
-        solution: '{top} ÷ {factor} = {smallTop}, por eso el número es <b>{factor}</b>.',
+        solution:
+          '{top} ÷ {factor} = {smallTop}, por eso el número es <b>{factor}</b>.',
       },
       {
         ask: 'simple',
@@ -592,7 +660,10 @@ describe('simplify template', () => {
 
   test('asks for the number that divides top and bottom', () => {
     const question = fillSimplifyTemplate(SIMPLIFY, SIX_FIFTEENTHS, 0);
-    assert.match(question.prompt, /¿Entre qué número se dividen el 6 y el 15\?/);
+    assert.match(
+      question.prompt,
+      /¿Entre qué número se dividen el 6 y el 15\?/,
+    );
     assert.equal(question.answer, '3');
   });
 
@@ -606,13 +677,24 @@ describe('simplify template', () => {
 
   test('asks for the simplest fraction, with the unsimplified one as a wrong option', () => {
     const question = fillSimplifyTemplate(SIMPLIFY, SIX_FIFTEENTHS, 1);
-    assert.equal(question.answer, '<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>');
-    assert.ok(question.options.includes('<math><mfrac><mn>6</mn><mn>15</mn></mfrac></math>'));
+    assert.equal(
+      question.answer,
+      '<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>',
+    );
+    assert.ok(
+      question.options.includes(
+        '<math><mfrac><mn>6</mn><mn>15</mn></mfrac></math>',
+      ),
+    );
   });
 });
 
 test('the simplify warm-up asks both questions, in order', () => {
-  const practice = startPractice([{ warmUp: SIMPLIFY_FRACTION }], () => ({ smallTop: 1, smallBottom: 2, factor: 2 }));
+  const practice = startPractice([{ warmUp: SIMPLIFY_FRACTION }], () => ({
+    smallTop: 1,
+    smallBottom: 2,
+    factor: 2,
+  }));
   assert.equal(practice.length, 2);
   assert.equal(practice[0].question.answer, '2');
 });
@@ -701,8 +783,16 @@ describe('arrow template', () => {
     type: 'arrow',
     template: '¿Qué número marca la flecha?',
     cases: [
-      { sign: '-', ifRight: 'Bien, {value}.', solution: 'Está a {places}: marca {value}.' },
-      { sign: '+', ifRight: 'Bien, {value}.', solution: 'Está a {places}: marca {value}.' },
+      {
+        sign: '-',
+        ifRight: 'Bien, {value}.',
+        solution: 'Está a {places}: marca {value}.',
+      },
+      {
+        sign: '+',
+        ifRight: 'Bien, {value}.',
+        solution: 'Está a {places}: marca {value}.',
+      },
     ],
   };
 
@@ -719,12 +809,23 @@ describe('arrow template', () => {
   });
 
   test('says "1 lugar" for one place', () => {
-    assert.equal(fillArrowTemplate(ARROW, 1, 1).solution, 'Está a 1 lugar: marca +1.');
+    assert.equal(
+      fillArrowTemplate(ARROW, 1, 1).solution,
+      'Está a 1 lugar: marca +1.',
+    );
   });
 
   test('the wrong options are the opposite sign and the neighbor', () => {
-    assert.deepEqual([...fillArrowTemplate(ARROW, 4, 0).options].sort(), ['+4', '-3', '-4']);
-    assert.deepEqual([...fillArrowTemplate(ARROW, 1, 1).options].sort(), ['+1', '+2', '-1']);
+    assert.deepEqual([...fillArrowTemplate(ARROW, 4, 0).options].sort(), [
+      '+4',
+      '-3',
+      '-4',
+    ]);
+    assert.deepEqual([...fillArrowTemplate(ARROW, 1, 1).options].sort(), [
+      '+1',
+      '+2',
+      '-1',
+    ]);
   });
 });
 
@@ -769,7 +870,11 @@ describe('point template', () => {
   test('the point can reach every number the app picks', () => {
     for (let halves = 1; halves <= 6; halves += 1) {
       for (const caseIndex of [0, 1]) {
-        const { answer, illustration } = fillTemplate(template, halves, caseIndex);
+        const { answer, illustration } = fillTemplate(
+          template,
+          halves,
+          caseIndex,
+        );
         const line = /** @type {any} */ (illustration);
         assert.equal(movePoint(answer, 0, line), answer);
       }

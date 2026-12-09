@@ -9,8 +9,7 @@ import { CLASSES } from '../../public/js/lessons/grade-7/unit-1-lesson-3.js';
 const exercise = CLASSES[5].exercises.find(({ number }) => number === 7);
 const template = exercise.practiceTemplate;
 // Sizes are [quotient, divisor]
-const fill = (caseIndex, sizes) =>
-  fillTemplate(template, { sizes }, caseIndex);
+const fill = (caseIndex, sizes) => fillTemplate(template, { sizes }, caseIndex);
 
 test('quotient 3.7: exercise 3.7 has a practice', () => {
   assert.ok(hasPractice(exercise));

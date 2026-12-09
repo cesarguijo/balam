@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fillTemplate, hasPractice, tapLine } from '../../public/progress/js/practice.js';
+import {
+  fillTemplate,
+  hasPractice,
+  tapLine,
+} from '../../public/progress/js/practice.js';
 import { keepTogether } from '../../public/js/utils.js';
 import { CLASSES } from '../../public/js/lessons/grade-7/unit-1-lesson-3.js';
 
@@ -19,15 +23,7 @@ test('repeat: the right answer of each step, in order', () => {
   assert.deepEqual(
     // Non-breaking spaces as normal ones, to read the test
     steps.map(({ answer }) => String(answer).replaceAll('\u00a0', ' ')),
-    [
-      '+6',
-      '(+2) × (+3) = +6',
-      '-6',
-      '-4',
-      '-6',
-      '(+2) × (-3) = -6',
-      '-4',
-    ],
+    ['+6', '(+2) × (+3) = +6', '-6', '-4', '-6', '(+2) × (-3) = -6', '-4'],
   );
 });
 

@@ -1,16 +1,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asAddition, flipMistake, writeSum } from '../../public/progress/js/flip.js';
+import {
+  asAddition,
+  flipMistake,
+  writeSum,
+} from '../../public/progress/js/flip.js';
 import { fillTemplate } from '../../public/progress/js/practice.js';
 import { CLASSES } from '../../public/js/lessons/grade-7/unit-1-lesson-2.js';
 
 const { practiceTemplate } = CLASSES[5].exercises[0];
 const fillAll = (sizes) =>
-  practiceTemplate.cases.map((_, i) => fillTemplate(practiceTemplate, { sizes }, i));
+  practiceTemplate.cases.map((_, i) =>
+    fillTemplate(practiceTemplate, { sizes }, i),
+  );
 const steps = fillAll([4, 6, 2]);
 
 test('flip: a subtraction becomes the addition of the opposite', () => {
-  const sum = { signs: ['+', '+', '-'], operations: ['-', '-'], sizes: [4, 6, 2] };
+  const sum = {
+    signs: ['+', '+', '-'],
+    operations: ['-', '-'],
+    sizes: [4, 6, 2],
+  };
 
   assert.equal(writeSum(sum), '(+4) - (+6) - (-2)');
   assert.equal(writeSum(asAddition(sum)), '(+4) + (-6) + (+2)');
@@ -25,12 +35,7 @@ test('flip: an addition does not change', () => {
 test('flip: the right answer of each step, in order', () => {
   assert.deepEqual(
     steps.map(({ answer }) => answer),
-    [
-      '(+4) + (-6) + (-2)',
-      '+4, -6, -2',
-      '(+4) + (-6) + (+2)',
-      '-4, -6, -2',
-    ],
+    ['(+4) + (-6) + (-2)', '+4, -6, -2', '(+4) + (-6) + (+2)', '-4, -6, -2'],
   );
 });
 
@@ -61,13 +66,19 @@ test('flip: options are never repeated and no blank is left', () => {
 });
 
 test('flip: the question keeps the sum as given, to compare with', () => {
-  for (const { prompt, flip } of steps.filter(({ input }) => input === 'flip')) {
+  for (const { prompt, flip } of steps.filter(
+    ({ input }) => input === 'flip',
+  )) {
     assert.ok(prompt.includes(writeSum(flip)));
   }
 });
 
 test('flip: says which change is wrong', () => {
-  const sum = { signs: ['+', '+', '-'], operations: ['-', '-'], sizes: [4, 6, 2] };
+  const sum = {
+    signs: ['+', '+', '-'],
+    operations: ['-', '-'],
+    sizes: [4, 6, 2],
+  };
   const mistake = (chosen) => flipMistake(sum, chosen);
 
   assert.equal(mistake('(+4) + (+6) - (-2)'), 'number');
