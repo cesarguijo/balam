@@ -1,6 +1,8 @@
 // The practice of a class: questions made from templates (ADR 0022) or written
 // in the lesson file (ADR 0051).
 
+import { keepTogether } from '../../js/utils.js';
+
 /**
  * One way to fill the template: the phrase and the sign it gives.
  * @typedef {object} SignCase
@@ -156,7 +158,44 @@
  * @property {{ signs: ('+' | '-')[], prompt: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * A long sum solved with two boxes, positives and negatives (ADR 0070). `step`
+ * is what the child does: count the numbers of one sign, move them to their box,
+ * `add` each box, add both `total`s, or `all` of it. Its texts may use
+ * {operation}, {positives}, {negatives}, {positive}, {negative}, {last} (the sum
+ * of both totals) and {result}.
+ * @typedef {object} BoxesTemplate
+ * @property {'boxes'} type
+ * @property {boolean} [sameNumbers] - True to ask every case with the same numbers.
+ * @property {{ step: 'count-positive' | 'count-negative' | 'move-positive' | 'move-negative' | 'add' | 'total' | 'all', signs: ('+' | '-')[], prompt: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Why a subtraction is an addition: subtracting is undoing an arrow (ADR 0071).
+ * The way there goes from {start} with {step} to {end}; the way back is {back},
+ * e.g. +2, +4, +6 and -4. The texts may also use {size} (4), {total} (6)
+ * and {minusEnd} (-6).
+ * @typedef {object} UndoCase
+ * @property {string} prompt
+ * @property {string[]} [options] - The right one first. Without them, the child
+ *   draws the arrow back.
+ * @property {'there' | 'back' | 'asked'} [arrows] - Drawn under the prompt:
+ *   the way there, the way back, or the way back without its number.
+ * @property {string} [hint]
+ * @property {string} ifRight
+ * @property {string} ifWrong - A hint that does not give the answer.
+ * @property {string} solution
+ * @property {string[]} [notebook] - How to write it.
+ */
+
+/**
+ * @typedef {object} UndoTemplate
+ * @property {'undo'} type
+ * @property {boolean} sameNumbers - Always true: each step follows the last one.
+ * @property {UndoCase[]} cases
+ */
+
+/** @typedef {UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -179,11 +218,17 @@
  *   number of the point on a number line, e.g. -1.5.
  * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
  *   "25"]. Missing when `input` is used.
- * @property {'number-line' | 'jumps' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
+ * @property {'number-line' | 'jumps' | 'boxes' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
  *   (ADR 0064), or on paper (ADR 0065).
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
  * @property {boolean} [hasSquares] - True if the child's notebook has squares.
+ * @property {{ numbers: number[], operation: string, move: 'positive' | 'negative' | 'all' | '', shown: string[], hasTotals: boolean, steps: { box: 'positive' | 'negative' | 'sum', answer: string, options: string[], operation?: string }[] }} [boxes] -
+ *   For `input: 'boxes'`.
+ * @property {string[]} [notebook] - How to write it, shown once answered.
+ * @property {boolean} [mustBeRight] - True if the next question depends on it: it
+ *   stays until it is right, and a mistake shows `ifWrong`.
+ * @property {string} [ifWrong] - A hint that does not give the answer.
  * @property {string | object} [illustration] - Drawing under the prompt.
  * @property {string | object} [answeredIllustration] - Replaces it once answered.
  * @property {string} [ifRight] - Feedback from the case after a right answer.
@@ -198,7 +243,7 @@
  * @property {string} prompt
  * @property {string[]} [options]
  * @property {string | number} answer
- * @property {'number-line' | 'jumps' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input]
+ * @property {'number-line' | 'jumps' | 'boxes' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input]
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
  * @property {string | object} [illustration] - Drawing under the prompt.
@@ -539,6 +584,171 @@ export function fillAddTemplate(template, sizes, caseIndex) {
   };
 }
 
+/**
+ * Writes a sum as the book does: (-4) + (+7).
+ * @param {number[]} numbers
+ * @returns {string}
+ */
+function sumOf(numbers) {
+  return numbers.map((number) => `(${signed(number)})`).join(' + ');
+}
+
+/**
+ * Writes a long sum as it goes in the notebook: the positives and the negatives
+ * together, each total, and the result.
+ * @param {number[]} numbers - With sign, at least one positive and one negative.
+ * @returns {string[]} One text per line.
+ */
+export function notebookLines(numbers) {
+  const total = (list) => list.reduce((sum, number) => sum + number, 0);
+  const positives = numbers.filter((number) => number > 0);
+  const negatives = numbers.filter((number) => number < 0);
+  return [
+    sumOf(numbers),
+    `= [${sumOf(positives)}] + [${sumOf(negatives)}]`,
+    `= ${sumOf([total(positives), total(negatives)])}`,
+    `= ${signed(total(numbers))}`,
+  ];
+}
+
+/**
+ * Fills a boxes template. Its wrong options are real mistakes: the other sign,
+ * and one less in a box, or adding the two totals when it is time to subtract.
+ * @param {BoxesTemplate} template - The template to fill.
+ * @param {{ sizes: number[] }} numbers - Without sign, one or more than the signs.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillBoxesTemplate(template, { sizes }, caseIndex) {
+  const { step, signs, prompt, hint, ifRight, solution } = template.cases[caseIndex];
+  const numbers = signs.map((sign, i) => (sign === '-' ? -sizes[i] : sizes[i]));
+  const total = (list) => list.reduce((sum, number) => sum + number, 0);
+  // A sum of 0 would repeat options: the last number grows by one
+  if (total(numbers) === 0) numbers[numbers.length - 1] += Math.sign(numbers.at(-1));
+  const positives = numbers.filter((number) => number > 0);
+  const negatives = numbers.filter((number) => number < 0);
+  const positive = total(positives);
+  const negative = total(negatives);
+  const result = positive + negative;
+  const last = sumOf([positive, negative]);
+
+  const options = (answer, mistake, turn) =>
+    turnOptions([answer, -answer, mistake].map(signed), sizes[0] + caseIndex + turn);
+  const boxStep = (box, answer, turn) => ({
+    box,
+    answer: signed(answer),
+    options: options(answer, answer - Math.sign(answer) || 2 * answer, turn),
+  });
+  const sumStep = {
+    box: 'sum',
+    operation: last,
+    answer: signed(result),
+    options: options(result, positive - negative, 2),
+  };
+  const boxSteps = [boxStep('positive', positive, 0), boxStep('negative', negative, 1)];
+
+  const values = {
+    operation: sumOf(numbers),
+    last,
+    result: signed(result),
+    positives: sumOf(positives),
+    negatives: sumOf(negatives),
+    positive: signed(positive),
+    negative: signed(negative),
+  };
+  const question = {
+    prompt: fillBlanks(prompt, values),
+    hint,
+    ifRight: fillBlanks(ifRight, values),
+    solution: fillBlanks(solution, values),
+  };
+
+  if (step === 'count-positive' || step === 'count-negative') {
+    const count = step === 'count-positive' ? positives.length : negatives.length;
+    // In order: the child counts, not looks for where each number is
+    return { ...question, answer: String(count), options: ['1', '2', '3'] };
+  }
+
+  // What each step has to do with the boxes
+  const { move, steps } = {
+    'move-positive': { move: 'positive', steps: [] },
+    'move-negative': { move: 'negative', steps: [] },
+    add: { move: '', steps: boxSteps },
+    total: { move: '', steps: [sumStep] },
+    all: { move: 'all', steps: [...boxSteps, sumStep] },
+  }[step];
+  return {
+    ...question,
+    input: 'boxes',
+    notebook: steps.includes(sumStep) ? notebookLines(numbers) : undefined,
+    answer: steps.map(({ answer }) => answer).join(',') || 'done',
+    boxes: {
+      numbers,
+      operation: values.operation,
+      move,
+      // The first time, only the box that is being presented
+      shown: step === 'move-positive' ? ['positive'] : ['positive', 'negative'],
+      hasTotals: step === 'total',
+      steps,
+    },
+  };
+}
+
+/**
+ * Fills an undo template.
+ * @param {UndoTemplate} template - The template to fill.
+ * @param {{ first: number, second: number }} sizes - The start and the step, both
+ *   positive; they add up to 6 at most, to fit on the line.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillUndoTemplate(template, { first, second }, caseIndex) {
+  const { arrows, options, notebook, ...texts } = template.cases[caseIndex];
+  const end = first + second;
+  const values = {
+    start: signed(first),
+    step: signed(second),
+    end: signed(end),
+    back: signed(-second),
+    minusEnd: signed(-end),
+    total: end,
+    size: second,
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const line = { name: 'number-line-jumps', from: -6, to: 6, step: 1 };
+  const question = {
+    prompt: fill(texts.prompt),
+    hint: fillBlanks(texts.hint, values),
+    ifRight: fill(texts.ifRight),
+    ifWrong: fill(texts.ifWrong),
+    solution: fill(texts.solution),
+    notebook: notebook?.map(fill),
+    mustBeRight: true,
+  };
+  if (!options) {
+    return {
+      ...question,
+      input: 'jumps',
+      answer: `${end},${-second}`,
+      illustration: { ...line, given: end },
+    };
+  }
+
+  // Joined here, so the option tapped is the same text as the answer
+  const filled = options.map((option) => keepTogether(fill(option)));
+  const drawn = {
+    there: { jumps: [first, second] },
+    back: { jumps: [end, -second] },
+    asked: { jumps: [end, -second], unknown: 1 },
+  }[arrows ?? ''];
+  return {
+    ...question,
+    answer: filled[0],
+    options: turnOptions(filled, first + caseIndex),
+    illustration: drawn && { ...line, ...drawn },
+  };
+}
+
 /*
  * Numbers for the integer question. Both lists have 11 entries, so the 11
  * numbers the app sends (5, 10… 55) reach every one of them.
@@ -750,10 +960,12 @@ export function fillSimplifyTemplate(template, { smallTop, smallBottom, factor }
 const FILLERS = {
   absolute: fillAbsoluteTemplate,
   add: fillAddTemplate,
+  boxes: fillBoxesTemplate,
   arrow: fillArrowTemplate,
   jumps: fillJumpsTemplate,
   point: fillPointTemplate,
   simplify: fillSimplifyTemplate,
+  undo: fillUndoTemplate,
   compare: fillCompareTemplate,
   division: fillDivisionTemplate,
   fraction: fillFractionTemplate,
@@ -820,7 +1032,7 @@ export function hasPractice(exercise) {
  */
 function templateItems(template, exercise, nextNumbers) {
   const next = () => nextNumbers(template.type);
-  const isShared = template.type === 'division' && template.sameNumbers;
+  const isShared = 'sameNumbers' in template && template.sameNumbers;
   const shared = isShared ? next() : null;
   return template.cases.map((_, caseIndex) => ({
     question: fillTemplate(template, shared ?? next(), caseIndex),
@@ -883,8 +1095,8 @@ function retryQuestion({ exercise, template, caseIndex, question }, nextNumbers)
 export function answerPractice(practice, choice, nextNumbers) {
   const [first, ...rest] = practice;
   if (first.question.answer === choice) return rest;
-  // Wrong on a retry: it stays first until the child corrects it
-  if (first.isRetry) return practice;
+  // It stays first until the child corrects it
+  if (first.isRetry || first.question.mustBeRight) return practice;
   const question = retryQuestion(first, nextNumbers);
   return [...rest, { ...first, question, isRetry: true }];
 }

@@ -400,3 +400,133 @@
 .practice__sheet .icon-button .icon {
   color: var(--text-primary);
 }
+
+/* Two boxes: positives and negatives (ADR 0070) */
+.boxes-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.boxes-answer__sum {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* The check goes under the number, in a place already kept for it */
+.boxes-answer__term {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.boxes-answer__number {
+  min-width: calc(var(--space-24) * 2);
+  min-height: calc(var(--space-24) * 2);
+  padding: 0;
+  border: 2px solid var(--text-body);
+  border-radius: var(--radius-12);
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  touch-action: none; /* the finger drags the number, not the page */
+}
+
+.boxes-answer__number[aria-pressed='true'] {
+  outline: var(--space-4) solid var(--text-body);
+}
+
+.boxes-answer__number:disabled {
+  border-style: dashed;
+}
+
+.boxes-answer__plus {
+  line-height: calc(var(--space-24) * 2);
+}
+
+.boxes-answer__mark {
+  height: var(--space-24);
+  color: var(--feedback-correct);
+}
+
+.boxes-answer__boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+}
+
+.boxes-answer__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: calc(var(--space-32) * 4);
+  padding: var(--space-8);
+  border: 2px dashed var(--text-body);
+  border-radius: var(--radius-12);
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+}
+
+.boxes-answer__box--asked {
+  border: var(--space-4) solid var(--text-body);
+  background: var(--surface-raised);
+}
+
+/* A new question slides in, so the change is noticed */
+@media (prefers-reduced-motion: no-preference) {
+  .boxes-answer__step > * {
+    animation: boxes-new-step 0.4s ease-out;
+  }
+}
+
+@keyframes boxes-new-step {
+  from {
+    opacity: 0;
+    translate: var(--space-32) 0;
+  }
+}
+
+.boxes-answer__copies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+/* Written as in the book: (+4) + (+1) */
+.boxes-answer__copies span + span::before {
+  content: '+';
+  margin-right: var(--space-8);
+}
+
+.boxes-answer__total {
+  margin-top: auto;
+  font-weight: var(--font-weight-bold);
+}
+
+.boxes-answer__message,
+.boxes-answer__ask {
+  margin: 0;
+  text-align: center;
+}
+
+.boxes-answer__ask {
+  margin-bottom: var(--space-16);
+  font-weight: var(--font-weight-bold);
+}
+
+.boxes-answer__ghost {
+  position: fixed;
+  translate: -50% -100%; /* above the finger, so it is seen */
+  padding: var(--space-8);
+  border: 2px solid var(--text-body);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+  font-weight: var(--font-weight-bold);
+  pointer-events: none;
+}

@@ -43,6 +43,8 @@ export function drawJumps(question, chosen) {
   }
 
   if (chosen === question.answer) return draw(chosen);
+  // It will be asked again: the right arrows would give the answer
+  if (question.mustBeRight) return draw(chosen);
   return /* HTML */ `
     <div class="number-answer">
       <figure class="jumps-answer__figure">

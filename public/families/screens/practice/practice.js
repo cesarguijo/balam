@@ -29,6 +29,8 @@ import {
 } from '../../../progress/js/draw-line.js';
 import { drawPaper, listenPaper } from './draw-line-input.js';
 import { drawNumberLine, listenNumberLine } from './number-line-input.js';
+import { notebook } from '../../../components/notebook/notebook.js';
+import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
 
 /**
@@ -76,8 +78,9 @@ const SIMPLE_FRACTIONS = [
  * - fraction: a simple fraction with an exact decimal, e.g. 2/5.
  * - simplify: a simple fraction and the number that makes it bigger, e.g. 2/5 and 3.
  * - rational: a fraction that may or may not be an integer, e.g. 8/4.
- * - jumps: two sizes that add up to 6 at most, so the arrows fit on the line.
+ * - jumps and undo: two sizes that add up to 6 at most, so the arrows fit on the line.
  * - add: two different sizes from 2 to 9, e.g. 6 and 2 for (+6) + (+2).
+ * - boxes: four sizes from 1 to 9, for a sum of up to four numbers.
  * - arrow: places from zero on the number line, 1 to 5.
  * - point: halves from zero on the number line, 1 to 6, e.g. 3 for 1.5.
  * - the rest: 5, 10, 15… up to 55, like minutes on a clock.
@@ -100,7 +103,10 @@ function randomNumbers(type) {
     while (second === first) second = randomBetween(2, 9);
     return { first, second };
   }
-  if (type === 'jumps') {
+  if (type === 'boxes') {
+    return { sizes: [1, 2, 3, 4].map(() => randomBetween(1, 9)) };
+  }
+  if (type === 'jumps' || type === 'undo') {
     const first = randomBetween(1, 5);
     return { first, second: randomBetween(1, 6 - first) };
   }
@@ -194,6 +200,7 @@ function drawOptions(question, chosen) {
 function drawAnswer(question, chosen) {
   if (question.input === 'number-line') return drawNumberLine(question, chosen);
   if (question.input === 'jumps') return drawJumps(question, chosen);
+  if (question.input === 'boxes') return drawBoxes(question, chosen);
   if (isOnPaper(question)) return drawPaper(question, chosen);
   const answered = chosen !== '' && question.answeredIllustration;
   return /* HTML */ `
@@ -221,15 +228,16 @@ const cheerStart = randomBetween(0, 59);
  * @returns {string} HTML of the panel.
  */
 function drawFeedback(question, isRight, isRetry, name) {
-  const canTryAgain = !isRight && isRetry;
-  const balam = t(messageAt(momentOf(isRight, isRetry), turn));
+  // The same question again, right now
+  const canTryAgain = !isRight && (isRetry || Boolean(question.mustBeRight));
+  const balam = t(messageAt(momentOf(isRight, isRetry || canTryAgain), turn));
   turn += 1;
   // The title already says it is right
   const why = isRight
     ? (question.ifRight ?? '').replace(/^¡Correcto!\s*/, '')
-    : (question.solution ?? '');
+    : (question.ifWrong ?? question.solution ?? '');
   const comesBack =
-    isRight || isRetry ? '' : `${name} ${t('practice.comes-back')}`;
+    isRight || canTryAgain ? '' : `${name} ${t('practice.comes-back')}`;
 
   return /* HTML */ `
     <div
@@ -243,6 +251,7 @@ function drawFeedback(question, isRight, isRetry, name) {
         <p class="practice__balam">${balam}</p>
       </div>
       <p>${why} ${comesBack}</p>
+      ${question.notebook && (isRight || !question.mustBeRight) ? notebook(t('practice.notebook-write'), question.notebook) : ''}
       ${isRight ? '' : illustration(question.solutionIllustration ?? '')}
       ${
         canTryAgain
@@ -282,6 +291,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
   // The total never changes: a retry does not add a question to the count
   const total = practice.length;
   let hasMistake = false;
+  /** The last question missed: trying it again does not count twice. */
+  let missed = null;
 
   /** Saves the practice, finished or skipped, and opens the exercise. */
   function openExercise() {
@@ -341,7 +352,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
       source.isWarmUp ? 'practice.warm-up' : CHEERS[(cheerStart + done) % CHEERS.length],
     );
     // What the voice reads: the encouragement first, then the question
-    const aloud = `${cheer} ${question.prompt} ${question.hint ?? ''}`;
+    const aloud = `${cheer} ${question.prompt} ${question.boxes?.operation ?? ''}. ${question.hint ?? ''}`;
 
     const screen = /* HTML */ `
       ${lessonTop({
@@ -402,7 +413,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
       const isRight = choice === question.answer;
       playSound(isRight ? 'right' : 'notYet');
       // Only first tries count: not the questions that come back
-      if (!isRight && !practice[0].isRetry) {
+      if (!isRight && !practice[0].isRetry && missed !== question) {
+        missed = question;
         hasMistake = true;
         saveMistake(childId, exerciseId(classId, number), false);
       }
@@ -418,6 +430,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     if (!isAnswered && question.input === 'jumps') {
       listenJumps(app, question, check);
+    }
+    if (!isAnswered && question.input === 'boxes') {
+      listenBoxes(app, question, check);
     }
     if (!isAnswered && isOnPaper(question)) {
       listenPaper(app, question, check);

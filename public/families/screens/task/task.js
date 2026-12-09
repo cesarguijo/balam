@@ -15,6 +15,7 @@ import { icon } from '../../../js/icons.js';
 import { playSound } from '../../../js/sound.js';
 import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { bookNumber } from '../../../js/lessons.js';
+import { notebook } from '../../../components/notebook/notebook.js';
 import { hasPractice } from '../../../progress/js/practice.js';
 import {
   countDoneClasses,
@@ -238,6 +239,14 @@ export async function showTask(app, params = new URLSearchParams()) {
         { ...exercise, number: bookNumber(lessonOf(classId), exercise.number) },
         items.length > 0 ? items : undefined,
       )}
+      ${
+        'notebookExample' in exercise
+          ? notebook(
+              t('task.notebook-example'),
+              /** @type {string[]} */ (exercise.notebookExample),
+            )
+          : ''
+      }
       ${mainButton}
       ${
         canPractice

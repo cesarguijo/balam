@@ -175,6 +175,12 @@ export const CLASSES = [
           },
         ],
         skill: 'Sumar números con igual signo',
+        // Ejemplo 2.6: other numbers than the homework
+        notebookExample: [
+          '(+5) + (+4)',
+          '= +(5 + 4)',
+          '= +9',
+        ],
         // Source: Ejemplo 2.6
         workedExample: {
           text: 'En (+5) + (+4) los dos son positivos: se suma 5 + 4 y se deja el (+). Da <b>+9</b>. En (-2) + (-6) los dos son negativos: se suma 2 + 6 y se deja el (-). Da <b>-8</b>.',
@@ -367,12 +373,49 @@ export const CLASSES = [
           },
         ],
         skill: 'Sumar números con distinto signo',
+        // Ejemplo 2.9: other numbers than the homework
+        notebookExample: [
+          '(-5) + (+3)',
+          '= -(5 - 3)',
+          '= -2',
+        ],
         // Source: Ejemplo 2.9
         workedExample: {
           text: 'En (-5) + (+3), el 5 es más grande que el 3 y es negativo, así que va el (-). Se resta 5 - 3 = 2. Da <b>-2</b>.',
         },
         keyIdea:
           'Si tienen distinto signo, se restan y va el signo del que tiene mayor valor absoluto.',
+        practiceTemplate: {
+          type: 'add',
+          cases: [
+            {
+              signs: ['-', '+'],
+              prompt: '¿Cuánto es {operation}?',
+              hint: 'Los signos son distintos: se restan los números.',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
+            },
+            {
+              signs: ['+', '-'],
+              prompt: '¿Cuánto es {operation}?',
+              hint: 'Los signos son distintos: se restan los números.',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
+            },
+            {
+              signs: ['-', '+'],
+              prompt: '¿Cuánto es {operation}?',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
+            },
+            {
+              signs: ['+', '-'],
+              prompt: '¿Cuánto es {operation}?',
+              ifRight: '¡Correcto! {operation} = {result}.',
+              solution: 'Los signos son distintos: se restan {big} - {small} = {difference}. Va el signo del número más lejos de 0: <b>{result}</b>.',
+            },
+          ],
+        },
       },
     ],
   },
@@ -444,6 +487,73 @@ export const CLASSES = [
         },
         keyIdea:
           'El orden no cambia la suma: junta los positivos, junta los negativos y luego súmalos.',
+        // Ejemplo 2.12: a model to copy the form, not the answers
+        notebookExample: [
+          '(-4) + (+7) + (+5) + (-3)',
+          '= [(+7) + (+5)] + [(-4) + (-3)]',
+          '= (+12) + (-7)',
+          '= +5',
+        ],
+        practiceTemplate: {
+          type: 'boxes',
+          sameNumbers: true,
+          cases: [
+            {
+              step: 'count-positive',
+              signs: ['-', '+', '+', '-'],
+              prompt: '¿Cuántos números positivos hay?<br />{operation}',
+              hint: 'Positivos son los que tienen el signo (+).',
+              ifRight: '¡Correcto! Son {positives}.',
+              solution: 'Positivos son los que tienen (+): <b>{positives}</b>.',
+            },
+            {
+              step: 'count-negative',
+              signs: ['-', '+', '+', '-'],
+              prompt: '¿Cuántos números negativos hay?<br />{operation}',
+              hint: 'Negativos son los que tienen el signo (-).',
+              ifRight: '¡Correcto! Son {negatives}.',
+              solution: 'Negativos son los que tienen (-): <b>{negatives}</b>.',
+            },
+            {
+              step: 'move-positive',
+              signs: ['-', '+', '+', '-'],
+              prompt: 'Pasa los positivos a su caja.',
+              hint: 'Arrastra el número, o tócalo y después toca la caja.',
+              ifRight: '¡Correcto! Los positivos quedaron juntos.',
+              solution: 'En la caja + van los que tienen (+): <b>{positives}</b>.',
+            },
+            {
+              step: 'move-negative',
+              signs: ['-', '+', '+', '-'],
+              prompt: 'Ahora pasa los negativos a su caja.',
+              ifRight: '¡Correcto! Cada signo tiene su caja.',
+              solution: 'En la caja - van los que tienen (-): <b>{negatives}</b>.',
+            },
+            {
+              step: 'add',
+              signs: ['-', '+', '+', '-'],
+              prompt: 'Suma lo que hay en cada caja.',
+              hint: 'Mismo signo: se suman y se deja el signo.',
+              ifRight: '¡Correcto! Caja +: {positive}. Caja -: {negative}.',
+              solution: 'En cada caja el signo es el mismo: se suman. Caja +: <b>{positive}</b>. Caja -: <b>{negative}</b>.',
+            },
+            {
+              step: 'total',
+              signs: ['-', '+', '+', '-'],
+              prompt: 'Ahora junta las dos cajas.',
+              hint: 'Signos distintos: se restan.',
+              ifRight: '¡Correcto! {last} = {result}.',
+              solution: 'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
+            },
+            {
+              step: 'all',
+              signs: ['+', '-', '-', '+'],
+              prompt: 'Ahora haz todo el camino.',
+              ifRight: '¡Correcto! {last} = {result}.',
+              solution: 'Caja +: {positive}. Caja -: {negative}. Al final, {last} = <b>{result}</b>.',
+            },
+          ],
+        },
       },
     ],
   },
@@ -505,12 +615,121 @@ export const CLASSES = [
           },
         ],
         skill: 'Cambiar una resta por una suma',
+        // Ejemplo 2.14: other numbers than the homework
+        notebookExample: [
+          '(+3) <mark>-</mark> (<mark class="notebook__sign">+</mark>5)',
+          '= (+3) <mark>+</mark> (<mark class="notebook__sign">-</mark>5)',
+          '= -2',
+        ],
         // Source: Ejemplo 2.14
         workedExample: {
           text: 'En (+3) - (+5), la resta se cambia por suma y el +5 por su opuesto, -5. Queda (+3) + (-5) = <b>-2</b>.',
         },
         keyIdea:
-          'Restar un número es sumar su opuesto.',
+          'Restar es deshacer: por eso restar un número es sumar su opuesto.',
+        // ADR 0071
+        practiceTemplate: {
+          type: 'undo',
+          sameNumbers: true,
+          cases: [
+            {
+              arrows: 'there',
+              prompt: 'Estás en {start} y sumas ({step}). ¿A dónde llegas?',
+              options: [
+                '{end}',
+                '{minusEnd}',
+                '{back}',
+              ],
+              ifRight: '¡Correcto! Sumar ({step}) te lleva a {end}.',
+              ifWrong: 'Mira dónde termina la segunda flecha.',
+              solution: 'Desde {start} avanzas {size} a la derecha y llegas a <b>{end}</b>.',
+            },
+            {
+              prompt: 'Restar ({step}) es deshacer ese paso. Dibuja la flecha de regreso.',
+              hint: 'Estás en {end}. Vuelve a {start}.',
+              ifRight: '¡Correcto! Volviste a {start}, donde empezaste.',
+              ifWrong: 'Al sumar avanzaste {size} a la derecha. Para deshacerlo, ve hacia el otro lado.',
+              solution: 'Desde {end} regresas {size} a la izquierda, hasta <b>{start}</b>.',
+            },
+            {
+              arrows: 'asked',
+              prompt: '¿Qué número es la flecha de regreso?',
+              hint: 'A la derecha es +, a la izquierda es -.',
+              options: [
+                '{back}',
+                '{step}',
+                '{minusEnd}',
+              ],
+              ifRight: '¡Correcto! {size} a la izquierda es {back}.',
+              ifWrong: 'Cuenta sus pasos y mira hacia dónde apunta.',
+              solution: 'La flecha va {size} a la izquierda: es <b>{back}</b>.',
+            },
+            {
+              arrows: 'back',
+              prompt: 'Entonces, restar ({step}) es lo mismo que…',
+              options: [
+                'Sumar ({back})',
+                'Sumar ({step})',
+                'Restar ({back})',
+              ],
+              ifRight: '¡Correcto! Las dos te llevan al mismo lugar.',
+              ifWrong: 'Mira la flecha de regreso: ¿qué número es?',
+              solution: 'La flecha de regreso es {back}. Por eso es lo mismo que <b>sumar ({back})</b>.',
+            },
+            {
+              prompt: 'Completa:<br />({end}) - ({step}) = ({end}) + ___',
+              options: [
+                '({back})',
+                '({step})',
+                '({minusEnd})',
+              ],
+              ifRight: '¡Correcto! Restar {step} es sumar su opuesto, {back}.',
+              ifWrong: 'Restar es deshacer: ¿qué flecha deshace ({step})?',
+              solution: 'Restar ({step}) es sumar su opuesto: <b>({back})</b>.',
+            },
+            {
+              arrows: 'back',
+              prompt: '¿Por qué ({end}) - ({step}) es igual a ({end}) + ({back})?',
+              options: [
+                'Deshacer {size} a la derecha es ir {size} a la izquierda.',
+                'En una operación siempre se cambian todos los signos.',
+                'Restar y sumar siempre dan lo mismo.',
+              ],
+              ifRight: '¡Correcto! Restar es deshacer.',
+              ifWrong: 'Piensa en las flechas: ¿qué hiciste para regresar?',
+              solution: 'Sumar ({step}) va a la derecha. <b>Deshacerlo es ir a la izquierda</b>, y eso es sumar ({back}).',
+            },
+            {
+              prompt: 'Ahora otra. ¿Cómo se escribe como suma?<br />({start}) - ({end})',
+              options: [
+                '({start}) + ({minusEnd})',
+                '({start}) + ({end})',
+                '({back}) + ({end})',
+              ],
+              ifRight: '¡Correcto! Se suma el opuesto de {end}.',
+              ifWrong: 'El primer número no cambia: ahí estás parado. Cambia lo que restas.',
+              solution: 'El primer número queda igual y se suma el opuesto de {end}: <b>({start}) + ({minusEnd})</b>.',
+            },
+            {
+              prompt: 'Calcula:<br />({start}) + ({minusEnd})',
+              options: [
+                '{back}',
+                '{step}',
+                '{minusEnd}',
+              ],
+              notebook: [
+                // Only what changes is marked: one color for the operation,
+                // another for the sign. The number stays the same
+                '({start}) <mark>-</mark> (<mark class="notebook__sign">+</mark>{total})',
+                '= ({start}) <mark>+</mark> (<mark class="notebook__sign">-</mark>{total})',
+                '= {back}',
+              ],
+              ifRight: '¡Correcto! Por eso ({start}) - ({end}) = {back}.',
+              ifWrong: 'Signos distintos: se restan y va el signo del que está más lejos de 0.',
+              solution: 'Signos distintos: se restan y va el (-). Da <b>{back}</b>.',
+            },
+          ],
+        },
       },
     ],
   },

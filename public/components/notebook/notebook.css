@@ -1,0 +1,33 @@
+.notebook {
+  margin: 0;
+  padding: var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+  color: var(--text-body);
+}
+
+.notebook__title {
+  font-weight: var(--font-weight-bold);
+}
+
+/* Ruled like the page of a notebook; a line is never cut in two */
+.notebook__line {
+  margin: 0;
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--surface-placeholder);
+  white-space: nowrap;
+}
+
+/* What changes from one line to the next, like a highlighter: amber for the
+   operation, blue for the sign of a number */
+.notebook__line mark {
+  padding: 0 var(--space-4);
+  border-radius: var(--space-4);
+  background: var(--amber-200);
+  color: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
+.notebook__line mark.notebook__sign {
+  background: var(--blue-200);
+}
