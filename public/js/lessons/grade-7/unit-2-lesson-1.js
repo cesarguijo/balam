@@ -299,6 +299,70 @@ export const CLASSES = [
           'Si expresamos la edad de Donaldo con la letra b, ¿cuál será la edad de Donaldo dentro de 6 años?',
           'Si la edad de Gustavo la representamos con la letra c, ¿cuál era su edad hace 10 años?',
         ],
+        // A model to copy the form, with numbers that are not in the task
+        notebookExample: [
+          'Edad de Ana hoy: <var>a</var>',
+          'Dentro de 3 años: <var>a</var> + 3',
+        ],
+        practiceTemplate: {
+          type: 'age',
+          cases: [
+            {
+              kind: 'later',
+              letter: 'first',
+              years: 4,
+              prompt:
+                'Ana tiene 12 años. Dentro de 3 años tendrá 12 + 3.<br>Luis tiene <var>{letter}</var> años.',
+              ask: '¿Qué operación da su edad dentro de {years} años?',
+              hint: 'Dentro de años es mayor: se suman los años.',
+              ifRight:
+                '¡Correcto! Dentro de {years} años se suman {years} años: {expression}.',
+              solution:
+                'Dentro de {years} años se suman {years} años: {expression}.',
+            },
+            {
+              kind: 'ago',
+              letter: 'second',
+              years: 5,
+              prompt:
+                'Ana tiene 12 años. Hace 2 años tenía 12 − 2.<br>Rosa tiene <var>{letter}</var> años.',
+              ask: '¿Qué operación da su edad hace {years} años?',
+              hint: 'Hace años era más joven: se restan los años.',
+              ifRight:
+                '¡Correcto! Hace {years} años se restan {years} años: {expression}.',
+              solution:
+                'Hace {years} años se restan {years} años: {expression}.',
+            },
+            {
+              kind: 'later',
+              letter: 'third',
+              years: 8,
+              prompt: 'Ahora sin ayuda. Marta tiene <var>{letter}</var> años.',
+              ask: '¿Qué operación da su edad dentro de {years} años?',
+              ifRight: '¡Correcto! {expression}.',
+              solution: 'Dentro de {years} años se suman: {expression}.',
+            },
+            {
+              kind: 'price',
+              price: 'first',
+              letter: 'fourth',
+              prompt: 'Cada helado cuesta {price} lempiras.',
+              ask: '¿Qué operación da el precio de <var>{letter}</var> helados?',
+              hint: 'Aquí no hay años: el precio de uno se multiplica por la cantidad.',
+              ifRight: '¡Correcto! {price} por cada helado: {expression}.',
+              solution: '{price} por cada helado: {expression}.',
+            },
+            {
+              kind: 'ago',
+              letter: 'second',
+              years: 10,
+              prompt: 'Sin ayuda. Pedro tiene <var>{letter}</var> años.',
+              ask: '¿Qué operación da su edad hace {years} años?',
+              ifRight: '¡Correcto! {expression}.',
+              solution: 'Hace {years} años se restan: {expression}.',
+            },
+          ],
+        },
       },
       {
         number: 5,

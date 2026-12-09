@@ -527,7 +527,19 @@ import { longDivision } from './long-division.js';
  * @property {{ items: { price: 'first' | 'second' | 'third' | 'fourth', letter: 'first' | 'second' | 'third' | 'fourth' }[], find: 'first' | 'second' | 'total', prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {ExpressionTemplate | TotalTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Ages and prices mixed (Unit 2, exercise 1.4): "in 6 years" adds, "10 years
+ * ago" subtracts, and a price case makes the student choose between adding
+ * and multiplying. Each case has a `kind` ('later', 'ago' or 'price'), a
+ * `letter` ('first' … 'fourth' for what the app gives) and, for 'later' and
+ * 'ago', the number of `years`; for 'price', which `price` the app gives. The
+ * texts may use {letter}, {years}, {price} and {expression}.
+ * @typedef {object} AgeTemplate
+ * @property {'age'} type
+ * @property {{ kind: 'later' | 'ago' | 'price', letter: 'first' | 'second' | 'third' | 'fourth', years?: number, price?: 'first' | 'second' | 'third' | 'fourth', prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {ExpressionTemplate | TotalTemplate | AgeTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2353,6 +2365,54 @@ export function fillTotalTemplate(template, { prices, letters }, caseIndex) {
 }
 
 /**
+ * Fills an age template: the operation for "in some years" (add), "some years
+ * ago" (subtract) or the price of some things (multiply). The mistakes are the
+ * real ones: multiplying instead of adding, turning the subtraction around, or
+ * using the wrong sign.
+ * @param {AgeTemplate} template - The template to fill.
+ * @param {{ prices: number[], letters: string[] }} numbers - Four different
+ *   prices and four different letters (the same the expression template gets).
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAgeTemplate(template, { prices, letters }, caseIndex) {
+  const {
+    kind,
+    letter: whichLetter,
+    price: whichPrice,
+    years,
+    ...texts
+  } = template.cases[caseIndex];
+  const plainLetter = letters[ORDINALS.indexOf(whichLetter)];
+  const letter = variableHtml(plainLetter);
+  const price = prices[ORDINALS.indexOf(whichPrice)];
+  // The right answer first, then the two mistakes
+  const options = {
+    later: [`${letter} + ${years}`, `${years} × ${letter}`, `${letter} − ${years}`],
+    ago: [`${letter} − ${years}`, `${years} − ${letter}`, `${letter} + ${years}`],
+    price: [`${price} × ${letter}`, `${price} + ${letter}`, `${price}`],
+  }[kind];
+  const answer = options[0];
+  const fill = (text) =>
+    fillBlanks(text, {
+      // The lesson texts put the letter in its box themselves: <var>{letter}</var>
+      letter: plainLetter,
+      years,
+      price,
+      expression: noBreak(answer),
+    });
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer,
+    options: turnOptions(options, (years ?? price) + caseIndex),
+  };
+}
+
+/**
  * Fills a seats template: how many people sit at some tables put together.
  * @param {SeatsTemplate} template - The template to fill.
  * @param {{ sizes: number[] }} numbers - Two different numbers of tables, from
@@ -2929,6 +2989,7 @@ const FILLERS = {
   seats: fillSeatsTemplate,
   expression: fillExpressionTemplate,
   total: fillTotalTemplate,
+  age: fillAgeTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,
