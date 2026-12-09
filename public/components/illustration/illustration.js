@@ -4,7 +4,7 @@
  * the screen writes the labels.
  */
 
-import { notebook } from '../notebook/notebook.js';
+import { notebook, notebookTable } from '../notebook/notebook.js';
 import { t } from '../../js/i18n/i18n.js';
 import { LINE_MARGIN } from '../../progress/js/number-line.js';
 import { divisionCells } from '../../progress/js/long-division.js';
@@ -425,6 +425,24 @@ export function seatTables({ tables }) {
       ${around} ${ends}
     </svg>
   `;
+}
+
+/**
+ * The book's table of prices: what 1, 2 and 3 things cost, and then a letter
+ * that stands for any number of them (ADR 0099).
+ * @param {{ headers: string[], price: number, letter: string }} data - The
+ *   titles of the two columns, the price of one and the letter.
+ * @returns {string} HTML of the table.
+ * @example
+ * priceTable({ headers: ['Cuadernos', 'Precio'], price: 20, letter: 'n' });
+ */
+export function priceTable({ headers, price, letter }) {
+  const box = `<var>${letter}</var>`;
+  const rows = [1, 2, 3, box].map((amount) => [
+    String(amount),
+    `${price} × ${amount}`,
+  ]);
+  return notebookTable(t('illustration.price-table'), { headers, rows });
 }
 
 /** The number line of the worked example, which the lesson calls by name. */
@@ -872,6 +890,7 @@ const drawings = {
   'dot-array': (data) => dotArray(data),
   'reference-bars': (data) => referenceBars(data),
   'seat-tables': (data) => seatTables(data),
+  'price-table': (data) => priceTable(data),
   'long-division': (data) => longDivisionDrawing(data),
   'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),

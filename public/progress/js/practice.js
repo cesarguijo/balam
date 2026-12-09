@@ -502,7 +502,20 @@ import { longDivision } from './long-division.js';
  * @property {{ tables: number | 'first' | 'second', draw?: boolean, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Variables (Unit 2, exercise 1.2): the price of some things is the price of
+ * one times how many (ADR 0099). Each case says the `price` (a number, or
+ * 'first' … 'fourth' for the prices the app gives) and the `amount`: a number,
+ * or none to use a letter (`letter`: its own, or 'first' or 'second' for the
+ * letters the app gives). With `table`, the book's table is drawn: the amount
+ * 1, 2 and 3 and then the letter. The texts may use {price}, {amount} and
+ * {expression} (e.g. "90 × 2" or "90 × y"); the letter is drawn in its box.
+ * @typedef {object} ExpressionTemplate
+ * @property {'expression'} type
+ * @property {{ price: number | 'first' | 'second' | 'third' | 'fourth', amount?: number, letter?: string, table?: { headers: string[] }, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {ExpressionTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2210,6 +2223,73 @@ export function fillReferenceTemplate(template, { a, b, c }, caseIndex) {
   };
 }
 
+/** The names a case uses for the first, second… price or letter the app gives. */
+const ORDINALS = ['first', 'second', 'third', 'fourth'];
+
+/**
+ * Writes a variable in its box (`<var>`, ADR 0099).
+ * @param {string} letter - E.g. "y".
+ * @returns {string} HTML.
+ */
+export function variableHtml(letter) {
+  return `<var>${letter}</var>`;
+}
+
+/**
+ * Fills an expression template: the operation that gives the price of some
+ * things, among two mistakes (ADR 0099).
+ * @param {ExpressionTemplate} template - The template to fill.
+ * @param {{ prices: number[], letters: string[] }} numbers - Four different
+ *   prices (multiples of 5 from 15 to 150) and four different letters.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillExpressionTemplate(
+  template,
+  { prices, letters },
+  caseIndex,
+) {
+  const {
+    price: which,
+    amount,
+    letter: whichLetter,
+    table,
+    ...texts
+  } = template.cases[caseIndex];
+  const pick = (list, key) => list[ORDINALS.indexOf(key)] ?? key;
+  const price = pick(prices, which);
+  const letter = pick(letters, whichLetter);
+  const times = amount ?? variableHtml(letter);
+  // The total (90 × 2 = 180) is never an option: it is also true
+  const answer = `${price} × ${times}`;
+  const values = {
+    price,
+    letter,
+    amount: times,
+    expression: noBreak(answer),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // The real mistakes: adding the amount, or forgetting it
+  const options = [answer, `${price} + ${times}`, String(price)];
+  const drawing = table && {
+    name: 'price-table',
+    headers: table.headers,
+    price,
+    letter,
+  };
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer,
+    options: turnOptions(options, price + caseIndex),
+    illustration: drawing,
+    answeredIllustration: drawing,
+  };
+}
+
 /**
  * Fills a seats template: how many people sit at some tables put together.
  * @param {SeatsTemplate} template - The template to fill.
@@ -2785,6 +2865,7 @@ const FILLERS = {
   group: fillGroupTemplate,
   reference: fillReferenceTemplate,
   seats: fillSeatsTemplate,
+  expression: fillExpressionTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

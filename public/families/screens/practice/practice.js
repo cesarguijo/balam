@@ -117,6 +117,8 @@ const RECIPROCAL_PAIRS = [
  *   order, e.g. 3/8 or 8/3. A case can use only its top or its bottom.
  * - group: a repeated number and two others, all different, e.g. 3, 5 and 2.
  * - reference: three different sizes from 2 to 6, e.g. 2, 3 and 4.
+ * - expression: four different prices (multiples of 5, 15 to 150) and four
+ *   different letters, none of them "x" or a Spanish word (a, e, o, u, y).
  * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
  * - divide-chain: a number from 2 to 6, a multiplier from 1 to 3 and a fraction such as 2/5.
@@ -181,6 +183,14 @@ function randomNumbers(type) {
     let a = randomBetween(2, 6);
     while (a === b || a === c) a = randomBetween(2, 6);
     return { a, b, c };
+  }
+  if (type === 'expression') {
+    // Four different prices and four different letters
+    const prices = new Set();
+    while (prices.size < 4) prices.add(5 * randomBetween(3, 30));
+    const letters = new Set();
+    while (letters.size < 4) letters.add('bcmnpt'[randomBetween(0, 5)]);
+    return { prices: [...prices], letters: [...letters] };
   }
   if (type === 'seats') {
     // Two different numbers of tables, from 4 to 9

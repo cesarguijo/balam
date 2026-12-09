@@ -94,7 +94,7 @@ export const CLASSES = [
               prompt: 'Ahora sin ayuda.',
               ask: '¿Cuántas personas se sientan en {tables} mesas?',
               ifRight:
-                '¡Correcto! {expression} = {seats} personas.<br>Lo que cambia es el número de mesas. Se puede escribir con una letra: 4 × a + 2.',
+                '¡Correcto! {expression} = {seats} personas.<br>Lo que cambia es el número de mesas. Se puede escribir con una letra: 4 × <var>a</var> + 2.',
               solution:
                 '4 por cada una de las {tables} mesas, y 2 en las puntas: {expression} = {seats}.',
             },
@@ -115,16 +115,91 @@ export const CLASSES = [
         number: 2,
         page: 41,
         prompt:
-          '¿Cuál es el precio de y camisetas si cada una cuesta 90 lempiras?',
+          '¿Cuál es el precio de <var>y</var> camisetas si cada una cuesta 90 lempiras?',
         items: [],
+        notebookExample: [
+          'Precio de 1 cuaderno: 20 × 1',
+          'Precio de 2 cuadernos: 20 × 2',
+          'Precio de <var>n</var> cuadernos: 20 × <var>n</var>',
+        ],
+        practiceTemplate: {
+          type: 'expression',
+          cases: [
+            {
+              price: 'first',
+              letter: 'first',
+              table: { headers: ['Cuadernos', 'Precio en lempiras'] },
+              prompt:
+                'Cada cuaderno cuesta {price} lempiras. Con la tabla se ve cómo cambia el precio.',
+              ask: '¿Qué operación da el precio de <var>{letter}</var> cuadernos?',
+              ifRight:
+                '¡Correcto! Cada cuaderno cuesta {price}, así que se multiplica {price} por la cantidad: {expression}.',
+              solution:
+                'Cada cuaderno cuesta {price}, así que se multiplica {price} por la cantidad: {expression}.',
+            },
+            {
+              price: 'second',
+              amount: 2,
+              prompt:
+                'Una camiseta cuesta {price} lempiras: {price} × 1.<br>¿Y si se compran 2?',
+              ask: '¿Qué operación da el precio de 2 camisetas?',
+              hint: 'Cada camiseta cuesta {price}. ¿Cuántas camisetas hay?',
+              ifRight:
+                '¡Correcto! {price} por cada una de las 2 camisetas: {expression}.',
+              solution:
+                '{price} por cada una de las 2 camisetas: {expression}.',
+            },
+            {
+              price: 'second',
+              amount: 3,
+              prompt:
+                'Cada camiseta cuesta {price} lempiras: {price} × 1.<br>Ahora se compran 3.',
+              ask: '¿Qué operación da el precio de 3 camisetas?',
+              hint: 'Cada camiseta cuesta {price}. ¿Cuántas camisetas hay?',
+              ifRight:
+                '¡Correcto! {price} por cada una de las 3 camisetas: {expression}.',
+              solution:
+                '{price} por cada una de las 3 camisetas: {expression}.',
+            },
+            {
+              price: 'second',
+              letter: 'second',
+              prompt:
+                'Cada camiseta cuesta {price} lempiras, pero no sabemos cuántas se compran. La cajita guarda el lugar de ese número.',
+              ask: '¿Qué operación da el precio de <var>{letter}</var> camisetas?',
+              hint: 'Es como con 2 y con 3: la cajita ocupa el lugar del número.',
+              ifRight:
+                '¡Correcto! {expression}.<br>La <var>{letter}</var> en la cajita es una letra que guarda un número que no sabemos. Se llama variable.',
+              solution:
+                'La cajita ocupa el lugar del número de camisetas: {expression}.',
+            },
+            {
+              price: 'third',
+              letter: 'third',
+              prompt: 'Otro problema: cada libro cuesta {price} lempiras.',
+              ask: '¿Qué operación da el precio de <var>{letter}</var> libros?',
+              hint: 'El precio de uno, multiplicado por la cantidad.',
+              ifRight: '¡Correcto! {price} por cada libro: {expression}.',
+              solution: '{price} por cada libro: {expression}.',
+            },
+            {
+              price: 'fourth',
+              letter: 'fourth',
+              prompt: 'Ahora sin ayuda. Cada lápiz cuesta {price} lempiras.',
+              ask: '¿Qué operación da el precio de <var>{letter}</var> lápices?',
+              ifRight: '¡Correcto! {price} por cada lápiz: {expression}.',
+              solution: '{price} por cada lápiz: {expression}.',
+            },
+          ],
+        },
       },
       {
         number: 3,
         page: 41,
         prompt: 'Responda.',
         items: [
-          '¿Cuál es el precio total de c cuadernos si cuestan 80 lempiras cada uno y d bolígrafos que cuestan 20 lempiras cada uno?',
-          '¿Cuál es el precio total de y camisas si cuestan 150 lempiras cada una y z camisetas que cuestan 60 lempiras cada una?',
+          '¿Cuál es el precio total de <var>c</var> cuadernos si cuestan 80 lempiras cada uno y <var>d</var> bolígrafos que cuestan 20 lempiras cada uno?',
+          '¿Cuál es el precio total de <var>y</var> camisas si cuestan 150 lempiras cada una y <var>z</var> camisetas que cuestan 60 lempiras cada una?',
         ],
       },
     ],

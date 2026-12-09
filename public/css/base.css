@@ -47,3 +47,15 @@ img {
   height: 36px;
   flex-shrink: 0; /* in a flex container, the icon does not shrink when the text is long */
 }
+
+/* A variable is a box where a number goes (ADR 0099). Not italic: italics are
+   hard to see on a small phone, and the letter "y" is also the word "y". */
+var {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 var(--space-4);
+  border: 2px solid currentcolor;
+  border-radius: var(--space-4);
+  font-style: normal;
+  text-align: center;
+}

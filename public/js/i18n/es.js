@@ -799,6 +799,7 @@ export const messages = {
   'illustration.rows': 'filas',
   'illustration.columns': 'columnas',
   'illustration.reference-bars': 'Barras sobre y bajo la referencia',
+  'illustration.price-table': 'Precio según la cantidad',
   'illustration.seat-tables': 'Mesas unidas con personas sentadas',
   'illustration.remainder': 'residuo',
   'illustration.minutes': 'minutos',
