@@ -589,6 +589,17 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * Sharing in equal parts (Unit 2, exercise 1.15): "n ÷ 20" and then the same
+ * as a fraction. Each case gives what is shared (`total`: a number, a letter,
+ * or 'first' … 'fourth' for the letters the app gives), in how many `parts`,
+ * and whether it is written as a `fraction`. With `mustBeRight`, the question
+ * stays until it is right. The texts may use {letter} and {parts}.
+ * @typedef {object} ShareTemplate
+ * @property {'share'} type
+ * @property {{ total: number | string, parts: number, fraction?: boolean, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * Writing a fraction with the ÷ sign (Unit 2, exercise 1.10): the way back
  * from exercise 1.9.
  * - byNumber: m/5, what is on top is written first.
@@ -632,7 +643,7 @@ import { longDivision } from './long-division.js';
  * @property {{ kind: 'box' | 'unit' | 'pile', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', drawn?: boolean, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2713,6 +2724,46 @@ export function fillFractionFormTemplate(template, { letters }, caseIndex) {
 }
 
 /**
+ * Fills a share template: something shared in equal parts (exercise 1.15). The
+ * mistakes are the real ones: the wrong order, and subtracting or, in the
+ * fraction, multiplying.
+ * @param {ShareTemplate} template - The template to fill.
+ * @param {{ letters: string[] }} numbers - Four different letters.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillShareTemplate(template, { letters }, caseIndex) {
+  const { total, parts, fraction, mustBeRight, ...texts } =
+    template.cases[caseIndex];
+  const shared = letters[ORDINALS.indexOf(String(total))] ?? total;
+  const term = (value) =>
+    typeof value === 'number' ? `<mn>${value}</mn>` : `<mi>${value}</mi>`;
+  const math = (content) => `<math>${content}</math>`;
+  const over = (top, bottom) =>
+    math(`<mfrac><mrow>${top}</mrow><mrow>${bottom}</mrow></mfrac>`);
+  // The right answer first, then the two mistakes
+  const options = fraction
+    ? [
+        over(term(shared), term(parts)),
+        over(term(parts), term(shared)),
+        math(`${term(parts)}${term(shared)}`),
+      ]
+    : [`${shared} ÷ ${parts}`, `${parts} ÷ ${shared}`, `${shared} − ${parts}`];
+  const fill = (text) => fillBlanks(text, { letter: shared, parts });
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    ifWrong: fill(texts.ifWrong),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: options[0],
+    options: turnOptions(options, parts + caseIndex),
+  };
+}
+
+/**
  * Fills a division-form template: a fraction written with the ÷ sign. The
  * mistakes are the real ones: the wrong order, a product, or losing the
  * parentheses.
@@ -3524,6 +3575,7 @@ const FILLERS = {
   product: fillProductTemplate,
   'fraction-form': fillFractionFormTemplate,
   'division-form': fillDivisionFormTemplate,
+  share: fillShareTemplate,
   'mixed-form': fillMixedFormTemplate,
   perimeter: fillPerimeterTemplate,
   volume: fillVolumeTemplate,

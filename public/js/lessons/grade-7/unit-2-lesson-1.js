@@ -1134,6 +1134,69 @@ export const CLASSES = [
         prompt:
           'Pedro va a repartir n lempiras en partes iguales a 20 niños. ¿Cómo expresaría la cantidad dada a cada niño?',
         items: [],
+        // A model to copy the form, with numbers and letters that are not in the task
+        notebookExample: [
+          '<span class="practice__math">y lempiras entre 4 niños: y ÷ 4 = <math><mfrac><mi>y</mi><mn>4</mn></mfrac></math></span>',
+        ],
+        practiceTemplate: {
+          type: 'share',
+          cases: [
+            {
+              total: 100,
+              parts: 20,
+              prompt:
+                'Se reparten lempiras en partes iguales a 20 niños.<br>40 lempiras: 40 ÷ 20 = 2<br>60 lempiras: 60 ÷ 20 = 3',
+              ask: '¿Qué operación da lo que recibe cada niño con 100 lempiras?',
+              hint: 'Lo que se reparte va primero. Después, entre cuántos.',
+              ifRight: '¡Correcto! 100 ÷ 20 = 5 lempiras para cada niño.',
+              solution: 'Se divide lo que hay entre los niños: 100 ÷ 20 = 5.',
+            },
+            {
+              total: 'n',
+              parts: 20,
+              mustBeRight: true,
+              prompt:
+                'Ahora no sabemos cuántos lempiras hay. n es la cantidad de lempiras.',
+              ask: '¿Qué operación da lo que recibe cada niño con n lempiras?',
+              hint: 'Es como con 100 lempiras: n ocupa el lugar del número.',
+              ifWrong:
+                'Prueba con 100 lempiras: a cada niño le tocan 5. ¿Qué opción da 5 cuando n es 100?',
+              ifRight: '¡Correcto! Cada niño recibe n ÷ 20 lempiras.',
+              solution: 'Se reparte n entre 20: n ÷ 20.',
+            },
+            {
+              total: 'n',
+              parts: 20,
+              fraction: true,
+              prompt: 'Cada niño recibe n ÷ 20 lempiras.',
+              ask: '¿Cómo se escribe n ÷ 20 como fracción?',
+              hint: 'Arriba va lo que se reparte, abajo entre cuántos.',
+              ifRight: '¡Correcto! n va arriba y 20 abajo.',
+              solution: 'Lo que se reparte va arriba y el 20 abajo.',
+            },
+            {
+              total: 'first',
+              parts: 5,
+              fraction: true,
+              prompt:
+                'Una cuerda mide {letter} cm. Se corta en {parts} partes iguales.',
+              ask: '¿Cuánto mide cada parte (en cm)?',
+              hint: 'Arriba va lo que se reparte, abajo entre cuántos.',
+              ifRight: '¡Correcto! Se reparte {letter} entre {parts}.',
+              solution: '{letter} va arriba y {parts} abajo.',
+            },
+            {
+              total: 'second',
+              parts: 8,
+              fraction: true,
+              prompt:
+                'Ahora sin ayuda. Se reparten {letter} lápices en partes iguales a {parts} alumnos.',
+              ask: '¿Cuántos lápices recibe cada alumno?',
+              ifRight: '¡Correcto!',
+              solution: '{letter} va arriba y {parts} abajo.',
+            },
+          ],
+        },
       },
     ],
   },

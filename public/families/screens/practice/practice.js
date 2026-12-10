@@ -120,6 +120,7 @@ const RECIPROCAL_PAIRS = [
  * - expression: four different prices (multiples of 5, 15 to 150) and four
  *   different letters, none of them "x" or a Spanish word (a, e, o, u, y).
  * - total: the same as expression (two items use two of the prices and letters).
+ * - share: the same as expression (only its letters).
  * - age: the same as expression (letters, and a price in the mixed cases).
  * - variable: the same as expression (only the letters are used).
  * - product, fraction-form, division-form, mixed-form and perimeter: the same
@@ -198,6 +199,7 @@ function randomNumbers(type) {
     type === 'product' ||
     type === 'fraction-form' ||
     type === 'division-form' ||
+    type === 'share' ||
     type === 'mixed-form' ||
     type === 'perimeter' ||
     type === 'volume'
