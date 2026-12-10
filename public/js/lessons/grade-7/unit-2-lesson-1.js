@@ -872,6 +872,59 @@ export const CLASSES = [
         page: 44,
         prompt: 'En las siguientes expresiones omita el signo × y ÷.',
         items: ['10 × m + n ÷ 5', 'x ÷ 2 - y × 2'],
+        notebookExample: [
+          '<span class="practice__math">2 × a + b ÷ 3 = <math><mn>2</mn><mi>a</mi><mo>+</mo><mfrac><mi>b</mi><mn>3</mn></mfrac></math></span>',
+        ],
+        practiceTemplate: {
+          type: 'mixed-form',
+          cases: [
+            {
+              kind: 'timesFirst',
+              sign: '+',
+              letter: 'first',
+              other: 'second',
+              times: 10,
+              divisor: 5,
+              mustBeRight: true,
+              prompt:
+                'El + separa dos partes. Cada parte se cambia por separado.<br>Ejemplo: <span class="practice__math">2 × a + b ÷ 3 = <math><mn>2</mn><mi>a</mi><mo>+</mo><mfrac><mi>b</mi><mn>3</mn></mfrac></math></span>',
+              ask: '¿Cómo se escribe <span class="practice__math">{times} × {letter} + {other} ÷ {divisor}</span> sin × ni ÷?',
+              hint: 'Primero cambie lo que está antes del +. Después, lo que está después.',
+              ifWrong:
+                'Pruebe con {letter} = 1 y {other} = {divisor}. La expresión da {times} + 1 = {result}. ¿Cuál opción también da {result}?',
+              ifRight: '¡Correcto! Solo {other} se divide entre {divisor}.',
+              solution:
+                '{times} × {letter} es {times}{letter}. Solo {other} va sobre {divisor}.',
+            },
+            {
+              kind: 'divideFirst',
+              sign: '−',
+              letter: 'third',
+              other: 'fourth',
+              times: 2,
+              divisor: 2,
+              prompt: 'Ahora hay un −, y la división va primero.',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} ÷ {divisor} − {other} × {times}</span> sin × ni ÷?',
+              hint: 'Sin el signo ×, el número se escribe antes de la letra.',
+              ifRight: '¡Correcto!',
+              solution:
+                '{letter} va sobre {divisor}. {other} × {times} es {times}{other}.',
+            },
+            {
+              kind: 'timesFirst',
+              sign: '−',
+              letter: 'second',
+              other: 'first',
+              times: 3,
+              divisor: 4,
+              prompt: 'Sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math">{times} × {letter} − {other} ÷ {divisor}</span> sin × ni ÷?',
+              ifRight: '¡Correcto!',
+              solution:
+                '{times} × {letter} es {times}{letter}. {other} va sobre {divisor}.',
+            },
+          ],
+        },
       },
     ],
   },

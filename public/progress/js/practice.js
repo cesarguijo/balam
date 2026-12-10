@@ -598,7 +598,17 @@ import { longDivision } from './long-division.js';
  * @property {{ kind: 'byNumber' | 'intoNumber' | 'sum' | 'difference', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', number: number, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {DivisionFormTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Leaving out × and ÷ in the same expression (Unit 2, exercise 1.11): the +
+ * or − splits it in two parts and each one changes on its own.
+ * - timesFirst: 10 × m + p ÷ 5.
+ * - divideFirst: m ÷ 2 − p × 2.
+ * @typedef {object} MixedFormTemplate
+ * @property {'mixed-form'} type
+ * @property {{ kind: 'timesFirst' | 'divideFirst', sign: '+' | '−', letter: 'first' | 'second' | 'third' | 'fourth', other: 'first' | 'second' | 'third' | 'fourth', times: number, divisor: number, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {MixedFormTemplate | DivisionFormTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2724,6 +2734,72 @@ export function fillDivisionFormTemplate(template, { letters }, caseIndex) {
 }
 
 /**
+ * Fills a mixed-form template: an expression written without × and ÷. The
+ * mistakes are the real ones: the number after the letter, or dividing
+ * everything.
+ * @param {MixedFormTemplate} template - The template to fill.
+ * @param {{ letters: string[] }} numbers - Four different letters.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillMixedFormTemplate(template, { letters }, caseIndex) {
+  const {
+    kind,
+    sign,
+    letter: whichLetter,
+    other: whichOther,
+    times,
+    divisor,
+    mustBeRight,
+    ...texts
+  } = template.cases[caseIndex];
+  const letter = letters[ORDINALS.indexOf(whichLetter)];
+  const other = letters[ORDINALS.indexOf(whichOther)];
+  const mi = (name) => `<mi>${name}</mi>`;
+  const mn = (value) => `<mn>${value}</mn>`;
+  const operator = `<mo>${sign}</mo>`;
+  const math = (content) => `<math>${content}</math>`;
+  const fraction = (top, bottom) =>
+    `<mfrac><mrow>${top}</mrow><mrow>${bottom}</mrow></mfrac>`;
+  // The two parts, in the order the expression has them
+  const join = (product, quotient) =>
+    kind === 'timesFirst'
+      ? `${product}${operator}${quotient}`
+      : `${quotient}${operator}${product}`;
+  const timesLetter = kind === 'timesFirst' ? letter : other;
+  const dividedLetter = kind === 'timesFirst' ? other : letter;
+  const product = mn(times) + mi(timesLetter);
+  const quotient = fraction(mi(dividedLetter), mn(divisor));
+  // The right answer first, then the two mistakes
+  const options = [
+    math(join(product, quotient)),
+    math(fraction(join(product, mi(dividedLetter)), mn(divisor))),
+    math(join(mi(timesLetter) + mn(times), quotient)),
+  ];
+  // With the first letter 1 and the divided one equal to the divisor, the
+  // quotient is 1: the child can check the options with small numbers
+  const fill = (text) =>
+    fillBlanks(text, {
+      letter,
+      other,
+      times,
+      divisor,
+      result: sign === '+' ? times + 1 : times - 1,
+    });
+  return {
+    mustBeRight,
+    ifWrong: fill(texts.ifWrong),
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer: options[0],
+    options: turnOptions(options, caseIndex + letter.charCodeAt(0)),
+  };
+}
+
+/**
  * Fills a seats template: how many people sit at some tables put together.
  * @param {SeatsTemplate} template - The template to fill.
  * @param {{ sizes: number[] }} numbers - Two different numbers of tables, from
@@ -3305,6 +3381,7 @@ const FILLERS = {
   product: fillProductTemplate,
   'fraction-form': fillFractionFormTemplate,
   'division-form': fillDivisionFormTemplate,
+  'mixed-form': fillMixedFormTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,
