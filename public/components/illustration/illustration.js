@@ -466,6 +466,42 @@ export function regularPolygon({ sides, letter }) {
 }
 
 /**
+ * A box in 3D with the measure of its three edges: the length in front, and
+ * the same letter for the width and the height, as in the book.
+ * @param {{ length: number, letter: string }} data - The length in cm and the
+ *   letter of the other two measures.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * rectangularBox({ length: 20, letter: 'b' });
+ */
+export function rectangularBox({ length, letter }) {
+  // Front face, then the top and the side go back to the upper right
+  const faces = [
+    '20,70 140,70 140,130 20,130',
+    '20,70 60,40 180,40 140,70',
+    '140,70 180,40 180,100 140,130',
+  ]
+    .map(
+      (points) =>
+        `<polygon class="illustration__polygon" points="${points}" />`,
+    )
+    .join('');
+  const label = (x, y, text) =>
+    `<text class="illustration__side" x="${x}" y="${y}">${text} cm</text>`;
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--polygon"
+      viewBox="0 0 240 160"
+      role="img"
+      aria-label="${t('illustration.rectangular-box')}"
+    >
+      ${faces} ${label(80, 147, length)} ${label(182, 128, letter)}
+      ${label(209, 70, letter)}
+    </svg>
+  `;
+}
+
+/**
  * The book's table of prices: what 1, 2 and 3 things cost, and then a letter
  * that stands for any number of them (ADR 0099).
  * @param {{ headers: string[], price: number, letter: string }} data - The
@@ -930,6 +966,7 @@ const drawings = {
   'seat-tables': (data) => seatTables(data),
   'price-table': (data) => priceTable(data),
   'regular-polygon': (data) => regularPolygon(data),
+  'rectangular-box': (data) => rectangularBox(data),
   'long-division': (data) => longDivisionDrawing(data),
   'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),

@@ -801,6 +801,7 @@ export const messages = {
   'illustration.reference-bars': 'Barras sobre y bajo la referencia',
   'illustration.price-table': 'Precio según la cantidad',
   'illustration.regular-polygon': 'Figura de lados iguales',
+  'illustration.rectangular-box': 'Caja con la medida de sus lados',
   'illustration.seat-tables': 'Mesas unidas con personas sentadas',
   'illustration.remainder': 'residuo',
   'illustration.minutes': 'minutos',

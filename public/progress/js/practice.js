@@ -617,7 +617,19 @@ import { longDivision } from './long-division.js';
  * @property {{ kind: 'sides' | 'perimeter', sides: number, letter: 'first' | 'second' | 'third' | 'fourth', drawn?: boolean, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * The volume of a box with letters as measures (Unit 2, exercise 1.13):
+ * - box: the drawn box, length cm × letter × letter.
+ * - unit: which unit that volume has.
+ * - pile: letter m × other m × height m, without a drawing.
+ * The length and the height are numbers the app gives; texts call them {number}.
+ * @typedef {object} VolumeTemplate
+ * @property {'volume'} type
+ * @property {boolean} [sameNumbers]
+ * @property {{ kind: 'box' | 'unit' | 'pile', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', drawn?: boolean, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2859,6 +2871,72 @@ export function fillPerimeterTemplate(template, { letters }, caseIndex) {
 }
 
 /**
+ * Fills a volume template: a box measured with letters. The mistakes are the
+ * real ones: forgetting a measure, taking b × b as 2b, adding instead of
+ * multiplying, or writing the number after the letters.
+ * @param {VolumeTemplate} template - The template to fill.
+ * @param {{ letters: string[], length: number, height: number }} numbers - Four
+ *   different letters, the length of the box and the height of the pile.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillVolumeTemplate(template, numbers, caseIndex) {
+  const { letters, length, height } = numbers;
+  const {
+    kind,
+    letter: whichLetter,
+    other: whichOther,
+    drawn,
+    mustBeRight,
+    ...texts
+  } = template.cases[caseIndex];
+  const letter = letters[ORDINALS.indexOf(whichLetter)];
+  const other = letters[ORDINALS.indexOf(whichOther ?? whichLetter)];
+  const number = kind === 'pile' ? height : length;
+  const squared = `${letter}<sup>2</sup>`;
+  const sorted = [letter, other].sort().join('');
+  // The right answer first, then the mistakes
+  const options = {
+    box: [
+      `${number}${squared}`,
+      `${number}${letter}`,
+      `${2 * number}${letter}`,
+      `${squared}${number}`,
+    ],
+    unit: ['cm<sup>3</sup>', 'cm<sup>2</sup>', 'cm'],
+    pile: [
+      `${number}${sorted}`,
+      `${sorted}${number}`,
+      `${letter} + ${other} + ${number}`,
+      sorted,
+    ],
+  }[kind];
+  const fill = (text) =>
+    fillBlanks(text, {
+      letter,
+      other,
+      number,
+      expression: noBreak(options[0]),
+    });
+  const drawing = drawn
+    ? { name: 'rectangular-box', length: number, letter }
+    : undefined;
+  return {
+    mustBeRight,
+    ifWrong: fill(texts.ifWrong),
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer: options[0],
+    options: turnOptions(options, caseIndex + letter.charCodeAt(0)),
+    illustration: drawing,
+    answeredIllustration: drawing,
+  };
+}
+
+/**
  * Fills a seats template: how many people sit at some tables put together.
  * @param {SeatsTemplate} template - The template to fill.
  * @param {{ sizes: number[] }} numbers - Two different numbers of tables, from
@@ -3442,6 +3520,7 @@ const FILLERS = {
   'division-form': fillDivisionFormTemplate,
   'mixed-form': fillMixedFormTemplate,
   perimeter: fillPerimeterTemplate,
+  volume: fillVolumeTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

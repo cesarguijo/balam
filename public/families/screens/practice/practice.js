@@ -124,6 +124,7 @@ const RECIPROCAL_PAIRS = [
  * - variable: the same as expression (only the letters are used).
  * - product, fraction-form, division-form, mixed-form and perimeter: the same
  *   as variable.
+ * - volume: letters, a length of 10, 20, 30 or 40 and a height from 2 to 5.
  * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
  * - divide-chain: a number from 2 to 6, a multiplier from 1 to 3 and a fraction such as 2/5.
@@ -198,14 +199,26 @@ function randomNumbers(type) {
     type === 'fraction-form' ||
     type === 'division-form' ||
     type === 'mixed-form' ||
-    type === 'perimeter'
+    type === 'perimeter' ||
+    type === 'volume'
   ) {
     // Four different prices and four different letters
     const prices = new Set();
     while (prices.size < 4) prices.add(5 * randomBetween(3, 30));
     const letters = new Set();
-    while (letters.size < 4) letters.add('bcmnpt'[randomBetween(0, 5)]);
-    return { prices: [...prices], letters: [...letters] };
+    // A box measured in cm and m does not use "c" or "m" as letters
+    const pool = type === 'volume' ? 'bnpt' : 'bcmnpt';
+    while (letters.size < 4) {
+      letters.add(pool[randomBetween(0, pool.length - 1)]);
+    }
+    const picked = { prices: [...prices], letters: [...letters] };
+    if (type !== 'volume') return picked;
+    // The box and the pile also change their numbers on each try
+    return {
+      ...picked,
+      length: 10 * randomBetween(1, 4),
+      height: randomBetween(2, 5),
+    };
   }
   if (type === 'seats') {
     // Two different numbers of tables, from 4 to 9

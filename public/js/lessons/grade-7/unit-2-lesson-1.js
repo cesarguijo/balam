@@ -968,8 +968,7 @@ export const CLASSES = [
               letter: 'first',
               drawn: true,
               mustBeRight: true,
-              prompt:
-                'Son {sides} lados y cada uno mide {letter} cm.',
+              prompt: 'Son {sides} lados y cada uno mide {letter} cm.',
               ask: '¿Cuál es el perímetro?',
               hint: 'El perímetro es la suma de todos los lados.',
               ifWrong:
@@ -994,8 +993,62 @@ export const CLASSES = [
         number: 13,
         page: 45,
         prompt:
-          'Encuentre el volumen de una caja que mide 20 cm de largo, b cm de ancho y h cm de alto.',
+          'Encuentre el volumen de una caja que mide 20 cm de largo, b cm de ancho y b cm de alto.',
         items: [],
+        // Answer key from the Guía del Docente (no items)
+        answer: '20 × b × b = 20b<sup>2</sup> (cm<sup>3</sup>)',
+        notebookExample: [
+          'Cubo con lado de <span class="practice__math">a cm</span>',
+          'Volumen: <span class="practice__math">a × a × a = a<sup>3</sup> (cm<sup>3</sup>)</span>',
+        ],
+        practiceTemplate: {
+          type: 'volume',
+          sameNumbers: true,
+          cases: [
+            {
+              kind: 'box',
+              letter: 'first',
+              drawn: true,
+              mustBeRight: true,
+              prompt:
+                'El volumen es el espacio que ocupa una caja. Se multiplica largo × ancho × alto.',
+              ask: '¿Cuál es el volumen de esta caja (en cm<sup>3</sup>)?',
+              hint: 'Use las tres medidas del dibujo.',
+              ifWrong:
+                'Multiplique las tres medidas. Cuidado: {letter} × {letter} no es lo mismo que 2{letter}.',
+              ifRight:
+                '¡Correcto! {number} × {letter} × {letter} = {expression} (cm<sup>3</sup>).',
+              solution:
+                '{number} × {letter} × {letter} = {expression} (cm<sup>3</sup>)',
+            },
+            {
+              kind: 'unit',
+              letter: 'first',
+              drawn: true,
+              mustBeRight: true,
+              prompt:
+                'El volumen de esta caja es {number}{letter}<sup>2</sup>.',
+              ask: '¿En qué unidad va?',
+              ifWrong:
+                'Cuente cuántas medidas en cm se multiplicaron: largo, ancho y alto.',
+              ifRight:
+                '¡Correcto! cm × cm × cm = {expression}. El área es cm<sup>2</sup>; el volumen, cm<sup>3</sup>.',
+              solution: 'cm × cm × cm = {expression}',
+            },
+            {
+              kind: 'pile',
+              letter: 'first',
+              other: 'second',
+              prompt:
+                'Ahora sin dibujo y sin ayuda. Una pila mide {letter} metros de largo, {other} metros de ancho y {number} metros de alto.',
+              ask: '¿Cuál es su volumen (en m<sup>3</sup>)?',
+              ifRight:
+                '¡Correcto! {letter} × {other} × {number} = {expression} (m<sup>3</sup>).',
+              solution:
+                '{letter} × {other} × {number} = {expression} (m<sup>3</sup>)',
+            },
+          ],
+        },
       },
     ],
   },
