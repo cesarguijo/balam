@@ -600,6 +600,19 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * Two parts that are added or subtracted: "4m + 3n" (Unit 2, exercise 1.16).
+ * The options of each case are written, the right one first; all texts have
+ * blanks for the numbers the app gives (see `fillTwoPartsTemplate`). With
+ * `mustBeRight`, the question stays until it is right. `bars` are the rows of
+ * the drawing: what a cell says, how many `times` (a letter draws "···"), the
+ * caption before answering and the `solved` one. With `rest`, one more long
+ * cell is left over.
+ * @typedef {object} TwoPartsTemplate
+ * @property {'two-parts'} type
+ * @property {{ options: string[], bars: { cell: string, times: string, caption: string, solved: string, icon: string, rest?: boolean }[], mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * Writing a fraction with the ÷ sign (Unit 2, exercise 1.10): the way back
  * from exercise 1.9.
  * - byNumber: m/5, what is on top is written first.
@@ -643,7 +656,7 @@ import { longDivision } from './long-division.js';
  * @property {{ kind: 'box' | 'unit' | 'pile', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', drawn?: boolean, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2764,6 +2777,88 @@ export function fillShareTemplate(template, { letters }, caseIndex) {
 }
 
 /**
+ * Fills a two-parts template (exercise 1.16). The blanks are {count}, {count2},
+ * {price}, {price2}, {part}, {part2}, {total}, {priceSum}, {letter} to
+ * {letter4}, {length}, {pieces}, {tens}, {units}, {number}, {adult}, {child}
+ * and {ticketSum}.
+ * @param {TwoPartsTemplate} template - The template to fill.
+ * @param {{ counts: number[], prices: number[], letters: string[], length: number, pieces: number, digits: number[], tickets: number[] }} numbers -
+ *   Two different amounts and prices, four letters, the ribbon, two digits and
+ *   two ticket prices.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillTwoPartsTemplate(template, numbers, caseIndex) {
+  const { counts, prices, letters, length, pieces, digits, tickets } = numbers;
+  const [count, count2] = counts;
+  const [price, price2] = prices;
+  const [letter, letter2, letter3, letter4] = letters;
+  const [tens, units] = digits;
+  const [adult, child] = tickets;
+  const values = {
+    count,
+    count2,
+    price,
+    price2,
+    part: count * price,
+    part2: count2 * price2,
+    total: count * price + count2 * price2,
+    priceSum: price + price2,
+    letter,
+    letter2,
+    letter3,
+    letter4,
+    length,
+    pieces,
+    tens,
+    units,
+    number: 10 * tens + units,
+    adult,
+    child,
+    ticketSum: adult + child,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const { options, bars, mustBeRight, ...texts } = template.cases[caseIndex];
+  const rows = bars.map(({ cell, times, caption, solved, icon, rest }) => {
+    const filled = fill(cell);
+    const amount = Number(fill(times));
+    // A letter does not say how many cells there are
+    const cells = amount
+      ? Array(amount).fill(filled)
+      : [filled, filled, '···', filled];
+    if (rest) cells.push('?');
+    return {
+      cells,
+      caption: fill(caption),
+      solved: fill(solved),
+      icon,
+      rest,
+    };
+  });
+  const drawing = { name: 'part-bars', rows };
+  const solved = {
+    name: 'part-bars',
+    rows: rows.map((row) => ({ ...row, caption: row.solved })),
+  };
+  const written = options.map(fill);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    ifWrong: fill(texts.ifWrong),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: written[0],
+    options: turnOptions(written, count + caseIndex),
+    illustration: drawing,
+    answeredIllustration: solved,
+    // Shown after a mistake: if the question stays, it must not give it away
+    solutionIllustration: mustBeRight ? drawing : solved,
+  };
+}
+
+/**
  * Fills a division-form template: a fraction written with the ÷ sign. The
  * mistakes are the real ones: the wrong order, a product, or losing the
  * parentheses.
@@ -3576,6 +3671,7 @@ const FILLERS = {
   'fraction-form': fillFractionFormTemplate,
   'division-form': fillDivisionFormTemplate,
   share: fillShareTemplate,
+  'two-parts': fillTwoPartsTemplate,
   'mixed-form': fillMixedFormTemplate,
   perimeter: fillPerimeterTemplate,
   volume: fillVolumeTemplate,

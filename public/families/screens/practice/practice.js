@@ -125,6 +125,9 @@ const RECIPROCAL_PAIRS = [
  * - variable: the same as expression (only the letters are used).
  * - product, fraction-form, division-form, mixed-form and perimeter: the same
  *   as variable.
+ * - two-parts: two different amounts (2 to 5) and prices (2 to 9), four
+ *   letters, a ribbon (50 to 90 cm, 3 to 5 pieces), two different digits and
+ *   the prices of an adult and a child ticket.
  * - volume: letters, a length of 10, 20, 30 or 40 and a height from 2 to 5.
  * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
@@ -181,6 +184,26 @@ function randomNumbers(type) {
     return randomBetween(0, 1) === 0
       ? { top: small, bottom: big }
       : { top: big, bottom: small };
+  }
+  if (type === 'two-parts') {
+    // Both of each pair differ, so swapping them is a real mistake
+    const pair = (min, max) => {
+      const first = randomBetween(min, max);
+      let second = first;
+      while (second === first) second = randomBetween(min, max);
+      return [first, second];
+    };
+    const letters = new Set();
+    while (letters.size < 4) letters.add('bcmnpt'[randomBetween(0, 5)]);
+    return {
+      counts: pair(2, 5),
+      prices: pair(2, 9),
+      letters: [...letters],
+      length: 10 * randomBetween(5, 9),
+      pieces: randomBetween(3, 5),
+      digits: pair(2, 9),
+      tickets: [10 * randomBetween(10, 15), 10 * randomBetween(5, 8)],
+    };
   }
   if (type === 'group') {
     // c from 2 to 3 and b bigger, with b + c at most 8 so the dots fit;
@@ -436,7 +459,9 @@ function drawAnswer(question, chosen) {
       </div>
     `;
   }
-  const answered = chosen !== '' && question.answeredIllustration;
+  const mustRepeat = question.mustBeRight && chosen !== question.answer;
+  const answered =
+    chosen !== '' && !mustRepeat && question.answeredIllustration;
   return /* HTML */ `
     ${illustration(answered || (question.illustration ?? ''))}
     <div class="practice__options">${ask} ${drawOptions(question, chosen)}</div>

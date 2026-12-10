@@ -408,3 +408,114 @@
   text-anchor: middle;
   dominant-baseline: middle;
 }
+
+.part-bars {
+  display: grid;
+  gap: var(--space-8);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+/* Each part is one card, its caption on top */
+.part-bars__row {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12) var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--surface-secondary);
+}
+
+.part-bars__cells {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.part-bars__cell {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--space-4);
+  border-radius: var(--space-8);
+  background: var(--surface-primary);
+}
+
+.part-bars__icon {
+  display: block;
+  width: var(--space-24);
+  height: var(--space-32);
+  margin-inline: auto;
+  fill: currentcolor;
+}
+
+.part-bars__cell--blue-pen .part-bars__icon {
+  color: var(--illustration-clock-now);
+}
+
+.part-bars__cell--red-pen .part-bars__icon {
+  color: var(--illustration-clock-before);
+}
+
+/* The cells that cannot be counted */
+.part-bars__cell--more {
+  display: grid;
+  place-content: center;
+  background: none;
+}
+
+/* One strip of ribbon: no gaps, forked ends and a stitch along each edge */
+.part-bars__row--ribbon .part-bars__cells {
+  gap: 0;
+  padding-top: var(--space-24);
+}
+
+.part-bars__cell--ribbon {
+  position: relative;
+  padding-block: var(--space-12);
+  border-radius: 0;
+  background: linear-gradient(
+    transparent 4px,
+    var(--surface-primary) 4px 6px,
+    transparent 6px calc(100% - 6px),
+    var(--surface-primary) calc(100% - 6px) calc(100% - 4px),
+    transparent calc(100% - 4px)
+  )
+    var(--illustration-clock-before);
+  color: var(--surface-primary);
+}
+
+.part-bars__cell--ribbon:first-child {
+  clip-path: polygon(0 -100%, 200% -100%, 200% 100%, 0 100%, 8px 50%, 0 0);
+}
+
+/* Where it is cut */
+.part-bars__cell--ribbon:not(.part-bars__cell--rest) {
+  border-right: 2px dashed var(--surface-primary);
+}
+
+.part-bars__scissors {
+  position: absolute;
+  bottom: 100%;
+  right: calc(var(--space-12) * -1);
+  width: var(--space-24);
+  height: var(--space-24);
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2;
+}
+
+/* What is left over: the same ribbon, paler, to be measured */
+.part-bars__cell--rest {
+  flex: 3;
+  background-color: color-mix(
+    in srgb,
+    var(--illustration-clock-before) 25%,
+    var(--surface-primary)
+  );
+  color: var(--text-primary);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%);
+}
+
+.part-bars__caption {
+  margin: 0;
+}

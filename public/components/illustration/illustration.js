@@ -954,6 +954,71 @@ export function veeDrawing({ tokens, steps, shown, unknown }) {
   `;
 }
 
+// What each cell of a part bar can show, on a 24 × 32 box
+const PEN =
+  '<g transform="rotate(35 12 16)"><rect x="9" y="1" width="6" height="7" rx="2"/><path d="M16 3h2v11h-2z"/><path d="M9 9h6v12H9z"/><path d="M9 22h6v3H9z" opacity="0.6"/><path d="M9.5 26h5L12 31z"/></g>';
+const PERSON =
+  '<circle cx="12" cy="7" r="5"/><path d="M3 31v-9a9 8 0 0 1 18 0v9z"/>';
+const CHILD =
+  '<circle cx="12" cy="14" r="4"/><path d="M6 31v-6a6 6 0 0 1 12 0v6z"/>';
+const PART_ICONS = {
+  'blue-pen': PEN,
+  'red-pen': PEN,
+  adult: PERSON,
+  child: CHILD,
+  // Ten sticks tied together, and one stick alone
+  ten:
+    Array.from(
+      { length: 10 },
+      (_, index) => `<path d="M${2 + index * 2} 3v26h1V3z"/>`,
+    ).join('') + '<path d="M1 15h22v3H1z"/>',
+  unit: '<path d="M11 3h2v26h-2z"/>',
+};
+
+// Points down at a cut of the ribbon
+const SCISSORS =
+  '<svg class="part-bars__scissors" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="18" cy="5" r="3"/><path d="M8 7l8 15M16 7L8 22"/></svg>';
+
+/**
+ * Two parts drawn as bars of equal cells, one under the other (exercise 1.16).
+ * "···" stands for the cells a letter does not let us count.
+ * @param {{ rows: { cells: string[], caption: string, icon?: string, rest?: boolean }[] }} data -
+ *   The rows; `icon` is what each cell shows (a name in PART_ICONS, or
+ *   'ribbon'); with `rest`, the last cell is the long part that is left over.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * partBars({ rows: [{ cells: ['4', '4'], caption: '2 azules' }] });
+ */
+export function partBars({ rows }) {
+  const cell = (text, icon, isRest) => {
+    const isMore = text === '···';
+    const kinds = [
+      'part-bars__cell',
+      isMore ? 'part-bars__cell--more' : '',
+      isRest ? 'part-bars__cell--rest' : '',
+      icon ? `part-bars__cell--${icon}` : '',
+    ];
+    const drawing =
+      !isMore && PART_ICONS[icon]
+        ? `<svg class="part-bars__icon" viewBox="0 0 24 32" aria-hidden="true">${PART_ICONS[icon]}</svg>`
+        : '';
+    const cut = icon === 'ribbon' && !isRest ? SCISSORS : '';
+    return `<span class="${kinds.filter(Boolean).join(' ')}">${drawing}${text}${cut}</span>`;
+  };
+  const bars = rows
+    .map(
+      ({ cells, caption, icon, rest }) => `
+        <div class="part-bars__row${icon === 'ribbon' ? ' part-bars__row--ribbon' : ''}">
+          <div class="part-bars__cells">
+            ${cells.map((text, index) => cell(text, icon, rest && index === cells.length - 1)).join('')}
+          </div>
+          <p class="part-bars__caption">${caption}</p>
+        </div>`,
+    )
+    .join('');
+  return /* HTML */ `<div class="part-bars">${bars}</div>`;
+}
+
 /**
  * Each illustration named in the lesson files and how to draw it.
  * The minutes match the worked example text.
@@ -964,6 +1029,7 @@ const drawings = {
   'dot-array': (data) => dotArray(data),
   'reference-bars': (data) => referenceBars(data),
   'seat-tables': (data) => seatTables(data),
+  'part-bars': (data) => partBars(data),
   'price-table': (data) => priceTable(data),
   'regular-polygon': (data) => regularPolygon(data),
   'rectangular-box': (data) => rectangularBox(data),

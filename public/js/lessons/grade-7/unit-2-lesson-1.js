@@ -1218,6 +1218,169 @@ export const CLASSES = [
           'José compró x bolígrafos azules por 4 lempiras cada uno y y bolígrafos rojos por 3 lempiras cada uno. ¿Cuánto gastó en total?',
           'En una empresa, a trabajadores ganan 300 lempiras diarios y b trabajadores ganan 400 lempiras diarios. ¿Cuánto debe pagar la empresa en total al día?',
         ],
+        // A model to copy the form, with prices that are not in the task
+        notebookExample: [
+          '5 lápices de a lempiras',
+          'y 7 reglas de b lempiras:',
+          '<span class="practice__math">a × 5 + b × 7 = 5a + 7b</span>',
+        ],
+        practiceTemplate: {
+          type: 'two-parts',
+          cases: [
+            {
+              options: [
+                '{price} × {count} + {price2} × {count2}',
+                '{price} × {count2} + {price2} × {count}',
+                '{price} + {count} + {price2} + {count2}',
+              ],
+              bars: [
+                {
+                  cell: '{price}',
+                  times: '{count}',
+                  caption: '{count} azules',
+                  solved: '{price} × {count}',
+                  icon: 'blue-pen',
+                },
+                {
+                  cell: '{price2}',
+                  times: '{count2}',
+                  caption: '{count2} rojos',
+                  solved: '{price2} × {count2}',
+                  icon: 'red-pen',
+                },
+              ],
+              prompt:
+                'José compra {count} bolígrafos azules a {price} lempiras cada uno y {count2} rojos a {price2} lempiras cada uno.',
+              ask: '¿Qué operación da lo que gasta en total?',
+              hint: 'Primero lo de los azules, después lo de los rojos. Al final se juntan.',
+              ifRight:
+                '¡Correcto! Son dos partes que se suman: {part} + {part2} = {total}.',
+              solution:
+                'Azules: {price} × {count}. Rojos: {price2} × {count2}. Juntos: {price} × {count} + {price2} × {count2}.',
+            },
+            {
+              options: [
+                '{price}{letter} + {price2}{letter2}',
+                '{price2}{letter} + {price}{letter2}',
+                '{priceSum}{letter}{letter2}',
+              ],
+              bars: [
+                {
+                  cell: '{price}',
+                  times: '{letter}',
+                  caption: '{letter} azules',
+                  solved: '{price}{letter}',
+                  icon: 'blue-pen',
+                },
+                {
+                  cell: '{price2}',
+                  times: '{letter2}',
+                  caption: '{letter2} rojos',
+                  solved: '{price2}{letter2}',
+                  icon: 'red-pen',
+                },
+              ],
+              mustBeRight: true,
+              prompt:
+                'Ahora compra {letter} bolígrafos azules a {price} lempiras y {letter2} rojos a {price2} lempiras.',
+              ask: '¿Cuánto gasta en total?',
+              hint: 'Es como antes: {letter} ocupa el lugar del {count} y {letter2} el lugar del {count2}.',
+              ifWrong:
+                'Prueba con {letter} = {count}, {letter2} = {count2}: gasta {total}. ¿Qué opción da {total}?',
+              ifRight:
+                '¡Correcto! {price}{letter} por los azules y {price2}{letter2} por los rojos.',
+              solution:
+                'Azules: {price}{letter}. Rojos: {price2}{letter2}. Juntos: {price}{letter} + {price2}{letter2}.',
+            },
+            {
+              options: [
+                '{length} − {pieces}{letter3}',
+                '{pieces}{letter3} − {length}',
+                '{length} − {letter3}',
+              ],
+              bars: [
+                {
+                  cell: '{letter3}',
+                  times: '{pieces}',
+                  caption: 'En total: {length} cm',
+                  solved: 'Sobra {length} − {pieces}{letter3}',
+                  icon: 'ribbon',
+                  rest: true,
+                },
+              ],
+              prompt:
+                'Una cinta mide {length} cm. Se cortan {pieces} pedazos de {letter3} cm cada uno. Sobra cinta.',
+              ask: '¿Cuánto mide lo que sobra?',
+              hint: 'Lo que se corta es {pieces} × {letter3}. Se le quita a la cinta.',
+              ifRight: '¡Correcto! A {length} se le quita {pieces}{letter3}.',
+              solution:
+                'Se cortan {pieces}{letter3} cm. A la cinta se le quita eso: {length} − {pieces}{letter3}.',
+            },
+            {
+              options: [
+                '10{letter} + {letter2}',
+                '{letter}{letter2}',
+                '{letter} + {letter2}',
+              ],
+              bars: [
+                {
+                  cell: '10',
+                  times: '{letter}',
+                  caption: '{letter} decenas',
+                  solved: '10{letter}',
+                  icon: 'ten',
+                },
+                {
+                  cell: '1',
+                  times: '{letter2}',
+                  caption: '{letter2} unidades',
+                  solved: '{letter2}',
+                  icon: 'unit',
+                },
+              ],
+              mustBeRight: true,
+              prompt:
+                'En {number} hay {tens} decenas y {units} unidades: {number} = 10 × {tens} + {units}.<br>Otro número tiene {letter} en las decenas y {letter2} en las unidades.',
+              ask: '¿Cómo se escribe ese número?',
+              hint: 'Haz lo mismo que con {number}.',
+              ifWrong:
+                '{letter}{letter2} significa {letter} × {letter2}. Prueba con {letter} = {tens} y {letter2} = {units}: ¿qué opción da {number}?',
+              ifRight:
+                '¡Correcto! {letter} decenas son 10{letter}, y se le suman {letter2} unidades.',
+              solution:
+                '{letter} decenas son 10{letter}. Con las unidades: 10{letter} + {letter2}.',
+            },
+            {
+              options: [
+                '{adult}{letter3} + {child}{letter4}',
+                '{child}{letter3} + {adult}{letter4}',
+                '{ticketSum}{letter3}{letter4}',
+              ],
+              bars: [
+                {
+                  cell: '{adult}',
+                  times: '{letter3}',
+                  caption: '{letter3} adultos',
+                  solved: '{adult}{letter3}',
+                  icon: 'adult',
+                },
+                {
+                  cell: '{child}',
+                  times: '{letter4}',
+                  caption: '{letter4} niños',
+                  solved: '{child}{letter4}',
+                  icon: 'child',
+                },
+              ],
+              prompt:
+                'Ahora sin ayuda. A una función entran {letter3} adultos que pagan {adult} lempiras cada uno y {letter4} niños que pagan {child} lempiras cada uno.',
+              ask: '¿Cuánto dinero se recoge en total?',
+              ifRight: '¡Correcto!',
+              solution:
+                'Adultos: {adult}{letter3}. Niños: {child}{letter4}. Juntos: {adult}{letter3} + {child}{letter4}.',
+            },
+          ],
+        },
       },
     ],
   },
