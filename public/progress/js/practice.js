@@ -557,11 +557,13 @@ import { longDivision } from './long-division.js';
  * - alphabetical: two letters; the product is shown backwards (n × m → mn).
  * - power: the same letter `times` times, e.g. k × k × k → k³ (not 3k).
  * - parentheses: a number times a sum, e.g. 5 × (r + s) → 5(r + s).
+ * - one: 1 is not written, e.g. 1 × a → a.
+ * - minusOne: only the sign of −1 is left, e.g. −1 × a → −a.
  * `letter` and `other` pick letters of the fill ('first' … 'fourth'). The texts
  * write them plain (no box): {letter}, {other}.
  * @typedef {object} ProductTemplate
  * @property {'product'} type
- * @property {{ kind: 'number' | 'alphabetical' | 'power' | 'parentheses', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', number?: number, times?: number, prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
+ * @property {{ kind: 'number' | 'alphabetical' | 'power' | 'parentheses' | 'one' | 'minusOne', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', number?: number, times?: number, prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
 /** @typedef {ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
@@ -2465,7 +2467,7 @@ export function fillVariableTemplate(template, { letters }, caseIndex) {
 /**
  * Fills a product template: the short way to write a multiplication.
  * The mistakes are the real ones: the wrong order, 3k instead of k³, losing
- * the parentheses.
+ * the parentheses, writing the 1.
  * @param {ProductTemplate} template - The template to fill.
  * @param {{ letters: string[] }} numbers - Four different letters.
  * @param {number} caseIndex - Position of the case in template.cases.
@@ -2503,6 +2505,8 @@ export function fillProductTemplate(template, { letters }, caseIndex) {
       `${number}${letter} + ${other}`,
       `${number} + (${letter} + ${other})`,
     ],
+    one: [letter, `1${letter}`, `${letter} + 1`],
+    minusOne: [`−${letter}`, `−1${letter}`, `${letter} − 1`],
   }[kind];
   const answer = options[0];
   const fill = (text) =>

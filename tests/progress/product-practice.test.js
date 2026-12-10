@@ -67,3 +67,41 @@ test('product practice: no blank is left in the texts', () => {
     }
   }
 });
+
+// Exercise 1.7: the rules for 1 and −1
+const ruleExercise = CLASSES[3].exercises.find(({ number }) => number === 7);
+const askRule = (caseIndex) =>
+  fillTemplate(ruleExercise.practiceTemplate, numbers, caseIndex);
+
+test('product practice: exercise 1.7 has six questions', () => {
+  assert.equal(startPractice([ruleExercise], () => numbers).length, 6);
+});
+
+test('product practice: the 1 is not written', () => {
+  assert.equal(askRule(0).answer, 'n');
+  assert.ok(askRule(0).options.includes('1n'));
+  assert.ok(askRule(0).ask.includes('1 × n'));
+  // The same rule with the 1 on the right side
+  assert.equal(askRule(1).answer, 'p');
+  assert.ok(askRule(1).ask.includes('p × 1'));
+});
+
+test('product practice: from −1 only the sign is left', () => {
+  assert.equal(askRule(2).answer, '−b');
+  assert.ok(askRule(2).options.includes('−1b'));
+  assert.equal(askRule(3).answer, '−m');
+  assert.ok(askRule(3).ask.includes('m × (−1)'));
+});
+
+test('product practice: 1.7 ends without hints and leaves no blank', () => {
+  assert.equal(askRule(4).hint, undefined);
+  assert.equal(askRule(5).hint, undefined);
+  for (let index = 0; index < 6; index++) {
+    const { prompt, ask: question, ifRight, solution, hint, options } =
+      askRule(index);
+    assert.equal(new Set(options).size, 3);
+    for (const text of [prompt, question, ifRight, solution, hint ?? '']) {
+      assert.ok(!/\{\w+\}/.test(text), text);
+    }
+  }
+});

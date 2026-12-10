@@ -540,7 +540,77 @@ export const CLASSES = [
         number: 7,
         page: 43,
         prompt: 'Aplique la regla de la multiplicación.',
-        items: ['1 × b', 'c × 1', '-1 × d', 'e × (-1)'],
+        items: ['1 × b', 'c × 1', '−1 × d', 'e × (−1)'],
+        notebookExample: ['1 × m = m', '−1 × n = −n'],
+        practiceTemplate: {
+          type: 'product',
+          cases: [
+            {
+              kind: 'one',
+              letter: 'first',
+              prompt:
+                'Regla 5: el 1 no se escribe.<br>Ejemplo: <span class="practice__math">1 × a = a</span>',
+              ask: '¿Cómo se escribe <span class="practice__math">1 × {letter}</span> sin el signo ×?',
+              hint: 'Si {letter} vale 5, entonces 1 × 5 = 5. El 1 no cambió nada.',
+              ifRight: '¡Correcto! El 1 no cambia nada: {expression}.',
+              solution:
+                'El 1 no cambia nada. 1{letter} vale lo mismo, pero se escribe solo {expression}.',
+            },
+            {
+              kind: 'one',
+              letter: 'second',
+              prompt:
+                'La regla 5 también sirve si el 1 va después.',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} × 1</span> sin el signo ×?',
+              hint: 'Si {letter} vale 8, entonces 8 × 1 = 8.',
+              ifRight: '¡Correcto! El 1 no se escribe: {expression}.',
+              solution:
+                'El número va primero (1{letter}) y después el 1 se borra: {expression}.',
+            },
+            {
+              kind: 'minusOne',
+              letter: 'third',
+              prompt:
+                'Regla 6: del −1 solo queda el signo.<br>Ejemplo: <span class="practice__math">−1 × a = −a</span>',
+              ask: '¿Cómo se escribe <span class="practice__math">−1 × {letter}</span> sin el signo ×?',
+              hint: 'Si {letter} vale 3, entonces −1 × 3 = −3. Solo cambió el signo.',
+              ifRight: '¡Correcto! {expression} se lee «el opuesto de {letter}».',
+              solution:
+                'Del −1 solo queda el signo: {expression}. No es una resta: se lee «el opuesto de {letter}».',
+            },
+            {
+              kind: 'minusOne',
+              letter: 'fourth',
+              prompt:
+                'Ahora son dos pasos: primero va el número y después se borra el 1.',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} × (−1)</span> sin el signo ×?',
+              hint: 'El −1 va antes de la letra. Después, del −1 solo queda el signo.',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'Paso a paso: <span class="practice__math">{letter} × (−1) = −1{letter} = {expression}</span>',
+            },
+            {
+              kind: 'one',
+              letter: 'third',
+              prompt:
+                'Ahora sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math">1 × {letter}</span> sin el signo ×?',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'El 1 no se escribe: {expression}.',
+            },
+            {
+              kind: 'minusOne',
+              letter: 'first',
+              prompt:
+                'Sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} × (−1)</span> sin el signo ×?',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'Del −1 solo queda el signo: {expression}.',
+            },
+          ],
+        },
       },
       {
         number: 8,

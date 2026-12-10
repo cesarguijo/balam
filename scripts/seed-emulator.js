@@ -18,8 +18,8 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - familia3: Elena, from last school year.
- * - familia4: Lucía (7-1), with lessons 1 and 2 waiting for review, to
- *   try lesson 3.
+ * - familia4: Lucía (7-1), with exercise 1.6 of unit 2 as the task, to try
+ *   its practice.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -48,6 +48,8 @@ import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { dayFromDate } from '../public/js/dates.js';
 import { CLASSES as LESSON_1 } from '../public/js/lessons/grade-7/unit-1-lesson-1.js';
 import { CLASSES as LESSON_2 } from '../public/js/lessons/grade-7/unit-1-lesson-2.js';
+
+import { CLASSES as UNIT_2_LESSON_1 } from '../public/js/lessons/grade-7/unit-2-lesson-1.js';
 
 const CLASSES = [...LESSON_1, ...LESSON_2];
 import { SCHOOL_YEAR } from '../public/js/school-year.js';
@@ -728,7 +730,7 @@ for (const { id, days, ...data } of notices) {
 //   fill in with "Editar".
 // - Carlos: no family account yet, to try "Crear cuenta a un alumno".
 // - Elena: enrolled last school year, to try "Matricular".
-// - Lucía: marked lessons 1 and 2; the teacher has not reviewed them.
+// - Lucía: reviewed up to exercise 1.5 of unit 2; her task is exercise 1.6.
 // - Pedro: last year is closed, so he has no group ("Sin matrícula").
 const guardianMaria = {
   name: 'María López',
@@ -836,6 +838,8 @@ for (const { id, ...data } of students) {
 }
 // The students that are not in the `progress` list above need theirs
 const classTwoEnd = classPoints(CLASSES[1]).at(-1);
+// The class before exercise 1.6 of unit 2 (g7-c033)
+const beforeProducts = UNIT_2_LESSON_1.find(({ id }) => id === 'g7-c032');
 for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
   ['old-student', 'Mateo', '7-1', ['family-demo'], null],
   ['no-family', 'Carlos Mejía', '7-2', [], null],
@@ -845,9 +849,9 @@ for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
     'Lucía Rivas',
     '7-1',
     ['family-4'],
-    null,
-    // Lessons 1 and 2 marked by the family, not reviewed yet
-    CLASSES.length,
+    classPoints(beforeProducts).at(-1),
+    // g7-c032 is the 30th class of the grade, so g7-c033 is the task
+    30,
   ],
   ['closed-year', 'Pedro Núñez', null, [], classTwoEnd],
 ]) {
