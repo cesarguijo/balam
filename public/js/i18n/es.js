@@ -800,6 +800,7 @@ export const messages = {
   'illustration.columns': 'columnas',
   'illustration.reference-bars': 'Barras sobre y bajo la referencia',
   'illustration.price-table': 'Precio según la cantidad',
+  'illustration.value-table': 'La misma expresión con otros números',
   'illustration.regular-polygon': 'Figura de lados iguales',
   'illustration.rectangular-box': 'Caja con la medida de sus lados',
   'illustration.seat-tables': 'Mesas unidas con personas sentadas',

@@ -1020,6 +1020,46 @@ export function partBars({ rows }) {
 }
 
 /**
+ * A whole made of two parts, e.g. the day's salary: pay and bonus (exercise
+ * 1.17). The part with `isVariable` holds the letter, and the one with `isNew`
+ * the number that took its place: both have the same color.
+ * @param {{ title: string, parts: { text: string, label: string, isVariable?: boolean, isNew?: boolean }[], result?: string }} data -
+ *   What the whole is, its parts and, once known, its value.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * valueBar({ title: 'Salario', parts: [{ text: '250', label: 'a: pago' }] });
+ */
+export function valueBar({ title, parts, result }) {
+  const cells = parts
+    .map(
+      ({ text, label, isVariable, isNew }) => `
+        <div class="value-bar__part">
+          <span class="value-bar__cell${isVariable || isNew ? ' value-bar__cell--variable' : ''}${isNew ? ' value-bar__cell--new' : ''}">${text}</span>
+          <span>${label}</span>
+        </div>`,
+    )
+    .join('');
+  return /* HTML */ `
+    <div class="value-bar">
+      <p class="value-bar__title">${title}</p>
+      <div class="value-bar__parts">${cells}</div>
+      ${result ? `<p class="value-bar__result">${result}</p>` : ''}
+    </div>
+  `;
+}
+
+/**
+ * The expression does not change, only the number that goes in (exercise 1.17).
+ * @param {{ headers: string[], rows: string[][] }} data - The two columns.
+ * @returns {string} HTML of the table.
+ * @example
+ * valueTable({ headers: ['a', 'a + 150'], rows: [['200', '350']] });
+ */
+export function valueTable({ headers, rows }) {
+  return notebookTable(t('illustration.value-table'), { headers, rows });
+}
+
+/**
  * Each illustration named in the lesson files and how to draw it.
  * The minutes match the worked example text.
  */
@@ -1030,6 +1070,8 @@ const drawings = {
   'reference-bars': (data) => referenceBars(data),
   'seat-tables': (data) => seatTables(data),
   'part-bars': (data) => partBars(data),
+  'value-bar': (data) => valueBar(data),
+  'value-table': (data) => valueTable(data),
   'price-table': (data) => priceTable(data),
   'regular-polygon': (data) => regularPolygon(data),
   'rectangular-box': (data) => rectangularBox(data),

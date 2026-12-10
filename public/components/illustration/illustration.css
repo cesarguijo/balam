@@ -519,3 +519,50 @@
 .part-bars__caption {
   margin: 0;
 }
+
+/* A whole of two parts: what the letter stands for and what is added */
+.value-bar {
+  display: grid;
+  gap: var(--space-8);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.value-bar__title,
+.value-bar__result {
+  margin: 0;
+}
+
+.value-bar__parts {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.value-bar__part {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.value-bar__cell {
+  padding-block: var(--space-12);
+  border: 2px solid transparent;
+  border-radius: var(--space-8);
+  background: var(--surface-secondary);
+}
+
+/* One color for the letter and for the number that takes its place */
+.value-bar__cell--variable {
+  background: color-mix(
+    in srgb,
+    var(--illustration-clock-now) 25%,
+    var(--surface-primary)
+  );
+}
+
+/* Also a border, so the change does not depend only on color */
+.value-bar__cell--new {
+  border-color: var(--illustration-clock-now);
+}

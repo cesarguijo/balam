@@ -231,7 +231,20 @@ await db.doc('families/family-15').set({
 await createUser('family-16', 'familia16');
 await db.doc('families/family-16').set({
   username: 'familia16',
-  children: [{ id: 'practice-u2-1-12', name: 'Nora', grade: 7, groupId: '7-1' }],
+  children: [
+    { id: 'practice-u2-1-12', name: 'Nora', grade: 7, groupId: '7-1' },
+  ],
+  groupIds: ['7-1'],
+});
+
+// To try the practice of exercise 1.17 of unit 2 (ADR 0108): its class is
+// Mateo's task
+await createUser('family-18', 'familia18');
+await db.doc('families/family-18').set({
+  username: 'familia18',
+  children: [
+    { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
+  ],
   groupIds: ['7-1'],
 });
 
@@ -334,6 +347,15 @@ const progress = [
     familyUid: 'family-17',
     markedUpTo: 34,
     reviewedUpTo: 'g7-c035-e13',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-u2-1-17',
+    name: 'Mateo',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 37,
+    reviewedUpTo: 'g7-c037-e16-e',
     wrongExercises: [],
   },
   {

@@ -613,6 +613,17 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * The numeric value: a number takes the place of the letter (Unit 2, exercise
+ * 1.17). The options of each case are written, the right one first; all texts
+ * have blanks for the numbers the app gives (see `fillSubstituteTemplate`).
+ * `bar` is the drawing before answering and `solved` the one after: a whole of
+ * two parts, or a table of the values.
+ * @typedef {object} SubstituteTemplate
+ * @property {'substitute'} type
+ * @property {{ options: string[], bar: object, solved: object, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * Writing a fraction with the ÷ sign (Unit 2, exercise 1.10): the way back
  * from exercise 1.9.
  * - byNumber: m/5, what is on top is written first.
@@ -656,7 +667,7 @@ import { longDivision } from './long-division.js';
  * @property {{ kind: 'box' | 'unit' | 'pile', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', drawn?: boolean, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2859,6 +2870,58 @@ export function fillTwoPartsTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Fills a substitute template (exercise 1.17). The blanks are {bonus}, {pay},
+ * {pay2}, {expense}, {total}, {total2}, {glued}, {glued2}, {less}, {left} and
+ * {more}.
+ * @param {SubstituteTemplate} template - The template to fill.
+ * @param {{ bonus: number, pays: number[], expense: number }} numbers - The
+ *   bonus, two daily pays and what is spent.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSubstituteTemplate(template, numbers, caseIndex) {
+  const { bonus, pays, expense } = numbers;
+  const [pay, pay2] = pays;
+  const values = {
+    bonus,
+    pay,
+    pay2,
+    expense,
+    total: pay + bonus,
+    total2: pay2 + bonus,
+    // The mistake of writing one number next to the other
+    glued: `${pay}${bonus}`,
+    glued2: `${pay2}${bonus}`,
+    less: pay - bonus,
+    left: pay - expense,
+    more: pay + expense,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const fillDrawing = (drawing) =>
+    JSON.parse(/** @type {string} */ (fill(JSON.stringify(drawing))));
+  const { options, bar, solved, mustBeRight, ...texts } =
+    template.cases[caseIndex];
+  const written = options.map(fill);
+  const drawing = fillDrawing(bar);
+  const answered = fillDrawing(solved);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    ifWrong: fill(texts.ifWrong),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: written[0],
+    options: turnOptions(written, bonus / 10 + caseIndex),
+    illustration: drawing,
+    answeredIllustration: answered,
+    // Shown after a mistake: if the question stays, it must not give it away
+    solutionIllustration: mustBeRight ? drawing : answered,
+  };
+}
+
+/**
  * Fills a division-form template: a fraction written with the ÷ sign. The
  * mistakes are the real ones: the wrong order, a product, or losing the
  * parentheses.
@@ -3672,6 +3735,7 @@ const FILLERS = {
   'division-form': fillDivisionFormTemplate,
   share: fillShareTemplate,
   'two-parts': fillTwoPartsTemplate,
+  substitute: fillSubstituteTemplate,
   'mixed-form': fillMixedFormTemplate,
   perimeter: fillPerimeterTemplate,
   volume: fillVolumeTemplate,

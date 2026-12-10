@@ -128,6 +128,8 @@ const RECIPROCAL_PAIRS = [
  * - two-parts: two different amounts (2 to 5) and prices (2 to 9), four
  *   letters, a ribbon (50 to 90 cm, 3 to 5 pieces), two different digits and
  *   the prices of an adult and a child ticket.
+ * - substitute: a bonus (not the task's 150), two daily pays and what is
+ *   spent.
  * - volume: letters, a length of 10, 20, 30 or 40 and a height from 2 to 5.
  * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
@@ -203,6 +205,14 @@ function randomNumbers(type) {
       pieces: randomBetween(3, 5),
       digits: pair(2, 9),
       tickets: [10 * randomBetween(10, 15), 10 * randomBetween(5, 8)],
+    };
+  }
+  if (type === 'substitute') {
+    // Never the numbers of the task: bonus 150, pays 200 and 300
+    return {
+      bonus: [100, 120, 130, 140, 160, 180][randomBetween(0, 5)],
+      pays: [10 * randomBetween(21, 29), 10 * randomBetween(31, 39)],
+      expense: 10 * randomBetween(5, 9),
     };
   }
   if (type === 'group') {

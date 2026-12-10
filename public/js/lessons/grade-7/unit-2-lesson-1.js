@@ -1398,6 +1398,149 @@ export const CLASSES = [
         prompt:
           'Sea a el pago diario que recibe un obrero, si recibe una bonificación de 150 lempiras. ¿Cuánto recibe de salario al día? Si:',
         items: ['a = 200', 'a = 300'],
+        // A model to copy the form, with numbers that are not in the task
+        notebookExample: [
+          'Pago a, bonificación de 120:',
+          '<span class="practice__math">a + 120</span>',
+          'Si a = 250:',
+          '<span class="practice__math">a + 120 = 250 + 120 = 370</span>',
+        ],
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['a + {bonus}', 'a − {bonus}', '{bonus}a'],
+              bar: {
+                name: 'value-bar',
+                title: 'Salario de un día',
+                parts: [
+                  { text: 'a', label: 'pago', isVariable: true },
+                  { text: '{bonus}', label: 'bonificación' },
+                ],
+              },
+              solved: {
+                name: 'value-bar',
+                title: 'Salario de un día: a + {bonus}',
+                parts: [
+                  { text: 'a', label: 'pago', isVariable: true },
+                  { text: '{bonus}', label: 'bonificación' },
+                ],
+              },
+              mustBeRight: true,
+              prompt:
+                'Un obrero gana a lempiras al día. Además recibe una bonificación de {bonus} lempiras.',
+              ask: '¿Qué expresión da su salario del día?',
+              hint: 'Una bonificación es dinero de más: se junta con el pago.',
+              ifRight: '¡Correcto! A su pago a se le suman {bonus}.',
+              solution:
+                'La bonificación es dinero de más, así que se suma: a + {bonus}.',
+            },
+            {
+              options: ['{pay} + {bonus}', '{pay}a + {bonus}', 'a + {pay}'],
+              bar: {
+                name: 'value-bar',
+                title: 'a + {bonus}',
+                parts: [
+                  { text: 'a', label: 'pago', isVariable: true },
+                  { text: '{bonus}', label: 'bonificación' },
+                ],
+              },
+              solved: {
+                name: 'value-bar',
+                title: '{pay} + {bonus}',
+                parts: [
+                  { text: '{pay}', label: 'pago', isNew: true },
+                  { text: '{bonus}', label: 'bonificación' },
+                ],
+              },
+              mustBeRight: true,
+              prompt: 'Hoy el pago es a = {pay}.',
+              ask: '¿Cómo queda a + {bonus}?',
+              hint: 'El número {pay} entra en el lugar de la letra a. La letra se va.',
+              ifRight: '¡Correcto! {pay} ocupa el lugar de a.',
+              solution: 'Donde estaba a se escribe {pay}: {pay} + {bonus}.',
+            },
+            {
+              options: ['{total}', '{glued}', '{less}'],
+              bar: {
+                name: 'value-bar',
+                title: '{pay} + {bonus}',
+                parts: [
+                  { text: '{pay}', label: 'pago', isNew: true },
+                  { text: '{bonus}', label: 'bonificación' },
+                ],
+              },
+              solved: {
+                name: 'value-bar',
+                title: '{pay} + {bonus}',
+                parts: [
+                  { text: '{pay}', label: 'pago', isNew: true },
+                  { text: '{bonus}', label: 'bonificación' },
+                ],
+                result: '= {total}',
+              },
+              prompt: 'Ahora se hace la cuenta: {pay} + {bonus}.',
+              ask: '¿Cuánto recibe ese día?',
+              hint: 'Suma las dos partes de la barra.',
+              ifRight:
+                '¡Correcto! {total} es el valor numérico de a + {bonus} cuando a = {pay}: el resultado de poner el número y hacer la cuenta.',
+              solution:
+                '{pay} + {bonus} = {total}. Ese resultado se llama valor numérico.',
+            },
+            {
+              options: ['{total2}', '{total}', '{glued2}'],
+              bar: {
+                name: 'value-bar',
+                title: 'a + {bonus}',
+                parts: [
+                  { text: 'a', label: 'pago', isVariable: true },
+                  { text: '{bonus}', label: 'bonificación' },
+                ],
+              },
+              solved: {
+                name: 'value-table',
+                headers: ['a', 'a + {bonus}'],
+                rows: [
+                  ['{pay}', '{total}'],
+                  ['{pay2}', '{total2}'],
+                ],
+              },
+              prompt: 'Otro día el pago es a = {pay2}.',
+              ask: '¿Cuál es el valor numérico de a + {bonus}?',
+              hint: 'Cambia a por {pay2} y haz la cuenta.',
+              ifRight:
+                '¡Correcto! La expresión es la misma; solo cambió el número que entra.',
+              solution:
+                '{pay2} + {bonus} = {total2}. La expresión es la misma; solo cambió el número.',
+            },
+            {
+              options: ['{left}', '{more}', '{expense}'],
+              bar: {
+                name: 'value-bar',
+                title: 'El pago a',
+                parts: [
+                  { text: '?', label: 'le queda' },
+                  { text: '{expense}', label: 'gasta' },
+                ],
+              },
+              solved: {
+                name: 'value-bar',
+                title: 'El pago a = {pay}',
+                parts: [
+                  { text: '{left}', label: 'le queda' },
+                  { text: '{expense}', label: 'gasta' },
+                ],
+                result: 'a − {expense} = {pay} − {expense} = {left}',
+              },
+              prompt:
+                'Ahora sin ayuda. Un obrero gana a lempiras al día y gasta {expense}. Hoy a = {pay}.',
+              ask: '¿Cuánto dinero le queda?',
+              ifRight: '¡Correcto!',
+              solution:
+                'Le queda a − {expense}. Con a = {pay}: {pay} − {expense} = {left}.',
+            },
+          ],
+        },
       },
       {
         number: 18,
