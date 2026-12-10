@@ -20,6 +20,7 @@
  * - familia3: Elena, from last school year.
  * - familia4: Lucía (7-1), with exercises 1.9 to 1.11 of unit 2 as the task,
  *   to try their practice.
+ * - familia16: Nora (7-1), with exercise 1.12 of unit 2 as the task.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -225,6 +226,15 @@ await db.doc('families/family-15').set({
   groupIds: ['7-1'],
 });
 
+// To try the practice of exercise 1.12 of unit 2 (ADR 0103): its class is
+// Nora's task
+await createUser('family-16', 'familia16');
+await db.doc('families/family-16').set({
+  username: 'familia16',
+  children: [{ id: 'practice-u2-1-12', name: 'Nora', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
 // To try the practices of exercises 2.13 and 2.14 (ADR 0076, 0077): their
 // class is Marco's task
 await createUser('family-8', 'familia8');
@@ -306,6 +316,15 @@ const progress = [
     familyUid: 'family-14',
     markedUpTo: 26,
     reviewedUpTo: 'g7-c026-e14-f',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-u2-1-12',
+    name: 'Nora',
+    groupId: '7-1',
+    familyUid: 'family-16',
+    markedUpTo: 32,
+    reviewedUpTo: 'g7-c034-e11-b',
     wrongExercises: [],
   },
   {

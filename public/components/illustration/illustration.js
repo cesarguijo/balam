@@ -428,6 +428,44 @@ export function seatTables({ tables }) {
 }
 
 /**
+ * A regular polygon with the measure written on every side, flat side down.
+ * @param {{ sides: number, letter: string }} data - How many sides it has and
+ *   the letter that measures each one.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * regularPolygon({ sides: 5, letter: 'y' });
+ */
+export function regularPolygon({ sides, letter }) {
+  const center = 100;
+  const radius = 56;
+  const point = (angle, distance) => [
+    (center + distance * Math.cos(angle)).toFixed(1),
+    (center + distance * Math.sin(angle)).toFixed(1),
+  ];
+  const step = (2 * Math.PI) / sides;
+  // Half a step from the bottom, so the lowest side is horizontal
+  const corners = Array.from({ length: sides }, (_, index) =>
+    point(Math.PI / 2 + step / 2 + index * step, radius),
+  );
+  // Each label goes outside the middle of its side
+  const labels = Array.from({ length: sides }, (_, index) => {
+    const [x, y] = point(Math.PI / 2 + step * (index + 1), radius + 20);
+    return `<text class="illustration__side" x="${x}" y="${y}">${letter} cm</text>`;
+  }).join('');
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--polygon"
+      viewBox="0 0 200 200"
+      role="img"
+      aria-label="${t('illustration.regular-polygon')}"
+    >
+      <polygon class="illustration__polygon" points="${corners.join(' ')}" />
+      ${labels}
+    </svg>
+  `;
+}
+
+/**
  * The book's table of prices: what 1, 2 and 3 things cost, and then a letter
  * that stands for any number of them (ADR 0099).
  * @param {{ headers: string[], price: number, letter: string }} data - The
@@ -891,6 +929,7 @@ const drawings = {
   'reference-bars': (data) => referenceBars(data),
   'seat-tables': (data) => seatTables(data),
   'price-table': (data) => priceTable(data),
+  'regular-polygon': (data) => regularPolygon(data),
   'long-division': (data) => longDivisionDrawing(data),
   'nested-sets': (data) => nestedSets(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),

@@ -388,3 +388,23 @@
 .vee__lines path {
   vector-effect: non-scaling-stroke;
 }
+
+/* Regular polygon with the measure on each side (Unit 2, exercise 1.12) */
+.illustration--polygon {
+  max-width: calc(var(--space-32) * 8);
+  margin-inline: auto;
+}
+
+.illustration__polygon {
+  fill: var(--surface-secondary);
+  stroke: var(--text-primary);
+  stroke-width: 2;
+}
+
+.illustration__side {
+  fill: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}

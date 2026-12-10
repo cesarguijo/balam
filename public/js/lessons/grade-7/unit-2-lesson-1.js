@@ -941,6 +941,53 @@ export const CLASSES = [
         prompt:
           '¿Cuál es el perímetro de un pentágono regular (lados iguales) cuyos lados miden y cm?',
         items: [],
+        notebookExample: [
+          'Triángulo con lados de <span class="practice__math">m cm</span>',
+          'Perímetro: <span class="practice__math">m × 3 = 3m (cm)</span>',
+        ],
+        practiceTemplate: {
+          type: 'perimeter',
+          sameNumbers: true,
+          cases: [
+            {
+              kind: 'sides',
+              sides: 5,
+              letter: 'first',
+              drawn: true,
+              mustBeRight: true,
+              prompt:
+                'El perímetro es la medida de todo el borde de una figura. Esta figura es un pentágono regular: todos sus lados miden igual.',
+              ask: '¿Cuántos lados tiene?',
+              hint: 'Cuente las rayas del borde.',
+              ifRight: '¡Correcto! Son {sides} lados de {letter} cm.',
+              solution: 'El pentágono tiene {sides} lados.',
+            },
+            {
+              kind: 'perimeter',
+              sides: 5,
+              letter: 'first',
+              drawn: true,
+              mustBeRight: true,
+              prompt:
+                'Son {sides} lados y cada uno mide {letter} cm.',
+              ask: '¿Cuál es el perímetro?',
+              hint: 'El perímetro es la suma de todos los lados.',
+              ifWrong:
+                'Perímetro es sumar los {sides} lados: la medida de un lado, {sides} veces. Cuidado: {power} quiere decir {product}.',
+              ifRight: '¡Correcto! {letter} × {sides} = {sides}{letter} (cm).',
+              solution: '{letter} × {sides} = {sides}{letter} (cm)',
+            },
+            {
+              kind: 'perimeter',
+              sides: 6,
+              letter: 'second',
+              prompt: 'Ahora sin dibujo y sin ayuda.',
+              ask: '¿Cuál es el perímetro de un hexágono regular ({sides} lados iguales) cuyos lados miden {letter} cm?',
+              ifRight: '¡Correcto! {letter} × {sides} = {sides}{letter} (cm).',
+              solution: '{letter} × {sides} = {sides}{letter} (cm)',
+            },
+          ],
+        },
       },
       // Figure in the book: Box 20 cm long, b cm wide and h cm high.
       {

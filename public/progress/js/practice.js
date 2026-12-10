@@ -608,7 +608,16 @@ import { longDivision } from './long-division.js';
  * @property {{ kind: 'timesFirst' | 'divideFirst', sign: '+' | '−', letter: 'first' | 'second' | 'third' | 'fourth', other: 'first' | 'second' | 'third' | 'fourth', times: number, divisor: number, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {MixedFormTemplate | DivisionFormTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * The perimeter of a regular polygon whose side is a letter (Unit 2, exercise
+ * 1.12): first count the sides, then write the perimeter.
+ * @typedef {object} PerimeterTemplate
+ * @property {'perimeter'} type
+ * @property {boolean} [sameNumbers]
+ * @property {{ kind: 'sides' | 'perimeter', sides: number, letter: 'first' | 'second' | 'third' | 'fourth', drawn?: boolean, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2800,6 +2809,56 @@ export function fillMixedFormTemplate(template, { letters }, caseIndex) {
 }
 
 /**
+ * Fills a perimeter template: a regular polygon with a letter as its side.
+ * The mistakes are the real ones: multiplying the sides together (y⁵), adding
+ * the number of sides, or writing the number after the letter.
+ * @param {PerimeterTemplate} template - The template to fill.
+ * @param {{ letters: string[] }} numbers - Four different letters.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillPerimeterTemplate(template, { letters }, caseIndex) {
+  const {
+    kind,
+    sides,
+    letter: whichLetter,
+    drawn,
+    mustBeRight,
+    ...texts
+  } = template.cases[caseIndex];
+  const letter = letters[ORDINALS.indexOf(whichLetter)];
+  const power = `${letter}<sup>${sides}</sup>`;
+  // The right answer first, then the mistakes
+  const options =
+    kind === 'sides'
+      ? [`${sides}`, `${sides - 1}`, `${sides + 1}`]
+      : [`${sides}${letter}`, power, `${sides} + ${letter}`, letter + sides];
+  const fill = (text) =>
+    fillBlanks(text, {
+      letter,
+      sides,
+      power,
+      product: noBreak(Array(sides).fill(letter).join(' × ')),
+    });
+  const drawing = drawn
+    ? { name: 'regular-polygon', sides, letter }
+    : undefined;
+  return {
+    mustBeRight,
+    ifWrong: fill(texts.ifWrong),
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer: options[0],
+    options: turnOptions(options, caseIndex + letter.charCodeAt(0)),
+    illustration: drawing,
+    answeredIllustration: drawing,
+  };
+}
+
+/**
  * Fills a seats template: how many people sit at some tables put together.
  * @param {SeatsTemplate} template - The template to fill.
  * @param {{ sizes: number[] }} numbers - Two different numbers of tables, from
@@ -3382,6 +3441,7 @@ const FILLERS = {
   'fraction-form': fillFractionFormTemplate,
   'division-form': fillDivisionFormTemplate,
   'mixed-form': fillMixedFormTemplate,
+  perimeter: fillPerimeterTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

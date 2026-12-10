@@ -122,7 +122,8 @@ const RECIPROCAL_PAIRS = [
  * - total: the same as expression (two items use two of the prices and letters).
  * - age: the same as expression (letters, and a price in the mixed cases).
  * - variable: the same as expression (only the letters are used).
- * - product, fraction-form, division-form and mixed-form: the same as variable.
+ * - product, fraction-form, division-form, mixed-form and perimeter: the same
+ *   as variable.
  * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
  * - divide-chain: a number from 2 to 6, a multiplier from 1 to 3 and a fraction such as 2/5.
@@ -196,7 +197,8 @@ function randomNumbers(type) {
     type === 'product' ||
     type === 'fraction-form' ||
     type === 'division-form' ||
-    type === 'mixed-form'
+    type === 'mixed-form' ||
+    type === 'perimeter'
   ) {
     // Four different prices and four different letters
     const prices = new Set();
