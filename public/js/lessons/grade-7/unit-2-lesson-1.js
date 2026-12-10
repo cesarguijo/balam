@@ -805,6 +805,67 @@ export const CLASSES = [
           '<math><mfrac><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mn>2</mn></mfrac></math>',
           '<math><mfrac><mrow><mi>a</mi><mo>-</mo><mi>b</mi></mrow><mn>5</mn></mfrac></math>',
         ],
+        notebookExample: [
+          '<span class="practice__math"><math><mfrac><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></mfrac></math> = a ÷ 2</span>',
+          '<span class="practice__math"><math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mn>3</mn></mrow></mfrac></math> = (a + b) ÷ 3</span>',
+        ],
+        practiceTemplate: {
+          type: 'division-form',
+          cases: [
+            {
+              kind: 'byNumber',
+              letter: 'first',
+              number: 5,
+              prompt:
+                'Ahora es el camino de vuelta: la raya se cambia por el signo ÷.<br>Ejemplo: <span class="practice__math"><math><mfrac><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></mfrac></math> = a ÷ 2</span>',
+              ask: '¿Cómo se escribe <span class="practice__math"><math><mfrac><mrow><mi>{letter}</mi></mrow><mrow><mn>{number}</mn></mrow></mfrac></math></span> con el signo ÷?',
+              hint: 'Primero se escribe lo de arriba. Después, lo de abajo.',
+              ifRight: '¡Correcto! {letter} está arriba, por eso va primero.',
+              solution:
+                'Primero {letter}, que está arriba. Después ÷ y el {number}.',
+            },
+            {
+              kind: 'intoNumber',
+              letter: 'third',
+              number: 2,
+              prompt: 'Ahora hay un número arriba.',
+              ask: '¿Cómo se escribe <span class="practice__math"><math><mfrac><mrow><mn>{number}</mn></mrow><mrow><mi>{letter}</mi></mrow></mfrac></math></span> con el signo ÷?',
+              hint: 'No importa si es número o letra: primero va lo de arriba.',
+              ifRight:
+                '¡Correcto! El {number} está arriba, por eso va primero.',
+              solution:
+                'Primero el {number}, que está arriba. Después ÷ y {letter}.',
+            },
+            {
+              kind: 'sum',
+              letter: 'fourth',
+              other: 'second',
+              number: 2,
+              mustBeRight: true,
+              prompt:
+                'La raya agrupa todo lo de arriba. Al quitarla, se necesita un paréntesis.<br>Ejemplo: <span class="practice__math"><math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mn>3</mn></mrow></mfrac></math> = (a + b) ÷ 3</span>',
+              ask: '¿Cómo se escribe <span class="practice__math"><math><mfrac><mrow><mi>{letter}</mi><mo>+</mo><mi>{other}</mi></mrow><mrow><mn>{number}</mn></mrow></mfrac></math></span> con el signo ÷?',
+              hint: 'Toda la suma se divide entre {number}.',
+              ifWrong:
+                'Pruebe con {letter} = 4 y {other} = 2. Arriba hay 4 + 2 = 6, y 6 ÷ 2 = 3. ¿Cuál opción también da 3?',
+              ifRight:
+                '¡Correcto! El paréntesis dice que primero se suma y después se divide.',
+              solution:
+                '<span class="practice__math"><mark class="notebook__sign">(</mark>{letter} + {other}<mark class="notebook__sign">)</mark> ÷ {number}</span>',
+            },
+            {
+              kind: 'difference',
+              letter: 'first',
+              other: 'third',
+              number: 5,
+              prompt: 'Sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math"><math><mfrac><mrow><mi>{letter}</mi><mo>−</mo><mi>{other}</mi></mrow><mrow><mn>{number}</mn></mrow></mfrac></math></span> con el signo ÷?',
+              ifRight: '¡Correcto!',
+              solution:
+                'Toda la resta se divide entre {number}: <span class="practice__math"><mark class="notebook__sign">(</mark>{letter} − {other}<mark class="notebook__sign">)</mark> ÷ {number}</span>',
+            },
+          ],
+        },
       },
       {
         number: 11,
