@@ -1066,6 +1066,67 @@ export const CLASSES = [
         prompt:
           'Si tenemos n huevos y cada uno cuesta 3 lempiras. ¿Cómo se expresaría el costo total?',
         items: [],
+        // A model to copy the form, with numbers and letters that are not in the task
+        notebookExample: ['Precio de m mangos a 5 lempiras: 5 × m = 5m'],
+        practiceTemplate: {
+          type: 'expression',
+          plain: true,
+          cases: [
+            {
+              price: 3,
+              amount: 3,
+              prompt:
+                'Cada huevo cuesta 3 lempiras.<br>1 huevo: 3 × 1 = 3<br>2 huevos: 3 × 2 = 6',
+              ask: '¿Qué operación da el precio de 3 huevos?',
+              hint: 'El precio de uno, multiplicado por la cantidad.',
+              ifRight: '¡Correcto! {expression} = 9 lempiras.',
+              solution:
+                'Se multiplica el precio de uno por la cantidad: {expression} = 9.',
+            },
+            {
+              price: 3,
+              letter: 'n',
+              prompt:
+                'Ahora no sabemos cuántos huevos son. n es la cantidad de huevos.',
+              ask: '¿Qué operación da el precio de n huevos?',
+              hint: 'Prueba con 2 huevos: se pagan 6 lempiras. ¿Qué operación da 6?',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'Se multiplica: {expression}. Sumar no sirve: con 2 huevos, 3 + 2 = 5, pero se pagan 6.',
+            },
+            {
+              price: 3,
+              letter: 'n',
+              short: true,
+              prompt: 'El precio de n huevos es 3 × n.',
+              ask: '¿Cómo se escribe 3 × n sin el signo ×?',
+              hint: 'El número va primero y después la letra.',
+              ifRight: '¡Correcto! El costo total es {expression} lempiras.',
+              solution: 'El número va primero: {expression}.',
+            },
+            {
+              price: 'first',
+              letter: 'first',
+              short: true,
+              prompt: 'Cada mango cuesta {price} lempiras.',
+              ask: '¿Cómo se expresa el precio de {letter} mangos, sin el signo ×?',
+              hint: 'Piensa en {price} × {letter} y quita el signo.',
+              ifRight: '¡Correcto! {price} × {letter} = {expression}.',
+              solution:
+                'Es {price} × {letter}, y sin el signo se escribe {expression}.',
+            },
+            {
+              price: 'second',
+              letter: 'second',
+              short: true,
+              prompt: 'Ahora sin ayuda. Cada pan cuesta {price} lempiras.',
+              ask: '¿Cómo se expresa el precio de {letter} panes, sin el signo ×?',
+              ifRight: '¡Correcto! {price} × {letter} = {expression}.',
+              solution:
+                'Es {price} × {letter}, y sin el signo se escribe {expression}.',
+            },
+          ],
+        },
       },
       {
         number: 15,

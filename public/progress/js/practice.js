@@ -509,9 +509,12 @@ import { longDivision } from './long-division.js';
  * or none to use a letter (`letter`: its own, or 'first' or 'second' for the
  * letters the app gives). With `table`, the book's table is drawn: the amount
  * 1, 2 and 3 and then the letter. The texts may use {price}, {amount} and
- * {expression} (e.g. "90 × 2" or "90 × y"); the letter is drawn in its box.
+ * {expression} (e.g. "90 × 2" or "90 × y"); the letter is drawn in its box,
+ * or without it when the template is `plain` (from exercise 1.6 on). A `short`
+ * case asks to write the product without the sign: "3n" (exercise 1.14).
  * @typedef {object} ExpressionTemplate
  * @property {'expression'} type
+ * @property {boolean} [plain] - Letters without their box.
  * @property {{ price: number | 'first' | 'second' | 'third' | 'fourth', amount?: number, letter?: string, table?: { headers: string[] }, prompt: string, ask?: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
@@ -2368,14 +2371,15 @@ export function fillExpressionTemplate(
     amount,
     letter: whichLetter,
     table,
+    short,
     ...texts
   } = template.cases[caseIndex];
   const pick = (list, key) => list[ORDINALS.indexOf(key)] ?? key;
   const price = pick(prices, which);
   const letter = pick(letters, whichLetter);
-  const times = amount ?? variableHtml(letter);
+  const times = amount ?? (template.plain ? letter : variableHtml(letter));
   // The total (90 × 2 = 180) is never an option: it is also true
-  const answer = `${price} × ${times}`;
+  const answer = short ? `${price}${times}` : `${price} × ${times}`;
   const values = {
     price,
     letter,
@@ -2383,8 +2387,10 @@ export function fillExpressionTemplate(
     expression: noBreak(answer),
   };
   const fill = (text) => fillBlanks(text, values);
-  // The real mistakes: adding the amount, or forgetting it
-  const options = [answer, `${price} + ${times}`, String(price)];
+  // The real mistakes: adding the amount, or forgetting it. Without the sign,
+  // writing the letter first
+  const mistake = short ? `${times}${price}` : String(price);
+  const options = [answer, `${price} + ${times}`, mistake];
   const drawing = table && {
     name: 'price-table',
     headers: table.headers,

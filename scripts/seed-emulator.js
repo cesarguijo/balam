@@ -328,6 +328,15 @@ const progress = [
     wrongExercises: [],
   },
   {
+    childId: 'practice-u2-1-14',
+    name: 'Iris',
+    groupId: '7-1',
+    familyUid: 'family-17',
+    markedUpTo: 34,
+    reviewedUpTo: 'g7-c035-e13',
+    wrongExercises: [],
+  },
+  {
     childId: 'practice-u2-1-2',
     name: 'Sara',
     groupId: '7-1',
