@@ -559,14 +559,33 @@ import { longDivision } from './long-division.js';
  * - parentheses: a number times a sum, e.g. 5 × (r + s) → 5(r + s).
  * - one: 1 is not written, e.g. 1 × a → a.
  * - minusOne: only the sign of −1 is left, e.g. −1 × a → −a.
+ * With `expand` the question goes the other way (exercise 1.8): the short form
+ * is given and the × comes back. 'number' (7n → 7 × n), 'power' (p² → p × p),
+ * 'minusOne' (−b → −1 × b) and the two steps of 'numberPower': first 4 × m²,
+ * then (with `whole`) 4 × m × m.
  * `letter` and `other` pick letters of the fill ('first' … 'fourth'). The texts
  * write them plain (no box): {letter}, {other}.
  * @typedef {object} ProductTemplate
  * @property {'product'} type
- * @property {{ kind: 'number' | 'alphabetical' | 'power' | 'parentheses' | 'one' | 'minusOne', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', number?: number, times?: number, prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
+ * @property {{ kind: 'number' | 'alphabetical' | 'power' | 'parentheses' | 'one' | 'minusOne' | 'numberPower', expand?: boolean, whole?: boolean, mustBeRight?: boolean, letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', number?: number, times?: number, prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Writing a division as a fraction (Unit 2, exercise 1.9). The book gives the
+ * division and the student picks the fraction. One idea per kind of case:
+ * - byNumber: m ÷ 5, what is divided goes on top.
+ * - intoNumber: 5 ÷ m, the same the other way round.
+ * - letters: m ÷ p.
+ * - sum: (m + p) ÷ 6, the bar groups like parentheses.
+ * - oneOver: m ÷ 7 is also (1/7)m.
+ * The texts may use {letter}, {other} and {number}. `letter` and `other` pick
+ * letters of the fill ('first' … 'fourth').
+ * @typedef {object} FractionFormTemplate
+ * @property {'fraction-form'} type
+ * @property {{ kind: 'byNumber' | 'intoNumber' | 'letters' | 'sum' | 'oneOver', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', number?: number, prompt: string, ask: string, hint?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -2480,6 +2499,9 @@ export function fillProductTemplate(template, { letters }, caseIndex) {
     other: whichOther,
     number = 0,
     times = 0,
+    expand,
+    whole,
+    mustBeRight,
     ...texts
   } = template.cases[caseIndex];
   let plainLetter = letters[ORDINALS.indexOf(whichLetter)];
@@ -2492,7 +2514,7 @@ export function fillProductTemplate(template, { letters }, caseIndex) {
   const letter = plainLetter;
   const other = plainOther;
   // The right answer first, then the two mistakes
-  const options = {
+  const shortForms = {
     number: [`${number}${letter}`, `${letter}${number}`, `${letter} + ${number}`],
     alphabetical: [`${other}${letter}`, `${letter}${other}`, `${other} + ${letter}`],
     power: [
@@ -2507,7 +2529,33 @@ export function fillProductTemplate(template, { letters }, caseIndex) {
     ],
     one: [letter, `1${letter}`, `${letter} + 1`],
     minusOne: [`−${letter}`, `−1${letter}`, `${letter} − 1`],
-  }[kind];
+  };
+  const repeated = Array(times).fill(letter).join(' × ');
+  const longForms = {
+    number: [
+      `${number} × ${letter}`,
+      `${number} + ${letter}`,
+      `${letter}<sup>${number}</sup>`,
+    ],
+    power: [
+      repeated,
+      `${letter} × ${times}`,
+      Array(times).fill(letter).join(' + '),
+    ],
+    minusOne: [`−1 × ${letter}`, `1 × ${letter}`, `−${letter} × ${letter}`],
+    numberPower: whole
+      ? [
+          `${number} × ${repeated}`,
+          `${number} × ${letter} × ${number}`,
+          `(${number} × ${letter}) × (${number} × ${letter})`,
+        ]
+      : [
+          `${number} × ${letter}<sup>${times}</sup>`,
+          `(${number} × ${letter})<sup>${times}</sup>`,
+          `${number} + ${letter}<sup>${times}</sup>`,
+        ],
+  };
+  const options = (expand ? longForms : shortForms)[kind];
   const answer = options[0];
   const fill = (text) =>
     fillBlanks(text, {
@@ -2525,6 +2573,72 @@ export function fillProductTemplate(template, { letters }, caseIndex) {
     solution: /** @type {string} */ (fill(texts.solution)),
     answer,
     options: turnOptions(options, number + times + caseIndex),
+    mustBeRight,
+  };
+}
+
+/**
+ * Fills a fraction-form template: a division written as a fraction. The
+ * mistakes are the real ones: upside down, a product instead of a division,
+ * or dividing only the last term of a sum.
+ * @param {FractionFormTemplate} template - The template to fill.
+ * @param {{ letters: string[] }} numbers - Four different letters.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillFractionFormTemplate(template, { letters }, caseIndex) {
+  const {
+    kind,
+    letter: whichLetter,
+    other: whichOther,
+    number = 0,
+    ...texts
+  } = template.cases[caseIndex];
+  const letter = letters[ORDINALS.indexOf(whichLetter)];
+  const other = letters[ORDINALS.indexOf(whichOther ?? whichLetter)];
+  const mi = (name) => `<mi>${name}</mi>`;
+  const mn = `<mn>${number}</mn>`;
+  const math = (content) => `<math>${content}</math>`;
+  const over = (top, bottom) =>
+    math(`<mfrac><mrow>${top}</mrow><mrow>${bottom}</mrow></mfrac>`);
+  const sum = `${mi(letter)}<mo>+</mo>${mi(other)}`;
+  // The right answer first, then the two mistakes
+  const options = {
+    byNumber: [
+      over(mi(letter), mn),
+      over(mn, mi(letter)),
+      math(`${mn}${mi(letter)}`),
+    ],
+    intoNumber: [
+      over(mn, mi(letter)),
+      over(mi(letter), mn),
+      math(`${mn}${mi(letter)}`),
+    ],
+    letters: [
+      over(mi(letter), mi(other)),
+      over(mi(other), mi(letter)),
+      math(`${mi(letter)}${mi(other)}`),
+    ],
+    sum: [
+      over(sum, mn),
+      math(`${mi(letter)}<mo>+</mo><mfrac>${mi(other)}${mn}</mfrac>`),
+      over(mn, sum),
+    ],
+    oneOver: [
+      over('<mn>1</mn>', mn) + math(mi(letter)),
+      over('<mn>1</mn>', mi(letter)) + math(mn),
+      math(`${mn}${mi(letter)}`),
+    ],
+  }[kind];
+  const fill = (text) => fillBlanks(text, { letter, other, number });
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    answer: options[0],
+    options: turnOptions(options, number + caseIndex),
   };
 }
 
@@ -3108,6 +3222,7 @@ const FILLERS = {
   age: fillAgeTemplate,
   variable: fillVariableTemplate,
   product: fillProductTemplate,
+  'fraction-form': fillFractionFormTemplate,
   'signed-power': fillSignedPowerTemplate,
   'long-division': fillLongDivisionTemplate,
   'long-division-bring-down': fillLongDivisionTemplate,

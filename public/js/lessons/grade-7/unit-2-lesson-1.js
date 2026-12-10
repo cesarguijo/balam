@@ -220,8 +220,7 @@ export const CLASSES = [
                 'En la papelería, cada cuaderno cuesta {price} lempiras y cada bolígrafo {price2}. Primero, solo los cuadernos.',
               ask: '¿Qué operación da el precio de <var>{letter}</var> cuadernos?',
               hint: 'El precio de uno, multiplicado por la cantidad.',
-              ifRight:
-                '¡Correcto! {price} por cada cuaderno: {expression}.',
+              ifRight: '¡Correcto! {price} por cada cuaderno: {expression}.',
               solution: '{price} por cada cuaderno: {expression}.',
             },
             {
@@ -234,8 +233,7 @@ export const CLASSES = [
                 'Cada cuaderno cuesta {price} lempiras y cada bolígrafo {price2}. Ahora, solo los bolígrafos.',
               ask: '¿Qué operación da el precio de <var>{letter2}</var> bolígrafos?',
               hint: 'Es igual que con los cuadernos.',
-              ifRight:
-                '¡Correcto! {price2} por cada bolígrafo: {expression}.',
+              ifRight: '¡Correcto! {price2} por cada bolígrafo: {expression}.',
               solution: '{price2} por cada bolígrafo: {expression}.',
             },
             {
@@ -388,7 +386,8 @@ export const CLASSES = [
                 'En 3 × <var>k</var> + 1, la variable es <var>k</var>: la letra, que guarda un número que no conocemos. El 3 y el 1 no cambian.<br><b>7 + <var>{letter}</var> + 2</b>',
               ask: '¿Cuál es la variable?',
               hint: 'La variable es la letra. Los números no cambian.',
-              ifRight: '¡Correcto! <var>{letter}</var> es la letra: la variable.',
+              ifRight:
+                '¡Correcto! <var>{letter}</var> es la letra: la variable.',
               solution:
                 'La variable es <var>{letter}</var>, la letra. El 7 y el 2 son números.',
             },
@@ -406,10 +405,7 @@ export const CLASSES = [
             },
             {
               letter: 'third',
-              others: [
-                '<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>',
-                '2',
-              ],
+              others: ['<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>', '2'],
               prompt:
                 'Una fracción también es un número: no cambia.<br><b>2 × <var>{letter}</var> − <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math></b>',
               ask: '¿Cuál es la variable?',
@@ -454,10 +450,7 @@ export const CLASSES = [
         prompt: 'Escriba las siguientes expresiones omitiendo el signo ×.',
         items: ['d × c', 'd × 4', 'a × a × a', '3 × (b + c)'],
         // A model to copy the form, with numbers and letters that are not in the task
-        notebookExample: [
-          'm × 2 = 2m',
-          'n × n = n<sup>2</sup>',
-        ],
+        notebookExample: ['m × 2 = 2m', 'n × n = n<sup>2</sup>'],
         practiceTemplate: {
           type: 'product',
           cases: [
@@ -527,8 +520,7 @@ export const CLASSES = [
               kind: 'power',
               letter: 'first',
               times: 2,
-              prompt:
-                'Sin ayuda.',
+              prompt: 'Sin ayuda.',
               ask: '¿Cómo se escribe <span class="practice__math">{letter} × {letter}</span> sin el signo ×?',
               ifRight: '¡Correcto! {expression}.',
               solution: 'La letra se repite {times} veces: {expression}.',
@@ -559,8 +551,7 @@ export const CLASSES = [
             {
               kind: 'one',
               letter: 'second',
-              prompt:
-                'La regla 5 también sirve si el 1 va después.',
+              prompt: 'La regla 5 también sirve si el 1 va después.',
               ask: '¿Cómo se escribe <span class="practice__math">{letter} × 1</span> sin el signo ×?',
               hint: 'Si {letter} vale 8, entonces 8 × 1 = 8.',
               ifRight: '¡Correcto! El 1 no se escribe: {expression}.',
@@ -574,7 +565,8 @@ export const CLASSES = [
                 'Regla 6: del −1 solo queda el signo.<br>Ejemplo: <span class="practice__math">−1 × a = −a</span>',
               ask: '¿Cómo se escribe <span class="practice__math">−1 × {letter}</span> sin el signo ×?',
               hint: 'Si {letter} vale 3, entonces −1 × 3 = −3. Solo cambió el signo.',
-              ifRight: '¡Correcto! {expression} se lee «el opuesto de {letter}».',
+              ifRight:
+                '¡Correcto! {expression} se lee «el opuesto de {letter}».',
               solution:
                 'Del −1 solo queda el signo: {expression}. No es una resta: se lee «el opuesto de {letter}».',
             },
@@ -592,22 +584,18 @@ export const CLASSES = [
             {
               kind: 'one',
               letter: 'third',
-              prompt:
-                'Ahora sin ayuda.',
+              prompt: 'Ahora sin ayuda.',
               ask: '¿Cómo se escribe <span class="practice__math">1 × {letter}</span> sin el signo ×?',
               ifRight: '¡Correcto! {expression}.',
-              solution:
-                'El 1 no se escribe: {expression}.',
+              solution: 'El 1 no se escribe: {expression}.',
             },
             {
               kind: 'minusOne',
               letter: 'first',
-              prompt:
-                'Sin ayuda.',
+              prompt: 'Sin ayuda.',
               ask: '¿Cómo se escribe <span class="practice__math">{letter} × (−1)</span> sin el signo ×?',
               ifRight: '¡Correcto! {expression}.',
-              solution:
-                'Del −1 solo queda el signo: {expression}.',
+              solution: 'Del −1 solo queda el signo: {expression}.',
             },
           ],
         },
@@ -617,6 +605,101 @@ export const CLASSES = [
         page: 43,
         prompt: 'Escriba con el signo × las expresiones.',
         items: ['5m', 'b²', '2y²', '-c'],
+        notebookExample: ['4n = 4 × n', '−p = −1 × p'],
+        practiceTemplate: {
+          type: 'product',
+          cases: [
+            {
+              kind: 'number',
+              letter: 'first',
+              number: 7,
+              prompt:
+                'Ahora al revés: se vuelve a escribir el signo ×.<br>Ejemplo: <span class="practice__math">3a = 3 × a</span>',
+              ask: '¿Cómo se escribe <span class="practice__math">{number}{letter}</span> con el signo ×?',
+              hint: 'Entre el número y la letra hay un × que no se ve.',
+              ifRight:
+                '¡Correcto! {expression}. También vale <span class="practice__math">{letter} × {number}</span>, porque el orden no importa.',
+              solution:
+                'Entre el número y la letra hay una multiplicación: {expression}.',
+              expand: true,
+            },
+            {
+              kind: 'power',
+              letter: 'second',
+              times: 2,
+              prompt:
+                'La potencia dice cuántas veces se repite la letra.<br>Ejemplo: <span class="practice__math">a<sup>3</sup> = a × a × a</span>',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter}<sup>2</sup></span> con el signo ×?',
+              hint: 'Si {letter} vale 3, entonces {letter}<sup>2</sup> = 9, pero 3 × 2 = 6.',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'El 2 dice que {letter} se multiplica dos veces: {expression}.',
+              expand: true,
+            },
+            {
+              kind: 'minusOne',
+              letter: 'third',
+              prompt:
+                'El signo − solo es un −1 escondido.<br>Ejemplo: <span class="practice__math">−a = −1 × a</span>',
+              ask: '¿Cómo se escribe <span class="practice__math">−{letter}</span> con el signo ×?',
+              hint: 'Del −1 solo se ve el signo. Hay que volver a escribir el 1.',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'El −1 estaba escondido detrás del signo: {expression}.',
+              expand: true,
+            },
+            {
+              kind: 'numberPower',
+              letter: 'fourth',
+              number: 4,
+              times: 2,
+              mustBeRight: true,
+              prompt:
+                'Dos reglas juntas, un paso a la vez.<br>Primero se separa el número.',
+              ask: '¿Cómo se escribe <span class="practice__math">{number}{letter}<sup>2</sup></span> con un signo × entre el número y la letra?',
+              hint: 'El <sup>2</sup> solo toca a la {letter}, no al {number}.',
+              ifRight: '¡Correcto! {expression}. Falta abrir la potencia.',
+              solution: '{expression}',
+              expand: true,
+            },
+            {
+              kind: 'numberPower',
+              letter: 'fourth',
+              number: 4,
+              times: 2,
+              whole: true,
+              prompt: 'Ahora el segundo paso: abrir la potencia.',
+              ask: '¿Cómo se escribe <span class="practice__math">{number} × {letter}<sup>2</sup></span> solo con signos ×?',
+              hint: '{letter}<sup>2</sup> es la {letter} dos veces. El {number} queda como está.',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                '<span class="practice__math">{number}{letter}<sup>2</sup> = {number} × {letter}<sup>2</sup> = {expression}</span>',
+              expand: true,
+            },
+            {
+              kind: 'minusOne',
+              letter: 'first',
+              prompt: 'Sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math">−{letter}</span> con el signo ×?',
+              ifRight: '¡Correcto! {expression}.',
+              solution: 'El signo es un −1 escondido: {expression}.',
+              expand: true,
+            },
+            {
+              kind: 'numberPower',
+              letter: 'second',
+              number: 6,
+              times: 2,
+              whole: true,
+              prompt: 'Sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math">{number}{letter}<sup>2</sup></span> solo con signos ×?',
+              ifRight: '¡Correcto! {expression}.',
+              solution:
+                'El {number} va una vez y la {letter} dos veces: {expression}.',
+              expand: true,
+            },
+          ],
+        },
       },
     ],
   },
@@ -633,6 +716,84 @@ export const CLASSES = [
         page: 44,
         prompt: 'Escriba como fracción las siguientes expresiones algebraicas.',
         items: ['b ÷ 3', '3 ÷ b', 'x ÷ y', '(x + y) ÷ 4'],
+        notebookExample: [
+          '<span class="practice__math">a ÷ 2 = <math><mfrac><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></mfrac></math></span>',
+          '<span class="practice__math">(a + b) ÷ 5 = <math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mn>5</mn></mrow></mfrac></math></span>',
+        ],
+        practiceTemplate: {
+          type: 'fraction-form',
+          cases: [
+            {
+              kind: 'byNumber',
+              letter: 'first',
+              number: 5,
+              prompt:
+                'Una división se escribe como fracción: la raya reemplaza al ÷.<br>Ejemplo: <span class="practice__math">a ÷ 2 = <math><mfrac><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></mfrac></math></span>',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} ÷ {number}</span> como fracción?',
+              hint: 'Arriba va lo que se divide. Abajo, entre cuánto se divide.',
+              ifRight: '¡Correcto! {letter} se divide, por eso va arriba.',
+              solution: 'Arriba va {letter}, que se divide. Abajo va {number}.',
+            },
+            {
+              kind: 'intoNumber',
+              letter: 'first',
+              number: 5,
+              prompt: 'Ahora al revés. En la división, el orden sí importa.',
+              ask: '¿Cómo se escribe <span class="practice__math">{number} ÷ {letter}</span> como fracción?',
+              hint: 'Aquí se divide el {number}. Piense: 6 ÷ 3 = 2, pero 3 ÷ 6 es solo la mitad.',
+              ifRight: '¡Correcto! El {number} se divide, por eso va arriba.',
+              solution: 'Se divide el {number}: va arriba. {letter} va abajo.',
+            },
+            {
+              kind: 'letters',
+              letter: 'third',
+              other: 'fourth',
+              prompt: 'Con dos letras se hace igual.',
+              ask: '¿Cómo se escribe <span class="practice__math">{letter} ÷ {other}</span> como fracción?',
+              hint: 'La primera letra es la que se divide.',
+              ifRight: '¡Correcto! {letter} arriba y {other} abajo.',
+              solution:
+                '{letter} se divide entre {other}: {letter} va arriba y {other} abajo.',
+            },
+            {
+              kind: 'sum',
+              letter: 'fourth',
+              other: 'second',
+              number: 6,
+              prompt:
+                'La raya de la fracción también agrupa, como un paréntesis.<br>Ejemplo: <span class="practice__math">(a + b) ÷ 5 = <math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mn>5</mn></mrow></mfrac></math></span>',
+              ask: '¿Cómo se escribe <span class="practice__math">({letter} + {other}) ÷ {number}</span> como fracción?',
+              hint: 'Todo el paréntesis se divide entre {number}, no solo {other}.',
+              ifRight:
+                '¡Correcto! Toda la suma va arriba, y ya no hace falta el paréntesis.',
+              solution:
+                'La suma completa va arriba de la raya y {number} abajo.',
+            },
+            {
+              kind: 'oneOver',
+              letter: 'first',
+              number: 7,
+              prompt:
+                'Dividir entre un número es lo mismo que multiplicar por 1 sobre ese número.<br>Ejemplo: <span class="practice__math">a ÷ 3 = <math><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac></math><math><mi>a</mi></math></span>',
+              ask: '¿Cuál es la otra forma de escribir <span class="practice__math">{letter} ÷ {number}</span>?',
+              hint: 'El número que divide va abajo, con un 1 arriba.',
+              ifRight:
+                '¡Correcto! Es la otra forma de escribir la misma división.',
+              solution:
+                'Dividir entre {number} es multiplicar por 1 sobre {number}.',
+            },
+            {
+              kind: 'sum',
+              letter: 'second',
+              other: 'third',
+              number: 2,
+              prompt: 'Sin ayuda.',
+              ask: '¿Cómo se escribe <span class="practice__math">({letter} + {other}) ÷ {number}</span> como fracción?',
+              ifRight: '¡Correcto!',
+              solution: 'La suma completa va arriba y {number} abajo.',
+            },
+          ],
+        },
       },
       {
         number: 10,

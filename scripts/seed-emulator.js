@@ -18,8 +18,8 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - familia3: Elena, from last school year.
- * - familia4: Lucía (7-1), with exercise 1.6 of unit 2 as the task, to try
- *   its practice.
+ * - familia4: Lucía (7-1), with exercises 1.6 to 1.8 of unit 2 as the task,
+ *   to try their practice (mark them reviewed to try 1.9).
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.

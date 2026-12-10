@@ -97,8 +97,65 @@ test('product practice: 1.7 ends without hints and leaves no blank', () => {
   assert.equal(askRule(4).hint, undefined);
   assert.equal(askRule(5).hint, undefined);
   for (let index = 0; index < 6; index++) {
-    const { prompt, ask: question, ifRight, solution, hint, options } =
-      askRule(index);
+    const {
+      prompt,
+      ask: question,
+      ifRight,
+      solution,
+      hint,
+      options,
+    } = askRule(index);
+    assert.equal(new Set(options).size, 3);
+    for (const text of [prompt, question, ifRight, solution, hint ?? '']) {
+      assert.ok(!/\{\w+\}/.test(text), text);
+    }
+  }
+});
+
+// Exercise 1.8: the way back, putting the × sign again
+const expandExercise = CLASSES[3].exercises.find(({ number }) => number === 8);
+const askExpand = (caseIndex) =>
+  fillTemplate(expandExercise.practiceTemplate, numbers, caseIndex);
+
+test('product practice: exercise 1.8 has seven questions', () => {
+  assert.equal(startPractice([expandExercise], () => numbers).length, 7);
+});
+
+test('product practice: the × sign comes back', () => {
+  assert.equal(askExpand(0).answer, '7 × n');
+  assert.ok(askExpand(0).options.includes('7 + n'));
+  assert.ok(askExpand(0).ask.includes('7n'));
+});
+
+test('product practice: a power is the letter repeated, not times 2', () => {
+  assert.equal(askExpand(1).answer, 'p × p');
+  assert.ok(askExpand(1).options.includes('p × 2'));
+});
+
+test('product practice: a lone sign is a hidden −1', () => {
+  assert.equal(askExpand(2).answer, '−1 × b');
+  assert.ok(askExpand(2).options.includes('1 × b'));
+});
+
+test('product practice: 2y² is done in two steps', () => {
+  assert.equal(askExpand(3).answer, '4 × m<sup>2</sup>');
+  assert.equal(askExpand(3).mustBeRight, true);
+  assert.equal(askExpand(4).answer, '4 × m × m');
+  assert.ok(askExpand(4).options.includes('4 × m × 4'));
+});
+
+test('product practice: 1.8 ends without hints and leaves no blank', () => {
+  assert.equal(askExpand(5).hint, undefined);
+  assert.equal(askExpand(6).hint, undefined);
+  for (let index = 0; index < 7; index++) {
+    const {
+      prompt,
+      ask: question,
+      ifRight,
+      solution,
+      hint,
+      options,
+    } = askExpand(index);
     assert.equal(new Set(options).size, 3);
     for (const text of [prompt, question, ifRight, solution, hint ?? '']) {
       assert.ok(!/\{\w+\}/.test(text), text);
