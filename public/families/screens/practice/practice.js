@@ -490,6 +490,46 @@ function portionNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.14: two terms divided by a number or a fraction.
+ * Each term divides exactly, and no divisor is 3/2 or 2/5, which are in the
+ * task.
+ * @returns {Record<string, number[]>}
+ */
+function splitNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  // The blocks of one layer: [x blocks, ones]. Few, so they fit when drawn
+  const layer = () => [pick([2, 3]), pick([2, 3])];
+  // [top, bottom, letter part, number part] of a division by top/bottom
+  const turned = () => [
+    ...pick([
+      [2, 3],
+      [3, 4],
+      [3, 5],
+    ]),
+    pick([2, 3, 4]),
+    pick([1, 3]),
+  ];
+  return {
+    quoA: layer(),
+    quoC: layer(),
+    // [letter part, number part, divisor], with no drawing
+    quoE: [pick([2, 3, 4]), pick([2, 3]), pick([4, 5])],
+    quoG: turned(),
+    quoH: turned(),
+    quoI: turned(),
+    // Review of 2.13: [top, bottom, letter part, number part]
+    quoReview: [
+      ...pick([
+        [2, 3],
+        [3, 4],
+      ]),
+      pick([2, 4]),
+      pick([1, 3]),
+    ],
+  };
+}
+
+/**
  * The numbers of exercise 2.11: a number times two terms. None uses the ×10 or
  * ×7 of the task.
  * @returns {Record<string, number | number[]>}
@@ -728,6 +768,7 @@ function randomNumbers(type) {
       binomial: binomialNumbers(),
       mirrored: mirroredNumbers(),
       portion: portionNumbers(),
+      split: splitNumbers(),
     };
   }
   if (type === 'group') {

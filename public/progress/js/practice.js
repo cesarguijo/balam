@@ -2954,6 +2954,17 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const [parLastTop, parLastBottom, parLastLetter, parLastNumber] = parI;
   const [parReviewTimes, parReviewLetter, parReviewNumber] = parReview;
   const partOf = (top, bottom) => fractionHtml(top, bottom);
+  // Exercise 2.14: two terms divided by a number or a fraction
+  const { quoA = [], quoC = [], quoE = [] } = numbers.split ?? {};
+  const { quoG = [], quoH = [], quoI = [] } = numbers.split ?? {};
+  const { quoReview = [] } = numbers.split ?? {};
+  const [qAx, qAn] = quoA;
+  const [qCx, qCn] = quoC;
+  const [qEx, qEn, quoDivisor] = quoE;
+  const [turnTop, turnBottom, turnLetter, turnNumber] = quoG;
+  const [prodTop, prodBottom, prodLetter, prodNumber] = quoH;
+  const [negTop, negBottom, negLetter, negNumber] = quoI;
+  const [revTop, revBottom, revLetter, revNumber] = quoReview;
   // One more than the first number, so the numbers never cancel
   const difD = difB + 1;
   // A sign that changed: amber for the first one, blue for the second
@@ -3593,6 +3604,59 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
       '+',
       parReviewTimes * parReviewNumber,
     ),
+    quoOneX: qAx,
+    quoOneN: qAn,
+    quoOneTray: `(${unbroken(`${3 * qAx}x`, '+', 3 * qAn)})\u00a0÷\u00a03`,
+    quoOne: unbroken(`${qAx}x`, '+', qAn),
+    quoOneFirst: unbroken(`${qAx}x`, '+', 3 * qAn),
+    quoOneSecond: unbroken(`${3 * qAx}x`, '+', qAn),
+    quoTwoX: qCx,
+    quoTwoN: qCn,
+    quoTwoTray: `(${unbroken(`${3 * qCx}x`, '−', 3 * qCn)})\u00a0÷\u00a0(−3)`,
+    quoTwo: unbroken(`−${qCx}x`, '+', qCn),
+    quoTwoFirst: unbroken(`−${qCx}x`, '−', qCn),
+    quoTwoKept: unbroken(`${qCx}x`, '−', qCn),
+    quoDivisor,
+    quoRuleTray: `(${unbroken(`${quoDivisor * qEx}x`, '+', quoDivisor * qEn)})\u00a0÷\u00a0(−${quoDivisor})`,
+    quoRule: unbroken(`−${qEx}x`, '−', qEn),
+    quoRuleFirst: unbroken(`−${qEx}x`, '+', qEn),
+    quoRuleKept: unbroken(`${qEx}x`, '+', qEn),
+    turnTop,
+    turnBottom,
+    turnTerm: `(${unbroken(`${turnTop * turnLetter}x`, '−', turnTop * turnNumber)})`,
+    turnFraction: partOf(turnTop, turnBottom),
+    turnReciprocal: partOf(turnBottom, turnTop),
+    turnDivision: `(${unbroken(`${turnTop * turnLetter}x`, '−', turnTop * turnNumber)})\u00a0÷\u00a0${partOf(turnTop, turnBottom)}`,
+    prodTop,
+    prodBottom,
+    prodTray: `(${unbroken(`${prodTop * prodLetter}x`, '−', prodTop * prodNumber)})\u00a0×\u00a0${partOf(prodBottom, prodTop)}`,
+    prod: unbroken(`${prodBottom * prodLetter}x`, '−', prodBottom * prodNumber),
+    prodFirst: unbroken(
+      `${prodBottom * prodLetter}x`,
+      '−',
+      prodTop * prodNumber,
+    ),
+    prodSign: unbroken(
+      `${prodBottom * prodLetter}x`,
+      '+',
+      prodBottom * prodNumber,
+    ),
+    negTop,
+    negBottom,
+    negTray: `(${unbroken(`${negTop * negLetter}x`, '−', negTop * negNumber)})\u00a0÷\u00a0(−${partOf(negTop, negBottom)})`,
+    quoNeg: unbroken(`−${negBottom * negLetter}x`, '+', negBottom * negNumber),
+    negFirst: unbroken(
+      `−${negBottom * negLetter}x`,
+      '−',
+      negBottom * negNumber,
+    ),
+    negKept: unbroken(`${negBottom * negLetter}x`, '−', negBottom * negNumber),
+    revTop,
+    revBottom,
+    revTray: `${partOf(revTop, revBottom)}(${unbroken(`${revBottom * revLetter}x`, '−', revBottom * revNumber)})`,
+    rev: unbroken(`${revTop * revLetter}x`, '−', revTop * revNumber),
+    revFirst: unbroken(`${revTop * revLetter}x`, '−', revBottom * revNumber),
+    revDivided: unbroken(`${revLetter}x`, '−', revNumber),
     oppA,
     oppB,
     oppC,
@@ -3647,8 +3711,33 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
     JSON.parse(/** @type {string} */ (fill(JSON.stringify(drawing))));
-  const { options, bar, solved, mustBeRight, ...texts } =
-    template.cases[caseIndex];
+  const {
+    options = [],
+    bar,
+    solved,
+    mustBeRight,
+    invert,
+    ...texts
+  } = template.cases[caseIndex];
+  // A division to turn into a product with the buttons (ADR 0125)
+  if (invert) {
+    const [top, bottom] = [
+      Number(fill(invert.top)),
+      Number(fill(invert.bottom)),
+    ];
+    const divisor = { operation: '÷', sign: '+', top, bottom };
+    return {
+      prompt: /** @type {string} */ (fill(texts.prompt)),
+      ask: fill(texts.ask),
+      ifRight: /** @type {string} */ (fill(texts.ifRight)),
+      ifWrong: '',
+      solution: /** @type {string} */ (fill(texts.solution)),
+      mustBeRight,
+      input: 'invert',
+      invert: { term: /** @type {string} */ (fill(invert.term)), divisor },
+      answer: writeDivisor(asProduct(divisor)),
+    };
+  }
   const written = options.map(fill);
   const drawing = fillDrawing(bar);
   const answered = fillDrawing(solved);

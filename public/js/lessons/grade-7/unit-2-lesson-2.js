@@ -3010,6 +3010,198 @@ export const CLASSES = [
           '(27a - 6) ÷ <math><mfrac><mn>3</mn><mn>2</mn></mfrac></math>',
           '(-6x + 8) ÷ (-<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>)',
         ],
+        // Not one of the task
+        notebookExample: [
+          '(12x − 9) ÷ (−<math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>)',
+          '= (12x − 9) × (−<math><mfrac><mn>4</mn><mn>3</mn></mfrac></math>)',
+          '= −16x + 12',
+        ],
+        // Each term is divided, with the sign of the divisor (ADR 0125)
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{quoOne}', '{quoOneFirst}', '{quoOneSecond}'],
+              mustBeRight: true,
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Partida en tres capas',
+                terms: [
+                  { coefficient: '{quoOneX}', letter: 'x' },
+                  { coefficient: '{quoOneN}', letter: '' },
+                  { coefficient: '{quoOneX}', letter: 'x' },
+                  { coefficient: '{quoOneN}', letter: '' },
+                  { coefficient: '{quoOneX}', letter: 'x' },
+                  { coefficient: '{quoOneN}', letter: '' },
+                ],
+                isStacked: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Una capa',
+                terms: [
+                  { coefficient: '{quoOneX}', letter: 'x' },
+                  { coefficient: '{quoOneN}', letter: '' },
+                ],
+                isStacked: true,
+                result: '= {quoOne}',
+              },
+              prompt: '{quoOneTray}: la pila está partida en tres capas.',
+              ask: '¿Cuánto es una capa?',
+              ifWrong: 'Los dos términos se dividen entre 3: mira una capa.',
+              ifRight:
+                '¡Correcto! Se divide entre 3 porque son tres capas, y los dos términos se parten: {quoOne}.',
+              solution: '{quoOneTray} = {quoOne}.',
+            },
+            {
+              options: ['{quoTwo}', '{quoTwoFirst}', '{quoTwoKept}'],
+              mirror: true,
+              mustBeRight: true,
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Una capa en el espejo',
+                terms: [
+                  { coefficient: '-{quoTwoX}', letter: 'x' },
+                  { coefficient: '{quoTwoN}', letter: '' },
+                ],
+                trayFrom: 0,
+                isMirrored: true,
+                isStacked: true,
+                isUnnamed: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'El reflejo',
+                terms: [
+                  { coefficient: '-{quoTwoX}', letter: 'x' },
+                  { coefficient: '{quoTwoN}', letter: '' },
+                ],
+                trayFrom: 0,
+                isMirrored: true,
+                isStacked: true,
+                result: '= {quoTwo}',
+              },
+              prompt:
+                '{quoTwoTray}: esta es una de las tres capas. Pon el espejo.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong: 'El espejo cambia los dos: los bloques y los baches.',
+              ifRight:
+                '¡Correcto! Se divide entre 3 (tres capas) y el menos cambia los dos signos.',
+              solution: '{quoTwoTray} = {quoTwo}.',
+            },
+            {
+              options: ['{quoRule}', '{quoRuleFirst}', '{quoRuleKept}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{quoRuleTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'El menos va con su número',
+                before: '',
+                slot: '{quoRuleTray} = {quoRule}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {quoRuleTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong: 'Divide cada término entre −{quoDivisor}, con su signo.',
+              ifRight:
+                '¡Correcto! Cada término se divide entre −{quoDivisor}: queda {quoRule}.',
+              solution: '{quoRuleTray} = {quoRule}.',
+            },
+            {
+              invert: {
+                term: '{turnTerm}',
+                top: '{turnTop}',
+                bottom: '{turnBottom}',
+              },
+              mustBeRight: true,
+              prompt: 'Convierte {turnDivision} en una multiplicación.',
+              ask: 'Cada botón cambia al tocarlo. Toca los que deban cambiar.',
+              ifRight:
+                '¡Correcto! Dividir entre {turnFraction} es multiplicar por {turnReciprocal}.',
+              solution:
+                '{turnTerm} ÷ {turnFraction} = {turnTerm} × {turnReciprocal}.',
+            },
+            {
+              options: ['{prod}', '{prodFirst}', '{prodSign}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora multiplica',
+                before: '',
+                slot: '{prodTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Parte y copia',
+                before: '',
+                slot: '{prodTray} = {prod}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {prodTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide cada término entre {prodTop}, el de abajo, y multiplica por {prodBottom}, el de arriba.',
+              ifRight:
+                '¡Correcto! Se divide entre {prodTop} porque es el de abajo y se multiplica por {prodBottom} porque es el de arriba.',
+              solution: '{prodTray} = {prod}.',
+            },
+            {
+              options: ['{quoNeg}', '{negFirst}', '{negKept}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Hazlo tú',
+                before: '',
+                slot: '{negTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Resultado',
+                before: '',
+                slot: '{negTray} = {quoNeg}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {negTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Voltea la fracción y multiplica los dos términos. El signo se queda con ella.',
+              ifRight:
+                '¡Correcto! Se multiplica por la fracción volteada, y el menos cambia los dos signos.',
+              solution: '{negTray} = {quoNeg}.',
+            },
+            {
+              options: ['{rev}', '{revFirst}', '{revDivided}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Repaso',
+                before: '',
+                slot: '{revTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Parte y copia',
+                before: '',
+                slot: '{revTray} = {rev}',
+                after: '',
+              },
+              prompt: 'Repaso: calcula {revTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide cada término entre {revBottom}, el de abajo, y multiplica por {revTop}, el de arriba.',
+              ifRight:
+                '¡Correcto! Se divide entre {revBottom} porque es el de abajo y se multiplica por {revTop} porque es el de arriba.',
+              solution: '{revTray} = {rev}.',
+            },
+          ],
+        },
       },
     ],
   },
