@@ -3222,6 +3222,203 @@ export const CLASSES = [
           '15 × <math><mfrac><mrow><mi>a</mi><mo>-</mo><mn>1</mn></mrow><mn>5</mn></mfrac></math>',
           '<math><mfrac><mrow><mo>-</mo><mn>3</mn><mi>x</mi><mo>-</mo><mn>5</mn></mrow><mn>6</mn></mfrac></math> × 3',
         ],
+        // Not one of the task
+        notebookExample: [
+          '8 × <math><mfrac><mrow><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn></mrow><mn>4</mn></mfrac></math>',
+          '= 2(3x + 2)',
+          '= 6x + 4',
+        ],
+        // The fraction bar groups: simplify, then both terms (ADR 0126)
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{ovrOne}', '{ovrOneLayer}', '{ovrOneTimes}'],
+              mustBeRight: true,
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Tres capas',
+                terms: [
+                  { coefficient: '{ovrOneX}', letter: 'x' },
+                  { coefficient: '{ovrOneN}', letter: '' },
+                  { coefficient: '{ovrOneX}', letter: 'x' },
+                  { coefficient: '{ovrOneN}', letter: '' },
+                  { coefficient: '{ovrOneX}', letter: 'x' },
+                  { coefficient: '{ovrOneN}', letter: '' },
+                ],
+                isStacked: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'La pila completa',
+                terms: [
+                  { coefficient: '{ovrOneX}', letter: 'x' },
+                  { coefficient: '{ovrOneN}', letter: '' },
+                  { coefficient: '{ovrOneX}', letter: 'x' },
+                  { coefficient: '{ovrOneN}', letter: '' },
+                  { coefficient: '{ovrOneX}', letter: 'x' },
+                  { coefficient: '{ovrOneN}', letter: '' },
+                ],
+                isStacked: true,
+                result: '= {ovrOne}',
+              },
+              prompt: '{ovrOneTray}: cada capa es una tercera parte de la pila.',
+              ask: '¿Cuánto son tres capas?',
+              ifWrong: 'Tres capas de tres forman la pila completa.',
+              ifRight:
+                '¡Correcto! Tomas las tres capas, así que vuelve toda la pila: {ovrOne}.',
+              solution: '{ovrOneTray} = {ovrOne}.',
+            },
+            {
+              options: ['{ovrTwo}', '{ovrTwoFirst}', '{ovrTwoSecond}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Primero divide',
+                before: '',
+                slot: '{ovrTwoTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Después multiplica',
+                before: '',
+                slot: '{ovrTwoTray} = {ovrTwo}',
+                after: '',
+              },
+              prompt: 'En {ovrTwoTray}, primero divide: {ovrTwoCopies} ÷ 3 = {ovrTwoPiles}.',
+              ask: 'Queda {ovrTwoStep}. ¿Cuál es el resultado?',
+              ifWrong:
+                '{ovrTwoPiles} multiplica a los dos términos del paréntesis.',
+              ifRight:
+                '¡Correcto! {ovrTwoCopies} ÷ 3 = {ovrTwoPiles}, y el {ovrTwoPiles} multiplica a los dos términos.',
+              solution: '{ovrTwoTray} = {ovrTwo}.',
+            },
+            {
+              options: ['{ovrStep}', '{ovrStepWhole}', '{ovrStepKept}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Primero simplifica',
+                before: '',
+                slot: '{ovrStepTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Simplificado',
+                before: '',
+                slot: '{ovrStepTray} = {ovrStep}',
+                after: '',
+              },
+              prompt: 'Antes de multiplicar, simplifica {ovrStepTray}.',
+              ask: '¿Cómo queda?',
+              ifWrong:
+                'Divide {ovrStepK} entre {ovrStepBottom}, el número de abajo.',
+              ifRight:
+                '¡Correcto! {ovrStepK} ÷ {ovrStepBottom} = {ovrStepQuo}, y el paréntesis queda igual.',
+              solution: '{ovrStepTray} = {ovrStep}.',
+            },
+            {
+              options: ['{ovrMinus}', '{ovrMinusFirst}', '{ovrMinusWhole}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Simplifica y reparte',
+                before: '',
+                slot: '{ovrMinusTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Resultado',
+                before: '',
+                slot: '{ovrMinusTray} = {ovrMinus}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {ovrMinusTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide {ovrMinusK} entre {ovrMinusBottom} y multiplica los dos términos.',
+              ifRight:
+                '¡Correcto! {ovrMinusK} ÷ {ovrMinusBottom} = {ovrMinusQuo}, y se multiplica por los dos términos.',
+              solution: '{ovrMinusTray} = {ovrMinus}.',
+            },
+            {
+              options: ['{ovrBack}', '{ovrBackSign}', '{ovrBackFirst}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'El número va detrás',
+                before: '',
+                slot: '{ovrBackTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Resultado',
+                before: '',
+                slot: '{ovrBackTray} = {ovrBack}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {ovrBackTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'El orden no cambia nada: divide {ovrBackK} entre {ovrBackBottom} y copia cada signo.',
+              ifRight:
+                '¡Correcto! {ovrBackK} ÷ {ovrBackBottom} = {ovrBackQuo}, y los dos términos siguen negativos.',
+              solution: '{ovrBackTray} = {ovrBack}.',
+            },
+            {
+              options: ['{ovrHalf}', '{ovrHalfGone}', '{ovrHalfKept}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Hazlo tú, con una pista',
+                before: '',
+                slot: '{ovrHalfTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Un medio es dividir entre 2',
+                before: '',
+                slot: '{ovrHalfTray} = {ovrHalfInner} × {ovrHalfPart} = {ovrHalfInner} × {ovrHalfHalf} = {ovrHalf}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {ovrHalfTray}. Fíjate: {ovrHalfPart} = {ovrHalfHalf}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                '{ovrHalfPart} = {ovrHalfHalf}, y multiplicar por {ovrHalfHalf} es dividir entre 2.',
+              ifRight:
+                '¡Correcto! {ovrHalfPart} = {ovrHalfHalf}, y multiplicar por {ovrHalfHalf} es dividir entre 2: por eso el 2 queda abajo.',
+              solution: '{ovrHalfTray} = {ovrHalf}.',
+            },
+            {
+              options: ['{ovrReview}', '{ovrReviewFirst}', '{ovrReviewKept}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Repaso',
+                before: '',
+                slot: '{ovrReviewTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Cada término',
+                before: '',
+                slot: '{ovrReviewTray} = {ovrReview}',
+                after: '',
+              },
+              prompt: 'Repaso: calcula {ovrReviewTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide cada término entre −{ovrDivisor}, con su signo.',
+              ifRight:
+                '¡Correcto! Cada término se divide entre −{ovrDivisor}: queda {ovrReview}.',
+              solution: '{ovrReviewTray} = {ovrReview}.',
+            },
+          ],
+        },
       },
       {
         number: 16,

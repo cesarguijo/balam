@@ -263,6 +263,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u2-2-12', name: 'Valeria', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-13', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-14', name: 'Camila', grade: 7, groupId: '7-1' },
+    { id: 'practice-u2-2-15', name: 'Emiliano', grade: 7, groupId: '7-1' },
   ],
   groupIds: ['7-1'],
 });
@@ -520,6 +521,16 @@ const progress = [
     markedUpTo: 48,
     // Exercise 2.13 already reviewed: 2.14 is next
     reviewedUpTo: 'g7-c048-e13-b',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-u2-2-15',
+    name: 'Emiliano',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 49,
+    // Exercise 2.14 already reviewed: 2.15 is next
+    reviewedUpTo: 'g7-c048-e14-d',
     wrongExercises: [],
   },
   {

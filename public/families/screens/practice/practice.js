@@ -530,6 +530,29 @@ function splitNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.15: a number times two terms over a number. The
+ * pairs of the task (9 over 3, 15 over 5, 3 over 6) are never used.
+ * @returns {Record<string, number[]>}
+ */
+function overNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  return {
+    // The blocks of one layer: [x blocks, ones]
+    ovrA: [pick([2, 3]), pick([2, 3])],
+    // [letter part, number part, how many piles]; the pile has 3 layers
+    ovrB: [pick([4, 5, 7]), pick([1, 2]), 2],
+    // [bottom, quotient, letter part, number part]
+    ovrC: [4, pick([3, 5]), pick([3, 5]), 1],
+    ovrD: [pick([4, 7]), pick([2, 3]), pick([2, 3]), 5],
+    ovrE: [pick([4, 7]), pick([2, 3]), pick([2, 5]), pick([1, 3])],
+    // [number outside, letter part, number part]; the bottom is twice it
+    ovrF: [pick([2, 4, 5]), pick([3, 5]), pick([1, 3])],
+    // Review of 2.14: [letter part, number part, divisor]
+    ovrReview: [pick([2, 3, 4]), pick([5, 7]), pick([4, 5])],
+  };
+}
+
+/**
  * The numbers of exercise 2.11: a number times two terms. None uses the ×10 or
  * ×7 of the task.
  * @returns {Record<string, number | number[]>}
@@ -769,6 +792,7 @@ function randomNumbers(type) {
       mirrored: mirroredNumbers(),
       portion: portionNumbers(),
       split: splitNumbers(),
+      over: overNumbers(),
     };
   }
   if (type === 'group') {

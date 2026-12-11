@@ -2965,6 +2965,22 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const [prodTop, prodBottom, prodLetter, prodNumber] = quoH;
   const [negTop, negBottom, negLetter, negNumber] = quoI;
   const [revTop, revBottom, revLetter, revNumber] = quoReview;
+  // Exercise 2.15: a number times two terms over a number
+  const { ovrA = [], ovrB = [], ovrC = [] } = numbers.over ?? {};
+  const { ovrD = [], ovrE = [], ovrF = [] } = numbers.over ?? {};
+  const { ovrReview = [] } = numbers.over ?? {};
+  const [vAx, vAn] = ovrA;
+  const [vBx, vBn, vBPiles] = ovrB;
+  const [vCBottom, vCQuo, vCx, vCn] = ovrC;
+  const [vDBottom, vDQuo, vDx, vDn] = ovrD;
+  const [vEBottom, vEQuo, vEx, vEn] = ovrE;
+  const [vF, vFx, vFn] = ovrF;
+  const [vRx, vRn, ovrDivisor] = ovrReview;
+  // Two terms over a number, written as in the book
+  const over = (x, sign, number, bottom) => {
+    const minus = x < 0 ? '<mo>−</mo>' : '';
+    return `<math><mfrac><mrow>${minus}<mn>${Math.abs(x)}</mn><mi>x</mi><mo>${sign}</mo><mn>${number}</mn></mrow><mn>${bottom}</mn></mfrac></math>`;
+  };
   // One more than the first number, so the numbers never cancel
   const difD = difB + 1;
   // A sign that changed: amber for the first one, blue for the second
@@ -3706,6 +3722,70 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     oppReviewTray: `${rK}(${unbroken(`${rX}x`, '−', rN)})`,
     oppReview: unbroken(`${rK * rX}x`, '−', rK * rN),
     oppReviewTurned: unbroken(`−${rK * rX}x`, '+', rK * rN),
+    ovrOneX: vAx,
+    ovrOneN: vAn,
+    ovrOneTray: unbroken('3', '×', over(3 * vAx, '+', 3 * vAn, 3)),
+    ovrOne: unbroken(`${3 * vAx}x`, '+', 3 * vAn),
+    ovrOneLayer: unbroken(`${vAx}x`, '+', vAn),
+    ovrOneTimes: unbroken(`${9 * vAx}x`, '+', 9 * vAn),
+    ovrTwoCopies: 3 * vBPiles,
+    ovrTwoPiles: vBPiles,
+    ovrTwoStep: `${vBPiles}(${unbroken(`${vBx}x`, '+', vBn)})`,
+    ovrTwoTray: unbroken(3 * vBPiles, '×', over(vBx, '+', vBn, 3)),
+    ovrTwo: unbroken(`${vBPiles * vBx}x`, '+', vBPiles * vBn),
+    ovrTwoFirst: unbroken(`${vBPiles * vBx}x`, '+', vBn),
+    ovrTwoSecond: unbroken(`${vBx}x`, '+', vBPiles * vBn),
+    ovrStepK: vCBottom * vCQuo,
+    ovrStepBottom: vCBottom,
+    ovrStepQuo: vCQuo,
+    ovrStepTray: unbroken(
+      vCBottom * vCQuo,
+      '×',
+      over(vCx, '+', vCn, vCBottom),
+    ),
+    ovrStep: `${vCQuo}(${unbroken(`${vCx}x`, '+', vCn)})`,
+    ovrStepWhole: `${vCBottom * vCQuo}(${unbroken(`${vCx}x`, '+', vCn)})`,
+    ovrStepKept: `${vCBottom}(${unbroken(`${vCx}x`, '+', vCn)})`,
+    ovrMinusK: vDBottom * vDQuo,
+    ovrMinusBottom: vDBottom,
+    ovrMinusQuo: vDQuo,
+    ovrMinusTray: unbroken(
+      vDBottom * vDQuo,
+      '×',
+      over(vDx, '−', vDn, vDBottom),
+    ),
+    ovrMinus: unbroken(`${vDQuo * vDx}x`, '−', vDQuo * vDn),
+    ovrMinusFirst: unbroken(`${vDQuo * vDx}x`, '−', vDn),
+    ovrMinusWhole: unbroken(
+      `${vDBottom * vDQuo * vDx}x`,
+      '−',
+      vDBottom * vDQuo * vDn,
+    ),
+    ovrBackK: vEBottom * vEQuo,
+    ovrBackBottom: vEBottom,
+    ovrBackQuo: vEQuo,
+    ovrBackTray: unbroken(
+      over(-vEx, '−', vEn, vEBottom),
+      '×',
+      vEBottom * vEQuo,
+    ),
+    ovrBack: unbroken(`−${vEQuo * vEx}x`, '−', vEQuo * vEn),
+    ovrBackSign: unbroken(`−${vEQuo * vEx}x`, '+', vEQuo * vEn),
+    ovrBackFirst: unbroken(`−${vEQuo * vEx}x`, '−', vEn),
+    ovrHalfK: vF,
+    ovrHalfBottom: 2 * vF,
+    ovrHalfTray: unbroken(over(-vFx, '−', vFn, 2 * vF), '×', vF),
+    ovrHalf: over(-vFx, '−', vFn, 2),
+    ovrHalfPart: partOf(vF, 2 * vF),
+    ovrHalfHalf: partOf(1, 2),
+    ovrHalfInner: `(${unbroken(`−${vFx}x`, '−', vFn)})`,
+    ovrHalfGone: unbroken(`−${vFx}x`, '−', vFn),
+    ovrHalfKept: over(-vF * vFx, '−', vF * vFn, 2),
+    ovrDivisor,
+    ovrReviewTray: `(${unbroken(`${ovrDivisor * vRx}x`, '+', ovrDivisor * vRn)})\u00a0÷\u00a0(−${ovrDivisor})`,
+    ovrReview: unbroken(`−${vRx}x`, '−', vRn),
+    ovrReviewFirst: unbroken(`−${vRx}x`, '+', ovrDivisor * vRn),
+    ovrReviewKept: unbroken(`${vRx}x`, '+', vRn),
     oppReviewSign: unbroken(`${rK * rX}x`, '+', rK * rN),
   };
   const fill = (text) => fillBlanks(text, values);
