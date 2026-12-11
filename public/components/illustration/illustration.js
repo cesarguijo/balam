@@ -1409,6 +1409,38 @@ function unitSquares(count) {
 }
 
 /**
+ * Loaves of bread that are cut in half after a moment, to see how many halves
+ * come out (ADR 0121). With reduced motion they are already cut.
+ * @param {{ count: number }} data - From 3 to 5 loaves.
+ * @returns {string} SVG of the loaves.
+ */
+export function breadHalves({ count }) {
+  const slot = 68; // wider between loaves than between halves
+  const half = (side, crust) => `
+    <g class="illustration__bread-half illustration__bread-half--${side}">
+      <path class="illustration__bread" d="${crust}" />
+      <line class="illustration__bread-cut" x1="22" y1="8" x2="22" y2="40" />
+    </g>`;
+  const loaf =
+    half('left', 'M22 8C8 8 0 14 0 22C0 26 2 27 4 28V40H22') +
+    half('right', 'M22 8C36 8 44 14 44 22C44 26 42 27 40 28V40H22');
+  const loaves = Array.from(
+    { length: count },
+    (_, i) => `<g transform="translate(${i * slot + 12} 0)">${loaf}</g>`,
+  ).join('');
+  return /* HTML */ `
+    <svg
+      class="illustration"
+      viewBox="0 0 ${count * slot} 48"
+      role="img"
+      aria-label="${count} ${t('illustration.bread-halves')}"
+    >
+      ${loaves}
+    </svg>
+  `;
+}
+
+/**
  * The expression does not change, only the number that goes in (exercise 1.17).
  * @param {{ headers: string[], rows: string[][] }} data - The two columns.
  * @returns {string} HTML of the table.
@@ -1441,6 +1473,7 @@ const drawings = {
   'rectangular-box': (data) => rectangularBox(data),
   'long-division': (data) => longDivisionDrawing(data),
   'nested-sets': (data) => nestedSets(data),
+  'bread-halves': (data) => breadHalves(data),
   'number-line-arrows': (data) => numberLineArrows(data ?? EXAMPLE_LINE),
   'number-line-jumps': (data) => numberLineJumps(data),
   'number-line-mirror': (data) => numberLineMirror(data),

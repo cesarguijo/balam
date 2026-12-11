@@ -68,7 +68,7 @@ we start a new piece.
 | ✅ 42c | **Arrows on the number line** (ADR 0067) | Template `jumps` in exercises 2.1, 2.2 and 2.4; each arrow must match its number, in order. |
 | ✅ 42d | **Flip the minus** | Interactive input: tap − to flip to +, tap the number to negate it. No new logic needed. Template `flip`. 2.7 done another way, with arrows (ADR 0071). 2.8 done without arrows (ADR 0072). 2.10 done (ADR 0073). 2.11 done (ADR 0074). |
 | ✅ 42e | **Two boxes** | Pure logic: separate positive and negative numbers, sum each box. Input: drag each number to the + or − box. Use `'boxes'` input type. 2.6 done (ADR 0070). 2.11 done (ADR 0074). |
-| 42f | **Calculation templates with wrong options** | 2.3 and 2.5 done (template `add`). 2.12 done another way, step by step (ADR 0075). 2.13 done with the number line (ADR 0076). 2.14 done with the number line (ADR 0077). 2.9 done as practice screens (ADR 0120). |
+| 42f | **Calculation templates with wrong options** | 2.3 and 2.5 done (template `add`). 2.12 done another way, step by step (ADR 0075). 2.13 done with the number line (ADR 0076). 2.14 done with the number line (ADR 0077). 2.9 done as practice screens (ADR 0120). 2.10 done as practice screens (ADR 0121). |
 
 ### Lesson 3: detailed subtasks
 

@@ -2262,6 +2262,85 @@ export const CLASSES = [
           '9x ÷ (-<math><mfrac><mn>3</mn><mn>2</mn></mfrac></math>)',
           '9y ÷ <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>',
         ],
+        // Not one of the task
+        notebookExample: [
+          '8x ÷ (−<math><mfrac><mn>2</mn><mn>5</mn></mfrac></math>)',
+          '= 8x × (−<math><mfrac><mn>5</mn><mn>2</mn></mfrac></math>)',
+          '= −20x',
+        ],
+        // The rule, built from exercise 2.9 (ADR 0121)
+        practiceTemplate: {
+          type: 'divide-fraction',
+          cases: [
+            {
+              step: 'same',
+              mustBeRight: true,
+              prompt:
+                '{oneTerm} ÷ {k} = {oneResult}.<br>Multiplicando también sale.',
+              ask: '{oneTerm} × ¿qué número? = {oneResult}',
+              ifWrong: 'Haz la cuenta con cada número: ¿cuál da {oneResult}?',
+              ifRight:
+                '¡Correcto! Dividir entre {k} es multiplicar por {oneFraction}.',
+              solution: '{oneTerm} ÷ {k} = {oneTerm} × {oneFraction}.',
+            },
+            {
+              step: 'bread',
+              mustBeRight: true,
+              prompt: 'Parte {breads} panes en mitades: {breads} ÷ {half}.',
+              ask: '¿Cuántas mitades salen?',
+              ifWrong: 'Cuenta los pedazos: de cada pan salen 2.',
+              ifRight:
+                '¡Correcto! {breads} ÷ {half} = {halves}. Al dividir entre una fracción, el resultado puede crecer.',
+              solution: '{breads} ÷ {half} = {breads} × 2 = {halves}.',
+            },
+            {
+              step: 'invert',
+              mustBeRight: true,
+              prompt: 'Convierte {division} en una multiplicación.',
+              ask: 'Cada botón cambia al tocarlo. Toca los que deban cambiar.',
+              ifWrong: '',
+              ifRight: '¡Correcto! Se multiplica por el recíproco.',
+              solution: '{division} = {multiplication}.',
+            },
+            {
+              step: 'product',
+              mustBeRight: true,
+              prompt: 'Calcula en tu cuaderno: {multiplication}.',
+              ask: '¿Cuál es el resultado simplificado?',
+              ifWrong:
+                'Multiplica por el de arriba y divide entre el de abajo.',
+              ifRight: '¡Correcto! Queda {result}.',
+              solution: '{division} = {multiplication} = {result}.',
+            },
+            {
+              step: 'invert',
+              numbers: 'turnNegative',
+              mustBeRight: true,
+              prompt: 'Convierte {division} en una multiplicación.',
+              ask: 'Cada botón cambia al tocarlo. Toca los que deban cambiar.',
+              ifWrong: '',
+              ifRight: '¡Correcto! El signo se queda igual.',
+              solution: '{division} = {multiplication}.',
+            },
+            {
+              step: 'negative',
+              numbers: 'negative',
+              prompt: 'Calcula en tu cuaderno: {division}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong: 'Voltea la fracción, multiplica y cuida el signo.',
+              ifRight: '¡Correcto! Queda {result}.',
+              solution: '{division} = {multiplication} = {result}.',
+            },
+            {
+              step: 'review',
+              prompt: 'Repaso: calcula {reviewDivision}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong: 'Divide los números y cuida el signo.',
+              ifRight: '¡Correcto! Queda {reviewResult}.',
+              solution: '{reviewDivision} = {reviewResult}.',
+            },
+          ],
+        },
       },
     ],
   },

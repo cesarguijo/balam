@@ -47,6 +47,8 @@ import { drawMirror, listenMirror } from './mirror-input.js';
 import { drawRepeat, listenRepeat } from './repeat-input.js';
 import { drawMove, listenMove } from './move-input.js';
 import { drawFlip, listenFlip } from './flip-input.js';
+import { drawInvert, listenInvert } from './invert-input.js';
+import { invertMistake } from '../../../progress/js/invert.js';
 import { flipMistake } from '../../../progress/js/flip.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
@@ -428,6 +430,48 @@ function divisionNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.10: an expression divided by a fraction. None is
+ * 3/2 or 3/4, which are in the task.
+ * @returns {object}
+ */
+function divideFractionNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  const divisor = (fractions, times) => {
+    const [top, bottom] = pick(fractions);
+    return { top, bottom, j: pick(times) };
+  };
+  return {
+    one: { k: pick([4, 5]), a: pick([2, 3]) },
+    breads: pick([3, 4, 5]),
+    turn: divisor(
+      [
+        [2, 3],
+        [2, 5],
+        [3, 5],
+      ],
+      [4, 5],
+    ),
+    turnNegative: divisor(
+      [
+        [2, 5],
+        [4, 5],
+        [5, 3],
+      ],
+      [2, 4],
+    ),
+    negative: divisor(
+      [
+        [3, 5],
+        [5, 4],
+        [4, 3],
+      ],
+      [2, 4],
+    ),
+    review: { d: pick([3, 4]), r: pick([3, 5]) },
+  };
+}
+
+/**
  * The numbers of exercise 2.3: letter terms and numbers. At most 9 columns in
  * a drawing, so it fits 320 px, and never one of the items of the task.
  * @returns {Record<string, number>}
@@ -538,6 +582,7 @@ function randomNumbers(type) {
     while (sizes.size < count) sizes.add(randomBetween(2, 9));
     return { sizes: [...sizes] };
   }
+  if (type === 'divide-fraction') return divideFractionNumbers();
   if (type === 'inverse' || type === 'quotient') {
     const first = randomBetween(2, 9);
     let second = first;
@@ -827,6 +872,7 @@ function drawAnswer(question, chosen) {
   if (question.input === 'jumps') return drawJumps(question, chosen);
   if (question.input === 'boxes') return drawBoxes(question, chosen);
   if (question.input === 'flip') return drawFlip(question, chosen);
+  if (question.input === 'invert') return drawInvert(question, chosen);
   if (isOnPaper(question)) return drawPaper(question, chosen);
   // A story's question goes after the drawing, with the options (ADR 0080)
   const ask = question.ask
@@ -897,10 +943,17 @@ function drawFeedback(question, chosen, isRetry, name) {
   const canTryAgain = !isRight && (isRetry || Boolean(question.mustBeRight));
   const balam = t(messageAt(momentOf(isRight, isRetry || canTryAgain), turn));
   turn += 1;
-  // Flipping signs has a hint for each kind of mistake
-  const hint = question.flip
-    ? t(`practice.flip-wrong-${flipMistake(question.flip, String(chosen))}`)
-    : (question.ifWrong ?? question.solution ?? '');
+  // Changing parts has a hint for each kind of mistake
+  let hint = question.ifWrong || (question.solution ?? '');
+  if (question.flip) {
+    hint = t(
+      `practice.flip-wrong-${flipMistake(question.flip, String(chosen))}`,
+    );
+  }
+  if (question.invert) {
+    const mistake = invertMistake(question.invert.divisor, String(chosen));
+    hint = t(`practice.invert-wrong-${mistake}`);
+  }
   // The title already says it is right
   const why = isRight
     ? (question.ifRight ?? '').replace(/^¡Correcto!\s*/, '')
@@ -1145,6 +1198,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     if (!isAnswered && question.input === 'flip') {
       listenFlip(app, question, check);
+    }
+    if (!isAnswered && question.input === 'invert') {
+      listenInvert(app, question, check);
     }
     if (!isAnswered && isOnPaper(question)) {
       listenPaper(app, question, check);

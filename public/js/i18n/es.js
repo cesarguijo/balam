@@ -770,6 +770,14 @@ export const messages = {
     'Cambiaste algo que no era. Solo cambian la resta y el número que va después de ella.',
   'practice.flip-operation': 'Cambiar la operación',
   'practice.flip-number': 'Cambiar el signo del número',
+  'practice.invert-wrong-sign':
+    'El signo no cambia: el recíproco tiene el mismo signo.',
+  'practice.invert-wrong-operation':
+    'Bien volteada la fracción. Falta cambiar ÷ por ×.',
+  'practice.invert-wrong-fraction':
+    'Bien cambiado ÷ por ×. Falta voltear la fracción.',
+  'practice.invert-wrong-both': 'Cambia ÷ por × y voltea la fracción.',
+  'practice.invert-fraction': 'Voltear la fracción',
   'practice.box-positive': 'Caja +',
   'practice.box-negative': 'Caja −',
   'practice.box-now': 'Ahora toca su caja.',
@@ -799,6 +807,7 @@ export const messages = {
   'illustration.ago': 'hace',
   'illustration.east': 'Este',
   'illustration.west': 'Oeste',
+  'illustration.bread-halves': 'panes que se parten por la mitad',
   'illustration.mirror': 'Espejo',
   'illustration.min': 'min',
   'illustration.rows-of': 'filas de',

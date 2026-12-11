@@ -84,6 +84,52 @@
   }
 }
 
+/* Loaves cut in half (ADR 0121): whole first, then the two halves part */
+.illustration__bread {
+  fill: var(--illustration-stone);
+  stroke: var(--text-body);
+  stroke-width: 2;
+}
+
+.illustration__bread-cut {
+  stroke: var(--text-body);
+  stroke-width: 2;
+  animation: illustration-appear calc(var(--duration-fast) * 4)
+    calc(var(--duration-fast) * 15) both;
+}
+
+.illustration__bread-half {
+  animation: illustration-part calc(var(--duration-fast) * 10) ease-out
+    calc(var(--duration-fast) * 19) both;
+}
+
+.illustration__bread-half--left {
+  transform: translateX(-3px);
+}
+
+.illustration__bread-half--right {
+  transform: translateX(3px);
+}
+
+@keyframes illustration-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes illustration-part {
+  from {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .illustration__bread-cut,
+  .illustration__bread-half {
+    animation: none;
+  }
+}
+
 .illustration__line-start {
   fill: none;
   stroke: var(--illustration-clock-after);

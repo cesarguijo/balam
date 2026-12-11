@@ -598,6 +598,12 @@
   background: var(--blue-200);
 }
 
+/* Divide by a fraction (ADR 0121): the first term does not change */
+.flip-answer__term {
+  align-self: center;
+  font-weight: var(--font-weight-bold);
+}
+
 .flip-answer__title {
   margin: 0;
   text-align: center;

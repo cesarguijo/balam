@@ -9,6 +9,7 @@ import {
   writeSum,
   writeTerms,
 } from './flip.js';
+import { asProduct, writeDivisor } from './invert.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -700,7 +701,7 @@ import { longDivision } from './long-division.js';
  *   number of the point on a number line, e.g. -1.5.
  * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
  *   "25"]. Missing when `input` is used.
- * @property {'number-line' | 'jumps' | 'boxes' | 'flip' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
+ * @property {'number-line' | 'jumps' | 'boxes' | 'flip' | 'invert' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
  *   (ADR 0064), or on paper (ADR 0065).
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
@@ -708,6 +709,8 @@ import { longDivision } from './long-division.js';
  * @property {{ numbers: number[], operation: string, move: 'positive' | 'negative' | 'all' | '', shown: string[], hasTotals: boolean, steps: { box: 'positive' | 'negative' | 'sum', answer: string, options: string[], operation?: string }[] }} [boxes] -
  *   For `input: 'boxes'`.
  * @property {import('./flip.js').Sum} [flip] - For `input: 'flip'`.
+ * @property {{ term: string, divisor: import('./invert.js').Divisor }} [invert] -
+ *   For `input: 'invert'`.
  * @property {string[]} [notebook] - How to write it, shown once answered.
  * @property {boolean} [mustBeRight] - True if the next question depends on it: it
  *   stays until it is right, and a mistake shows `ifWrong`.
@@ -4202,6 +4205,110 @@ export function fillSimplifyTemplate(
   };
 }
 
+/**
+ * Fills a divide-fraction template (ADR 0121): exercise 2.10, an expression
+ * divided by a fraction. The coefficient is built as top × j, so the result
+ * is always a whole number.
+ * @param {{ cases: any[] }} template - The template to fill.
+ * @param {{ one: { k: number, a: number }, breads: number, turn: any, turnNegative: any, negative: any, review: { d: number, r: number } }} numbers -
+ *   One set of numbers for each question.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillDivideFractionTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { one, breads, review } = numbers;
+  // The three divisions by a fraction use the same blanks
+  const set = {
+    turn: numbers.turn,
+    turnNegative: numbers.turnNegative,
+    negative: numbers.negative,
+  }[texts.numbers ?? 'turn'];
+  const { top, bottom, j } = set;
+  const sign = texts.numbers === 'turn' || !texts.numbers ? '+' : '-';
+  const letter = { turn: 'y', turnNegative: 'x', negative: 'a' }[
+    texts.numbers ?? 'turn'
+  ];
+  const term = `${top * j}${letter}`;
+  const divisor = { operation: '÷', sign, top, bottom };
+  const product = asProduct(divisor);
+  const minus = sign === '-' ? '−' : '';
+  // A negative goes in parentheses, as in the book
+  const written = (fraction) => (sign === '-' ? `(−${fraction})` : fraction);
+  const original = written(fractionHtml(top, bottom));
+  const turned = written(fractionHtml(bottom, top));
+  const result = `${minus}${j * bottom}${letter}`;
+  const values = {
+    k: one.k,
+    oneTerm: `${one.k * one.a}x`,
+    oneResult: `${one.a}x`,
+    oneFraction: fractionHtml(1, one.k),
+    breads,
+    halves: breads * 2,
+    half: fractionHtml(1, 2),
+    term,
+    division: noBreak(`${term} ÷ ${original}`),
+    multiplication: noBreak(`${term} × ${turned}`),
+    fraction: fractionHtml(top, bottom),
+    reciprocal: fractionHtml(bottom, top),
+    result,
+    reviewDivision: noBreak(`−${review.d * review.r}x ÷ ${review.d}`),
+    reviewResult: `−${review.r}x`,
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const question = {
+    prompt: fill(texts.prompt),
+    ask: fill(texts.ask),
+    ifRight: fill(texts.ifRight),
+    ifWrong: fill(texts.ifWrong),
+    solution: fill(texts.solution),
+    mustBeRight,
+  };
+  if (step === 'invert') {
+    return {
+      ...question,
+      input: 'invert',
+      invert: { term, divisor },
+      answer: writeDivisor(product),
+      notebook: [
+        noBreak(
+          `${term} <mark>÷</mark> ${written(`<mark class="notebook__sign">${fractionHtml(top, bottom)}</mark>`)}`,
+        ),
+        noBreak(
+          `= ${term} <mark>×</mark> ${written(`<mark class="notebook__sign">${fractionHtml(bottom, top)}</mark>`)}`,
+        ),
+      ],
+    };
+  }
+  // The right answer first, then the two mistakes
+  const options = {
+    // The same number is not its reciprocal
+    same: [values.oneFraction, `${one.k}`, `−${one.k}`],
+    bread: [`${breads * 2}`, `${breads}`, `${breads + 2}`],
+    // Not divided by the bottom, or only divided
+    product: [result, `${top * j * bottom}${letter}`, `${j}${letter}`],
+    negative: [
+      result,
+      `${j * bottom}${letter}`,
+      `−${top * j * bottom}${letter}`,
+    ],
+    review: [
+      values.reviewResult,
+      `${review.r}x`,
+      `−${review.d * review.r - review.d}x`,
+    ],
+  }[step];
+  return {
+    ...question,
+    answer: options[0],
+    options: turnOptions(options, breads + caseIndex),
+    illustration:
+      step === 'bread' ? { name: 'bread-halves', count: breads } : undefined,
+    answeredIllustration:
+      step === 'bread' ? { name: 'bread-halves', count: breads } : undefined,
+  };
+}
+
 /** The function that fills each type of template. */
 const FILLERS = {
   absolute: fillAbsoluteTemplate,
@@ -4216,6 +4323,7 @@ const FILLERS = {
   reciprocal: fillReciprocalTemplate,
   power: fillPowerTemplate,
   'divide-chain': fillDivideChainTemplate,
+  'divide-fraction': fillDivideFractionTemplate,
   order: fillOrderTemplate,
   group: fillGroupTemplate,
   reference: fillReferenceTemplate,
