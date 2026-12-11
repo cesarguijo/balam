@@ -229,6 +229,301 @@ export const CLASSES = [
         page: 52,
         prompt: 'Simplifique los términos semejantes a un solo término.',
         items: ['4x + 3x', 'x - 6x', '-2y + 9y', '-4a - 7a', 'y + y'],
+        // A model to copy the form, with expressions that are not in the task
+        notebookExample: [
+          '6m + 2m = (6 + 2)m = 8m',
+          'm − 5m = (1 + (−5))m = −4m',
+        ],
+        // Piles and holes (ADR 0116): the letter is the height of each block
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            // First the block alone: what x, 4x and −2x look like
+            {
+              options: ['x', '1', 'x + 1'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Un bloque',
+                terms: [{ coefficient: 1, letter: 'x' }],
+                showSizes: true,
+                exampleUnits: 3,
+                result: '1 × x = ?',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Un bloque',
+                terms: [{ coefficient: 1, letter: 'x' }],
+                showSizes: true,
+                exampleUnits: 3,
+                result: '1 × x = x',
+              },
+              mustBeRight: true,
+              prompt:
+                'Mira el ejemplo: con 1 de base y 3 de altura caben 3 cuadritos. El bloque de al lado mide 1 de base y x de altura.',
+              hint: 'El área es lo que cubre el rectángulo por dentro: base × altura. Multiplicar por 1 no cambia el número: 1 × 5 = 5. ¿Y 1 × x?',
+              ask: '¿Cuál es su área?',
+              ifWrong: 'El área de un rectángulo es base × altura.',
+              ifRight: '¡Correcto! 1 × x = x. Por eso x es lo mismo que 1x.',
+              solution: 'Base × altura: 1 × x = x. El bloque vale x.',
+            },
+            {
+              options: ['{lj}x', 'x<sup>{lj}</sup>', '{lj} + x'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Varios bloques',
+                terms: [{ coefficient: '{lj}', letter: 'x' }],
+                showSizes: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Varios bloques',
+                terms: [{ coefficient: '{lj}', letter: 'x' }],
+                showSizes: true,
+                result: '{lj} × x = {lj}x',
+              },
+              mustBeRight: true,
+              prompt: 'Cada bloque tiene área x. Aquí hay {lj} bloques juntos.',
+              ask: '¿Cuál es el área total?',
+              ifWrong: 'Ahora la base mide {lj}. El área es base × altura.',
+              ifRight:
+                '¡Correcto! El área es {lj}x: el coeficiente es la base y la letra es la altura.',
+              solution: '{lj} bloques de x: {lj} × x = {lj}x.',
+            },
+            {
+              options: ['−{lk}x', '{lk}x', '−x'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Baches',
+                terms: [{ coefficient: '-{lk}', letter: 'x' }],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Baches',
+                terms: [{ coefficient: '-{lk}', letter: 'x' }],
+                result: '{lk} baches = −{lk}x',
+              },
+              mustBeRight: true,
+              prompt:
+                'Un área nunca es negativa: dice el tamaño. El lugar dice el signo: debajo de la calle es negativo. Aquí hay {lk} baches de altura x.',
+              ask: '¿Qué término es?',
+              ifWrong: 'Son baches, no bloques. ¿Qué signo llevan?',
+              ifRight: '¡Correcto! {lk} baches de x son −{lk}x.',
+              solution:
+                'Debajo de la calle es negativo: {lk} baches son −{lk}x.',
+            },
+            // Join: move the blocks, count them, then name the term (ADR 0117)
+            {
+              options: ['{laSum} bloques', '{la} bloques', '{lb} bloques'],
+              move: 'join',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Dos grupos de bloques',
+                terms: [
+                  { coefficient: '{la}', letter: 'x' },
+                  { coefficient: '{lb}', letter: 'x' },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Un solo grupo',
+                terms: [
+                  { coefficient: '{la}', letter: 'x' },
+                  { coefficient: '{lb}', letter: 'x' },
+                ],
+                moved: 'all',
+                result: '{laSum} bloques',
+              },
+              mustBeRight: true,
+              prompt: 'Junta los bloques de {sumAB} en un solo grupo.',
+              ask: '¿Cuántos bloques hay en el grupo?',
+              hint: 'Cuenta todos los bloques. Su altura sigue siendo x.',
+              ifWrong: 'Toca cada bloque con el dedo y cuenta otra vez.',
+              ifRight: '¡Correcto! Hay {laSum} bloques.',
+              solution:
+                '{la} bloques + {lb} bloques = {laSum} bloques de altura x.',
+            },
+            {
+              options: ['{laSum}x', '{laSum}x<sup>2</sup>', '{laSum}'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Un solo grupo',
+                terms: [
+                  { coefficient: '{la}', letter: 'x' },
+                  { coefficient: '{lb}', letter: 'x' },
+                ],
+                moved: 'all',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Un solo grupo',
+                terms: [
+                  { coefficient: '{la}', letter: 'x' },
+                  { coefficient: '{lb}', letter: 'x' },
+                ],
+                isSolved: true,
+                result: '{sumAB} = {laSum}x',
+              },
+              mustBeRight: true,
+              prompt:
+                'Al juntar {sumAB} quedó un grupo de {laSum} bloques de altura x.',
+              ask: '¿Qué término es?',
+              ifWrong: 'Cuenta los bloques. ¿Cambió su altura?',
+              ifRight:
+                '¡Correcto! Se suman los bloques y la altura x no cambia.',
+              solution: '{sumAB} = {laSum}x.',
+            },
+            {
+              options: [
+                'No, se queda {likeXY}',
+                'Sí, {lcSum}x',
+                'Sí, {lcSum}xy',
+              ],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Bloques de x y bloques de y',
+                terms: [
+                  { coefficient: '{lc}', letter: 'x' },
+                  { coefficient: '{ld}', letter: 'y' },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Alturas distintas',
+                terms: [
+                  { coefficient: '{lc}', letter: 'x' },
+                  { coefficient: '{ld}', letter: 'y' },
+                ],
+                result: '{likeXY} no se junta',
+              },
+              mustBeRight: true,
+              prompt:
+                'En {likeXY}, unos bloques tienen altura x y otros altura y.',
+              ask: '¿Se pueden juntar en un solo término?',
+              ifWrong: 'Mira las alturas. ¿Los bloques son del mismo tamaño?',
+              ifRight:
+                '¡Correcto! Solo se juntan los términos semejantes: los de la misma letra.',
+              solution:
+                'Las alturas x e y son distintas, así que no se juntan. {likeXY} se queda así.',
+            },
+            // Fill: move the block into a hole, see what is left, name the term
+            {
+              options: ['{leLeft} baches', '{leLeft} bloques', '{le} baches'],
+              move: 'fill',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Un bloque y {le} baches',
+                terms: [
+                  { coefficient: 1, letter: 'x' },
+                  { coefficient: '-{le}', letter: 'x' },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'El bloque tapó un bache',
+                terms: [
+                  { coefficient: 1, letter: 'x' },
+                  { coefficient: '-{le}', letter: 'x' },
+                ],
+                isSolved: true,
+                result: 'Quedan {leLeft} baches',
+              },
+              mustBeRight: true,
+              prompt:
+                '{oneLess} = x + (−{le}x). La x es un bloque. Los {le} baches son −{le}x. Tapa un bache con el bloque.',
+              ask: '¿Qué quedó?',
+              ifWrong: 'Cuenta solo los baches sin tapar.',
+              ifRight: '¡Correcto! Quedan {leLeft} baches.',
+              solution: 'El bloque tapa 1 bache y quedan {leLeft} baches.',
+            },
+            {
+              options: ['−{leLeft}x', '{leLeft}x', '−{le}x'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Lo que quedó',
+                terms: [
+                  { coefficient: 1, letter: 'x' },
+                  { coefficient: '-{le}', letter: 'x' },
+                ],
+                moved: 'all',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Lo que quedó',
+                terms: [
+                  { coefficient: 1, letter: 'x' },
+                  { coefficient: '-{le}', letter: 'x' },
+                ],
+                isSolved: true,
+                result: '{oneLess} = −{leLeft}x',
+              },
+              mustBeRight: true,
+              prompt:
+                'En {oneLess}, el bloque tapó un bache. Quedan {leLeft} baches de altura x.',
+              ask: '¿Qué término es?',
+              ifWrong:
+                'Son baches: están debajo de la calle. ¿Qué signo llevan?',
+              ifRight: '¡Correcto! Quedan {leLeft} baches: −{leLeft}x.',
+              solution: '{oneLess} = −{leLeft}x.',
+            },
+            {
+              options: ['−{lfSum}a', '−{lfDiff}a', '{lfSum}a'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Dos grupos de baches',
+                terms: [
+                  { coefficient: '-{lf}', letter: 'a' },
+                  { coefficient: '-{lg}', letter: 'a' },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Todo son baches',
+                terms: [
+                  { coefficient: '-{lf}', letter: 'a' },
+                  { coefficient: '-{lg}', letter: 'a' },
+                ],
+                isSolved: true,
+                result: '{twoHoles} = −{lfSum}a',
+              },
+              prompt: 'En {twoHoles} los dos términos son baches.',
+              ask: '¿Cuánto es {twoHoles}?',
+              hint: 'Suma los coeficientes: (−{lf}) + (−{lg}).',
+              ifWrong:
+                'Baches y más baches: no hay ningún bloque que los tape.',
+              ifRight:
+                '¡Correcto! {lf} baches y {lg} baches son {lfSum} baches.',
+              solution:
+                '(−{lf}) + (−{lg}) = −{lfSum}. Entonces {twoHoles} = −{lfSum}a.',
+            },
+            {
+              options: ['{lhLeft}y', '−{lhLeft}y', '{lhSum}y'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{holesFirst}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Los bloques taparon los baches',
+                terms: [
+                  { coefficient: '-{lh}', letter: 'y' },
+                  { coefficient: '{li}', letter: 'y' },
+                ],
+                isSolved: true,
+                result: '{holesFirst} = {lhLeft}y',
+              },
+              prompt: 'Tenemos {holesFirst}.',
+              ask: '¿Cuánto es {holesFirst}?',
+              ifWrong: '¿Qué hay más, baches o bloques? Eso es lo que queda.',
+              ifRight:
+                '¡Correcto! Los bloques tapan los baches y sobran {lhLeft}.',
+              solution:
+                '(−{lh}) + {li} = {lhLeft}. Entonces {holesFirst} = {lhLeft}y.',
+            },
+          ],
+        },
       },
     ],
   },

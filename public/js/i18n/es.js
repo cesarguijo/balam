@@ -724,6 +724,9 @@ export const messages = {
   'practice.right-point': 'Punto correcto',
   'practice.forward': '▶ Avanzar 1 minuto',
   'practice.rewind': '◀◀ Rebobinar 1 minuto',
+  'practice.move-block': 'Mover un bloque',
+  'practice.moved': 'Bloques movidos',
+  'practice.count-aloud': 'Pídanle que cuente en voz alta mientras mueve.',
   'practice.put-mirror': 'Poner el espejo',
   'practice.first-arrow': 'Primera flecha: desliza el dedo desde el 0',
   'practice.second-arrow': 'Segunda flecha: desliza desde la punta',
@@ -790,6 +793,8 @@ export const messages = {
   'lesson-top.together': 'Aprendan juntos',
   'illustration.now': 'Ahora',
   'illustration.number-line': 'Recta numérica',
+  'illustration.piles':
+    'Bloques arriba de la calle y baches debajo; un bloque tapa el bache que tiene debajo',
   'illustration.ago': 'hace',
   'illustration.east': 'Este',
   'illustration.west': 'Oeste',

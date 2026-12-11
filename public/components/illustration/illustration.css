@@ -474,12 +474,12 @@
   padding-block: var(--space-12);
   border-radius: 0;
   background: linear-gradient(
-    transparent 4px,
-    var(--surface-primary) 4px 6px,
-    transparent 6px calc(100% - 6px),
-    var(--surface-primary) calc(100% - 6px) calc(100% - 4px),
-    transparent calc(100% - 4px)
-  )
+      transparent 4px,
+      var(--surface-primary) 4px 6px,
+      transparent 6px calc(100% - 6px),
+      var(--surface-primary) calc(100% - 6px) calc(100% - 4px),
+      transparent calc(100% - 4px)
+    )
     var(--illustration-clock-before);
   color: var(--surface-primary);
 }
@@ -590,4 +590,175 @@
 /* Also a border, so the change does not depend only on color */
 .value-bar__cell--new {
   border-color: var(--illustration-clock-now);
+}
+
+/* Piles and holes (ADR 0116): piles above the ground, holes below it */
+.piles {
+  --_tall: calc(var(--space-24) * 2);
+  --_ground: var(--space-4);
+
+  display: grid;
+  gap: var(--space-8);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.piles__title,
+.piles__result {
+  margin: 0;
+}
+
+.piles__field {
+  display: flex;
+  justify-content: center;
+}
+
+/* One column: the pile, the ground and the hole under it */
+.piles__column {
+  display: grid;
+  grid-template-rows: var(--_tall) var(--_ground) 0;
+  justify-items: center;
+  padding-inline: calc(var(--space-4) / 2);
+}
+
+.piles--with-holes .piles__column {
+  grid-template-rows: var(--_tall) var(--_ground) var(--_tall);
+}
+
+.piles__column::before {
+  grid-row: 2;
+  justify-self: stretch;
+  margin-inline: calc(var(--space-4) / -2);
+  background: var(--text-primary);
+  content: '';
+}
+
+.piles__column > :first-child {
+  grid-row: 1;
+  align-self: end;
+}
+
+.piles__column > :last-child {
+  grid-row: 3;
+  align-self: start;
+}
+
+.piles__block {
+  display: grid;
+  place-items: center;
+  width: var(--space-24);
+  height: var(--space-32);
+  border: 2px solid var(--illustration-clock-after);
+  font-size: var(--font-size-label);
+}
+
+/* The letter is the height: blocks of different letters do not match */
+.piles__block--x {
+  height: var(--_tall);
+}
+
+.piles__block--a {
+  height: calc(var(--space-32) + var(--space-8));
+}
+
+.piles__block--pile {
+  border-radius: var(--space-4) var(--space-4) 0 0;
+  background: color-mix(
+    in srgb,
+    var(--illustration-clock-after) 25%,
+    var(--surface-primary)
+  );
+}
+
+/* A hole is empty: a dashed edge, not only another color */
+.piles__block--hole {
+  border-style: dashed;
+  border-color: var(--illustration-clock-before);
+  border-radius: 0 0 var(--space-4) var(--space-4);
+  background: var(--surface-primary);
+}
+
+/* Each term is a framed group, with the term under it */
+.piles__group {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.piles__group + .piles__group {
+  margin-inline-start: var(--space-4);
+}
+
+/* Narrow columns: nine blocks in two frames must fit 320 px */
+.piles__frame .piles__column {
+  padding-inline: 1px;
+}
+
+.piles__frame .piles__column--apart {
+  margin-inline-start: var(--space-8);
+}
+
+.piles__frame {
+  display: flex;
+  padding: var(--space-4);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--space-8);
+}
+
+/* The sides of one block: its height beside it, its base under it */
+.piles__column[data-height] {
+  position: relative;
+}
+
+.piles__column[data-height]::after {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 100%;
+  display: grid;
+  place-items: center;
+  height: var(--_tall);
+  padding-inline-end: var(--space-8);
+  content: attr(data-height);
+}
+
+.piles__base {
+  margin: 0;
+}
+
+/* The worked example and the block to solve, on the same ground line */
+.piles__compare {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--space-32);
+}
+
+.piles__compare .piles__result {
+  white-space: nowrap;
+}
+
+.piles__stack {
+  display: grid;
+}
+
+.piles__square {
+  width: var(--space-24);
+  height: var(--space-24);
+  border: 2px solid var(--illustration-clock-after);
+}
+
+/* Three squares are taller than the block */
+.piles__compare > :first-child .piles__column {
+  --_tall: calc(var(--space-24) * 3);
+}
+
+/* A pile and the hole it filled: flat ground, nothing is left there */
+.piles__block--filled {
+  border-style: dotted;
+  border-color: var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  text-decoration: line-through;
 }

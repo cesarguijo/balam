@@ -32,6 +32,11 @@ ground** (piles become holes and holes become piles). Flipping twice gives back
 the start, so negative × negative is positive. This matches the book's number
 line, where × (−1) turns to the other side of 0.
 
+The UI calls a pile a "bloque" (block) and a hole a "bache" (pothole), and a
+block "tapa" (covers) a pothole; the ground is the street. A block can have an
+area, while "montón" suggests loose earth. "Hoyo" with "llenar" or "meter" has
+a double meaning in Honduras, and "tapar baches" is an everyday phrase.
+
 Exercise 2.2 uses only rules 1 to 3. Each picture follows the order of the
 expression and fades out as the practice goes on (Renkl).
 

@@ -45,6 +45,7 @@ import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
 import { drawMirror, listenMirror } from './mirror-input.js';
 import { drawRepeat, listenRepeat } from './repeat-input.js';
+import { drawMove, listenMove } from './move-input.js';
 import { drawFlip, listenFlip } from './flip-input.js';
 import { flipMistake } from '../../../progress/js/flip.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
@@ -234,6 +235,37 @@ function termNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.2: like terms drawn as piles and holes (ADR
+ * 0116). Small, so the drawing fits 320 px (9 columns at most), and never one
+ * of the items of the task.
+ * @returns {{ lj: number, lk: number, la: number, lb: number, lc: number, ld: number, le: number, lf: number, lg: number, lh: number, li: number }}
+ */
+function likeTermNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  const la = pick([3, 5]);
+  const lc = pick([2, 3, 5]);
+  return {
+    // lj·x piles and lk·x holes, to meet the blocks
+    lj: pick([3, 4, 5]),
+    lk: pick([2, 3]),
+    // la·x + lb·x
+    la,
+    lb: pick([2, 4].filter((number) => number !== la)),
+    // lc·x + ld·y: two equal numbers would hide that the letters differ
+    lc,
+    ld: pick([2, 3, 4].filter((number) => number !== lc)),
+    // x − le·x
+    le: pick([5, 8]),
+    // −lf·a − lg·a
+    lf: pick([2, 3]),
+    lg: pick([5, 6]),
+    // −lh·y + li·y, without a drawing
+    lh: pick([3, 5]),
+    li: pick([7, 8]),
+  };
+}
+
+/**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
@@ -350,6 +382,7 @@ function randomNumbers(type) {
       hidden: hiddenOneNumbers(),
       squares: squareNumbers(),
       terms: termNumbers(),
+      like: likeTermNumbers(),
     };
   }
   if (type === 'group') {
@@ -598,6 +631,14 @@ function drawAnswer(question, chosen) {
       </div>
     `;
   }
+  if (question.move && chosen === '') {
+    return /* HTML */ `
+      ${drawMove(question)}
+      <div class="practice__options" hidden>
+        ${ask} ${drawOptions(question, chosen)}
+      </div>
+    `;
+  }
   if (question.mirror && chosen === '') {
     return /* HTML */ `
       ${drawMirror(question)}
@@ -610,7 +651,14 @@ function drawAnswer(question, chosen) {
   const answered =
     chosen !== '' && !mustRepeat && question.answeredIllustration;
   return /* HTML */ `
-    ${illustration(answered || (question.illustration ?? ''))}
+    ${illustration(
+      answered ||
+        // Moved blocks stay moved after an answer (ADR 0117)
+        (question.move && chosen !== ''
+          ? question.solutionIllustration
+          : question.illustration) ||
+        '',
+    )}
     <div class="practice__options">${ask} ${drawOptions(question, chosen)}</div>
   `;
 }
@@ -785,10 +833,13 @@ export async function showPractice(app, params = new URLSearchParams()) {
       : `${t('practice.question')} ${done + 1} ${t('practice.of')} ${total}`;
     // Not just "chosen": the point can be on 0, which counts as an answer
     const isAnswered = chosen !== '';
+    // With blocks to move, the family hears what to do together (ADR 0117)
     const cheer = t(
       source.isWarmUp
         ? 'practice.warm-up'
-        : CHEERS[(cheerStart + done) % CHEERS.length],
+        : question.move
+          ? 'practice.count-aloud'
+          : CHEERS[(cheerStart + done) % CHEERS.length],
     );
     // What the voice reads: the encouragement first, then the question
     const aloud = `${cheer} ${question.prompt} ${question.ask ?? ''} ${question.boxes?.operation ?? ''}. ${question.hint ?? ''}`;
@@ -871,6 +922,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     if (!isAnswered && question.taps) {
       listenRepeat(app, question);
+    }
+    if (!isAnswered && question.move) {
+      listenMove(app, question);
     }
     if (!isAnswered && question.mirror) {
       listenMirror(app, question);

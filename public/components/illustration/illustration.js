@@ -9,6 +9,11 @@ import { t } from '../../js/i18n/i18n.js';
 import { LINE_MARGIN } from '../../progress/js/number-line.js';
 import { divisionCells } from '../../progress/js/long-division.js';
 import { veeCells } from '../../progress/js/vee.js';
+import {
+  groupsAfter,
+  moveCount,
+  pileColumns,
+} from '../../progress/js/piles.js';
 
 /**
  * Turns minutes from now into the angle of the minute hand, in degrees
@@ -1096,6 +1101,156 @@ export function slotFraction({ top, slot, isNew, result }) {
 }
 
 /**
+ * Piles and holes (ADR 0116): each term is a row of blocks of the size of its
+ * letter, piles above the ground if it is positive and holes below it if it
+ * is negative. Once solved, a pile and the hole under it fill each other.
+ * @param {{ title?: string, terms: { coefficient: number | string, letter: string }[], isSolved?: boolean, showSizes?: boolean, exampleUnits?: number, moved?: number | 'all', result?: string }} data -
+ *   The terms in the order of the expression (the coefficient may come as
+ *   text from a template), whether to write the sides of one block and, once
+ *   solved, the result. Two terms on the same side show as two framed groups
+ *   until solved, when they join into one. `moved` is how many blocks the
+ *   child has moved (ADR 0117), or 'all'. With `exampleUnits`,
+ *   a worked example goes beside the block: that many unit squares.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * pilesAndHoles({ terms: [{ coefficient: 1, letter: 'x' }, { coefficient: -6, letter: 'x' }] });
+ */
+export function pilesAndHoles({
+  title,
+  terms,
+  isSolved = false,
+  showSizes = false,
+  exampleUnits,
+  moved,
+  result,
+}) {
+  const coefficients = terms.map(({ coefficient }) => Number(coefficient));
+  const columns = pileColumns(coefficients);
+  const taps = moved === 'all' ? moveCount(coefficients) : (moved ?? 0);
+  // Two terms on the same side are two framed groups until they join
+  const isSameSide =
+    coefficients.length === 2 &&
+    Math.sign(coefficients[0]) === Math.sign(coefficients[1]);
+  const block = (term, side, isFilled) => {
+    if (term === null) return '<span class="piles__slot"></span>';
+    const { letter } = terms[term];
+    const filled = isFilled ? ' piles__block--filled' : '';
+    return `<span class="piles__block piles__block--${side} piles__block--${letter}${filled}">${letter}</span>`;
+  };
+  const column = (pile, hole, isFilled, extraClass = '', height = '') => `
+    <span class="piles__column${extraClass}"${height}>
+      ${block(pile, 'pile', isFilled)}${block(hole, 'hole', isFilled)}
+    </span>`;
+  const framed = () => {
+    const sizes = groupsAfter(coefficients, taps);
+    const isJoined = sizes.length === 1;
+    return sizes
+      .map((size, term) => {
+        const side = size > 0 ? 'pile' : 'hole';
+        const blocks = Array.from({ length: Math.abs(size) }, (_, index) => {
+          // Once joined, a small gap still shows the two parts
+          const isSecondPart = isJoined && index === Math.abs(coefficients[0]);
+          return column(
+            side === 'pile' ? term : null,
+            side === 'hole' ? term : null,
+            false,
+            isSecondPart ? ' piles__column--apart' : '',
+          );
+        }).join('');
+        // The child still has to say what the two parts make
+        const label = isJoined
+          ? sumText(coefficients, terms[term].letter)
+          : termText(size, terms[term].letter);
+        return `<span class="piles__group"><span class="piles__frame">${blocks}</span><span>${label}</span></span>`;
+      })
+      .join('');
+  };
+  const inColumns = () =>
+    columns
+      .map(({ pile, hole, isCancelled }, index) => {
+        // The height is written beside the first block, outside the row
+        const height =
+          showSizes && index === 0 ? ` data-height="${terms[0].letter}"` : '';
+        const isFilled = isCancelled && (isSolved || index < taps);
+        return column(pile, hole, isFilled, '', height);
+      })
+      .join('');
+  const drawn = isSameSide && !isSolved ? framed() : inColumns();
+  const hasHoles = columns.some(({ hole }) => hole !== null);
+  // The sides of the rectangle: one per block at the base, the letter as the height
+  const base = showSizes ? `<p class="piles__base">${columns.length}</p>` : '';
+  const drawing = /* HTML */ `
+    <div
+      class="piles__field"
+      role="img"
+      aria-label="${t('illustration.piles')}"
+    >
+      ${drawn}
+    </div>
+    ${base} ${result ? `<p class="piles__result">${result}</p>` : ''}
+  `;
+  const compared = exampleUnits
+    ? `<div class="piles__compare">
+        <div>${unitSquares(exampleUnits)}</div>
+        <div>${drawing}</div>
+      </div>`
+    : drawing;
+  return /* HTML */ `
+    <div class="piles${hasHoles ? ' piles--with-holes' : ''}">
+      ${title ? `<p class="piles__title">${title}</p>` : ''} ${compared}
+    </div>
+  `;
+}
+
+/**
+ * @param {number} coefficient - E.g. −5.
+ * @param {string} letter - E.g. 'x'.
+ * @returns {string} The term as the book writes it, e.g. "−5x" or "x".
+ */
+function termText(coefficient, letter) {
+  const sign = coefficient < 0 ? '−' : '';
+  const size = Math.abs(coefficient);
+  return `${sign}${size === 1 ? '' : size}${letter}`;
+}
+
+/**
+ * @param {number[]} coefficients - The two terms, e.g. [3, 4].
+ * @param {string} letter - E.g. 'x'.
+ * @returns {string} The sum still to work out, e.g. "3x + 4x = ?".
+ */
+function sumText([first, second], letter) {
+  const sign = second < 0 ? '−' : '+';
+  const parts = [
+    termText(first, letter),
+    sign,
+    termText(Math.abs(second), letter),
+    '= ?',
+  ];
+  // No line break inside the expression
+  return parts.join(' ').replaceAll(' ', '\u00a0');
+}
+
+/**
+ * The worked example beside the block x: a rectangle of base 1 made of unit
+ * squares that can be counted.
+ * @param {number} count - How many squares tall it is.
+ * @returns {string} HTML of the example and its multiplication.
+ */
+function unitSquares(count) {
+  const squares = '<span class="piles__square"></span>'.repeat(count);
+  return /* HTML */ `
+    <div class="piles__field">
+      <span class="piles__column" data-height="${count}">
+        <span class="piles__stack">${squares}</span
+        ><span class="piles__slot"></span>
+      </span>
+    </div>
+    <p class="piles__base">1</p>
+    <p class="piles__result">1 × ${count} = ${count}</p>
+  `;
+}
+
+/**
  * The expression does not change, only the number that goes in (exercise 1.17).
  * @param {{ headers: string[], rows: string[][] }} data - The two columns.
  * @returns {string} HTML of the table.
@@ -1121,6 +1276,7 @@ const drawings = {
   'slot-expression': (data) => slotExpression(data),
   'slot-fraction': (data) => slotFraction(data),
   'value-table': (data) => valueTable(data),
+  'piles-and-holes': (data) => pilesAndHoles(data),
   'price-table': (data) => priceTable(data),
   'regular-polygon': (data) => regularPolygon(data),
   'rectangular-box': (data) => rectangularBox(data),

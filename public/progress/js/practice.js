@@ -688,6 +688,8 @@ import { longDivision } from './long-division.js';
  * @property {string[][]} [optionWords] - Under each sign of each option, its
  *   meaning, e.g. ['Oeste', 'antes', 'Este'] (ADR 0081).
  * @property {string} [ask] - Asked after the story and the drawing (ADR 0080).
+ * @property {'join' | 'fill'} [move] - The child moves the blocks of the
+ *   drawing before the options show (ADR 0117).
  * @property {number} [taps] - The line is drawn by tapping this many times
  *   before the options show (ADR 0080).
  * @property {boolean} [mirror] - A button puts the mirror on 0 and shows the
@@ -2894,6 +2896,8 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const withSign = (number) => (number > 0 ? `+${number}` : `−${-number}`);
   // Exercise 2.1: terms and coefficients
   const { ta, tb, tc, td, tn } = numbers.terms ?? {};
+  // Exercise 2.2: like terms, as piles and holes (ADR 0116)
+  const { lj, lk, la, lb, lc, ld, le, lf, lg, lh, li } = numbers.like ?? {};
   // No line break inside a short expression
   const unbroken = (...parts) => parts.join('\u00a0');
   // The app writes the minus sign as in the book, not as a hyphen
@@ -3008,6 +3012,32 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     twoSum: unbroken(`${ta}x`, '+', `(−${tb})`),
     oneTerm: unbroken('x', '−', `${tc}y`),
     threeTerms: unbroken('x', '−', `${tc}y`, '+', td),
+    // Like terms (exercise 2.2)
+    lj,
+    lk,
+    la,
+    lb,
+    lc,
+    ld,
+    le,
+    lf,
+    lg,
+    lh,
+    li,
+    laSum: la + lb,
+    laTimes: la * lb,
+    lcSum: lc + ld,
+    leLeft: le - 1,
+    leSum: le + 1,
+    lfSum: lf + lg,
+    lfDiff: lg - lf,
+    lhLeft: li - lh,
+    lhSum: li + lh,
+    sumAB: unbroken(`${la}x`, '+', `${lb}x`),
+    likeXY: unbroken(`${lc}x`, '+', `${ld}y`),
+    oneLess: unbroken('x', '−', `${le}x`),
+    twoHoles: unbroken(`−${lf}a`, '−', `${lg}a`),
+    holesFirst: unbroken(`−${lh}y`, '+', `${li}y`),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
@@ -3025,12 +3055,18 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     ifWrong: fill(texts.ifWrong),
     solution: /** @type {string} */ (fill(texts.solution)),
     mustBeRight,
+    // The child moves the blocks before the options show (ADR 0117)
+    move: template.cases[caseIndex].move,
     answer: written[0],
     options: turnOptions(written, bonus / 10 + caseIndex),
     illustration: drawing,
     answeredIllustration: answered,
     // Shown after a mistake: if the question stays, it must not give it away
-    solutionIllustration: mustBeRight ? drawing : answered,
+    solutionIllustration: template.cases[caseIndex].move
+      ? { ...drawing, moved: 'all' }
+      : mustBeRight
+        ? drawing
+        : answered,
   };
 }
 
