@@ -271,12 +271,18 @@ function getStartOfWeek(date) {
  * @returns {string}
  */
 export function keepTogether(html) {
-  return html.replace(
-    /(value="[^"]*")|\) ([-+−×÷]) (?=\()|(?<!\p{L})(\p{L}²?) = (?=[-+−]?\d)|(?<!\p{L})(\p{L}) × (?=\p{L}(?!\p{L}))/gu,
-    (match, value, sign, letter, factor) => {
-      if (value) return value;
-      if (factor) return `${factor}\u00a0×\u00a0`;
-      return letter ? `${letter}\u00a0=\u00a0` : `)\u00a0${sign}\u00a0`;
-    },
-  );
+  return html
+    .replace(
+      /(value="[^"]*")|\) ([-+−×÷]) (?=\()|(?<!\p{L})(\p{L}²?) = (?=[-+−]?\d)|(?<!\p{L})(\p{L}) × (?=\p{L}(?!\p{L}))/gu,
+      (match, value, sign, letter, factor) => {
+        if (value) return value;
+        if (factor) return `${factor}\u00a0×\u00a0`;
+        return letter ? `${letter}\u00a0=\u00a0` : `)\u00a0${sign}\u00a0`;
+      },
+    )
+    .replace(
+      /(value="[^"]*")|(?<![\p{L}\d])(\d+) \+ (?=\(−\d+\)(?![²³]))|(?<!\p{L})(\p{L}) − (?=\d\p{L})/gu,
+      (match, value, number, letter) =>
+        value ?? (number ? `${number}\u00a0+\u00a0` : `${letter}\u00a0−\u00a0`),
+    );
 }

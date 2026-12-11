@@ -169,6 +169,39 @@ function quotientNumbers() {
 }
 
 /**
+ * The numbers of exercise 1.21: a = sp and then a = −sm. Never 2, so a² and
+ * 2a differ, nor the numbers of the task (2 and −1) and of its example.
+ * @returns {{ sp: number, sm: number }}
+ */
+function squareNumbers() {
+  return {
+    sp: [3, 6, 7, 8, 9][randomBetween(0, 4)],
+    sm: [3, 5, 6, 7, 8, 9][randomBetween(0, 5)],
+  };
+}
+
+/**
+ * The numbers of exercise 1.22: x = xp, y = −ym; then x = −xr, y = ys; and
+ * x = −2 × half for the fraction. 2x + y is never zero, and never x = −2,
+ * y = 6, as in the task.
+ * @returns {{ xp: number, ym: number, xr: number, ys: number, half: number }}
+ */
+function twoLetterNumbers() {
+  const xp = randomBetween(2, 5);
+  let ym;
+  do {
+    ym = randomBetween(3, 9);
+  } while (ym === 2 * xp);
+  return {
+    xp,
+    ym,
+    xr: randomBetween(3, 6),
+    ys: randomBetween(1, 2),
+    half: randomBetween(2, 5),
+  };
+}
+
+/**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
@@ -281,6 +314,8 @@ function randomNumbers(type) {
       ...negativeNumbers(),
       ...oppositeNumbers(),
       ...quotientNumbers(),
+      letters: twoLetterNumbers(),
+      squares: squareNumbers(),
     };
   }
   if (type === 'group') {

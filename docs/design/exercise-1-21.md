@@ -8,6 +8,11 @@ class 10, Example 1.23).
 **The one new idea:** the exponent applies only to the letter. The minus in
 front stays outside and goes last: −a² = −(a × a).
 
+## Numbers
+
+The app gives new numbers each time; the table shows one example
+(a = 4 and a = −3).
+
 ## Screens
 
 Follow the pattern of exercise 1.20 (`substitute` template, every step stays

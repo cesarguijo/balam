@@ -15,15 +15,16 @@ Reuse the `substitute` template (ADR 0108) and the `slot-expression` drawing.
 Six steps, all of which stay until they are right (see
 [the screen plan](../design/exercise-1-21.md)).
 
-The numbers are fixed (a = 4 and a = −3), not random: the plan was agreed with
-them, and they are neither in the task nor in the notebook example.
+The app gives the numbers (`squares` in `randomNumbers`), so a retry does not
+repeat them. They are never 2 (a² and 2a would be equal), nor the ones of the
+task or of the notebook example.
 
 `keepTogether` now also keeps "a² = 25" and "a × a" on one line.
 
 ## Alternatives considered
 
-- **Random numbers, as in exercise 1.20:** a retry would not repeat them, but
-  it needs more code and every question here stays until it is right.
+- **Fixed numbers (a = 4 and a = −3):** used at first; practices must always
+  use templates.
 
 ## Consequences
 

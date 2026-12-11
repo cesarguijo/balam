@@ -10,7 +10,7 @@ import { CLASSES } from '../../public/js/lessons/grade-7/unit-2-lesson-1.js';
 const exercise = CLASSES.flatMap(({ exercises }) => exercises).find(
   ({ number }) => number === 21,
 );
-const numbers = { bonus: 120, pays: [250, 340] };
+const numbers = { bonus: 120, pays: [250, 340], squares: { sp: 4, sm: 3 } };
 const ask = (caseIndex) =>
   fillTemplate(exercise.practiceTemplate, numbers, caseIndex);
 
@@ -47,4 +47,19 @@ test('square practice: three options, and it stays until it is right', () => {
     assert.ok(options.includes(answer));
     assert.ok(!ifWrong.includes(answer));
   }
+});
+
+test('square practice: other numbers give other questions', () => {
+  const other = { ...numbers, squares: { sp: 6, sm: 5 } };
+  const answers = all.map(
+    (index) => fillTemplate(exercise.practiceTemplate, other, index).answer,
+  );
+  assert.deepEqual(answers, [
+    'a × a',
+    '−(a × a)',
+    '−36',
+    '(−5) × (−5)',
+    '+25',
+    '−25',
+  ]);
 });

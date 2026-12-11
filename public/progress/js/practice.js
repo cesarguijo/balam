@@ -614,7 +614,7 @@ import { longDivision } from './long-division.js';
 
 /**
  * The numeric value: a number takes the place of the letter (Unit 2, exercise
- * 1.17 to 1.21, where the number can be negative). The options of each case are written, the right one first; all texts
+ * 1.17 to 1.22, where the number can be negative). The options of each case are written, the right one first; all texts
  * have blanks for the numbers the app gives (see `fillSubstituteTemplate`).
  * `bar` is the drawing before answering and `solved` the one after: a whole of
  * two parts, the expression with its letter marked, or a table of the values.
@@ -2884,6 +2884,11 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const { pos, neg, take } = numbers;
   const { n, q1, q2 } = numbers;
   const [pay, pay2] = pays;
+  // Exercise 1.22; the other classes of this type do not use them
+  const { xp, ym, xr, ys, half } = numbers.letters ?? {};
+  // Exercise 1.21: a = sp and then a = −sm
+  const { sp, sm } = numbers.squares ?? {};
+  const withSign = (number) => (number > 0 ? `+${number}` : `−${-number}`);
   // The app writes the minus sign as in the book, not as a hyphen
   const signed = (number) => String(number).replace('-', '−');
   const values = {
@@ -2933,6 +2938,36 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     // The mistakes: multiplying or adding instead of dividing
     times: n * q1 * n,
     plus: n * q2 + n,
+    // Two letters (exercise 1.22) and the mistakes next to each value
+    xp,
+    ym,
+    xr,
+    ys,
+    twoX: 2 * xp,
+    sumXY: withSign(2 * xp - ym),
+    sumFlip: withSign(ym - 2 * xp),
+    sumAll: withSign(2 * xp + ym),
+    double: withSign(2 * ym),
+    doubleFlip: withSign(-2 * ym),
+    doubleAdd: withSign(-(ym + 2)),
+    less2y: withSign(xp + 2 * ym),
+    less2yLeft: withSign(xp - 2 * ym),
+    less2yFlip: withSign(-(xp + 2 * ym)),
+    opp: withSign(xr + ys),
+    oppKept: withSign(ys - xr),
+    oppFlip: withSign(-(xr + ys)),
+    even: 2 * half,
+    triple: 6 * half,
+    frac: withSign(-3 * half),
+    fracFlip: withSign(3 * half),
+    fracHalf: withSign(-half),
+    // Squares (exercise 1.21) and the mistake of multiplying by 2
+    sp,
+    sm,
+    spSq: sp * sp,
+    spTwice: 2 * sp,
+    smSq: sm * sm,
+    smTwice: 2 * sm,
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

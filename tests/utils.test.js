@@ -23,3 +23,8 @@ test('keepTogether keeps a square and a product of letters on one line', () => {
   assert.equal(keepTogether('a² = 25'), 'a²\u00a0=\u00a025');
   assert.equal(keepTogether('−(a × a)'), '−(a\u00a0×\u00a0a)');
 });
+
+test('keepTogether keeps a sum of numbers or letters on one line', () => {
+  assert.equal(keepTogether('3 + (−5)'), '3 + (−5)');
+  assert.equal(keepTogether('x − 2y'), 'x − 2y');
+});
