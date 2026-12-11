@@ -2909,6 +2909,10 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     numbers.minusParens ?? {};
   const { openD, openE, openF, loseG, loseH, plusI, plusK, zeroM, zeroK } =
     numbers.minusParens ?? {};
+  // Exercise 2.6: adding in vertical form
+  const { colA, colB, colC, colD, colE, colF, colG, colH } =
+    numbers.column ?? {};
+  const { colI, colK, colL, colM, colN } = numbers.column ?? {};
   // x, not 1x
   const term = (size, letter) => `${size === 1 ? '' : size}${letter}`;
   // No line break inside a short expression
@@ -3194,6 +3198,47 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     trayZero: unbroken(`${zeroM}y`, '−', `(${zeroM}y`, '−', `${zeroK})`),
     sumZeroSign: `−${zeroK}`,
     sumZeroNone: unbroken(`${2 * zeroM}y`, '−', zeroK),
+    // Adding in vertical form (exercise 2.6)
+    colA,
+    colB,
+    colC,
+    colD,
+    colE,
+    colF,
+    colG,
+    colH,
+    colI,
+    colK,
+    colL,
+    colM,
+    colN,
+    colFirst: `(${unbroken(`${colA}x`, '+', colB)}) + (${unbroken(`${colC}x`, '−', colD)})`,
+    colX: `${colA + colC}x`,
+    colXSquare: `${colA + colC}x²`,
+    colXLess: term(colC - colA, 'x'),
+    colNum: `+${colB - colD}`,
+    colNumSpaced: `+ ${colB - colD}`,
+    colNumAdded: `+${colB + colD}`,
+    colNumNegative: `−${colB + colD}`,
+    colSum: unbroken(`${colA + colC}x`, '+', colB - colD),
+    colSumAdded: unbroken(`${colA + colC}x`, '+', colB + colD),
+    colSumSign: unbroken(`${colA + colC}x`, '−', colB - colD),
+    colSwap: `(${unbroken(`${colE}x`, '+', colF)}) + (${unbroken(`−${colG}`, '+', `${colH}x`)})`,
+    colTop: unbroken(`${colE}x`, '+', colF),
+    colOrder: unbroken(`${colH}x`, '−', colG),
+    colOrderSame: unbroken(`−${colG}`, '+', `${colH}x`),
+    colOrderSign: unbroken(`${colH}x`, '+', colG),
+    colOrderX: `${colE + colH}x`,
+    colOrderNum: colF - colG,
+    colCancel: `(${unbroken(`${colI}x`, '+', colK)}) + (${unbroken('x', '−', colK)})`,
+    colGone: `${colI + 1}x`,
+    colGoneOne: `${colI}x`,
+    colGoneAdded: unbroken(`${colI + 1}x`, '+', 2 * colK),
+    colZero: `(${unbroken(`${colL}x`, '−', colM)}) + (${unbroken(`−${colL}x`, '−', colN)})`,
+    colAlone: `−${colM + colN}`,
+    colAloneX: `−${colM + colN}x`,
+    colAloneLess: `−${Math.abs(colM - colN)}`,
+    colTakeX: term(takeA - 1, 'x'),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

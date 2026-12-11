@@ -1402,6 +1402,209 @@ export const CLASSES = [
           '(-8m + 4) + (m - 9)',
           '(3x - 7) + (-3x - 5)',
         ],
+        // The book's example 2.7, not one of the task
+        notebookExample: {
+          columns: {
+            rows: [
+              ['3a', '+ 4'],
+              ['5a', '− 6'],
+            ],
+            result: ['8a', '− 2'],
+          },
+        },
+        // One column for each kind of term
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{colX}', '{colXSquare}', '{colXLess}'],
+              bar: {
+                name: 'column-sum',
+                title: 'En columnas',
+                rows: [
+                  ['{colA}x', '+ {colB}'],
+                  ['{colC}x', '− {colD}'],
+                ],
+              },
+              solved: {
+                name: 'column-sum',
+                title: 'Columna de las x',
+                rows: [
+                  ['{colA}x', '+ {colB}'],
+                  ['{colC}x', '− {colD}'],
+                ],
+                result: ['{colX}', '?'],
+              },
+              mustBeRight: true,
+              prompt: '{colFirst}. Cada término va en su columna.',
+              ask: '¿Cuánto da la columna de las x?',
+              ifWrong: 'Suma solo los términos con x. La x no cambia.',
+              ifRight: '¡Correcto! La columna de las x da {colX}.',
+              solution: '{colA}x + {colC}x = {colX}.',
+            },
+            {
+              options: ['{colNum}', '{colNumAdded}', '{colNumNegative}'],
+              bar: {
+                name: 'column-sum',
+                title: 'Falta una columna',
+                rows: [
+                  ['{colA}x', '+ {colB}'],
+                  ['{colC}x', '− {colD}'],
+                ],
+                result: ['{colX}', '?'],
+              },
+              solved: {
+                name: 'column-sum',
+                title: 'Las dos columnas',
+                rows: [
+                  ['{colA}x', '+ {colB}'],
+                  ['{colC}x', '− {colD}'],
+                ],
+                result: ['{colX}', '{colNumSpaced}'],
+              },
+              mustBeRight: true,
+              prompt: '{colFirst}. Ahora la columna de los números.',
+              ask: '¿Cuánto da?',
+              ifWrong: 'Cada número va con su signo: mira el de abajo.',
+              ifRight: '¡Correcto! +{colB} y −{colD} dan {colNum}.',
+              solution: '+{colB} − {colD} = {colNum}.',
+            },
+            {
+              options: ['{colSum}', '{colSumAdded}', '{colSumSign}'],
+              bar: {
+                name: 'column-sum',
+                title: 'En columnas',
+                rows: [
+                  ['{colA}x', '+ {colB}'],
+                  ['{colC}x', '− {colD}'],
+                ],
+                result: ['?', '?'],
+              },
+              solved: {
+                name: 'column-sum',
+                title: 'Resultado',
+                rows: [
+                  ['{colA}x', '+ {colB}'],
+                  ['{colC}x', '− {colD}'],
+                ],
+                result: ['{colX}', '{colNumSpaced}'],
+              },
+              prompt: 'Suma {colFirst} en forma vertical.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Suma una columna a la vez.',
+              ifWrong: 'Revisa el signo de cada número en su columna.',
+              ifRight: '¡Correcto! Queda {colSum}.',
+              solution:
+                'La columna x da {colX} y la de números {colNum}: {colSum}.',
+            },
+            {
+              options: ['{colOrder}', '{colOrderSame}', '{colOrderSign}'],
+              bar: {
+                name: 'column-sum',
+                title: '¿Qué va abajo?',
+                rows: [
+                  ['{colE}x', '+ {colF}'],
+                  ['?', '?'],
+                ],
+              },
+              solved: {
+                name: 'column-sum',
+                title: 'Cada término en su columna',
+                rows: [
+                  ['{colE}x', '+ {colF}'],
+                  ['{colH}x', '− {colG}'],
+                ],
+                result: ['{colOrderX}', '+ {colOrderNum}'],
+              },
+              prompt: 'Vas a sumar {colSwap}.',
+              ask: '¿Qué fila va debajo de {colTop}?',
+              hint: 'Las x debajo de las x, y los números debajo de los números.',
+              ifWrong:
+                'El orden puede cambiar, pero cada término conserva su signo.',
+              ifRight:
+                '¡Correcto! {colOrder}: las x van primero y cada signo se queda.',
+              solution: 'Debajo de {colTop} va {colOrder}.',
+            },
+            {
+              options: ['{colGone}', '{colGoneOne}', '{colGoneAdded}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora tú solo',
+                before: '',
+                slot: '{colCancel}',
+                after: '',
+              },
+              solved: {
+                name: 'column-sum',
+                title: 'En columnas',
+                rows: [
+                  ['{colI}x', '+ {colK}'],
+                  ['x', '− {colK}'],
+                ],
+                result: ['{colGone}', ''],
+              },
+              prompt: 'Suma en forma vertical en tu cuaderno: {colCancel}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'x sola es 1x. ¿Qué pasa con los números?',
+              ifWrong:
+                'Cuenta la x sola como 1x y mira los signos de los números.',
+              ifRight: '¡Correcto! Los números se cancelan y queda {colGone}.',
+              solution: '{colI}x + x = {colGone} y +{colK} − {colK} = 0.',
+            },
+            {
+              options: ['{colAlone}', '{colAloneX}', '{colAloneLess}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora tú solo',
+                before: '',
+                slot: '{colZero}',
+                after: '',
+              },
+              solved: {
+                name: 'column-sum',
+                title: 'En columnas',
+                rows: [
+                  ['{colL}x', '− {colM}'],
+                  ['−{colL}x', '− {colN}'],
+                ],
+                result: ['', '{colAlone}'],
+              },
+              prompt: 'Suma en forma vertical en tu cuaderno: {colZero}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Mira primero la columna de las x.',
+              ifWrong:
+                'Las x se cancelan: la respuesta no lleva x. Los dos números son negativos.',
+              ifRight: '¡Correcto! Las x se cancelan y queda {colAlone}.',
+              solution:
+                '{colL}x − {colL}x = 0 y −{colM} − {colN} = {colAlone}.',
+            },
+            {
+              options: ['{sumTake}', '{sumTakeFirst}', '{sumTakeNone}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Repaso',
+                before: '',
+                slot: '{trayTake}',
+                after: '',
+              },
+              solved: {
+                name: 'column-sum',
+                title: 'En columnas',
+                rows: [
+                  ['{takeA}x', ''],
+                  ['−x', '+ {takeK}'],
+                ],
+                result: ['{colTakeX}', '+ {takeK}'],
+              },
+              prompt: 'Repaso: simplifica {trayTake}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Mira el signo que está antes del paréntesis.',
+              ifWrong: 'Con − delante cambian todos los signos de adentro.',
+              ifRight: '¡Correcto! Queda {sumTake}.',
+              solution: '{trayTake} = {openTake} = {sumTake}.',
+            },
+          ],
+        },
       },
       {
         number: 7,

@@ -1078,6 +1078,33 @@ export function slotExpression({ title, before, slot, after, isNew, result }) {
 }
 
 /**
+ * Two expressions added in vertical form: one column for each kind of term
+ * (exercise 2.6 of unit 2).
+ * @param {{ title?: string, rows: string[][], result?: string[] }} data - Each
+ *   row has the letter term and the number. A '?' is still to be found.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * columnSum({ title: 'En columnas', rows: [['5x', '+ 3'], ['8x', '− 2']] });
+ */
+export function columnSum({ title, rows, result }) {
+  const cells = (row) => row.map((text) => `<span>${text}</span>`).join('');
+  const [first, second] = rows;
+  return /* HTML */ `
+    <div class="value-bar">
+      ${title ? `<p class="value-bar__title">${title}</p>` : ''}
+      <div class="column-sum">
+        <span></span>${cells(first)} <span>+)</span>${cells(second)}
+        ${
+          result
+            ? `<span class="column-sum__line"></span><span></span>${cells(result)}`
+            : ''
+        }
+      </div>
+    </div>
+  `;
+}
+
+/**
  * A fraction with the spot under the line marked (exercise 1.20).
  * @param {{ top: string, slot: string, isNew?: boolean, result?: string }} data -
  *   The number on top, what is under the line and what follows the fraction.
@@ -1370,6 +1397,7 @@ const drawings = {
   'part-bars': (data) => partBars(data),
   'value-bar': (data) => valueBar(data),
   'slot-expression': (data) => slotExpression(data),
+  'column-sum': (data) => columnSum(data),
   'slot-fraction': (data) => slotFraction(data),
   'value-table': (data) => valueTable(data),
   'piles-and-holes': (data) => pilesAndHoles(data),

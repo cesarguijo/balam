@@ -330,6 +330,34 @@ function minusParenthesisNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.6: adding in vertical form. Never one of the items
+ * of the task.
+ * @returns {Record<string, number>}
+ */
+function columnNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  return {
+    // (colA·x + colB) + (colC·x − colD)
+    colA: pick([4, 5]),
+    colB: pick([5, 6]),
+    colC: pick([6, 7]),
+    colD: pick([2, 3]),
+    // (colE·x + colF) + (−colG + colH·x)
+    colE: pick([3, 4]),
+    colF: pick([5, 6]),
+    colG: pick([2, 3]),
+    colH: pick([7, 8]),
+    // (colI·x + colK) + (x − colK)
+    colI: pick([3, 5]),
+    colK: pick([2, 3]),
+    // (colL·x − colM) + (−colL·x − colN)
+    colL: pick([4, 5]),
+    colM: pick([4, 6]),
+    colN: pick([2, 3]),
+  };
+}
+
+/**
  * The numbers of exercise 2.3: letter terms and numbers. At most 9 columns in
  * a drawing, so it fits 320 px, and never one of the items of the task.
  * @returns {Record<string, number>}
@@ -490,6 +518,7 @@ function randomNumbers(type) {
       simplify: simplifyNumbers(),
       parens: plusParenthesisNumbers(),
       minusParens: minusParenthesisNumbers(),
+      column: columnNumbers(),
     };
   }
   if (type === 'group') {

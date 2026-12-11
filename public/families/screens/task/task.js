@@ -52,21 +52,27 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
  * only one of them, and the title says so. An operation is drawn with its V,
  * as in the practice (ADR 0096).
  * @param {any} example - Lines of the notebook, a list of them per case,
- *   `{ vee: { tokens, steps } }` or `{ table: { headers, rows } }`.
+ *   `{ vee: { tokens, steps } }`, `{ columns: { rows, result } }` or
+ *   `{ table: { headers, rows } }`.
  * @returns {string} HTML.
  */
 function exampleNotebook(example) {
   if ('table' in example) {
     return notebookTable(t('task.notebook-example'), example.table);
   }
-  if ('vee' in example) {
+  if ('vee' in example || 'columns' in example) {
+    // A drawing instead of written lines
+    const drawing =
+      'vee' in example
+        ? { name: 'vee', ...example.vee }
+        : { name: 'column-sum', ...example.columns };
     return /* HTML */ `
       <figure class="notebook">
         <figcaption class="notebook__title">
           ${t('task.notebook-example')}
         </figcaption>
         <div class="notebook__line">
-          ${illustration({ name: 'vee', ...example.vee })}
+          ${illustration(drawing)}
         </div>
       </figure>
     `;

@@ -535,6 +535,20 @@
   margin: 0;
 }
 
+.column-sum {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--space-8) var(--space-16);
+  justify-content: center;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.column-sum__line {
+  grid-column: 1 / -1;
+  border-top: 2px solid currentcolor;
+}
+
 .value-bar__parts {
   display: flex;
   gap: var(--space-4);
