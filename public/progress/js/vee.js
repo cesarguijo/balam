@@ -11,6 +11,10 @@
  * @property {string} result - What goes at the tip of the V.
  * @property {number} [wrap] - Pieces on each side of the numbers that go away
  *   with the result, such as the parentheses. 0 by default.
+ * @property {boolean} [takesSign] - True if the sign before the first number
+ *   also goes away: it belongs to that number, as the minus in 18 − 6 × (−7).
+ *   Then `result` starts with its own sign ('+42'), written apart so the next
+ *   step can operate with it: 18 + 42.
  */
 
 /**
@@ -87,8 +91,9 @@ export function veeCells(
     let from = 0;
     [...joins]
       .sort((a, b) => a.op - b.op)
-      .forEach(({ op, result, wrap = 0 }) => {
-        const [first, last] = [op - 1 - wrap, op + 1 + wrap];
+      .forEach(({ op, result, wrap = 0, takesSign = false }) => {
+        const first = op - 1 - wrap - (takesSign ? 1 : 0);
+        const last = op + 1 + wrap;
         next.push(...row.slice(from, first));
         const [left, right] = [row[op - 1], row[op + 1]];
         const span = row[last].column + row[last].span - row[first].column;
@@ -97,6 +102,21 @@ export function veeCells(
         const center = (piece) =>
           startOf(piece.column) + widthOf(piece) / 2 - origin;
         const width = widthOf({ column, span });
+        const written = unknown && isLast ? '?' : result;
+        const kind = unknown && isLast ? 'unknown' : 'result';
+        // The new sign takes the place of the old one; the number, the rest
+        const splits = takesSign && written !== '?';
+        const results = splits
+          ? [
+              { text: written[0], column, span: row[first].span, kind },
+              {
+                text: written.slice(1),
+                column: row[first + 1].column,
+                span: span - row[first].span,
+                kind,
+              },
+            ]
+          : [{ text: written, column, span, kind }];
         legs.push({
           text: '',
           column,
@@ -106,15 +126,11 @@ export function veeCells(
             width: round(width),
             left: round(center(left)),
             right: round(center(right)),
-            tip: round(width / 2),
+            // The V ends over the number
+            tip: round(center(results.at(-1))),
           },
         });
-        next.push({
-          text: unknown && isLast ? '?' : result,
-          column: row[first].column,
-          span: row[last].column + row[last].span - row[first].column,
-          kind: unknown && isLast ? 'unknown' : 'result',
-        });
+        next.push(...results);
         from = last + 1;
       });
     next.push(...row.slice(from));

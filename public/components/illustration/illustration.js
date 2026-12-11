@@ -1049,6 +1049,30 @@ export function valueBar({ title, parts, result }) {
 }
 
 /**
+ * An expression with one spot marked: the letter, or the number that took its
+ * place (exercise 1.18).
+ * @param {{ title: string, before: string, slot: string, isNew?: boolean, result?: string }} data -
+ *   The text before the spot, what is in it and, once known, the value.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * slotExpression({ title: 'Si x = −5', before: '8 − 3 × ', slot: '(−5)', isNew: true });
+ */
+export function slotExpression({ title, before, slot, isNew, result }) {
+  return /* HTML */ `
+    <div class="value-bar">
+      <p class="value-bar__title">${title}</p>
+      <p class="value-bar__expression">
+        ${before}<span
+          class="value-bar__slot value-bar__cell--variable${isNew ? ' value-bar__cell--new' : ''}"
+          >${slot}</span
+        >
+      </p>
+      ${result ? `<p class="value-bar__result">${result}</p>` : ''}
+    </div>
+  `;
+}
+
+/**
  * The expression does not change, only the number that goes in (exercise 1.17).
  * @param {{ headers: string[], rows: string[][] }} data - The two columns.
  * @returns {string} HTML of the table.
@@ -1071,6 +1095,7 @@ const drawings = {
   'seat-tables': (data) => seatTables(data),
   'part-bars': (data) => partBars(data),
   'value-bar': (data) => valueBar(data),
+  'slot-expression': (data) => slotExpression(data),
   'value-table': (data) => valueTable(data),
   'price-table': (data) => priceTable(data),
   'regular-polygon': (data) => regularPolygon(data),

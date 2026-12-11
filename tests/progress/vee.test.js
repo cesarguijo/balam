@@ -90,3 +90,31 @@ test('vee: a number is as wide as its digits, a sign and a parenthesis differ', 
   const { units } = veeCells(['(', '12', '÷', '(-3)', ')'], []);
   assert.deepEqual(units, [0.6, 2, 1.5, 3, 0.6]);
 });
+
+test('vee: a join can take the minus before the first number', () => {
+  // 18 − 6 × (−7): the minus goes with the 6, so 18 +42 is left
+  const joins = [[{ op: 3, result: '+42', takesSign: true }]];
+  const { cells } = veeCells(['18', '−', '6', '×', '(−7)'], joins);
+  assert.deepEqual(
+    cells
+      .filter(({ row }) => row === 3)
+      .map(({ text, column, span }) => [text, column, span]),
+    [
+      ['18', 1, 1],
+      ['+', 2, 1],
+      ['42', 3, 3],
+    ],
+  );
+});
+
+test('vee: the sign of that result joins it in the next step', () => {
+  const joins = [
+    [{ op: 3, result: '+42', takesSign: true }],
+    [{ op: 1, result: '60' }],
+  ];
+  const { cells } = veeCells(['18', '−', '6', '×', '(−7)'], joins);
+  assert.deepEqual(
+    cells.filter(({ row }) => row === 5).map(({ text }) => text),
+    ['60'],
+  );
+});

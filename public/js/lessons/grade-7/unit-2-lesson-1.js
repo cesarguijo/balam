@@ -167,7 +167,7 @@ export const CLASSES = [
               prompt:
                 'Cada camiseta cuesta {price} lempiras, pero no sabemos cuántas se compran. La cajita guarda el lugar de ese número.',
               ask: '¿Qué operación da el precio de <var>{letter}</var> camisetas?',
-              hint: 'Es como con 2 y con 3: la cajita ocupa el lugar del número.',
+              hint: 'La cajita ocupa el lugar del número de camisetas.',
               ifRight:
                 '¡Correcto! {expression}.<br>La <var>{letter}</var> en la cajita es una letra que guarda un número que no sabemos. Se llama variable.',
               solution:
@@ -230,9 +230,9 @@ export const CLASSES = [
               ],
               find: 'second',
               prompt:
-                'Cada cuaderno cuesta {price} lempiras y cada bolígrafo {price2}. Ahora, solo los bolígrafos.',
+                'Cada cuaderno cuesta {price} lempiras y cada bolígrafo {price2}. Calcule solo los bolígrafos.',
               ask: '¿Qué operación da el precio de <var>{letter2}</var> bolígrafos?',
-              hint: 'Es igual que con los cuadernos.',
+              hint: 'El precio de uno, multiplicado por la cantidad.',
               ifRight: '¡Correcto! {price2} por cada bolígrafo: {expression}.',
               solution: '{price2} por cada bolígrafo: {expression}.',
             },
@@ -1087,7 +1087,7 @@ export const CLASSES = [
               price: 3,
               letter: 'n',
               prompt:
-                'Ahora no sabemos cuántos huevos son. n es la cantidad de huevos.',
+                'Cada huevo cuesta 3 lempiras. No sabemos cuántos son: n es la cantidad de huevos.',
               ask: '¿Qué operación da el precio de n huevos?',
               hint: 'Prueba con 2 huevos: se pagan 6 lempiras. ¿Qué operación da 6?',
               ifRight: '¡Correcto! {expression}.',
@@ -1155,10 +1155,9 @@ export const CLASSES = [
               total: 'n',
               parts: 20,
               mustBeRight: true,
-              prompt:
-                'Ahora no sabemos cuántos lempiras hay. n es la cantidad de lempiras.',
+              prompt: 'Se reparten n lempiras en partes iguales a 20 niños.',
               ask: '¿Qué operación da lo que recibe cada niño con n lempiras?',
-              hint: 'Es como con 100 lempiras: n ocupa el lugar del número.',
+              hint: 'Piense en un número, como 100 lempiras: n ocupa su lugar.',
               ifWrong:
                 'Prueba con 100 lempiras: a cada niño le tocan 5. ¿Qué opción da 5 cuando n es 100?',
               ifRight: '¡Correcto! Cada niño recibe n ÷ 20 lempiras.',
@@ -1282,9 +1281,9 @@ export const CLASSES = [
               ],
               mustBeRight: true,
               prompt:
-                'Ahora compra {letter} bolígrafos azules a {price} lempiras y {letter2} rojos a {price2} lempiras.',
+                'José compra {letter} bolígrafos azules a {price} lempiras y {letter2} rojos a {price2} lempiras.',
               ask: '¿Cuánto gasta en total?',
-              hint: 'Es como antes: {letter} ocupa el lugar del {count} y {letter2} el lugar del {count2}.',
+              hint: 'Cada letra es una cantidad: {letter} bolígrafos azules y {letter2} rojos.',
               ifWrong:
                 'Prueba con {letter} = {count}, {letter2} = {count2}: gasta {total}. ¿Qué opción da {total}?',
               ifRight:
@@ -1547,6 +1546,184 @@ export const CLASSES = [
         page: 48,
         prompt: 'Encuentre el valor numérico de 10 - 2x cuando:',
         items: ['x = 6', 'x = -6'],
+        // A model to copy the form, with numbers that are not in the task
+        notebookExample: [
+          'Con 15 − 4x, si x = −2:',
+          '<span class="practice__math">15 − 4 × (−2)</span>',
+          '<span class="practice__math">= 15 + 8 = 23</span>',
+        ],
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: [
+                '{base} − {factor} × {x}',
+                '{base} − {factor}{x}',
+                '{base} − {factor} + {x}',
+              ],
+              bar: {
+                name: 'slot-expression',
+                title: 'Si x = {x}',
+                before: '{base} − {factor} × ',
+                slot: 'x',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Si x = {x}',
+                before: '{base} − {factor} × ',
+                slot: '{x}',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'Queremos el valor de {base} − {factor}x cuando x = {x}.',
+              ask: '¿Cómo queda al poner el número?',
+              hint: '{factor}x quiere decir {factor} × x.',
+              ifRight:
+                '¡Correcto! {factor}x es {factor} × x, y {x} ocupa el lugar de x.',
+              solution:
+                '{factor}x es {factor} × x: queda {base} − {factor} × {x}.',
+            },
+            {
+              options: ['{factor} × {x}', '{base} − {factor}', 'Da igual'],
+              bar: {
+                name: 'vee',
+                tokens: ['{base}', '−', '{factor}', '×', '{x}'],
+                steps: [
+                  [{ op: 3, result: '{product}' }],
+                  [{ op: 1, result: '{result}' }],
+                ],
+                shown: 0,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['{base}', '−', '{factor}', '×', '{x}'],
+                steps: [
+                  [{ op: 3, result: '{product}' }],
+                  [{ op: 1, result: '{result}' }],
+                ],
+                shown: 1,
+              },
+              mustBeRight: true,
+              prompt: 'Repaso: la operación es {base} − {factor} × {x}.',
+              ask: '¿Qué se calcula primero?',
+              hint: 'Primero × y ÷. Después + y −.',
+              ifRight: '¡Correcto! Primero la multiplicación.',
+              solution: 'La multiplicación va primero: {factor} × {x}.',
+            },
+            {
+              options: ['{result}', '{product2plus}', '{leftFirst}'],
+              bar: {
+                name: 'vee',
+                tokens: ['{base}', '−', '{factor}', '×', '{x}'],
+                steps: [
+                  [{ op: 3, result: '{product}' }],
+                  [{ op: 1, result: '{result}' }],
+                ],
+                shown: 2,
+                unknown: true,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['{base}', '−', '{factor}', '×', '{x}'],
+                steps: [
+                  [{ op: 3, result: '{product}' }],
+                  [{ op: 1, result: '{result}' }],
+                ],
+                shown: 2,
+              },
+              prompt:
+                'En {base} − {factor} × {x}, la multiplicación da {product}.',
+              ask: '¿Cuánto es {base} − {product}?',
+              hint: 'Se quita más de lo que hay: el resultado es negativo.',
+              ifRight: '¡Correcto! {base} − {product} = {result}.',
+              solution: '{base} − {product} = {result}.',
+            },
+            {
+              options: [
+                '{base} − {factor} × (−{x})',
+                '{base} − {factor} × −{x}',
+                '{base} − {factor} − {x}',
+              ],
+              bar: {
+                name: 'slot-expression',
+                title: 'Si x = −{x}',
+                before: '{base} − {factor} × ',
+                slot: 'x',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Si x = −{x}',
+                before: '{base} − {factor} × ',
+                slot: '(−{x})',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'Ahora x = −{x}, un número negativo.',
+              ask: '¿Cómo queda {base} − {factor}x?',
+              hint: 'El número entra completo, con su signo. El paréntesis lo protege.',
+              ifRight:
+                '¡Correcto! Un número negativo se escribe entre paréntesis.',
+              solution:
+                'El número negativo va entre paréntesis: {base} − {factor} × (−{x}).',
+            },
+            {
+              options: ['+{product}', '−{product}', '−{sum}'],
+              bar: {
+                name: 'vee',
+                tokens: ['{base}', '−', '{factor}', '×', '(−{x})'],
+                steps: [
+                  [{ op: 3, takesSign: true, result: '+{product}' }],
+                  [{ op: 1, result: '{negTotal}' }],
+                ],
+                shown: 1,
+                unknown: true,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['{base}', '−', '{factor}', '×', '(−{x})'],
+                steps: [
+                  [{ op: 3, takesSign: true, result: '+{product}' }],
+                  [{ op: 1, result: '{negTotal}' }],
+                ],
+                shown: 2,
+              },
+              mustBeRight: true,
+              prompt: 'El menos va con el {factor}: (−{factor}) × (−{x}).',
+              ask: '¿Cuánto da (−{factor}) × (−{x})?',
+              hint: 'Repaso: al multiplicar, signos iguales dan + y signos diferentes dan −.',
+              ifRight:
+                '¡Correcto! Da +{product}. Después se suma: {base} + {product} = {negTotal}.',
+              solution:
+                'Al multiplicar, signos iguales (− y −) dan positivo: +{product}.',
+            },
+            {
+              options: ['{total3}', '{result2}', '−{total3}'],
+              bar: {
+                name: 'vee',
+                tokens: ['{base2}', '−', '{factor2}', '×', '(−{x2})'],
+                steps: [
+                  [{ op: 3, takesSign: true, result: '+{product2}' }],
+                  [{ op: 1, result: '{total3}' }],
+                ],
+                shown: 0,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['{base2}', '−', '{factor2}', '×', '(−{x2})'],
+                steps: [
+                  [{ op: 3, takesSign: true, result: '+{product2}' }],
+                  [{ op: 1, result: '{total3}' }],
+                ],
+                shown: 2,
+              },
+              prompt: 'Ahora sin ayuda: x = −{x2}.',
+              ask: '¿Cuál es el valor numérico de {base2} − {factor2}x?',
+              ifRight: '¡Correcto!',
+              solution:
+                '(−{factor2}) × (−{x2}) = +{product2}. Después {base2} + {product2} = {total3}.',
+            },
+          ],
+        },
       },
     ],
   },

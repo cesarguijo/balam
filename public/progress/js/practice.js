@@ -614,10 +614,10 @@ import { longDivision } from './long-division.js';
 
 /**
  * The numeric value: a number takes the place of the letter (Unit 2, exercise
- * 1.17). The options of each case are written, the right one first; all texts
+ * 1.17 and 1.18, where the number can be negative). The options of each case are written, the right one first; all texts
  * have blanks for the numbers the app gives (see `fillSubstituteTemplate`).
  * `bar` is the drawing before answering and `solved` the one after: a whole of
- * two parts, or a table of the values.
+ * two parts, the expression with its letter marked, or a table of the values.
  * @typedef {object} SubstituteTemplate
  * @property {'substitute'} type
  * @property {{ options: string[], bar: object, solved: object, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
@@ -2880,8 +2880,10 @@ export function fillTwoPartsTemplate(template, numbers, caseIndex) {
  * @returns {PracticeQuestion} The question.
  */
 export function fillSubstituteTemplate(template, numbers, caseIndex) {
-  const { bonus, pays, expense } = numbers;
+  const { bonus, pays, expense, base, factor, x, base2, factor2, x2 } = numbers;
   const [pay, pay2] = pays;
+  // The app writes the minus sign as in the book, not as a hyphen
+  const signed = (number) => String(number).replace('-', '−');
   const values = {
     bonus,
     pay,
@@ -2895,6 +2897,22 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     less: pay - bonus,
     left: pay - expense,
     more: pay + expense,
+    base,
+    factor,
+    x,
+    product: factor * x,
+    result: signed(base - factor * x),
+    // The mistakes: subtracting the other way, or subtracting before ×
+    product2plus: factor * x - base,
+    leftFirst: signed((base - factor) * x),
+    sum: factor + x,
+    negTotal: base + factor * x,
+    base2,
+    factor2,
+    x2,
+    product2: factor2 * x2,
+    total3: base2 + factor2 * x2,
+    result2: signed(base2 - factor2 * x2),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

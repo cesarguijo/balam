@@ -530,6 +530,7 @@
 }
 
 .value-bar__title,
+.value-bar__expression,
 .value-bar__result {
   margin: 0;
 }
@@ -551,6 +552,14 @@
   border: 2px solid transparent;
   border-radius: var(--space-8);
   background: var(--surface-secondary);
+}
+
+.value-bar__slot {
+  display: inline-block;
+  min-width: var(--space-48);
+  padding: var(--space-4) var(--space-8);
+  border: 2px solid transparent;
+  border-radius: var(--space-8);
 }
 
 /* One color for the letter and for the number that takes its place */

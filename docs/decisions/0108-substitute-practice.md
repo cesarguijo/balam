@@ -24,4 +24,4 @@ numbers are never the ones of the task.
 
 ## Consequences
 
-Parentheses for negative numbers (exercise 1.18) are not covered yet.
+Parentheses for negative numbers (exercise 1.18) are covered in ADR 0109.

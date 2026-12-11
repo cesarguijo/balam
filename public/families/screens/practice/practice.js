@@ -106,6 +106,37 @@ const RECIPROCAL_PAIRS = [
 ];
 
 /**
+ * Numbers for a value that is negative with x and positive with −x (exercise
+ * 1.18): base − factor × x, and a second expression for the last question.
+ * Never 10 or 6, the ones of the task, nor 15, the one of the model.
+ * @returns {{ base: number, factor: number, x: number, base2: number, factor2: number, x2: number }}
+ * The numbers, with factor < base < factor × x.
+ */
+function negativeNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  const bases = [5, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19];
+  let base, factor, x;
+  // The two mistakes offered must not be the same number
+  do {
+    base = pick(bases);
+    factor = randomBetween(2, 7);
+    x = pick([3, 4, 5, 7, 8, 9]);
+  } while (
+    base <= factor ||
+    base >= factor * x ||
+    (base - factor) * x === factor * x - base
+  );
+  return {
+    base,
+    factor,
+    x,
+    base2: pick(bases.filter((other) => other !== base)),
+    factor2: randomBetween(3, 7),
+    x2: pick([2, 3, 4, 5, 7]),
+  };
+}
+
+/**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
@@ -129,7 +160,8 @@ const RECIPROCAL_PAIRS = [
  *   letters, a ribbon (50 to 90 cm, 3 to 5 pieces), two different digits and
  *   the prices of an adult and a child ticket.
  * - substitute: a bonus (not the task's 150), two daily pays and what is
- *   spent.
+ *   spent; and, for a negative x, a number to subtract from, one to multiply
+ *   by and the value of x, twice (never 10, 2 or 6, the ones of the task).
  * - volume: letters, a length of 10, 20, 30 or 40 and a height from 2 to 5.
  * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
@@ -213,6 +245,7 @@ function randomNumbers(type) {
       bonus: [100, 120, 130, 140, 160, 180][randomBetween(0, 5)],
       pays: [10 * randomBetween(21, 29), 10 * randomBetween(31, 39)],
       expense: 10 * randomBetween(5, 9),
+      ...negativeNumbers(),
     };
   }
   if (type === 'group') {
