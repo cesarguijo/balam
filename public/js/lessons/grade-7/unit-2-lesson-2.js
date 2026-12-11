@@ -3262,7 +3262,8 @@ export const CLASSES = [
                 isStacked: true,
                 result: '= {ovrOne}',
               },
-              prompt: '{ovrOneTray}: cada capa es una tercera parte de la pila.',
+              prompt:
+                '{ovrOneTray}: cada capa es una tercera parte de la pila.',
               ask: '¿Cuánto son tres capas?',
               ifWrong: 'Tres capas de tres forman la pila completa.',
               ifRight:
@@ -3286,7 +3287,8 @@ export const CLASSES = [
                 slot: '{ovrTwoTray} = {ovrTwo}',
                 after: '',
               },
-              prompt: 'En {ovrTwoTray}, primero divide: {ovrTwoCopies} ÷ 3 = {ovrTwoPiles}.',
+              prompt:
+                'En {ovrTwoTray}, primero divide: {ovrTwoCopies} ÷ 3 = {ovrTwoPiles}.',
               ask: 'Queda {ovrTwoStep}. ¿Cuál es el resultado?',
               ifWrong:
                 '{ovrTwoPiles} multiplica a los dos términos del paréntesis.',
@@ -3385,7 +3387,8 @@ export const CLASSES = [
                 slot: '{ovrHalfTray} = {ovrHalfInner} × {ovrHalfPart} = {ovrHalfInner} × {ovrHalfHalf} = {ovrHalf}',
                 after: '',
               },
-              prompt: 'Calcula en tu cuaderno: {ovrHalfTray}. Fíjate: {ovrHalfPart} = {ovrHalfHalf}.',
+              prompt:
+                'Calcula en tu cuaderno: {ovrHalfTray}. Fíjate: {ovrHalfPart} = {ovrHalfHalf}.',
               ask: '¿Cuál es el resultado?',
               ifWrong:
                 '{ovrHalfPart} = {ovrHalfHalf}, y multiplicar por {ovrHalfHalf} es dividir entre 2.',
@@ -3411,8 +3414,7 @@ export const CLASSES = [
               },
               prompt: 'Repaso: calcula {ovrReviewTray}.',
               ask: '¿Cuál es el resultado?',
-              ifWrong:
-                'Divide cada término entre −{ovrDivisor}, con su signo.',
+              ifWrong: 'Divide cada término entre −{ovrDivisor}, con su signo.',
               ifRight:
                 '¡Correcto! Cada término se divide entre −{ovrDivisor}: queda {ovrReview}.',
               solution: '{ovrReviewTray} = {ovrReview}.',
@@ -3430,6 +3432,193 @@ export const CLASSES = [
           '5(x - 3) - (x + 1)',
           '7(x - 1) - 9(x - 2)',
         ],
+        // Not one of the task
+        notebookExample: [
+          '6(x + 2) − 2(x − 5)',
+          '= 6x + 12 − 2x + 10',
+          '= 4x + 22',
+        ],
+        // Open both parentheses, then join like terms (ADR 0127)
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{twoOpen}', '{twoOpenAdded}', '{twoOpenMinus}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Ya está distribuido',
+                before: '',
+                slot: '{twoOpenTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Reduce los semejantes',
+                before: '',
+                slot: '{twoOpened} = {twoOpen}',
+                after: '',
+              },
+              prompt:
+                'Al aplicar la propiedad distributiva en {twoOpenTray} se obtiene {twoOpened}.',
+              ask: '¿Cuál es el resultado al reducir los términos semejantes?',
+              ifWrong:
+                'Suma x con x y número con número, cada uno con su signo.',
+              ifRight:
+                '¡Correcto! Las x se suman con las x y los números con los números: {twoOpen}.',
+              solution: '{twoOpenTray} = {twoOpen}.',
+            },
+            {
+              options: ['{twoOnly}', '{twoOnlyFirst}', '{twoOnlySecond}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Solo distribuye',
+                before: '',
+                slot: '{twoOnlyTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Distribuido',
+                before: '',
+                slot: '{twoOnlyTray} = {twoOnly}',
+                after: '',
+              },
+              prompt:
+                'Haz solo el primer paso: aplica la propiedad distributiva en {twoOnlyTray}.',
+              ask: '¿Qué se obtiene?',
+              ifWrong:
+                'Cada número de afuera multiplica a los dos términos de su paréntesis.',
+              ifRight:
+                '¡Correcto! Cada número de afuera multiplica a los dos términos de su paréntesis.',
+              solution: '{twoOnlyTray} = {twoOnly}.',
+            },
+            {
+              options: ['{twoBoth}', '{twoBothShort}', '{twoBothLetter}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Los dos pasos',
+                before: '',
+                slot: '{twoBothTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Distribuir y reducir',
+                before: '',
+                slot: '{twoBothTray} = {twoBoth}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {twoBothTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Primero aplica la propiedad distributiva. Después reduce los términos semejantes.',
+              ifRight:
+                '¡Correcto! Distribuiste y redujiste los términos semejantes: {twoBoth}.',
+              solution: '{twoBothTray} = {twoBoth}.',
+            },
+            {
+              options: ['{twoMinus}', '{twoMinusSign}', '{twoMinusAdded}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Menos antes del número',
+                before: '',
+                slot: '{twoMinusTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Resultado',
+                before: '',
+                slot: '{twoMinusTray} = {twoMinus}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {twoMinusTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'El menos va con su número: (−{twoMinusN}) × (−{twoMinusQ}) = +{twoMinusProduct}.',
+              ifRight:
+                '¡Correcto! (−{twoMinusN}) × (−{twoMinusQ}) = +{twoMinusProduct}, y después reduces los términos semejantes.',
+              solution: '{twoMinusTray} = {twoMinus}.',
+            },
+            {
+              options: ['{twoHidden}', '{twoHiddenSign}', '{twoHiddenLetter}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Hay un uno escondido',
+                before: '',
+                slot: '{twoHiddenTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'El menos cambia los dos',
+                before: '',
+                slot: '{twoHiddenTray} = {twoHidden}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {twoHiddenTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Delante del segundo paréntesis hay un −1: multiplica a la x y al {twoHiddenQ}.',
+              ifRight:
+                '¡Correcto! El −1 escondido multiplica a la x y al {twoHiddenQ}.',
+              solution: '{twoHiddenTray} = {twoHidden}.',
+            },
+            {
+              options: ['{twoGone}', '{twoGoneAdded}', '{twoGoneLeft}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Mira los números',
+                before: '',
+                slot: '{twoGoneTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Los números se van',
+                before: '',
+                slot: '{twoGoneTray} = {twoGone}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {twoGoneTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Revisa los números: uno es +{twoGoneProduct} y el otro −{twoGoneProduct}.',
+              ifRight:
+                '¡Correcto! +{twoGoneProduct} y −{twoGoneProduct} suman 0, y el 0 no se escribe.',
+              solution: '{twoGoneTray} = {twoGone}.',
+            },
+            {
+              options: ['{twoReview}', '{twoReviewFirst}', '{twoReviewWhole}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Repaso',
+                before: '',
+                slot: '{twoReviewTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Simplifica y reparte',
+                before: '',
+                slot: '{twoReviewTray} = {twoReview}',
+                after: '',
+              },
+              prompt: 'Repaso: calcula {twoReviewTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide {twoReviewK} entre {twoReviewBottom} y multiplica los dos términos.',
+              ifRight:
+                '¡Correcto! {twoReviewK} ÷ {twoReviewBottom} = {twoReviewQuo}, y se multiplica por los dos términos.',
+              solution: '{twoReviewTray} = {twoReview}.',
+            },
+          ],
+        },
       },
     ],
   },

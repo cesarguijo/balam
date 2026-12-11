@@ -289,7 +289,7 @@ export function bubbleKind({ state, wrong, allPracticed }) {
  * @returns {import('../../progress/js/row-state.js').RowState}
  */
 export function pathState(state) {
-  return state === 'pending' ? 'future' : state;
+  return state === 'pending' || state === 'to-do' ? 'future' : state;
 }
 
 /**

@@ -71,9 +71,7 @@ function exampleNotebook(example) {
         <figcaption class="notebook__title">
           ${t('task.notebook-example')}
         </figcaption>
-        <div class="notebook__line">
-          ${illustration(drawing)}
-        </div>
+        <div class="notebook__line">${illustration(drawing)}</div>
       </figure>
     `;
   }
@@ -358,7 +356,9 @@ export async function showTask(app, params = new URLSearchParams()) {
       getSteps('practiced', child.id).includes(
         exerciseId(classId, introPractice.number),
       );
-    if (introPractice && !isBack && !introDone) {
+    // An exam has no task screen: it marks itself and celebrates (ADR 0129)
+    const isExam = introPractice?.practiceTemplate.type === 'exam';
+    if (isExam || (introPractice && !isBack && !introDone)) {
       location.replace(practiceRoute);
       return;
     }
@@ -390,7 +390,12 @@ export async function showTask(app, params = new URLSearchParams()) {
       playSound('task');
       const now = getSavedProgress(child.id) ?? progress;
       showEnd(
-        drawComplete(0, countDoneClasses(buildTasks(now)), TOTAL_CLASSES),
+        drawComplete(
+          0,
+          countDoneClasses(buildTasks(now)),
+          TOTAL_CLASSES,
+          Boolean(introPractice),
+        ),
       );
     });
   }

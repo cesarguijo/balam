@@ -181,6 +181,7 @@ describe('bubbleKind', () => {
 describe('pathState', () => {
   test('a class after the one to do now stays locked, to keep the order', () => {
     assert.equal(pathState('pending'), 'future');
+    assert.equal(pathState('to-do'), 'future');
   });
 
   test('the others do not change', () => {

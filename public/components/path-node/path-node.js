@@ -13,6 +13,7 @@ const iconNames = {
   mastered: 'award',
   reviewed: 'only-check',
   'not-reviewed': 'hourglass',
+  done: 'only-check',
   'needs-fixing': 'pencil',
   'not-done': 'clipboard-text',
   current: 'play',
@@ -23,7 +24,7 @@ const iconNames = {
 /**
  * Attributes:
  * - `state`: mastered, reviewed, needs-fixing, not-done, not-reviewed, pending,
- *   current or future.
+ *   current, future or done (a practice only class the family finished).
  * - `number`: the class number in the lesson, e.g. `1`.
  * - `name`: the class name, e.g. `Recta numérica`. Only screen readers say it.
  * - `href`: route that opens the class. Without it, it is not a link.

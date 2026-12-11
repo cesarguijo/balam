@@ -65,16 +65,33 @@ function outOf(value, total) {
  * @param {number} classesDone - How many classes the child has done. It also
  * picks the message, so each task ends with a different one.
  * @param {number} totalClasses - How many classes the course has.
+ * @param {boolean} [isPracticeOnly] - True for a class with only a practice:
+ *   no exercises to count and nothing to hand in.
+ * @param {{ score: number, hasTopics: boolean }} [exam] - At the end of the
+ *   review of a unit: the practice score (ADR 0129).
  * @returns {string} HTML of the screen.
  */
-export function drawComplete(exercises, classesDone, totalClasses) {
+export function drawComplete(
+  exercises,
+  classesDone,
+  totalClasses,
+  isPracticeOnly = false,
+  exam,
+) {
+  // The score is only for practice, and the screen says so
+  const note = exam
+    ? `${t('practice.exam-not-real')} ${exam.hasTopics ? t('practice.exam-see-report') : ''}`
+    : '';
   return drawScreen({
-    title: t('task.complete'),
+    title: t(exam ? 'complete.review' : 'task.complete'),
     message: t(messageAt('taskDone', classesDone)),
     cards:
-      drawCard(t('complete.exercises'), String(exercises)) +
-      drawCard(t('complete.classes'), outOf(classesDone, totalClasses)),
-    next: t('task.hand-in'),
+      (isPracticeOnly
+        ? ''
+        : drawCard(t('complete.exercises'), String(exercises))) +
+      drawCard(t('complete.classes'), outOf(classesDone, totalClasses)) +
+      (exam ? drawCard(t('practice.exam-score'), outOf(exam.score, 50)) : ''),
+    next: isPracticeOnly ? note : t('task.hand-in'),
   });
 }
 

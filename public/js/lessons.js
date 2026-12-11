@@ -7,7 +7,8 @@ import { countBusinessDays, isAfterDay } from './utils.js';
  * @property {string} id - Grade and class number, for example `'g7-c001'`.
  * @property {number} grade - Grade the lesson belongs to, for example `7`.
  * @property {number} unit - Unit of the Teacher's Guide, starting at 1.
- * @property {number} lesson - Lesson inside the unit, starting at 1.
+ * @property {number} lesson - Lesson inside the unit, starting at 1; `0` for
+ *   the exercise classes at the end of the unit (ADR 0128).
  * @property {number} number - Class number inside the lesson, starting at 1.
  * @property {string} [shortName] - Short name shown on the path, in Spanish,
  *   for example `'Suma con igual signo'`. Not every grade has it yet.
@@ -180,6 +181,8 @@ export function lessonNumber({ catalog, lastId, grade }) {
  * bookNumber(1, 2); // '1.2'
  */
 export function bookNumber(lesson, exercise) {
+  // The exercises at the end of a unit have no lesson: the book prints 1, 2…
+  if (lesson === 0) return String(exercise);
   return `${lesson}.${exercise}`;
 }
 

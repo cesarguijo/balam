@@ -58,6 +58,7 @@ we start a new piece.
 | 41  | **Try the help with families** | Two or three families used it, and what they did not understand is fixed. |
 | 42  | **Lesson 2 of 7.º** | All subtasks (42a–42f) are done. |
 | 43  | **Lesson 3 of 7.º** | All subtasks (43a–43e) are done. |
+| ✅ 44 | **Review exam of unit 1** (ADR 0128, ADR 0129) | Done: the review of units 1 (g7-c028, g7-c029) and 2 (g7-c050, g7-c051). Missing: try them on a phone. |
 
 ### Lesson 2: detailed subtasks
 
@@ -68,7 +69,7 @@ we start a new piece.
 | ✅ 42c | **Arrows on the number line** (ADR 0067) | Template `jumps` in exercises 2.1, 2.2 and 2.4; each arrow must match its number, in order. |
 | ✅ 42d | **Flip the minus** | Interactive input: tap − to flip to +, tap the number to negate it. No new logic needed. Template `flip`. 2.7 done another way, with arrows (ADR 0071). 2.8 done without arrows (ADR 0072). 2.10 done (ADR 0073). 2.11 done (ADR 0074). |
 | ✅ 42e | **Two boxes** | Pure logic: separate positive and negative numbers, sum each box. Input: drag each number to the + or − box. Use `'boxes'` input type. 2.6 done (ADR 0070). 2.11 done (ADR 0074). |
-| 42f | **Calculation templates with wrong options** | 2.3 and 2.5 done (template `add`). 2.12 done another way, step by step (ADR 0075). 2.13 done with the number line (ADR 0076). 2.14 done with the number line (ADR 0077). 2.9 done as practice screens (ADR 0120). 2.10 done as practice screens (ADR 0121). 2.11 of lesson 2 done as practice screens (ADR 0122). 2.12 of lesson 2 done as practice screens (ADR 0123). 2.13 of lesson 2 done as practice screens (ADR 0124). 2.14 of lesson 2 done as practice screens (ADR 0125). 2.15 of lesson 2 done as practice screens (ADR 0126). |
+| 42f | **Calculation templates with wrong options** | 2.3 and 2.5 done (template `add`). 2.12 done another way, step by step (ADR 0075). 2.13 done with the number line (ADR 0076). 2.14 done with the number line (ADR 0077). 2.9 done as practice screens (ADR 0120). 2.10 done as practice screens (ADR 0121). 2.11 of lesson 2 done as practice screens (ADR 0122). 2.12 of lesson 2 done as practice screens (ADR 0123). 2.13 of lesson 2 done as practice screens (ADR 0124). 2.14 of lesson 2 done as practice screens (ADR 0125). 2.15 of lesson 2 done as practice screens (ADR 0126). 2.16 of lesson 2 done as practice screens (ADR 0127). |
 
 ### Lesson 3: detailed subtasks
 

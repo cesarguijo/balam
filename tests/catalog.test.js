@@ -24,13 +24,15 @@ function classId(grade, number) {
 /**
  * Lists the ids the catalog should have, in order. It walks the units and
  * counts every class like the teacher's guide does: first the section classes,
- * then the exercise classes at the end of the unit. Exercise classes are
- * counted but have no id, so they leave a gap.
+ * then the exercise classes at the end of the unit. Exercise classes not yet
+ * in a lesson file are counted but have no id, so they leave a gap.
  * @param {number} grade - School grade.
  * @param {typeof UNITS_7} units - Units of that grade.
+ * @param {string[]} present - Ids the catalog has, to know which exercise
+ *   classes are already in a lesson file.
  * @returns {string[]} Expected ids, for example `['g7-c001', 'g7-c002', …]`.
  */
-function expectedIds(grade, units) {
+function expectedIds(grade, units, present) {
   const ids = [];
   let number = 0;
   for (const unit of units) {
@@ -42,7 +44,11 @@ function expectedIds(grade, units) {
         }
       }
     }
-    number += unit.exerciseClasses;
+    for (let i = 0; i < unit.exerciseClasses; i++) {
+      number += 1;
+      const id = classId(grade, number);
+      if (present.includes(id)) ids.push(id);
+    }
   }
   return ids;
 }
@@ -82,7 +88,7 @@ for (const { grade, units, classes, totalClasses } of catalogs) {
 
     test('ids follow the class numbers of the teacher guide', () => {
       const ids = classes.map((lesson) => lesson.id);
-      assert.deepEqual(ids, expectedIds(grade, units));
+      assert.deepEqual(ids, expectedIds(grade, units, ids));
     });
 
     test(`every class belongs to grade ${grade}`, () => {

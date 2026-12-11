@@ -181,6 +181,12 @@ a.path-node:active .path-node__button {
   --_badge: var(--purple-50);
 }
 
+/* A practice only class: nobody reviews it */
+.path-node--done {
+  --_color: var(--maya-500);
+  --_badge: var(--maya-100);
+}
+
 .path-node--not-done,
 .path-node--needs-fixing {
   --_color: var(--gray-800);

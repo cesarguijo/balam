@@ -18,11 +18,22 @@ import { keepTogether } from '../../../js/utils.js';
 import {
   findChild,
   findClassWithoutExercises,
+  buildTasks,
   findLearn,
+  markClassDone,
+  TOTAL_CLASSES,
 } from '../../js/child-task.js';
 import { messageAt, momentOf } from '../../js/balam-messages.js';
 import { exerciseId, nextPart, practiceId } from '../../js/learn.js';
-import { getSteps, saveMistake, saveStep } from '../../js/saved-steps.js';
+import {
+  getExamResults,
+  getSteps,
+  getTopicsToReview,
+  saveExamResult,
+  saveMistake,
+  saveStep,
+  saveTopicsToReview,
+} from '../../js/saved-steps.js';
 import {
   DECIMAL_FRACTIONS,
   answerPractice,
@@ -32,6 +43,13 @@ import {
   startPractice,
   wrongChoice,
 } from '../../../progress/js/practice.js';
+import { examNumbers, reviewScore } from '../../../progress/js/review-exam.js';
+import { getSavedProgress } from '../../../js/progress.js';
+import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
+import {
+  canMarkDone,
+  countDoneClasses,
+} from '../../../progress/js/task-state.js';
 import {
   fitNotebook,
   isOnPaper,
@@ -39,7 +57,7 @@ import {
 } from '../../../progress/js/draw-line.js';
 import { drawPaper, listenPaper } from './draw-line-input.js';
 import { drawNumberLine, listenNumberLine } from './number-line-input.js';
-import { drawPracticeDone } from '../task/complete.js';
+import { drawComplete, drawPracticeDone } from '../task/complete.js';
 import { notebook } from '../../../components/notebook/notebook.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
@@ -553,6 +571,37 @@ function overNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.16: two parentheses in a row. The first numbers are
+ * the ones outside; none of the sets is an item of the task.
+ * @returns {Record<string, number[]>}
+ */
+function twoGroupNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  const first = pick([3, 4, 5, 6]);
+  return {
+    // k(x − m) + n(px + q), opened already: [k, m, n, p, q]
+    twoA: [3, pick([2, 3]), 4, 2, pick([4, 5])],
+    // Only open both: k(x + m) + n(px + q)
+    twoB: [3, pick([2, 4]), pick([4, 5]), pick([3, 5]), pick([3, 7])],
+    // Both steps, all plus
+    twoC: [pick([4, 5]), pick([2, 3]), pick([2, 3]), pick([3, 5]), 2],
+    // k(x − m) − n(x − q): [k, m, n, q]
+    twoD: [first, pick([1, 2]), first + pick([2, 3]), pick([3, 4])],
+    // k(x − m) − (x + q): [k, m, q]
+    twoE: [pick([3, 4, 6]), pick([2, 3]), pick([2, 5])],
+    // k(a + m) + n(a − q), where the numbers cancel: [k, m, n, q]
+    twoF: pick([
+      [4, 3, 2, 6],
+      [5, 2, 2, 5],
+      [2, 6, 3, 4],
+      [4, 2, 2, 4],
+    ]),
+    // Review of 2.15: [bottom, quotient, letter part, number part]
+    twoReview: [pick([4, 5]), pick([2, 3]), pick([2, 4]), pick([1, 3])],
+  };
+}
+
+/**
  * The numbers of exercise 2.11: a number times two terms. None uses the ×10 or
  * ×7 of the task.
  * @returns {Record<string, number | number[]>}
@@ -711,6 +760,7 @@ function simplifyNumbers() {
  * @returns {import('../../../progress/js/practice.js').Numbers}
  */
 function randomNumbers(type) {
+  if (type === 'exam') return examNumbers(randomBetween);
   if (type === 'division') {
     return { divisor: randomBetween(2, 6), quotient: randomBetween(3, 9) };
   }
@@ -793,6 +843,7 @@ function randomNumbers(type) {
       portion: portionNumbers(),
       split: splitNumbers(),
       over: overNumbers(),
+      twoGroups: twoGroupNumbers(),
     };
   }
   if (type === 'group') {
@@ -967,6 +1018,8 @@ const CHEERS = /** @type {const} */ ([
  * @returns {string} HTML of the sheet.
  */
 function drawExampleSheet(question, exercise) {
+  // An exam gives no help (ADR 0129)
+  if (question.isExam) return '';
   return /* HTML */ `
     <dialog class="action-sheet" aria-label="${t('worked-example.title')}">
       <form class="practice__sheet" method="dialog">
@@ -1097,6 +1150,8 @@ function drawFeedback(question, chosen, isRetry, name) {
   const isRight = chosen === question.answer;
   // The same question again, right now
   const canTryAgain = !isRight && (isRetry || Boolean(question.mustBeRight));
+  // In an exam a mistake does not come back: the summary says what to review
+  const isLast = canTryAgain || question.isExam;
   const balam = t(messageAt(momentOf(isRight, isRetry || canTryAgain), turn));
   turn += 1;
   // Changing parts has a hint for each kind of mistake
@@ -1115,7 +1170,7 @@ function drawFeedback(question, chosen, isRetry, name) {
     ? (question.ifRight ?? '').replace(/^¡Correcto!\s*/, '')
     : hint;
   const comesBack =
-    isRight || canTryAgain ? '' : `${name} ${t('practice.comes-back')}`;
+    isRight || isLast ? '' : `${name} ${t('practice.comes-back')}`;
 
   const picked = wrongChoice(question, chosen);
 
@@ -1185,6 +1240,76 @@ export async function showPractice(app, params = new URLSearchParams()) {
   let hasMistake = false;
   /** The last question missed: trying it again does not count twice. */
   let missed = null;
+  /** The classes to review after an exam, once each. */
+  const toReview = new Map();
+  let examMistakes = 0;
+
+  /**
+   * The end of an exam (ADR 0129): saves the result, marks the class as done
+   * and celebrates. The last exam of the unit also shows the practice score.
+   */
+  async function finishExam() {
+    const topics = [...toReview].map(([reviewId, name]) => ({
+      classId: reviewId,
+      name,
+    }));
+    saveTopicsToReview(childId, classId, topics);
+    saveExamResult(childId, classId, { mistakes: examMistakes, total });
+    saveStep('practiced', childId, practiceId(classId, number, 1, 1));
+
+    // Without internet the class cannot be marked: say it and try again
+    const saved = getSavedProgress(childId);
+    if (saved && canMarkDone(buildTasks(saved), classId)) {
+      try {
+        await markClassDone(childId, classId);
+      } catch (error) {
+        console.warn(error.cause ?? error);
+        showExamNotSaved(error.type === 'offline');
+        return;
+      }
+    }
+    playSound('task');
+
+    const exams = LESSONS_7.find(({ classes }) =>
+      classes.some(({ id }) => id === classId),
+    ).classes.map(({ id }) => id);
+    const score =
+      classId === exams.at(-1)
+        ? reviewScore(getExamResults(childId), exams)
+        : null;
+    const now = getSavedProgress(childId);
+    app.innerHTML = drawComplete(
+      0,
+      countDoneClasses(buildTasks(now)),
+      TOTAL_CLASSES,
+      true,
+      score === null
+        ? undefined
+        : { score, hasTopics: getTopicsToReview(childId).length > 0 },
+    );
+    window.scrollTo(0, 0);
+    app.querySelector('.complete__next')?.addEventListener('click', () => {
+      location.replace(back);
+    });
+  }
+
+  /**
+   * Says the finished exam could not be saved, with a button to try again.
+   * @param {boolean} isOffline
+   */
+  function showExamNotSaved(isOffline) {
+    app.innerHTML = /* HTML */ `
+      <main class="practice">
+        <p class="practice__prompt" role="alert">
+          ${t(isOffline ? 'mark-done.offline' : 'mark-done.error')}
+        </p>
+        <button class="flat-button practice__next">
+          ${t('practice.try-again')}
+        </button>
+      </main>
+    `;
+    app.querySelector('.practice__next')?.addEventListener('click', finishExam);
+  }
 
   /** Saves the practice, finished or skipped, and opens the exercise. */
   function openExercise() {
@@ -1268,7 +1393,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
         value: step,
         max: total,
         status: count,
-        end: `<button class="lesson-top__end practice__bulb ripple" type="button" aria-label="${t('practice.example')}">${icon('bulb')}</button>`,
+        end: question.isExam
+          ? ''
+          : `<button class="lesson-top__end practice__bulb ripple" type="button" aria-label="${t('practice.example')}">${icon('bulb')}</button>`,
       })}
       <main class="practice">
         ${parts > 1 ? `<p class="practice__detail">${t('practice.part')} ${part} ${t('practice.of')} ${parts}</p>` : ''}
@@ -1286,7 +1413,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
         ${
           isAnswered
             ? drawFeedback(question, chosen, Boolean(isRetry), child.name)
-            : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
+            : question.isExam
+              ? ''
+              : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
         }
         ${drawExampleSheet(question, source)}
       </main>
@@ -1321,6 +1450,10 @@ export async function showPractice(app, params = new URLSearchParams()) {
     function check(choice) {
       const isRight = choice === question.answer;
       playSound(isRight ? 'right' : 'notYet');
+      if (!isRight && question.review) {
+        examMistakes += 1;
+        toReview.set(question.review.classId, question.review.name);
+      }
       // Only first tries count: not the questions that come back
       if (!isRight && !practice[0].isRetry && missed !== question) {
         missed = question;
@@ -1375,7 +1508,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
         if (!hasMistake) {
           saveMistake(childId, exerciseId(classId, number), true);
         }
-        openExercise();
+        if (question.isExam) finishExam();
+        else openExercise();
         return;
       }
       drawQuestion();

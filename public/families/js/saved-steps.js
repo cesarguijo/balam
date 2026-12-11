@@ -1,13 +1,16 @@
 /**
  * @file How far each child is inside a class (ADR 0054): the exercises
  * practiced on the phone, and the ones done in the notebook. Also their
- * mistakes, to order the review (ADR 0063). Saved only on the phone: it costs
+ * mistakes, to order the review (ADR 0063), and the topics missed in a unit
+ * exam (ADR 0129). Saved only on the phone: it costs
  * no reads and counts for no grade. Logging out erases it.
  */
 
 import { updateMistakes } from './learn.js';
 
 const MISTAKES_KEY = 'families-mistakes';
+const REVIEW_KEY = 'families-to-review';
+const EXAMS_KEY = 'families-exams';
 
 const KEYS = {
   practiced: 'families-practiced',
@@ -80,9 +83,70 @@ export function saveMistake(childId, id, isRight) {
   );
 }
 
+/** @typedef {{ classId: string, name: string }} Topic */
+
+/**
+ * Gives the topics a child should review, from every unit exam.
+ * @param {string} childId - The child's id, e.g. 'ana-123'.
+ * @returns {Topic[]} Once each, in class order.
+ */
+export function getTopicsToReview(childId) {
+  const exams = readSaved(REVIEW_KEY)[childId] ?? {};
+  const topics = /** @type {Topic[]} */ (Object.values(exams).flat());
+  const once = new Map(topics.map((topic) => [topic.classId, topic]));
+  return [...once.values()].sort((a, b) => a.classId.localeCompare(b.classId));
+}
+
+/**
+ * Saves what was missed in one exam. A new try replaces the one before.
+ * @param {string} childId - The child's id, e.g. 'ana-123'.
+ * @param {string} examId - Class of the exam, e.g. 'g7-c029'.
+ * @param {Topic[]} topics - Empty if everything was right.
+ */
+export function saveTopicsToReview(childId, examId, topics) {
+  const all = readSaved(REVIEW_KEY);
+  localStorage.setItem(
+    REVIEW_KEY,
+    JSON.stringify({
+      ...all,
+      [childId]: { ...all[childId], [examId]: topics },
+    }),
+  );
+}
+
+/**
+ * Gives the last result of each unit exam of a child.
+ * @param {string} childId - The child's id, e.g. 'ana-123'.
+ * @returns {Record<string, { mistakes: number, total: number }>} By class id.
+ */
+export function getExamResults(childId) {
+  return readSaved(EXAMS_KEY)[childId] ?? {};
+}
+
+/**
+ * Saves the result of one exam, for the practice score of the unit.
+ * @param {string} childId - The child's id, e.g. 'ana-123'.
+ * @param {string} examId - Class of the exam, e.g. 'g7-c029'.
+ * @param {{ mistakes: number, total: number }} result
+ */
+export function saveExamResult(childId, examId, result) {
+  localStorage.setItem(
+    EXAMS_KEY,
+    JSON.stringify({
+      ...readSaved(EXAMS_KEY),
+      [childId]: { ...getExamResults(childId), [examId]: result },
+    }),
+  );
+}
+
 /** Erases everything, on logout. */
 export function clearSteps() {
-  for (const key of [...Object.values(KEYS), MISTAKES_KEY]) {
+  for (const key of [
+    ...Object.values(KEYS),
+    MISTAKES_KEY,
+    REVIEW_KEY,
+    EXAMS_KEY,
+  ]) {
     localStorage.removeItem(key);
   }
 }

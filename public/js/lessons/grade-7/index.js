@@ -3,18 +3,23 @@
 import { CLASSES as UNIT_1_LESSON_1 } from './unit-1-lesson-1.js';
 import { CLASSES as UNIT_1_LESSON_2 } from './unit-1-lesson-2.js';
 import { CLASSES as UNIT_1_LESSON_3 } from './unit-1-lesson-3.js';
+import { CLASSES as UNIT_1_EXERCISES } from './unit-1-exercises.js';
 import { CLASSES as UNIT_2_LESSON_1 } from './unit-2-lesson-1.js';
 import { CLASSES as UNIT_2_LESSON_2 } from './unit-2-lesson-2.js';
+import { CLASSES as UNIT_2_EXERCISES } from './unit-2-exercises.js';
 
 /** @typedef {(typeof UNIT_1_LESSON_1)[number]} LessonClass */
 
+// Lesson 0 is the exercise classes at the end of a unit (ADR 0128)
 /** @type {{ unit: number, lesson: number, classes: LessonClass[] }[]} */
 export const LESSONS_7 = [
   { unit: 1, lesson: 1, classes: UNIT_1_LESSON_1 },
   { unit: 1, lesson: 2, classes: UNIT_1_LESSON_2 },
   { unit: 1, lesson: 3, classes: UNIT_1_LESSON_3 },
+  { unit: 1, lesson: 0, classes: UNIT_1_EXERCISES },
   { unit: 2, lesson: 1, classes: UNIT_2_LESSON_1 },
   { unit: 2, lesson: 2, classes: UNIT_2_LESSON_2 },
+  { unit: 2, lesson: 0, classes: UNIT_2_EXERCISES },
 ];
 
 /** Every class of 7th grade the app has, in teaching order. */

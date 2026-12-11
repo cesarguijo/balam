@@ -25,7 +25,11 @@ export function drawMarkDone(finishes, name, questionKey) {
     <dialog class="action-sheet" aria-label="${question}">
       <form class="mark-done__confirm" method="dialog">
         <h2 class="mark-done__question">${question}</h2>
-        ${finishes ? `<p>${t('mark-done.teacher')}</p>` : ''}
+        ${
+          finishes && questionKey !== 'mark-done.question-practice'
+            ? `<p>${t('mark-done.teacher')}</p>`
+            : ''
+        }
         <button class="flat-button" value="yes">${t('mark-done.yes')}</button>
         <button class="flat-button flat-button--secondary" value="no">
           ${t('mark-done.not-yet')}

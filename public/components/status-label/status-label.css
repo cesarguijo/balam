@@ -14,7 +14,8 @@
   color: var(--status-future);
 }
 
-.status-label--not-reviewed {
+.status-label--not-reviewed,
+.status-label--done {
   color: var(--status-not-reviewed);
 }
 
@@ -28,6 +29,7 @@
 }
 
 /* The class the student is on now: same amber as pending, its own words */
-.status-label--current {
+.status-label--current,
+.status-label--to-do {
   color: var(--status-pending);
 }

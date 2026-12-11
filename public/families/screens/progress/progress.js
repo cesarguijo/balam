@@ -28,6 +28,7 @@ import {
   YEAR_POINTS,
 } from '../../js/family-grades.js';
 import { today } from '../../../js/today.js';
+import { getTopicsToReview } from '../../js/saved-steps.js';
 import { buildTasks, findChild, TOTAL_CLASSES } from '../../js/child-task.js';
 import { CLASSES_7 as CLASSES } from '../../../js/lessons/grade-7/index.js';
 
@@ -91,7 +92,11 @@ function drawCard(task, progress, child) {
   return /* HTML */ `
     <div class="progress__card">
       <balam-path-row
-        state="${rowState({ task, currentId: null })}"
+        state="${rowState({
+          task,
+          currentId: null,
+          isPracticeOnly: Boolean(lessonClass.introPractice),
+        })}"
         number="${classNumber(lessonClass.id)}"
         name="${lessonClass.shortName}"
         href="#/task?child=${child.id}&class=${lessonClass.id}"
@@ -139,6 +144,31 @@ function drawToFix(tasks, progress, child) {
     <section class="progress__now">
       <h3 class="progress__heading">${t('help.fix-title')}</h3>
       ${cards}
+    </section>
+  `;
+}
+
+/**
+ * Draws the topics missed in the unit exams, each with a link to its class
+ * (ADR 0129). Nothing when there are none.
+ * @param {Child} child - The selected child.
+ * @returns {string} HTML of the section, or an empty text.
+ */
+function drawToReview(child) {
+  const topics = getTopicsToReview(child.id);
+  if (topics.length === 0) return '';
+  const links = topics
+    .map(
+      ({ classId, name }) =>
+        `<a class="flat-button flat-button--secondary" href="#/task?child=${child.id}&class=${classId}">${name}</a>`,
+    )
+    .join('');
+
+  return /* HTML */ `
+    <section class="progress__now">
+      <h3 class="progress__heading">${t('summary.to-review')}</h3>
+      <p class="progress__detail">${t('summary.to-review-note')}</p>
+      ${links}
     </section>
   `;
 }
@@ -263,7 +293,7 @@ export async function showProgress(app, params = new URLSearchParams()) {
         </div>`,
       })}
       ${drawGrade(progress)} ${drawNotDone(tasks, progress, child)}
-      ${drawToFix(tasks, progress, child)}
+      ${drawToFix(tasks, progress, child)} ${drawToReview(child)}
     </main>
   `;
   window.scrollTo(0, 0);

@@ -60,10 +60,12 @@ balam-class-marker {
 .class-marker--needs-fixing {
   --_fill: var(--status-needs-fixing);
 }
-.class-marker--not-reviewed {
+.class-marker--not-reviewed,
+.class-marker--done {
   --_fill: var(--status-not-reviewed);
 }
-.class-marker--pending {
+.class-marker--pending,
+.class-marker--to-do {
   --_fill: var(--status-pending);
 }
 .class-marker--current {

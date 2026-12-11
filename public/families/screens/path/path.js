@@ -6,7 +6,10 @@
 
 import { classNumber } from '../../../js/lessons.js';
 import '../../../components/path-node/path-node.js';
-import '../../../components/lesson-block/lesson-block.js';
+import {
+  lessonTitle,
+  placeText,
+} from '../../../components/lesson-block/lesson-block.js';
 import '../../../components/button/button.js';
 import { avatar, getInitial } from '../../../components/avatar/avatar.js';
 import { loader } from '../../../components/loader/loader.js';
@@ -120,7 +123,13 @@ function bubbleOf(progress, child, classId) {
   const tasks = buildTasks(progress);
   const task = tasks.find((value) => value.classId === id) ?? null;
   const currentId = oldestPendingTask(tasks)?.classId ?? null;
-  const state = pathState(rowState({ task, currentId }));
+  const state = pathState(
+    rowState({
+      task,
+      currentId,
+      isPracticeOnly: Boolean(lessonClass.introPractice),
+    }),
+  );
   const seen = [
     ...getSteps('practiced', child.id),
     ...getSteps('done', child.id),
@@ -161,21 +170,27 @@ function drawLesson(progress, child) {
   const currentId = oldestPendingTask(tasks)?.classId ?? null;
 
   const lessons = LESSONS_7.map(({ unit, lesson, classes }, index) => {
-    const { title } = UNITS_7[unit - 1].lessons[lesson - 1];
+    const title = lessonTitle(unit, lesson);
     // A new unit says so; the banner already names the first lesson
     const place =
       lesson === 1
         ? `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`
         : `${t('lesson-block.lesson')} ${lesson}`;
+    // The review of the unit has no lesson: only its title
+    const heading = lesson === 0 ? title : `${place}: ${title}`;
     const name =
-      index === 0
-        ? ''
-        : `<h2 class="path__lesson-name">${place}: ${title}</h2>`;
+      index === 0 ? '' : `<h2 class="path__lesson-name">${heading}</h2>`;
     const nodes = classes
       .map((lessonClass) => {
         const { id, exercises } = lessonClass;
         const task = tasks.find((value) => value.classId === id) ?? null;
-        const state = pathState(rowState({ task, currentId }));
+        const state = pathState(
+          rowState({
+            task,
+            currentId,
+            isPracticeOnly: Boolean(lessonClass.introPractice),
+          }),
+        );
         const done = ringCount({
           state,
           total: ringPieces(exercises),
@@ -217,9 +232,10 @@ function drawLesson(progress, child) {
   const first = UNITS_7[0].lessons[0];
   // The lesson after the last one the app has, in the same unit or the next
   const last = LESSONS_7.at(-1);
-  const next =
-    UNITS_7[last.unit - 1].lessons[last.lesson] ??
-    UNITS_7[last.unit]?.lessons[0];
+  // After the review of a unit (lesson 0) comes the next unit
+  const sameUnit =
+    last.lesson === 0 ? undefined : UNITS_7[last.unit - 1].lessons[last.lesson];
+  const next = sameUnit ?? UNITS_7[last.unit]?.lessons[0];
   return /* HTML */ `
     <balam-lesson-block
       state="open"
@@ -273,8 +289,10 @@ function followScroll(container) {
       box.top + tallest,
     );
     const { unit, lesson, title } = lessons[index].dataset;
-    block.querySelector('.lesson-block__unit').textContent =
-      `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`;
+    block.querySelector('.lesson-block__unit').textContent = placeText(
+      Number(unit),
+      Number(lesson),
+    );
     block.querySelector('.lesson-block__title').textContent = title;
     block.classList.toggle('path__block_alternate', index % 2 === 1);
     // The book opens the guide of that lesson

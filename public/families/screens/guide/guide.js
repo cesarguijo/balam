@@ -4,10 +4,13 @@
  */
 
 import { exerciseBlock } from '../../../components/exercise-block/exercise-block.js';
+import {
+  lessonTitle,
+  placeText,
+} from '../../../components/lesson-block/lesson-block.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { bookNumber, classNumber } from '../../../js/lessons.js';
-import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import { findChild } from '../../js/child-task.js';
 
@@ -62,8 +65,8 @@ export async function showGuide(app, params = new URLSearchParams()) {
       item.unit === Number(params.get('unit') ?? 1) &&
       item.lesson === Number(params.get('lesson')),
   ) ?? LESSONS_7[0];
-  const { title } = UNITS_7[unit - 1].lessons[lesson - 1];
-  const place = `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`;
+  const title = lessonTitle(unit, lesson);
+  const place = placeText(unit, lesson);
   const classes = lessonClasses
     .map(
       ({ id, shortName, exercises }) => /* HTML */ `

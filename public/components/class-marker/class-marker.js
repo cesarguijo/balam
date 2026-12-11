@@ -10,12 +10,14 @@ const iconNames = {
   'needs-fixing': 'alert-triangle',
   'not-done': 'alert-triangle',
   future: 'lock',
+  'to-do': 'edit',
+  done: 'only-check',
 };
 
 /**
  * Attributes:
  * - `state`: mastered, reviewed, needs-fixing, not-done, not-reviewed, pending,
- *   current or future.
+ *   current, future, to-do or done.
  *
  * @example
  * <balam-class-marker state="pending"></balam-class-marker>

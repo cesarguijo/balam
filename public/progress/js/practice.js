@@ -1,6 +1,7 @@
 // The practice of a class: questions made from templates (ADR 0022) or written
 // in the lesson file (ADR 0051).
 
+import { examValues } from './review-exam.js';
 import {
   asAddition,
   markChanges,
@@ -2981,6 +2982,28 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     const minus = x < 0 ? '<mo>−</mo>' : '';
     return `<math><mfrac><mrow>${minus}<mn>${Math.abs(x)}</mn><mi>x</mi><mo>${sign}</mo><mn>${number}</mn></mrow><mn>${bottom}</mn></mfrac></math>`;
   };
+  // Exercise 2.16: two parentheses in a row
+  const { twoA = [], twoB = [], twoC = [] } = numbers.twoGroups ?? {};
+  const { twoD = [], twoE = [], twoF = [] } = numbers.twoGroups ?? {};
+  const { twoReview = [] } = numbers.twoGroups ?? {};
+  const [twAK, twAM, twAN, twAP, twAQ] = twoA;
+  const [twBK, twBM, twBN, twBP, twBQ] = twoB;
+  const [twCK, twCM, twCN, twCP, twCQ] = twoC;
+  const [twDK, twDM, twDN, twDQ] = twoD;
+  const [twEK, twEM, twEQ] = twoE;
+  const [twFK, twFM, twFN, twFQ] = twoF;
+  const [twGBottom, twGQuo, twGX, twGN] = twoReview;
+  // A term with a letter and a number, each with its own sign
+  const pair = (x, number, letter = 'x') => {
+    // As in the book, a coefficient of 1 is not written
+    const size = Math.abs(x) === 1 ? '' : Math.abs(x);
+    const term = `${x < 0 ? '−' : ''}${size}${letter}`;
+    return `${term}\u00a0${number < 0 ? '−' : '+'}\u00a0${Math.abs(number)}`;
+  };
+  // Two groups: every space is non-breaking, so the whole expression moves together
+  const joined = (first, sign, second) =>
+    `${first}\u00a0${sign}\u00a0${second}`;
+  const group = (k, inside) => `${k}(${inside})`;
   // One more than the first number, so the numbers never cancel
   const difD = difB + 1;
   // A sign that changed: amber for the first one, blue for the second
@@ -3738,11 +3761,7 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     ovrStepK: vCBottom * vCQuo,
     ovrStepBottom: vCBottom,
     ovrStepQuo: vCQuo,
-    ovrStepTray: unbroken(
-      vCBottom * vCQuo,
-      '×',
-      over(vCx, '+', vCn, vCBottom),
-    ),
+    ovrStepTray: unbroken(vCBottom * vCQuo, '×', over(vCx, '+', vCn, vCBottom)),
     ovrStep: `${vCQuo}(${unbroken(`${vCx}x`, '+', vCn)})`,
     ovrStepWhole: `${vCBottom * vCQuo}(${unbroken(`${vCx}x`, '+', vCn)})`,
     ovrStepKept: `${vCBottom}(${unbroken(`${vCx}x`, '+', vCn)})`,
@@ -3787,6 +3806,83 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     ovrReviewFirst: unbroken(`−${vRx}x`, '+', ovrDivisor * vRn),
     ovrReviewKept: unbroken(`${vRx}x`, '+', vRn),
     oppReviewSign: unbroken(`${rK * rX}x`, '+', rK * rN),
+    twoOpenTray: joined(
+      group(twAK, pair(1, -twAM)),
+      '+',
+      group(twAN, pair(twAP, twAQ)),
+    ),
+    twoOpened: joined(
+      pair(twAK, -twAK * twAM),
+      '+',
+      pair(twAN * twAP, twAN * twAQ),
+    ),
+    twoOpen: pair(twAK + twAN * twAP, twAN * twAQ - twAK * twAM),
+    twoOpenAdded: pair(twAK + twAN * twAP, twAN * twAQ + twAK * twAM),
+    twoOpenMinus: pair(twAK + twAN * twAP, -(twAN * twAQ + twAK * twAM)),
+    twoOnlyTray: joined(
+      group(twBK, pair(1, twBM)),
+      '+',
+      group(twBN, pair(twBP, twBQ)),
+    ),
+    twoOnly: joined(
+      pair(twBK, twBK * twBM),
+      '+',
+      pair(twBN * twBP, twBN * twBQ),
+    ),
+    twoOnlyFirst: joined(pair(twBK, twBM), '+', pair(twBN * twBP, twBN * twBQ)),
+    twoOnlySecond: joined(
+      pair(twBK, twBK * twBM),
+      '+',
+      pair(twBN * twBP, twBQ),
+    ),
+    twoBothTray: joined(
+      group(twCK, pair(1, twCM)),
+      '+',
+      group(twCN, pair(twCP, twCQ)),
+    ),
+    twoBoth: pair(twCK + twCN * twCP, twCK * twCM + twCN * twCQ),
+    twoBothShort: pair(twCK + twCN * twCP, twCM + twCQ),
+    twoBothLetter: pair(twCK + twCP, twCK * twCM + twCN * twCQ),
+    twoMinusTray: joined(
+      group(twDK, pair(1, -twDM)),
+      '−',
+      group(twDN, pair(1, -twDQ)),
+    ),
+    twoMinusN: twDN,
+    twoMinusQ: twDQ,
+    twoMinusProduct: twDN * twDQ,
+    twoMinus: pair(twDK - twDN, twDN * twDQ - twDK * twDM),
+    twoMinusSign: pair(twDK - twDN, -(twDN * twDQ + twDK * twDM)),
+    twoMinusAdded: pair(twDK + twDN, -(twDN * twDQ + twDK * twDM)),
+    twoHiddenTray: joined(
+      group(twEK, pair(1, -twEM)),
+      '−',
+      `(${pair(1, twEQ)})`,
+    ),
+    twoHiddenQ: twEQ,
+    twoHidden: pair(twEK - 1, -(twEK * twEM + twEQ)),
+    twoHiddenSign: pair(twEK - 1, twEQ - twEK * twEM),
+    twoHiddenLetter: pair(twEK, -(twEK * twEM + twEQ)),
+    twoGoneTray: joined(
+      group(twFK, unbroken('a', '+', twFM)),
+      '+',
+      group(twFN, unbroken('a', '−', twFQ)),
+    ),
+    twoGoneProduct: twFK * twFM,
+    twoGone: `${twFK + twFN}a`,
+    twoGoneAdded: pair(twFK + twFN, twFK * twFM + twFN * twFQ, 'a'),
+    twoGoneLeft: pair(twFK + twFN, -twFN * twFQ, 'a'),
+    twoReviewK: twGBottom * twGQuo,
+    twoReviewBottom: twGBottom,
+    twoReviewQuo: twGQuo,
+    twoReviewTray: unbroken(
+      twGBottom * twGQuo,
+      '×',
+      over(twGX, '+', twGN, twGBottom),
+    ),
+    twoReview: pair(twGQuo * twGX, twGQuo * twGN),
+    twoReviewFirst: pair(twGQuo * twGX, twGN),
+    twoReviewWhole: pair(twGBottom * twGQuo * twGX, twGBottom * twGQuo * twGN),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
@@ -4738,7 +4834,36 @@ export function fillDivideFractionTemplate(template, numbers, caseIndex) {
 }
 
 /** The function that fills each type of template. */
+/**
+ * Fills one question of the review exam (ADR 0129): single choice, no hint,
+ * and a mistake does not bring it back.
+ * @param {{ type: 'exam', cases: Record<string, string>[] }} template
+ * @param {any} numbers - From `examNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillExamTemplate(template, numbers, caseIndex) {
+  const { topic, classId, name, ...texts } = template.cases[caseIndex];
+  const { values, options, illustration } = examValues(topic, numbers);
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  return {
+    prompt: fill(texts.prompt),
+    ask: fill(texts.ask),
+    ifRight: fill(texts.ifRight),
+    ifWrong: fill(texts.ifWrong),
+    answer: options[0],
+    options: turnOptions(options, numbers.turn + caseIndex),
+    illustration,
+    answeredIllustration: illustration,
+    solutionIllustration: illustration,
+    isExam: true,
+    // The class to go back to if this one was wrong
+    review: { classId, name },
+  };
+}
+
 const FILLERS = {
+  exam: fillExamTemplate,
   absolute: fillAbsoluteTemplate,
   add: fillAddTemplate,
   boxes: fillBoxesTemplate,
@@ -4948,7 +5073,8 @@ function retryQuestion(
  */
 export function answerPractice(practice, choice, nextNumbers) {
   const [first, ...rest] = practice;
-  if (first.question.answer === choice) return rest;
+  // An exam asks each question once, right or wrong (ADR 0129)
+  if (first.question.answer === choice || first.question.isExam) return rest;
   // It stays first until the child corrects it
   if (first.isRetry || first.question.mustBeRight) return practice;
   const question = retryQuestion(first, nextNumbers);

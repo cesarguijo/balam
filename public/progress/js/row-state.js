@@ -7,7 +7,7 @@
 
 /**
  * State of a row on the path, as the `path-row` component expects it.
- * @typedef {'mastered' | 'reviewed' | 'needs-fixing' | 'not-done' | 'not-reviewed' | 'pending' | 'current' | 'future'} RowState
+ * @typedef {'mastered' | 'reviewed' | 'needs-fixing' | 'not-done' | 'not-reviewed' | 'pending' | 'current' | 'future' | 'to-do' | 'done'} RowState
  */
 
 /**
@@ -15,9 +15,11 @@
  * @param {object} row - The class to draw.
  * @param {ClassTask | null} row.task - The class task, or null when the class has no task yet.
  * @param {string | null} row.currentId - Class id of the oldest pending task, e.g. "g7-c002", or null when the child is up to date.
+ * @param {boolean} [row.isPracticeOnly] - True for a class with only a practice
+ *   on the phone: the teacher does not review it.
  * @returns {RowState} The row state, e.g. "future".
  */
-export function rowState({ task, currentId }) {
+export function rowState({ task, currentId, isPracticeOnly = false }) {
   /** @type {Record<TaskState,RowState>} */
   const rowStates = {
     notReviewed: 'not-reviewed',
@@ -32,5 +34,10 @@ export function rowState({ task, currentId }) {
   };
   if (!task) return 'future';
   if (task.classId === currentId) return 'current';
+  if (isPracticeOnly) {
+    return task.state === 'pending' || task.state === 'inProgress'
+      ? 'to-do'
+      : 'done';
+  }
   return rowStates[task.state];
 }

@@ -216,6 +216,10 @@ describe('bookNumber', () => {
   test('works with numbers of two digits', () => {
     assert.equal(bookNumber(12, 10), '12.10');
   });
+
+  test('the exercises of the unit (lesson 0) have only their number', () => {
+    assert.equal(bookNumber(0, 5), '5');
+  });
 });
 
 describe('lessonOfClass', () => {

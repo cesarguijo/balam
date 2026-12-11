@@ -1,6 +1,33 @@
 // public/components/lesson-block/lesson-block.js
 import { t } from '../../js/i18n/es.js';
 import { icon } from '../../js/icons.js';
+import { UNITS_7 } from '../../js/catalog/grade-7.js';
+
+/**
+ * Gives the title of a lesson, or "Repaso: <unit title>" for the review at the
+ * end of the unit.
+ * @param {number} unit - E.g. `1`.
+ * @param {number} lesson - E.g. `2`; `0` for the review of the unit.
+ * @returns {string}
+ */
+export function lessonTitle(unit, lesson) {
+  const { title, lessons } = UNITS_7[unit - 1];
+  if (lesson === 0) return `${t('lesson-block.review')} ${title}`;
+  return lessons[lesson - 1].title;
+}
+
+/**
+ * Gives the small line over the title: "Unidad 1, Lección 2", or only
+ * "Unidad 1" for the exercises of the unit.
+ * @param {number} unit - E.g. `1`.
+ * @param {number} lesson - E.g. `2`; `0` for the exercises of the unit.
+ * @returns {string}
+ */
+export function placeText(unit, lesson) {
+  const place = `${t('lesson-block.unit')} ${unit}`;
+  if (lesson === 0) return place;
+  return `${place}, ${t('lesson-block.lesson')} ${lesson}`;
+}
 
 /**
  * Attributes:
@@ -35,7 +62,7 @@ export class BalamLessonBlock extends HTMLElement {
 
     const heading = /* HTML */ `
       <span class="lesson-block__unit">
-        ${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}
+        ${placeText(Number(unit), Number(lesson))}
       </span>
       <span class="lesson-block__title">${name}</span>
       ${

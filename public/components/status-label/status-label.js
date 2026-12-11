@@ -3,8 +3,9 @@ import { t } from '../../js/i18n/es.js';
 
 /**
  * Attributes:
- * - `state`: mastered, reviewed, needs-fixing, not-done, not-reviewed, pending, current
- *   or future. `current` is the class the student is on now.
+ * - `state`: mastered, reviewed, needs-fixing, not-done, not-reviewed, pending, current,
+ *   future, to-do or done. `current` is the class the student is on now; `to-do`
+ *   and `done` are for classes the teacher does not review.
  *
  * @example
  * <balam-status-label state="pending"></balam-status-label>

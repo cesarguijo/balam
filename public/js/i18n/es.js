@@ -613,6 +613,8 @@ export const messages = {
   'status-label.pending': 'Pendiente',
   'status-label.future': 'Futura',
   'status-label.current': 'En curso',
+  'status-label.to-do': 'Por hacer',
+  'status-label.done': 'Hecha',
   'path-row.class': 'Clase',
   'answer-option.correct': 'correcta',
   'answer-option.wrong': 'incorrecta',
@@ -630,6 +632,13 @@ export const messages = {
   'practice.review': 'Repaso',
   'practice.skip': 'Saltar preguntas e ir a la tarea',
   'practice.next': 'Continuar',
+  'practice.exam-score': 'Nota de práctica',
+  'practice.exam-not-real':
+    'Esta nota no es real. Es solo para practicar y no cuenta en el reporte.',
+  'practice.exam-see-report':
+    'En el reporte de progreso verán qué temas conviene repasar.',
+  'summary.to-review': 'Conviene repasar',
+  'summary.to-review-note': 'Toquen un tema para volver a esa clase.',
   'practice.try-again': 'Volver a intentar',
   'practice.question': 'Pregunta',
   'practice.part': 'Práctica',
@@ -856,6 +865,7 @@ export const messages = {
   'guide.title': 'Guía de la lección',
   'lesson-block.unit': 'Unidad',
   'lesson-block.lesson': 'Lección',
+  'lesson-block.review': 'Repaso:',
   'lesson-block.coming-soon': 'Próximamente',
   'lesson-block.end': 'Fin de la lección',
   'progress.title': 'Avance de',
@@ -901,6 +911,7 @@ export const messages = {
   'task.next': 'Siguiente ejercicio',
   'task.to-path': 'Volver al camino',
   'task.complete': '¡Tarea completa!',
+  'complete.review': '¡Repaso terminado!',
   'task.hand-in': 'Llévela a clase para que el profesor la revise.',
   'task.no-exercises':
     'Esta clase no tiene ejercicios. Copien en el cuaderno el ejemplo del libro, página',
