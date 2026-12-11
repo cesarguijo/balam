@@ -265,13 +265,19 @@ function getStartOfWeek(date) {
 /**
  * Keeps an operation such as "(+1) + (+3)" or "a × a", or the value of a
  * letter such as "x = −4", on one line: its spaces become non-breaking spaces, so the whole
- * piece moves to the next line. A `value` attribute stays as it is: it is
+ * piece moves to the next line. A fraction and the parentheses it multiplies
+ * are wrapped in a `no-break` span, as a space cannot join them. A `value`
+ * attribute stays as it is: it is
  * compared with the right answer.
  * @param {string} html - Text or HTML to show.
  * @returns {string}
  */
 export function keepTogether(html) {
   return html
+    .replace(
+      /(?<!<span class="no-break">)(<math>(?:(?!<\/math>).)*<\/math>\([^()<]*\)|\([^()<]*\) × <math>(?:(?!<\/math>).)*<\/math>)/g,
+      '<span class="no-break">$1</span>',
+    )
     .replace(
       /(value="[^"]*")|\) ([-+−×÷]) (?=\()|(?<!\p{L})(\p{L}²?) = (?=[-+−]?\d)|(?<!\p{L})(\p{L}) × (?=\p{L}(?!\p{L}))/gu,
       (match, value, sign, letter, factor) => {

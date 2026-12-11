@@ -459,6 +459,37 @@ function mirroredNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.13: a fraction times two terms. Each term divides
+ * exactly, and no fraction is one of the task (2/3 is only drawn).
+ * @returns {Record<string, number[]>}
+ */
+function portionNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  // The blocks of one layer: [x blocks, ones]. Few, so they fit when drawn
+  const layer = () => [pick([2, 3]), pick([2, 3])];
+  // [top, bottom, letter part, number part], the last two before multiplying
+  const ruled = () => [
+    ...pick([
+      [3, 4],
+      [2, 5],
+      [3, 5],
+    ]),
+    pick([2, 3, 4]),
+    pick([1, 2, 3]),
+  ];
+  return {
+    parA: layer(),
+    parC: layer(),
+    parE: layer(),
+    parG: ruled(),
+    parH: ruled(),
+    parI: ruled(),
+    // Review of 2.12: [number, letter coefficient, number]
+    parReview: [pick([2, 3, 4]), pick([2, 3]), pick([4, 5])],
+  };
+}
+
+/**
  * The numbers of exercise 2.11: a number times two terms. None uses the ×10 or
  * ×7 of the task.
  * @returns {Record<string, number | number[]>}
@@ -696,6 +727,7 @@ function randomNumbers(type) {
       division: divisionNumbers(),
       binomial: binomialNumbers(),
       mirrored: mirroredNumbers(),
+      portion: portionNumbers(),
     };
   }
   if (type === 'group') {

@@ -2942,6 +2942,18 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const [lX, lN] = oppG;
   const [mX, mN, mK] = oppH;
   const [rX, rN, rK] = oppReview;
+  // Exercise 2.13: a fraction times two terms
+  const { parA = [], parC = [], parE = [] } = numbers.portion ?? {};
+  const { parG = [], parH = [], parI = [] } = numbers.portion ?? {};
+  const { parReview = [] } = numbers.portion ?? {};
+  const [pAx, pAn] = parA;
+  const [pCx, pCn] = parC;
+  const [pEx, pEn] = parE;
+  const [parRuleTop, parRuleBottom, parRuleLetter, parRuleNumber] = parG;
+  const [parBackTop, parBackBottom, parBackLetter, parBackNumber] = parH;
+  const [parLastTop, parLastBottom, parLastLetter, parLastNumber] = parI;
+  const [parReviewTimes, parReviewLetter, parReviewNumber] = parReview;
+  const partOf = (top, bottom) => fractionHtml(top, bottom);
   // One more than the first number, so the numbers never cancel
   const difD = difB + 1;
   // A sign that changed: amber for the first one, blue for the second
@@ -3472,6 +3484,115 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     binReviewResult: `${3 * binReview}x`,
     binReviewKept: `${4 * binReview}x`,
     binReviewHalf: `${binReview}x`,
+    parOneX: pAx,
+    parOneN: pAn,
+    parOneTray: `${partOf(1, 3)}(${unbroken(`${3 * pAx}x`, '+', 3 * pAn)})`,
+    parOne: unbroken(`${pAx}x`, '+', pAn),
+    parOneFirst: unbroken(`${pAx}x`, '+', 3 * pAn),
+    parOneWhole: unbroken(`${3 * pAx}x`, '+', 3 * pAn),
+    parTwoX: pCx,
+    parTwoN: pCn,
+    parTwoTray: `${partOf(2, 3)}(${unbroken(`${3 * pCx}x`, '+', 3 * pCn)})`,
+    parTwo: unbroken(`${2 * pCx}x`, '+', 2 * pCn),
+    parTwoOne: unbroken(`${pCx}x`, '+', pCn),
+    parTwoFirst: unbroken(`${2 * pCx}x`, '+', 3 * pCn),
+    parLessX: pEx,
+    parLessN: pEn,
+    parLessTray: `${partOf(2, 3)}(${unbroken(`${3 * pEx}x`, '−', 3 * pEn)})`,
+    parLess: unbroken(`${2 * pEx}x`, '−', 2 * pEn),
+    parLessOne: unbroken(`${pEx}x`, '−', pEn),
+    parLessSign: unbroken(`${2 * pEx}x`, '+', 2 * pEn),
+    parRuleTop,
+    parRuleBottom,
+    parBackTop,
+    parBackBottom,
+    parLastTop,
+    parLastBottom,
+    parRuleTray: `${partOf(parRuleTop, parRuleBottom)}(${unbroken(`${parRuleBottom * parRuleLetter}x`, '−', parRuleBottom * parRuleNumber)})`,
+    parRule: unbroken(
+      `(${parRuleBottom * parRuleLetter}x`,
+      '÷',
+      `${parRuleBottom})`,
+      '×',
+      parRuleTop,
+      '−',
+      `(${parRuleBottom * parRuleNumber}`,
+      '÷',
+      `${parRuleBottom})`,
+      '×',
+      parRuleTop,
+    ),
+    parRuleFirst: unbroken(
+      `(${parRuleBottom * parRuleLetter}x`,
+      '÷',
+      `${parRuleBottom})`,
+      '×',
+      parRuleTop,
+      '−',
+      parRuleBottom * parRuleNumber,
+    ),
+    parRuleTurned: unbroken(
+      `(${parRuleBottom * parRuleLetter}x`,
+      '÷',
+      `${parRuleTop})`,
+      '×',
+      parRuleBottom,
+      '−',
+      `(${parRuleBottom * parRuleNumber}`,
+      '÷',
+      `${parRuleTop})`,
+      '×',
+      parRuleBottom,
+    ),
+    parRuleResult: unbroken(
+      `${parRuleTop * parRuleLetter}x`,
+      '−',
+      parRuleTop * parRuleNumber,
+    ),
+    parBackTray: `(${unbroken(`−${parBackBottom * parBackLetter}x`, '+', parBackBottom * parBackNumber)}) × ${partOf(parBackTop, parBackBottom)}`,
+    parBack: unbroken(
+      `−${parBackTop * parBackLetter}x`,
+      '+',
+      parBackTop * parBackNumber,
+    ),
+    parBackFirst: unbroken(
+      `−${parBackTop * parBackLetter}x`,
+      '+',
+      parBackBottom * parBackNumber,
+    ),
+    parBackSign: unbroken(
+      `${parBackTop * parBackLetter}x`,
+      '+',
+      parBackTop * parBackNumber,
+    ),
+    parLastTray: `${partOf(parLastTop, parLastBottom)}(${unbroken(`${parLastBottom * parLastLetter}x`, '−', parLastBottom * parLastNumber)})`,
+    parLast: unbroken(
+      `${parLastTop * parLastLetter}x`,
+      '−',
+      parLastTop * parLastNumber,
+    ),
+    parLastFirst: unbroken(
+      `${parLastTop * parLastLetter}x`,
+      '−',
+      parLastBottom * parLastNumber,
+    ),
+    parLastDivided: unbroken(`${parLastLetter}x`, '−', parLastNumber),
+    parReviewTray: `−${parReviewTimes}(${unbroken(`${parReviewLetter}x`, '+', parReviewNumber)})`,
+    parReview: unbroken(
+      `−${parReviewTimes * parReviewLetter}x`,
+      '−',
+      parReviewTimes * parReviewNumber,
+    ),
+    parReviewFirst: unbroken(
+      `−${parReviewTimes * parReviewLetter}x`,
+      '+',
+      parReviewTimes * parReviewNumber,
+    ),
+    parReviewKept: unbroken(
+      `${parReviewTimes * parReviewLetter}x`,
+      '+',
+      parReviewTimes * parReviewNumber,
+    ),
     oppA,
     oppB,
     oppC,

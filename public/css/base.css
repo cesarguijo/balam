@@ -59,3 +59,8 @@ var {
   font-style: normal;
   text-align: center;
 }
+
+/* A fraction and its parentheses, added by `keepTogether` */
+.no-break {
+  white-space: nowrap;
+}

@@ -2785,6 +2785,220 @@ export const CLASSES = [
           '<math><mfrac><mn>2</mn><mn>3</mn></mfrac></math>(12x - 6)',
           '(-4x + 6) × <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>',
         ],
+        // Not one of the task
+        notebookExample: [
+          '<math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>(8x − 20)',
+          '= (8x ÷ 4) × 3 − (20 ÷ 4) × 3',
+          '= 6x − 15',
+        ],
+        // Split in layers, then take some (ADR 0124)
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{parOne}', '{parOneFirst}', '{parOneWhole}'],
+              mustBeRight: true,
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Partida en tres capas',
+                terms: [
+                  { coefficient: '{parOneX}', letter: 'x' },
+                  { coefficient: '{parOneN}', letter: '' },
+                  { coefficient: '{parOneX}', letter: 'x' },
+                  { coefficient: '{parOneN}', letter: '' },
+                  { coefficient: '{parOneX}', letter: 'x' },
+                  { coefficient: '{parOneN}', letter: '' },
+                ],
+                isStacked: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Una capa',
+                terms: [
+                  { coefficient: '{parOneX}', letter: 'x' },
+                  { coefficient: '{parOneN}', letter: '' },
+                ],
+                isStacked: true,
+                result: '= {parOne}',
+              },
+              prompt: '{parOneTray}: la pila está partida en tres capas.',
+              ask: '¿Cuánto es una capa?',
+              ifWrong:
+                'Divide entre 3, el número de abajo: mira una sola capa.',
+              ifRight:
+                '¡Correcto! Se divide entre 3 (tres capas) y se multiplica por 1 (tomas una): {parOne}.',
+              solution: '{parOneTray} = {parOne}.',
+            },
+            {
+              options: ['{parTwo}', '{parTwoOne}', '{parTwoFirst}'],
+              mustBeRight: true,
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Tres capas iguales',
+                terms: [
+                  { coefficient: '{parTwoX}', letter: 'x' },
+                  { coefficient: '{parTwoN}', letter: '' },
+                  { coefficient: '{parTwoX}', letter: 'x' },
+                  { coefficient: '{parTwoN}', letter: '' },
+                  { coefficient: '{parTwoX}', letter: 'x' },
+                  { coefficient: '{parTwoN}', letter: '' },
+                ],
+                isStacked: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Tomamos dos capas',
+                terms: [
+                  { coefficient: '{parTwoX}', letter: 'x' },
+                  { coefficient: '{parTwoN}', letter: '' },
+                  { coefficient: '{parTwoX}', letter: 'x' },
+                  { coefficient: '{parTwoN}', letter: '' },
+                ],
+                isStacked: true,
+                result: '= {parTwo}',
+              },
+              prompt: '{parTwoTray}: parte en tres y toma dos capas.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide entre 3, el de abajo, y multiplica por 2, el de arriba: son dos capas.',
+              ifRight:
+                '¡Correcto! Se divide entre 3 (tres capas) y se multiplica por 2 (tomas dos): {parTwo}.',
+              solution: '{parTwoTray} = {parTwo}.',
+            },
+            {
+              options: ['{parLess}', '{parLessOne}', '{parLessSign}'],
+              mustBeRight: true,
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Con baches',
+                terms: [
+                  { coefficient: '{parLessX}', letter: 'x' },
+                  { coefficient: '-{parLessN}', letter: '' },
+                  { coefficient: '{parLessX}', letter: 'x' },
+                  { coefficient: '-{parLessN}', letter: '' },
+                  { coefficient: '{parLessX}', letter: 'x' },
+                  { coefficient: '-{parLessN}', letter: '' },
+                ],
+                isStacked: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Tomamos dos capas',
+                terms: [
+                  { coefficient: '{parLessX}', letter: 'x' },
+                  { coefficient: '-{parLessN}', letter: '' },
+                  { coefficient: '{parLessX}', letter: 'x' },
+                  { coefficient: '-{parLessN}', letter: '' },
+                ],
+                isStacked: true,
+                result: '= {parLess}',
+              },
+              prompt: '{parLessTray}: parte en tres y toma dos capas.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide entre 3, el de abajo, y multiplica por 2, el de arriba: son dos capas.',
+              ifRight:
+                '¡Correcto! Se divide entre 3 (tres capas) y se multiplica por 2 (tomas dos): {parLess}.',
+              solution: '{parLessTray} = {parLess}.',
+            },
+            {
+              options: ['{parRule}', '{parRuleFirst}', '{parRuleTurned}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{parRuleTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Parte y copia',
+                before: '',
+                slot: '{parRuleTray} = {parRuleResult}',
+                after: '',
+              },
+              prompt: 'Calcula {parRuleTray} sin dibujo.',
+              ask: '¿Qué cuenta es la correcta?',
+              ifWrong:
+                'Divide cada término entre {parRuleBottom}, el de abajo, y multiplica por {parRuleTop}, el de arriba.',
+              ifRight:
+                '¡Correcto! Se divide entre {parRuleBottom} porque es el de abajo y se multiplica por {parRuleTop} porque es el de arriba.',
+              solution: '{parRuleTray} = {parRule} = {parRuleResult}.',
+            },
+            {
+              options: ['{parBack}', '{parBackFirst}', '{parBackSign}'],
+              mustBeRight: true,
+              bar: {
+                name: 'slot-expression',
+                title: 'La fracción va detrás',
+                before: '',
+                slot: '{parBackTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'El menos va con su número',
+                before: '',
+                slot: '{parBackTray} = {parBack}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {parBackTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide cada término entre {parBackBottom}, el de abajo, y multiplica por {parBackTop}, el de arriba.',
+              ifRight:
+                '¡Correcto! Se divide entre {parBackBottom} porque es el de abajo y se multiplica por {parBackTop} porque es el de arriba.',
+              solution: '{parBackTray} = {parBack}.',
+            },
+            {
+              options: ['{parLast}', '{parLastFirst}', '{parLastDivided}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Hazlo tú',
+                before: '',
+                slot: '{parLastTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Resultado',
+                before: '',
+                slot: '{parLastTray} = {parLast}',
+                after: '',
+              },
+              prompt: 'Calcula en tu cuaderno: {parLastTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong:
+                'Divide cada término entre {parLastBottom}, el de abajo, y multiplica por {parLastTop}, el de arriba.',
+              ifRight:
+                '¡Correcto! Se divide entre {parLastBottom} porque es el de abajo y se multiplica por {parLastTop} porque es el de arriba.',
+              solution: '{parLastTray} = {parLast}.',
+            },
+            {
+              options: ['{parReview}', '{parReviewFirst}', '{parReviewKept}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Repaso',
+                before: '',
+                slot: '{parReviewTray}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Cambian los dos',
+                before: '',
+                slot: '{parReviewTray} = {parReview}',
+                after: '',
+              },
+              prompt: 'Repaso: calcula {parReviewTray}.',
+              ask: '¿Cuál es el resultado?',
+              ifWrong: 'El número negativo va en las dos multiplicaciones.',
+              ifRight: '¡Correcto! Queda {parReview}.',
+              solution: '{parReviewTray} = {parReview}.',
+            },
+          ],
+        },
       },
       {
         number: 14,

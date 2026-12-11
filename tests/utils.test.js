@@ -28,3 +28,13 @@ test('keepTogether keeps a sum of numbers or letters on one line', () => {
   assert.equal(keepTogether('3 + (−5)'), '3 + (−5)');
   assert.equal(keepTogether('x − 2y'), 'x − 2y');
 });
+
+test('keepTogether keeps a fraction with its parentheses', () => {
+  const half = '<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>';
+  const front = `<span class="no-break">${half}(2x + 4)</span>`;
+  const behind = `<span class="no-break">(2x + 4) × ${half}</span>`;
+  assert.equal(keepTogether(`Calcula ${half}(2x + 4).`), `Calcula ${front}.`);
+  assert.equal(keepTogether(`(2x + 4) × ${half}`), behind);
+  assert.equal(keepTogether(front), front);
+  assert.equal(keepTogether(behind), behind);
+});
