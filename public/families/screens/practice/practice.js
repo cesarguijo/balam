@@ -402,6 +402,32 @@ function timesNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.9: an expression divided by a number. The result
+ * and the divisor are drawn first, so the division is always exact.
+ * @returns {Record<string, number>}
+ */
+function divisionNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  return {
+    // 3·divA x ÷ 3, drawn as three layers of divA
+    divA: pick([2, 3, 4]),
+    // divB·divK a ÷ divK, with no drawing
+    divB: pick([3, 4, 6]),
+    divK: pick([4, 5]),
+    // 3·divC x ÷ (−3), with the mirror
+    divC: pick([2, 3, 4]),
+    // −divD·divJ a ÷ (−divJ)
+    divD: pick([3, 5]),
+    divJ: pick([4, 6]),
+    // −divE t ÷ divE = −t
+    divE: pick([3, 4, 7]),
+    // Review: −divF x × divG
+    divF: pick([2, 3]),
+    divG: pick([4, 5, 6]),
+  };
+}
+
+/**
  * The numbers of exercise 2.3: letter terms and numbers. At most 9 columns in
  * a drawing, so it fits 320 px, and never one of the items of the task.
  * @returns {Record<string, number>}
@@ -565,6 +591,7 @@ function randomNumbers(type) {
       column: columnNumbers(),
       difference: differenceNumbers(),
       times: timesNumbers(),
+      division: divisionNumbers(),
     };
   }
   if (type === 'group') {

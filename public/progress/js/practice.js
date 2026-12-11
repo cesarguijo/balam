@@ -2918,6 +2918,9 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   // Exercise 2.8: an expression times a number
   const { mulA, mulB, mulK, mulC, mulD, mulE, mulF, mulG } =
     numbers.times ?? {};
+  // Exercise 2.9: an expression divided by a number
+  const { divA, divB, divK, divC, divD, divJ, divE, divF, divG } =
+    numbers.division ?? {};
   // One more than the first number, so the numbers never cancel
   const difD = difB + 1;
   // A sign that changed: amber for the first one, blue for the second
@@ -3339,6 +3342,45 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     mulReview: `${mulF + mulG}a`,
     mulReviewTimes: `${mulF * mulG}a`,
     mulReviewNumber: `${mulF + mulG}`,
+    divA,
+    divC,
+    divCheckTray: unbroken(`${divA * 3}x`, '÷', 3),
+    divTotal: `${divA * 3}x`,
+    divLayer: `${divA}x`,
+    divLayerSubtract: `${divA * 3 - 3}x`,
+    divLayerNumber: `${divA}`,
+    divTimes: unbroken(`${divA}x`, '×', 3),
+    divPlus: unbroken(`${divA}x`, '+', 3),
+    divTimesTotal: unbroken(`${divA * 3}x`, '×', 3),
+    divRuleTray: unbroken(`${divB * divK}a`, '÷', divK),
+    divRuleSteps: unbroken(divB * divK, '÷', divK, '×', 'a', '=', `${divB}a`),
+    divRule: `${divB}a`,
+    divRuleSubtract: `${divB * divK - divK}a`,
+    divRuleNumber: `${divB}`,
+    divTotalMirror: `${divC * 3}x`,
+    divMirrorTray: unbroken(`${divC * 3}x`, '÷', '(−3)'),
+    divMirror: `−${divC}x`,
+    divMirrorSign: `${divC}x`,
+    divMirrorNumber: `−${divC}`,
+    divNegativeTray: unbroken(`(−${divD * divJ}a)`, '÷', `(−${divJ})`),
+    divNegativeSteps: unbroken(
+      `(−${divD * divJ})`,
+      '÷',
+      `(−${divJ})`,
+      '×',
+      'a',
+      '=',
+      `${divD}a`,
+    ),
+    divNegative: `${divD}a`,
+    divNegativeSign: `−${divD}a`,
+    divNegativeSubtract: `−${divD * divJ - divJ}a`,
+    divOneTray: unbroken(`−${divE}t`, '÷', divE),
+    divOneSteps: unbroken(`−${divE}`, '÷', divE, '×', 't', '=', '−t'),
+    divReviewTray: unbroken(`−${divF}x`, '×', divG),
+    divReview: `−${divF * divG}x`,
+    divReviewSign: `${divF * divG}x`,
+    divReviewAdded: `−${divF + divG}x`,
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

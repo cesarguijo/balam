@@ -1132,7 +1132,7 @@ export function slotFraction({ top, slot, isNew, result }) {
  * letter, piles above the ground if it is positive and holes below it if it
  * is negative. A number alone is a block of height 1. Once solved, a pile and
  * the hole under it fill each other.
- * @param {{ title?: string, terms: { coefficient: number | string, letter: string }[], trayFrom?: number, isMirrored?: boolean, placed?: boolean, equation?: string, isUnnamed?: boolean, isApart?: boolean, isStacked?: boolean, isSolved?: boolean, showSizes?: boolean, exampleUnits?: number, moved?: number | 'all', result?: string }} data -
+ * @param {{ title?: string, terms: { coefficient: number | string, letter: string }[], trayFrom?: number, isMirrored?: boolean, placed?: boolean, equation?: string, isUnnamed?: boolean, isApart?: boolean, isStacked?: boolean, stackName?: string, isSolved?: boolean, showSizes?: boolean, exampleUnits?: number, moved?: number | 'all', result?: string }} data -
  *   The terms in the order of the expression (the coefficient may come as
  *   text from a template; the letter is '' for a number), whether to write the
  *   sides of one block and, once solved, the result. Terms on the same side
@@ -1145,6 +1145,8 @@ export function slotFraction({ top, slot, isNew, result }) {
  *   away on the first move. `isUnnamed` hides the reflected terms.
  *   With `isStacked`, every term is a copy: one row on top of the other, so
  *   the pile gets taller (or the hole deeper), as in a times (ADR 0119).
+ *   `stackName` writes the whole pile ("6x") instead of its layers, to ask
+ *   how much is in each one (ADR 0120).
  *   `equation` is the step in symbols, shown once the tray is emptied. Each
  *   block says its term (`data-term`), so it can slide to its new place.
  *   `moved` is how many blocks the child has moved (ADR 0117), or 'all'. With
@@ -1164,6 +1166,7 @@ export function pilesAndHoles({
   isUnnamed = false,
   isApart = false,
   isStacked = false,
+  stackName,
   isSolved = false,
   showSizes = false,
   exampleUnits,
@@ -1286,7 +1289,7 @@ export function pilesAndHoles({
   };
   // The copies, one row on top of the other. `sign` −1 draws them as they
   // were before the mirror
-  const stacked = (sign, isNamed) => {
+  const stacked = (sign, isNamed, whole) => {
     const sizes = terms.map(({ coefficient }) => Number(coefficient) * sign);
     const side = sizes[0] > 0 ? 'pile' : 'hole';
     const layers = sizes
@@ -1300,17 +1303,17 @@ export function pilesAndHoles({
       .map((size, term) => termText(size, terms[term].letter))
       .join(' + ')
       .replaceAll('+ −', '− ');
-    return `<span class="piles__group"><span class="piles__layers piles__layers--${side}">${layers}</span><span>${isNamed ? name : '?'}</span></span>`;
+    return `<span class="piles__group"><span class="piles__layers piles__layers--${side}">${layers}</span><span>${isNamed ? (whole ?? name) : '?'}</span></span>`;
   };
   const stackedDrawing = () => {
-    if (!isMirrored) return stacked(1, true);
+    if (!isMirrored) return stacked(1, true, stackName);
     const glass = placed
       ? `<span class="piles__mirror">
           <span class="piles__mirror-label">${t('illustration.mirror')}</span>
           ${stacked(1, !isUnnamed)}
         </span>`
       : '';
-    return `<span class="piles__reflected">${trayList(stacked(-1, true))}${glass}</span>`;
+    return `<span class="piles__reflected">${trayList(stacked(-1, true, stackName))}${glass}</span>`;
   };
   const trayList = (html) => `<span class="piles__tray">${html}</span>`;
   const drawn = !hasTray
