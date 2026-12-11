@@ -1073,6 +1073,29 @@ export function slotExpression({ title, before, slot, after, isNew, result }) {
 }
 
 /**
+ * A fraction with the spot under the line marked (exercise 1.20).
+ * @param {{ top: string, slot: string, isNew?: boolean, result?: string }} data -
+ *   The number on top, what is under the line and what follows the fraction.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * slotFraction({ top: '15', slot: '−3', result: '= −5' });
+ */
+export function slotFraction({ top, slot, isNew, result }) {
+  return /* HTML */ `
+    <div class="value-bar">
+      <p class="value-bar__expression value-bar__fraction">
+        <span class="value-bar__top">${top}</span>
+        <span
+          class="value-bar__slot value-bar__cell--variable${isNew ? ' value-bar__cell--new' : ''}"
+          >${slot}</span
+        >
+      </p>
+      ${result ? `<p class="value-bar__result">${result}</p>` : ''}
+    </div>
+  `;
+}
+
+/**
  * The expression does not change, only the number that goes in (exercise 1.17).
  * @param {{ headers: string[], rows: string[][] }} data - The two columns.
  * @returns {string} HTML of the table.
@@ -1096,6 +1119,7 @@ const drawings = {
   'part-bars': (data) => partBars(data),
   'value-bar': (data) => valueBar(data),
   'slot-expression': (data) => slotExpression(data),
+  'slot-fraction': (data) => slotFraction(data),
   'value-table': (data) => valueTable(data),
   'price-table': (data) => priceTable(data),
   'regular-polygon': (data) => regularPolygon(data),

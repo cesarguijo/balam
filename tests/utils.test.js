@@ -12,3 +12,12 @@ test('keepTogether joins an operation so it does not break in two lines', () => 
     'Dibuja (+1)\u00a0+\u00a0(-3) ya',
   );
 });
+
+test('keepTogether keeps the value of a letter on one line', () => {
+  assert.equal(
+    keepTogether('cuando x = −4.'),
+    'cuando x\u00a0=\u00a0−4.',
+  );
+  assert.equal(keepTogether('Si a = 3'), 'Si a\u00a0=\u00a03');
+  assert.equal(keepTogether('value="x = 2"'), 'value="x = 2"');
+});

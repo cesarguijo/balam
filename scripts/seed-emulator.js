@@ -237,14 +237,16 @@ await db.doc('families/family-16').set({
   groupIds: ['7-1'],
 });
 
-// To try the practices of exercises 1.17 to 1.19 of unit 2 (ADR 0108 to 0110):
-// the class of 1.17 and 1.18 is Mateo's task, the one of 1.19 is Lucía's
+// To try the practices of exercises 1.17 to 1.20 of unit 2 (ADR 0108 to 0111):
+// the class of 1.17 and 1.18 is Mateo's task, the one of 1.19 is Lucía's and
+// the one of 1.20 is Diego's
 await createUser('family-18', 'familia18');
 await db.doc('families/family-18').set({
   username: 'familia18',
   children: [
     { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-19', name: 'Lucía', grade: 7, groupId: '7-1' },
+    { id: 'practice-u2-1-20', name: 'Diego', grade: 7, groupId: '7-1' },
   ],
   groupIds: ['7-1'],
 });
@@ -365,6 +367,15 @@ const progress = [
     groupId: '7-1',
     familyUid: 'family-18',
     markedUpTo: 38,
+    reviewedUpTo: 'g7-c037-e16-e',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-u2-1-20',
+    name: 'Diego',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 39,
     reviewedUpTo: 'g7-c037-e16-e',
     wrongExercises: [],
   },

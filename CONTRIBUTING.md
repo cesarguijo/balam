@@ -31,6 +31,7 @@ If the design reveals missing logic (a "loading" state, a button to show the pas
 - [ ] It uses only design variables (no loose color or size).
 - [ ] Every text the user sees comes from the catalog (`t('key')`).
 - [ ] It works on a real phone, 320 px wide.
+- [ ] No short math piece breaks in two lines (`x = −4`, `(+1) + (−3)`): `keepTogether` in `public/js/utils.js` covers these; a new kind of piece is added there, with its test.
 - [ ] Text has a contrast of at least 4.5:1 and touch targets are 48 px or larger.
 - [ ] It is on GitHub and published on Firebase.
 - [ ] Important decisions are documented.

@@ -614,7 +614,7 @@ import { longDivision } from './long-division.js';
 
 /**
  * The numeric value: a number takes the place of the letter (Unit 2, exercise
- * 1.17 to 1.19, where the number can be negative). The options of each case are written, the right one first; all texts
+ * 1.17 to 1.20, where the number can be negative). The options of each case are written, the right one first; all texts
  * have blanks for the numbers the app gives (see `fillSubstituteTemplate`).
  * `bar` is the drawing before answering and `solved` the one after: a whole of
  * two parts, the expression with its letter marked, or a table of the values.
@@ -2872,7 +2872,7 @@ export function fillTwoPartsTemplate(template, numbers, caseIndex) {
 /**
  * Fills a substitute template (exercise 1.17). The blanks are {bonus}, {pay},
  * {pay2}, {expense}, {total}, {total2}, {glued}, {glued2}, {less}, {left} and
- * {more}; the ones of exercises 1.18 and 1.19 are listed below.
+ * {more}; the ones of exercises 1.18 to 1.20 are listed below.
  * @param {SubstituteTemplate} template - The template to fill.
  * @param {{ bonus: number, pays: number[], expense: number }} numbers - The
  *   bonus, two daily pays and what is spent.
@@ -2882,6 +2882,7 @@ export function fillTwoPartsTemplate(template, numbers, caseIndex) {
 export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const { bonus, pays, expense, base, factor, x, base2, factor2, x2 } = numbers;
   const { pos, neg, take } = numbers;
+  const { n, q1, q2 } = numbers;
   const [pay, pay2] = pays;
   // The app writes the minus sign as in the book, not as a hyphen
   const signed = (number) => String(number).replace('-', '−');
@@ -2923,6 +2924,15 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     negOne: neg + 1,
     rest: neg - take,
     negPlus: neg + take,
+    // Fractions with x = −n (exercise 1.20): both divide exactly
+    n,
+    q1,
+    q2,
+    top1: n * q1,
+    top2: n * q2,
+    // The mistakes: multiplying or adding instead of dividing
+    times: n * q1 * n,
+    plus: n * q2 + n,
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

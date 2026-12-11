@@ -31,6 +31,7 @@ Si al diseñar aparece lógica que faltaba (un estado "cargando", un botón para
 - [ ] Usa solo variables de diseño (ningún color o medida suelta).
 - [ ] Todo texto que ve el usuario sale del catálogo (`t('clave')`).
 - [ ] Funciona en un celular real, con 320 px de ancho.
+- [ ] Ninguna expresión corta se parte en dos líneas (`x = −4`, `(+1) + (−3)`): de eso se encarga `keepTogether` en `public/js/utils.js`; un caso nuevo se agrega ahí, con su prueba.
 - [ ] El texto tiene contraste de al menos 4.5:1 y los elementos táctiles miden 48 px o más.
 - [ ] Está en GitHub y publicada en Firebase.
 - [ ] Las decisiones importantes quedaron documentadas.

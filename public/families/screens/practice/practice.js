@@ -152,6 +152,23 @@ function oppositeNumbers() {
 }
 
 /**
+ * The numbers of exercise 1.20, with x = −n. Never x = −2, nor the numbers on
+ * top in the task (12 and 14).
+ * @returns {{ n: number, q1: number, q2: number }} What x hides and the two
+ *   results, always different.
+ */
+function quotientNumbers() {
+  const n = randomBetween(3, 5);
+  const inTask = (quotient) => [12, 14].includes(n * quotient);
+  let q1, q2;
+  do {
+    q1 = randomBetween(2, 6);
+    q2 = randomBetween(2, 6);
+  } while (q1 === q2 || inTask(q1) || inTask(q2));
+  return { n, q1, q2 };
+}
+
+/**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
@@ -263,6 +280,7 @@ function randomNumbers(type) {
       expense: 10 * randomBetween(5, 9),
       ...negativeNumbers(),
       ...oppositeNumbers(),
+      ...quotientNumbers(),
     };
   }
   if (type === 'group') {
