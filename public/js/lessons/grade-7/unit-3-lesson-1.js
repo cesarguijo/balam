@@ -1,0 +1,303 @@
+// Unit 3, Lesson 1: solving first-degree equations. Moved from the catalog as it was
+// (ADR 0021); help, answer keys and practice come class by class.
+
+export const CLASSES = [
+  {
+    id: 'g7-c052',
+    number: 1,
+    shortName: 'Ecuación de primer grado',
+    objective: 'Definir una ecuación de primer grado.',
+    bookPage: 64,
+    exercises: [
+      {
+        number: 1,
+        page: 65,
+        prompt:
+          'Para cuáles de las siguientes ecuaciones, x = 3 es una solución.',
+        items: ['x - 8 = 5', '4x - 5 = 7', '12 - x = 8'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c053',
+    number: 2,
+    shortName: 'Ecuaciones con balanzas',
+    objective: 'Resolver ecuaciones de primer grado utilizando balanzas.',
+    bookPage: 66,
+    exercises: [
+      // Figure in the book: Balance: x and 1 on the left, four 1s on the right; 3 grams are added to each side.
+      {
+        number: 2,
+        page: 66,
+        prompt:
+          'Seleccione qué pasaría en la siguiente balanza si agregamos 3 gramos a cada uno de sus lados.',
+        items: [
+          'Se inclina a la izquierda',
+          'Se mantiene en equilibrio',
+          'Se inclina a la derecha',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g7-c054',
+    number: 3,
+    shortName: 'Ecuaciones con balanzas (2)',
+    objective: 'Resolver ecuaciones de primer grado utilizando balanzas.',
+    bookPage: 67,
+    exercises: [
+      // Figure in the book: Three balances: a) 3x and 9 ones, b) 2x and 10 ones, c) 4x and 12 ones.
+      {
+        number: 3,
+        page: 67,
+        prompt:
+          'Observe la balanza, complete la ecuación en el paso 1 y qué significa x en el paso 2.',
+        items: ['___ x = 9', '___ x = 10', '___ x = 12'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c055',
+    number: 4,
+    shortName: 'Propiedades 1 y 2',
+    objective:
+      'Resolver ecuaciones de primer grado utilizando las propiedades 1 y 2 de la igualdad.',
+    bookPage: 68,
+    exercises: [
+      {
+        number: 4,
+        page: 68,
+        prompt:
+          'Resuelva las siguientes ecuaciones aplicando la propiedad 1 de la igualdad.',
+        items: ['x - 4 = 3', 'x - 1 = 7'],
+      },
+      {
+        number: 5,
+        page: 69,
+        prompt:
+          'Resuelva las siguientes ecuaciones aplicando la propiedad 2 de la igualdad.',
+        items: ['x + 2 = 10', '4 + x = 15'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c056',
+    number: 5,
+    shortName: 'Propiedades 3 y 4',
+    objective:
+      'Resolver ecuaciones de primer grado utilizando las propiedades 3 y 4 de la igualdad.',
+    bookPage: 70,
+    exercises: [
+      {
+        number: 6,
+        page: 70,
+        prompt:
+          'Resuelva las siguientes ecuaciones aplicando la propiedad 3 de la igualdad.',
+        items: [
+          '<math><mfrac><mi>x</mi><mn>5</mn></mfrac></math> = -1',
+          '<math><mfrac><mi>x</mi><mn>4</mn></mfrac></math> = -3',
+          '<math><mfrac><mi>x</mi><mn>3</mn></mfrac></math> = 2',
+        ],
+      },
+      {
+        number: 7,
+        page: 71,
+        prompt:
+          'Resuelva las siguientes ecuaciones aplicando la propiedad 4 de la igualdad.',
+        items: ['5x = 40', '7x = -21', '-8x = -16'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c057',
+    number: 6,
+    shortName: 'Propiedades de la igualdad',
+    objective:
+      'Aplicar propiedades de la igualdad para encontrar la solución de ecuaciones de primer grado.',
+    bookPage: 72,
+    exercises: [
+      {
+        number: 8,
+        page: 72,
+        prompt: 'Resuelva aplicando las propiedades de la igualdad.',
+        items: [
+          '6x + 3 = 21',
+          '4x - 1 = 7',
+          '<math><mfrac><mn>1</mn><mn>5</mn></mfrac></math>x + 2 = 4',
+          '<math><mfrac><mi>x</mi><mn>2</mn></mfrac></math> + 10 = 14',
+          '<math><mfrac><mrow><mn>2</mn><mi>x</mi></mrow><mn>5</mn></mfrac></math> = 6',
+          '<math><mfrac><mrow><mn>4</mn><mi>x</mi></mrow><mn>3</mn></mfrac></math> - 2 = 2',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g7-c058',
+    number: 7,
+    shortName: 'Transponer términos',
+    objective:
+      'Encontrar la solución de una ecuación usando transposición de términos.',
+    bookPage: 73,
+    exercises: [
+      {
+        number: 9,
+        page: 73,
+        prompt: 'Resuelva las siguientes ecuaciones utilizando transposición.',
+        items: ['x - 1 = 8', '4x - 5 = 3'],
+      },
+      {
+        number: 10,
+        page: 73,
+        prompt:
+          'Resuelva las siguientes ecuaciones utilizando transposición. (Observe el caso 2 del Ejemplo 1.12)',
+        items: ['6x = -2x + 8', '2x = 7x + 5'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c059',
+    number: 8,
+    shortName: 'Transponer términos (2)',
+    objective:
+      'Encontrar la solución de una ecuación usando transposición de términos.',
+    bookPage: 74,
+    exercises: [
+      {
+        number: 11,
+        page: 74,
+        prompt: 'Resuelva las siguientes ecuaciones utilizando transposición.',
+        items: [
+          '2x - 5 = -4x + 7',
+          '4x + 1 = x + 4',
+          '6x - 5 = 2x + 7',
+          '-2x - 1 = 3x + 14',
+        ],
+      },
+      {
+        number: 12,
+        page: 74,
+        prompt:
+          'Resuelva las siguientes ecuaciones por transposición de términos.',
+        items: [
+          '9x - 3 = 5x + 9',
+          '-3x + 5 = -x - 1',
+          '2x + 5 = 4x - 3',
+          '8x - 2 = 6x + 10',
+          '4x + 8 = 20 + 2x',
+          '9x + 4 = 25 + 2x',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g7-c060',
+    number: 9,
+    shortName: 'Ecuaciones con paréntesis',
+    objective:
+      'Encontrar la solución de una ecuación de primer grado con signo de agrupación.',
+    bookPage: 75,
+    exercises: [
+      {
+        number: 13,
+        page: 75,
+        prompt: 'Resuelva las siguientes ecuaciones.',
+        items: [
+          '3(5x - 4) = 10x + 8',
+          '3(x - 2) = -x + 6',
+          '4x - 2 = 3(x + 1)',
+        ],
+      },
+      {
+        number: 14,
+        page: 75,
+        prompt: 'Resuelva las siguientes ecuaciones.',
+        items: ['5(3x - 2) = 2(x + 3) - 3', '5 - 4(3x + 1) = 1 + 4(2x + 20)'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c061',
+    number: 10,
+    shortName: 'Ecuaciones con decimales',
+    objective:
+      'Encontrar la solución de una ecuación de primer grado con coeficientes decimales.',
+    bookPage: 76,
+    exercises: [
+      {
+        number: 15,
+        page: 76,
+        prompt: 'Resuelva las siguientes ecuaciones.',
+        items: [
+          '0.4x - 0.2 = 0.6',
+          '0.3x + 1.8 = 0.2x + 2.2',
+          '0.9x + 2 = x + 1.7',
+        ],
+      },
+      {
+        number: 16,
+        page: 76,
+        prompt: 'Resuelva las siguientes ecuaciones.',
+        items: ['4x + 5 = 2 + 3.25x', '2 + 1.25x = 10 - 2.75x'],
+      },
+    ],
+  },
+  {
+    id: 'g7-c062',
+    number: 11,
+    shortName: 'Ecuaciones con fracciones',
+    objective:
+      'Encontrar la solución de una ecuación de primer grado con coeficientes fraccionarios.',
+    bookPage: 77,
+    exercises: [
+      {
+        number: 17,
+        page: 77,
+        prompt: 'Resuelva las siguientes ecuaciones.',
+        items: [
+          '<math><mfrac><mn>3</mn><mn>7</mn></mfrac></math>x = <math><mfrac><mn>2</mn><mn>7</mn></mfrac></math>x + 2',
+          '<math><mfrac><mn>1</mn><mn>9</mn></mfrac></math>x - <math><mfrac><mn>1</mn><mn>5</mn></mfrac></math> = <math><mfrac><mn>4</mn><mn>5</mn></mfrac></math>',
+        ],
+      },
+      {
+        number: 18,
+        page: 77,
+        prompt: 'Resuelva las siguientes ecuaciones.',
+        items: [
+          '<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>x - 3 = <math><mfrac><mn>1</mn><mn>5</mn></mfrac></math>x',
+          '<math><mfrac><mn>1</mn><mn>4</mn></mfrac></math>x + 2 = <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>x',
+          '<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>x - 1 = <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>x',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g7-c063',
+    number: 12,
+    shortName: 'Ecuaciones fraccionarias',
+    objective:
+      'Encontrar la solución de una ecuación de primer grado expresada en forma fraccionaria.',
+    bookPage: 78,
+    exercises: [
+      {
+        number: 19,
+        page: 78,
+        prompt: 'Resuelva las siguientes ecuaciones.',
+        items: [
+          '<math><mfrac><mrow><mi>x</mi><mo>-</mo><mn>4</mn></mrow><mn>2</mn></mfrac></math> = <math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>2</mn></mrow><mn>4</mn></mfrac></math>',
+          '<math><mfrac><mrow><mn>2</mn><mi>x</mi><mo>-</mo><mn>7</mn></mrow><mn>5</mn></mfrac></math> = <math><mfrac><mrow><mi>x</mi><mo>-</mo><mn>5</mn></mrow><mn>10</mn></mfrac></math>',
+          '<math><mfrac><mrow><mn>5</mn><mi>x</mi><mo>-</mo><mn>1</mn></mrow><mn>6</mn></mfrac></math> = <math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>3</mn></mrow><mn>2</mn></mfrac></math>',
+        ],
+      },
+      {
+        number: 20,
+        page: 78,
+        prompt: 'Resuelva las siguientes ecuaciones.',
+        items: [
+          '<math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>4</mn></mrow><mn>7</mn></mfrac></math> + <math><mfrac><mrow><mi>x</mi><mo>-</mo><mn>8</mn></mrow><mn>2</mn></mfrac></math> = 3',
+          '<math><mfrac><mn>5</mn><mn>3</mn></mfrac></math> - <math><mfrac><mi>x</mi><mn>3</mn></mfrac></math> = <math><mfrac><mrow><mn>1</mn><mo>-</mo><mi>x</mi></mrow><mn>2</mn></mfrac></math>',
+          '<math><mfrac><mi>x</mi><mn>2</mn></mfrac></math> - 4 = <math><mfrac><mrow><mi>x</mi><mo>-</mo><mn>6</mn></mrow><mn>3</mn></mfrac></math>',
+        ],
+      },
+    ],
+  },
+];

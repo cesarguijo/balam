@@ -18,8 +18,7 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - familia3: Elena, from last school year.
- * - familia4: Lucía (7-1), with exercises 1.9 to 1.11 of unit 2 as the task,
- *   to try their practice.
+ * - familia4: Lucía (7-1), with units 1 and 2 reviewed, ready for unit 3.
  * - familia16: Nora (7-1), with exercise 1.12 of unit 2 as the task.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
@@ -54,6 +53,7 @@ import { CLASSES as UNIT_2_LESSON_1 } from '../public/js/lessons/grade-7/unit-2-
 import { CLASSES as UNIT_2_LESSON_2 } from '../public/js/lessons/grade-7/unit-2-lesson-2.js';
 
 const CLASSES = [...LESSON_1, ...LESSON_2];
+import { CLASSES_7 } from '../public/js/lessons/grade-7/index.js';
 import { SCHOOL_YEAR } from '../public/js/school-year.js';
 import { schoolDaysOfMonth } from '../public/admin/js/attendance-report.js';
 import { SUBJECTS } from '../public/admin/js/grades.js';
@@ -988,7 +988,7 @@ for (const { id, days, ...data } of notices) {
 //   fill in with "Editar".
 // - Carlos: no family account yet, to try "Crear cuenta a un alumno".
 // - Elena: enrolled last school year, to try "Matricular".
-// - Lucía: reviewed up to exercise 1.8 of unit 2; her task is exercise 1.9.
+// - Lucía: units 1 and 2 reviewed, ready for unit 3.
 // - Pedro: last year is closed, so he has no group ("Sin matrícula").
 const guardianMaria = {
   name: 'María López',
@@ -1096,8 +1096,8 @@ for (const { id, ...data } of students) {
 }
 // The students that are not in the `progress` list above need theirs
 const classTwoEnd = classPoints(CLASSES[1]).at(-1);
-// The class before exercise 1.9 of unit 2 (g7-c034)
-const beforeDivisions = UNIT_2_LESSON_1.find(({ id }) => id === 'g7-c033');
+// The last class of unit 2. Fixed id, so adding unit 3 does not mark it too
+const unitTwoEnd = CLASSES_7.findIndex(({ id }) => id === 'g7-c051');
 for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
   ['old-student', 'Mateo', '7-1', ['family-demo'], null],
   ['no-family', 'Carlos Mejía', '7-2', [], null],
@@ -1107,9 +1107,8 @@ for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
     'Lucía Rivas',
     '7-1',
     ['family-4'],
-    classPoints(beforeDivisions).at(-1),
-    // g7-c033 is the 31st class of the grade, so g7-c034 is the task
-    31,
+    classPoints(CLASSES_7[unitTwoEnd]).at(-1),
+    unitTwoEnd + 1,
   ],
   ['closed-year', 'Pedro Núñez', null, [], classTwoEnd],
 ]) {

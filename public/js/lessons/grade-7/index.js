@@ -7,6 +7,8 @@ import { CLASSES as UNIT_1_EXERCISES } from './unit-1-exercises.js';
 import { CLASSES as UNIT_2_LESSON_1 } from './unit-2-lesson-1.js';
 import { CLASSES as UNIT_2_LESSON_2 } from './unit-2-lesson-2.js';
 import { CLASSES as UNIT_2_EXERCISES } from './unit-2-exercises.js';
+import { CLASSES as UNIT_3_LESSON_1 } from './unit-3-lesson-1.js';
+import { CLASSES as UNIT_3_LESSON_2 } from './unit-3-lesson-2.js';
 
 /** @typedef {(typeof UNIT_1_LESSON_1)[number]} LessonClass */
 
@@ -20,6 +22,8 @@ export const LESSONS_7 = [
   { unit: 2, lesson: 1, classes: UNIT_2_LESSON_1 },
   { unit: 2, lesson: 2, classes: UNIT_2_LESSON_2 },
   { unit: 2, lesson: 0, classes: UNIT_2_EXERCISES },
+  { unit: 3, lesson: 1, classes: UNIT_3_LESSON_1 },
+  { unit: 3, lesson: 2, classes: UNIT_3_LESSON_2 },
 ];
 
 /** Every class of 7th grade the app has, in teaching order. */
