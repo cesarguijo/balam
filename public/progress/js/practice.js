@@ -2933,6 +2933,15 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const [hX, hN, hK] = binH;
   // The factor that repeats stands out once answered
   const marked = (factor) => `<mark>${factor}</mark>`;
+  // Exercise 2.12: a negative number times two terms
+  const { oppA, oppB, oppC, oppD } = numbers.mirrored ?? {};
+  const { oppE = [], oppF = [], oppG = [] } = numbers.mirrored ?? {};
+  const { oppH = [], oppReview = [] } = numbers.mirrored ?? {};
+  const [iX, iN, iK] = oppE;
+  const [jX, jN, jK] = oppF;
+  const [lX, lN] = oppG;
+  const [mX, mN, mK] = oppH;
+  const [rX, rN, rK] = oppReview;
   // One more than the first number, so the numbers never cancel
   const difD = difB + 1;
   // A sign that changed: amber for the first one, blue for the second
@@ -3463,6 +3472,56 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     binReviewResult: `${3 * binReview}x`,
     binReviewKept: `${4 * binReview}x`,
     binReviewHalf: `${binReview}x`,
+    oppA,
+    oppB,
+    oppC,
+    oppD,
+    oppPlusTray: `−2(${unbroken(`${oppA}x`, '+', oppB)})`,
+    oppPlus: unbroken(`−${oppA * 2}x`, '−', oppB * 2),
+    oppPlusFirst: unbroken(`−${oppA * 2}x`, '+', oppB * 2),
+    oppPlusKept: unbroken(`${oppA * 2}x`, '+', oppB * 2),
+    oppLessTray: `−2(${unbroken(`${oppC}x`, '−', oppD)})`,
+    oppLess: unbroken(`−${oppC * 2}x`, '+', oppD * 2),
+    oppLessFirst: unbroken(`−${oppC * 2}x`, '−', oppD * 2),
+    oppLessKept: unbroken(`${oppC * 2}x`, '−', oppD * 2),
+    oppRuleTray: `−${iK}(${unbroken(`${iX}x`, '−', iN)})`,
+    oppRule: unbroken(
+      `(−${iK})`,
+      '×',
+      `${iX}x`,
+      '+',
+      `(−${iK})`,
+      '×',
+      `(−${iN})`,
+    ),
+    oppRuleFirst: unbroken(`(−${iK})`, '×', `${iX}x`, '+', iK, '×', `(−${iN})`),
+    oppRuleKept: unbroken(iK, '×', `${iX}x`, '+', iK, '×', `(−${iN})`),
+    oppRuleMarked: unbroken(
+      marked(`(−${iK})`),
+      '×',
+      `${iX}x`,
+      '+',
+      marked(`(−${iK})`),
+      '×',
+      `(−${iN})`,
+    ),
+    oppRuleResult: unbroken(`−${iK * iX}x`, '+', iK * iN),
+    oppBackTray: `(${unbroken(`${jX}x`, '−', jN)}) × (−${jK})`,
+    oppBack: unbroken(`−${jX * jK}x`, '+', jN * jK),
+    oppBackFirst: unbroken(`−${jX * jK}x`, '−', jN * jK),
+    oppBackKept: unbroken(`${jX * jK}x`, '−', jN * jK),
+    oppOneTray: `(${unbroken(`${lX}x`, '−', lN)}) × (−1)`,
+    oppOne: unbroken(`−${lX}x`, '+', lN),
+    oppOneFirst: unbroken(`−${lX}x`, '−', lN),
+    oppOneKept: unbroken(`${lX}x`, '−', lN),
+    oppLastTray: `−${mK}(${unbroken(`${mX}x`, '+', mN)})`,
+    oppLast: unbroken(`−${mK * mX}x`, '−', mK * mN),
+    oppLastFirst: unbroken(`−${mK * mX}x`, '+', mK * mN),
+    oppLastKept: unbroken(`${mK * mX}x`, '+', mK * mN),
+    oppReviewTray: `${rK}(${unbroken(`${rX}x`, '−', rN)})`,
+    oppReview: unbroken(`${rK * rX}x`, '−', rK * rN),
+    oppReviewTurned: unbroken(`−${rK * rX}x`, '+', rK * rN),
+    oppReviewSign: unbroken(`${rK * rX}x`, '+', rK * rN),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

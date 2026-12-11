@@ -76,3 +76,65 @@ test('binomial practice: shows how to write it, with other numbers', () => {
   const { notebookExample, items } = exercise;
   assert.ok(!notebookExample.some((line) => items.includes(line)));
 });
+
+const oppositeExercise = CLASSES[6].exercises[1];
+const mirrored = {
+  oppA: 2,
+  oppB: 3,
+  oppC: 3,
+  oppD: 5,
+  oppE: [2, 5, 3],
+  oppF: [4, 3, 5],
+  oppG: [3, 2],
+  oppH: [5, 4, 6],
+  oppReview: [3, 2, 4],
+};
+const askOpposite = (caseIndex) =>
+  fillTemplate(
+    oppositeExercise.practiceTemplate,
+    { ...numbers, mirrored },
+    caseIndex,
+  );
+
+test('negative factor: both terms change sign', () => {
+  assert.equal(oppositeExercise.number, 12);
+  assert.deepEqual(
+    all.map((index) => plain(askOpposite(index).answer)),
+    [
+      '−4x − 6',
+      '−6x + 10',
+      '(−3) × 2x + (−3) × (−5)',
+      '−20x + 15',
+      '−3x + 2',
+      '−30x − 24',
+      '12x − 8',
+    ],
+  );
+});
+
+test('negative factor: three different options and no blanks', () => {
+  for (const index of all) {
+    const { answer, options } = askOpposite(index);
+    assert.equal(new Set(options).size, 3);
+    assert.ok(options.includes(answer));
+    assert.doesNotMatch(JSON.stringify(askOpposite(index)), /\{[a-zA-Z]+\}/);
+  }
+});
+
+test('negative factor: the first two put a mirror on the copies', () => {
+  for (const index of [0, 1]) {
+    const { mirror, illustration } = askOpposite(index);
+    assert.ok(mirror);
+    assert.ok(illustration.isMirrored && illustration.isStacked);
+    assert.ok(illustration.isUnnamed);
+  }
+  assert.deepEqual(
+    all.map((index) => Boolean(askOpposite(index).mustBeRight)),
+    [true, true, true, true, true, false, false],
+  );
+});
+
+test('negative factor: the notebook example is not in the task', () => {
+  const { notebookExample, items } = oppositeExercise;
+  assert.ok(!notebookExample.some((line) => items.includes(line)));
+});

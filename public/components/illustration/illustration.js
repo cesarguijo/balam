@@ -1307,11 +1307,11 @@ export function pilesAndHoles({
   };
   // Two kinds of blocks (exercise 2.11): a stack for each one, over or under
   // the same ground, with its name on the other side of it
-  const sidedStacks = () => {
+  const sidedStacks = (sign, isNamed) => {
     const letters = [...new Set(terms.map(({ letter }) => letter))];
     const sides = letters.map((letter, position) => {
       const copies = terms.filter((term) => term.letter === letter);
-      const sizes = copies.map(({ coefficient }) => Number(coefficient));
+      const sizes = copies.map(({ coefficient }) => Number(coefficient) * sign);
       const side = sizes[0] > 0 ? 'pile' : 'hole';
       const first = terms.findIndex((term) => term.letter === letter);
       const layers = sizes
@@ -1327,21 +1327,21 @@ export function pilesAndHoles({
       const rows = side === 'pile' ? [1, 2] : [2, 1];
       const column = `grid-column: ${position + 1}; grid-row:`;
       return `<span class="piles__layers piles__layers--${side}" style="${column} ${rows[0]}">${layers}</span>
-        <span class="piles__side-name" style="${column} ${rows[1]}">${name}</span>`;
+        <span class="piles__side-name" style="${column} ${rows[1]}">${isNamed ? name : '?'}</span>`;
     });
     return `<span class="piles__sides">${sides.join('')}</span>`;
   };
   const stackedDrawing = () => {
-    if (new Set(terms.map(({ letter }) => letter)).size > 1)
-      return sidedStacks();
-    if (!isMirrored) return stacked(1, true, stackName);
+    const isTwoKinds = new Set(terms.map(({ letter }) => letter)).size > 1;
+    const draw = isTwoKinds ? sidedStacks : stacked;
+    if (!isMirrored) return draw(1, true, stackName);
     const glass = placed
       ? `<span class="piles__mirror">
           <span class="piles__mirror-label">${t('illustration.mirror')}</span>
-          ${stacked(1, !isUnnamed)}
+          ${draw(1, !isUnnamed)}
         </span>`
       : '';
-    return `<span class="piles__reflected">${trayList(stacked(-1, true, stackName))}${glass}</span>`;
+    return `<span class="piles__reflected">${trayList(draw(-1, true, stackName))}${glass}</span>`;
   };
   const trayList = (html) => `<span class="piles__tray">${html}</span>`;
   const drawn = !hasTray

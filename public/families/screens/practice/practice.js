@@ -430,6 +430,35 @@ function divisionNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.12: a negative number times two terms. None is a
+ * case of the task.
+ * @returns {Record<string, number | number[]>}
+ */
+function mirroredNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  // [letter coefficient, number, factor]
+  const three = (factors) => [
+    pick([3, 4, 5]),
+    pick([2, 3, 5, 6]),
+    pick(factors),
+  ];
+  return {
+    // −2 × (oppA·x + oppB) and −2 × (oppC·x − oppD), drawn: few blocks
+    oppA: pick([2, 3]),
+    oppB: pick([3, 5]),
+    oppC: pick([2, 3]),
+    oppD: pick([3, 5]),
+    oppE: three([3, 4, 5]),
+    oppF: three([3, 4, 6]),
+    // Times −1: [letter coefficient, number]
+    oppG: [pick([3, 4, 5]), pick([2, 3, 4, 6])],
+    oppH: three([4, 6, 9]),
+    // Review: a positive factor
+    oppReview: three([3, 4, 6]),
+  };
+}
+
+/**
  * The numbers of exercise 2.11: a number times two terms. None uses the ×10 or
  * ×7 of the task.
  * @returns {Record<string, number | number[]>}
@@ -666,6 +695,7 @@ function randomNumbers(type) {
       times: timesNumbers(),
       division: divisionNumbers(),
       binomial: binomialNumbers(),
+      mirrored: mirroredNumbers(),
     };
   }
   if (type === 'group') {

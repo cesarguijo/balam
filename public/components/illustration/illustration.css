@@ -921,6 +921,12 @@
   padding-block: var(--space-4);
 }
 
+/* Over the shine of the mirror, so the minus can be read */
+.piles__mirror .piles__side-name {
+  position: relative;
+  z-index: 1;
+}
+
 .piles__layer {
   display: flex;
   justify-content: center;
