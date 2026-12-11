@@ -662,6 +662,23 @@
   height: calc(var(--space-32) + var(--space-8));
 }
 
+.piles__block--one {
+  height: var(--space-24);
+}
+
+/* Two heights side by side: narrow columns so they fit 320 px, and the same
+   ground line as the framed groups */
+.piles__height {
+  display: flex;
+  align-self: start;
+  padding-block-start: calc(var(--space-4) + 2px);
+  margin-inline: var(--space-4);
+}
+
+.piles__height .piles__column {
+  padding-inline: 1px;
+}
+
 .piles__block--pile {
   border-radius: var(--space-4) var(--space-4) 0 0;
   background: color-mix(
@@ -721,6 +738,12 @@
   height: var(--_tall);
   padding-inline-end: var(--space-8);
   content: attr(data-height);
+}
+
+/* A block of height 1 is shorter than the row: its label goes beside it */
+.piles__column[data-height='1']::after {
+  inset-block-start: calc(var(--_tall) - var(--space-24));
+  height: var(--space-24);
 }
 
 .piles__base {

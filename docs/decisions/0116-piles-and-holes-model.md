@@ -40,6 +40,9 @@ a double meaning in Honduras, and "tapar baches" is an everyday phrase.
 Exercise 2.2 uses only rules 1 to 3. Each picture follows the order of the
 expression and fades out as the practice goes on (Renkl).
 
+Exercise 2.3 adds the numbers: a number alone is a block of height 1, which only
+joins or covers other blocks of height 1.
+
 ## Alternatives considered
 
 - **Repeated letters (x x x x + x x x):** shows 7x, but not negatives or areas.

@@ -2898,6 +2898,9 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const { ta, tb, tc, td, tn } = numbers.terms ?? {};
   // Exercise 2.2: like terms, as piles and holes (ADR 0116)
   const { lj, lk, la, lb, lc, ld, le, lf, lg, lh, li } = numbers.like ?? {};
+  // Exercise 2.3: letter terms and numbers
+  const { sn, sa, sb, ma, mb, mc, md, oa, ob, oc, od } = numbers.simplify ?? {};
+  const { za, zb, zc, ga, gb, gc, gd, ha, hb, hc } = numbers.simplify ?? {};
   // No line break inside a short expression
   const unbroken = (...parts) => parts.join('\u00a0');
   // The app writes the minus sign as in the book, not as a hyphen
@@ -3038,6 +3041,64 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     oneLess: unbroken('x', '−', `${le}x`),
     twoHoles: unbroken(`−${lf}a`, '−', `${lg}a`),
     holesFirst: unbroken(`−${lh}y`, '+', `${li}y`),
+    // Letter terms and numbers (exercise 2.3)
+    sn,
+    snNext: sn + 1,
+    sa,
+    sb,
+    saSum: sa + sb,
+    twoHeights: unbroken(`${sa}x`, '+', sb),
+    ma,
+    mb,
+    mc: mc === 1 ? '' : mc,
+    mcSize: mc,
+    md,
+    mixed: unbroken(`${ma}x`, '+', mb, '+', `${mc === 1 ? '' : mc}x`, '+', md),
+    mixedAnswer: unbroken(`${ma + mc}x`, '+', mb + md),
+    mixedAll: `${ma + mc + mb + md}x`,
+    mixedSwap: unbroken(`${mb + md}x`, '+', ma + mc),
+    mTall: ma + mc,
+    mShort: mb + md,
+    oa,
+    ob,
+    oc,
+    od,
+    unsorted: unbroken(`−${oa}x`, '+', ob, '+', `${oc}x`, '−', od),
+    sorted: unbroken(`−${oa}x`, '+', `${oc}x`, '+', ob, '−', od),
+    sortedPlus: unbroken(`${oa}x`, '+', `${oc}x`, '+', ob, '−', od),
+    sortedSign: unbroken(`−${oa}x`, '+', `${oc}x`, '−', ob, '+', od),
+    oLeft: oa - oc,
+    oRest: ob - od,
+    oSum: ob + od,
+    oAnswer: unbroken(`−${oa - oc}x`, '+', ob - od),
+    oPositive: unbroken(`${oa - oc}x`, '+', ob - od),
+    oAdded: unbroken(`−${oa - oc}x`, '+', ob + od),
+    za,
+    zb,
+    zc,
+    flat: unbroken(`−${za}x`, '−', zb, '+', `${za}x`, '−', zc),
+    zSum: zb + zc,
+    zKept: unbroken(`−${2 * za}x`, '−', zb + zc),
+    zZero: unbroken('0x', '+', zb + zc),
+    ga,
+    gb,
+    gc,
+    gd,
+    large: unbroken(`${ga}y`, '−', gb, '+', `${gc}y`, '+', gd),
+    largeAnswer: unbroken(`${ga + gc}y`, '−', gb - gd),
+    largeAll: `${ga + gc - gb + gd}y`,
+    largeAdded: unbroken(`${ga + gc}y`, '−', gb + gd),
+    gTall: ga + gc,
+    gRest: gb - gd,
+    ha,
+    hb,
+    hc,
+    lead: unbroken(`−${ha}`, '−', 'a', '+', hb, '+', `${hc}a`),
+    leadAnswer: unbroken(`${hc - 1}a`, '−', ha - hb),
+    leadSign: unbroken(`${hc + 1}a`, '−', ha - hb),
+    leadAdded: unbroken(`${hc - 1}a`, '+', ha + hb),
+    hTall: hc - 1,
+    hRest: ha - hb,
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   groupsAfter,
+  heightGroups,
   moveCount,
   pileColumns,
 } from '../../public/progress/js/piles.js';
@@ -60,4 +61,34 @@ test('piles: each tap moves one block into the first group', () => {
   assert.deepEqual(groupsAfter([4, 3], 1), [5, 2]);
   assert.deepEqual(groupsAfter([4, 3], 3), [7]);
   assert.deepEqual(groupsAfter([-3, -2], 1), [-4, -1]);
+});
+
+// 3x + 2 + x + 1: a number is a block of height 1, with no letter
+const terms = (list, letters = ['x', '', 'x', '']) =>
+  list.map((coefficient, index) => ({ coefficient, letter: letters[index] }));
+
+test('heights: only terms with the same letter go together', () => {
+  assert.deepEqual(
+    heightGroups(terms([3, 2, 1, 1]), 0).map(({ indices }) => indices),
+    [
+      [0, 2],
+      [1, 3],
+    ],
+  );
+});
+
+test('heights: the taps finish one height before the next one', () => {
+  const taps = (moved) =>
+    heightGroups(terms([-5, 4, 3, -1]), moved).map((group) => group.taps);
+  assert.deepEqual(taps(0), [0, 0]);
+  assert.deepEqual(taps(2), [2, 0]);
+  assert.deepEqual(taps(4), [3, 1]);
+  assert.deepEqual(taps('all'), [3, 1]);
+});
+
+test('heights: a term alone has nothing to move', () => {
+  assert.deepEqual(
+    heightGroups(terms([2, 3], ['x', '']), 'all').map((group) => group.taps),
+    [0, 0],
+  );
 });

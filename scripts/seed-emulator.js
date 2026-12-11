@@ -242,7 +242,8 @@ await db.doc('families/family-16').set({
 // the class of 1.17 and 1.18 is Mateo's task, the one of 1.19 is Lucía's and
 // the one of 1.20 and 1.21 is Diego's, and the one of 1.22 and 1.23 is Valeria's.
 // The class of exercise 2.1 (ADR 0115) is Andrés's task, and the one of
-// exercise 2.2 (piles and holes, ADR 0116) is Camila's
+// exercise 2.2 (piles and holes, ADR 0116) is Camila's, and the one of
+// exercise 2.3 is Pablo's
 await createUser('family-18', 'familia18');
 await db.doc('families/family-18').set({
   username: 'familia18',
@@ -253,6 +254,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u2-1-22', name: 'Valeria', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-1', name: 'Andrés', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-2', name: 'Camila', grade: 7, groupId: '7-1' },
+    { id: 'practice-u2-2-3', name: 'Pablo', grade: 7, groupId: '7-1' },
   ],
   groupIds: ['7-1'],
 });
@@ -413,6 +415,17 @@ const progress = [
     markedUpTo: 41,
     reviewedUpTo: classPoints(
       UNIT_2_LESSON_2.find(({ id }) => id === 'g7-c041'),
+    ).at(-1),
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-u2-2-3',
+    name: 'Pablo',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 42,
+    reviewedUpTo: classPoints(
+      UNIT_2_LESSON_2.find(({ id }) => id === 'g7-c042'),
     ).at(-1),
     wrongExercises: [],
   },

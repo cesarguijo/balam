@@ -266,6 +266,46 @@ function likeTermNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.3: letter terms and numbers. At most 9 columns in
+ * a drawing, so it fits 320 px, and never one of the items of the task.
+ * @returns {Record<string, number>}
+ */
+function simplifyNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  const sa = pick([2, 3]);
+  return {
+    // sn blocks of height 1
+    sn: pick([3, 4, 5]),
+    // sa·x + sb
+    sa,
+    sb: pick([3, 4].filter((number) => number !== sa)),
+    // ma·x + mb + mc·x + md
+    ma: pick([3, 4]),
+    mb: pick([1, 2]),
+    mc: pick([1, 2]),
+    md: 1,
+    // −oa·x + ob + oc·x − od
+    oa: 5,
+    ob: pick([3, 4]),
+    oc: pick([2, 3]),
+    od: pick([1, 2]),
+    // −za·x − zb + za·x − zc
+    za: pick([3, 4]),
+    zb: pick([2, 3]),
+    zc: pick([1, 2]),
+    // ga·y − gb + gc·y + gd: small, the feedback draws them (9 columns)
+    ga: pick([3, 4]),
+    gb: 3,
+    gc: 2,
+    gd: pick([1, 2]),
+    // −ha − a + hb + hc·a, also drawn in the feedback
+    ha: pick([4, 5]),
+    hb: pick([2, 3]),
+    hc: pick([3, 4]),
+  };
+}
+
+/**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
@@ -383,6 +423,7 @@ function randomNumbers(type) {
       squares: squareNumbers(),
       terms: termNumbers(),
       like: likeTermNumbers(),
+      simplify: simplifyNumbers(),
     };
   }
   if (type === 'group') {

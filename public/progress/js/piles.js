@@ -65,3 +65,35 @@ export function groupsAfter([first, second], moved) {
   const left = second - step;
   return left === 0 ? [first + step] : [first + step, left];
 }
+
+/**
+ * Splits the terms by the height of their blocks (the letter; a number alone
+ * has none), as only blocks of the same height join. The taps finish one
+ * height before the next one.
+ * @param {{ coefficient: number | string, letter: string }[]} terms - Two
+ *   terms of each height at most, in the order of the expression.
+ * @param {number | 'all'} moved - Taps so far.
+ * @returns {{ indices: number[], coefficients: number[], taps: number }[]}
+ *   For each height, in order of first appearance: its terms and its taps.
+ * @example
+ * // −5x + 4 + 3x − 1 after 4 taps
+ * heightGroups(terms, 4);
+ * // [{ indices: [0, 2], coefficients: [-5, 3], taps: 3 },
+ * //  { indices: [1, 3], coefficients: [4, -1], taps: 1 }]
+ */
+export function heightGroups(terms, moved) {
+  const letters = [...new Set(terms.map(({ letter }) => letter))];
+  let left = moved === 'all' ? Infinity : moved;
+  return letters.map((height) => {
+    const indices = terms.flatMap(({ letter }, index) =>
+      letter === height ? [index] : [],
+    );
+    const coefficients = indices.map((index) =>
+      Number(terms[index].coefficient),
+    );
+    const needed = indices.length === 2 ? moveCount(coefficients) : 0;
+    const taps = Math.min(left, needed);
+    left -= taps;
+    return { indices, coefficients, taps };
+  });
+}

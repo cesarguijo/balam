@@ -546,6 +546,360 @@ export const CLASSES = [
           '12y - 3 + 5y + 1',
           '-6 - a + 5 + 2a',
         ],
+        // A model to copy the form, with expressions that are not in the task
+        notebookExample: [
+          '−7m + 8 + 4m − 6',
+          '= −7m + 4m + 8 − 6',
+          '= −3m + 2',
+        ],
+        // Numbers are blocks of height 1 (ADR 0116)
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{sn}', '{sn}x', '{snNext}'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Un número solo',
+                terms: [
+                  {
+                    coefficient: '{sn}',
+                    letter: '',
+                  },
+                ],
+                showSizes: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Un número solo',
+                terms: [
+                  {
+                    coefficient: '{sn}',
+                    letter: '',
+                  },
+                ],
+                showSizes: true,
+                result: '{sn} × 1 = {sn}',
+              },
+              mustBeRight: true,
+              prompt:
+                'Un número solo, sin letra, es un grupo de bloques de altura 1. Aquí hay {sn} bloques: cada uno mide 1 de base y 1 de altura.',
+              ask: '¿Cuál es el área total?',
+              hint: 'El área es base × altura. La base mide {sn} y la altura 1.',
+              ifWrong: 'La altura es 1, no x.',
+              ifRight: '¡Correcto! {sn} × 1 = {sn}.',
+              solution: '{sn} bloques de área 1: {sn} × 1 = {sn}.',
+            },
+            {
+              options: [
+                'No, se queda {twoHeights}',
+                'Sí, {saSum}x',
+                'Sí, {saSum}',
+              ],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Dos alturas',
+                terms: [
+                  {
+                    coefficient: '{sa}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{sb}',
+                    letter: '',
+                  },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Alturas distintas',
+                terms: [
+                  {
+                    coefficient: '{sa}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{sb}',
+                    letter: '',
+                  },
+                ],
+                result: '{twoHeights} no se junta',
+              },
+              mustBeRight: true,
+              prompt:
+                'En {twoHeights}, unos bloques tienen altura x y otros altura 1.',
+              ask: '¿Se pueden juntar en un solo término?',
+              ifWrong: 'Mira las alturas. ¿Los bloques son del mismo tamaño?',
+              ifRight:
+                '¡Correcto! Los términos con letra no se juntan con los números.',
+              solution:
+                'Las alturas x y 1 son distintas. {twoHeights} se queda así.',
+            },
+            {
+              options: ['{mixedAnswer}', '{mixedAll}', '{mixedSwap}'],
+              move: 'join',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Junta cada altura',
+                terms: [
+                  {
+                    coefficient: '{ma}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{mb}',
+                    letter: '',
+                  },
+                  {
+                    coefficient: '{mcSize}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{md}',
+                    letter: '',
+                  },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Cada altura en su grupo',
+                terms: [
+                  {
+                    coefficient: '{ma}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{mb}',
+                    letter: '',
+                  },
+                  {
+                    coefficient: '{mcSize}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{md}',
+                    letter: '',
+                  },
+                ],
+                moved: 'all',
+                result: '{mixedAnswer}',
+              },
+              mustBeRight: true,
+              prompt:
+                'En {mixed}, junta los bloques que tienen la misma altura.',
+              ask: '¿Qué quedó?',
+              hint: 'Cuenta aparte los bloques altos (x) y los bajitos (1).',
+              ifWrong: 'Cuenta los bloques altos y después los bajitos.',
+              ifRight:
+                '¡Correcto! Quedan {mTall} bloques de x y {mShort} de 1.',
+              solution: '{mixed} = {mixedAnswer}.',
+            },
+            {
+              options: ['{sorted}', '{sortedPlus}', '{sortedSign}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'La expresión',
+                before: '',
+                slot: '{unsorted}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Cada altura con la suya',
+                terms: [
+                  { coefficient: '-{oa}', letter: 'x' },
+                  { coefficient: '{oc}', letter: 'x' },
+                  { coefficient: '{ob}', letter: '' },
+                  { coefficient: '-{od}', letter: '' },
+                ],
+                result: '{sorted}',
+              },
+              mustBeRight: true,
+              prompt:
+                'Para simplificar {unsorted} conviene ordenar. Cada signo viaja con su término.',
+              ask: '¿En cuál quedan juntos los términos semejantes?',
+              hint: 'Primero los que tienen x y después los números, cada uno con su signo.',
+              ifWrong: 'Revisa los signos: ninguno cambia al moverse.',
+              ifRight: '¡Correcto! Cada término se movió con su signo.',
+              solution: '{unsorted} = {sorted}.',
+            },
+            {
+              options: ['{oAnswer}', '{oPositive}', '{oAdded}'],
+              move: 'fill',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Tapa los baches',
+                terms: [
+                  {
+                    coefficient: '-{oa}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{ob}',
+                    letter: '',
+                  },
+                  {
+                    coefficient: '{oc}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-{od}',
+                    letter: '',
+                  },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Lo que quedó',
+                terms: [
+                  {
+                    coefficient: '-{oa}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{ob}',
+                    letter: '',
+                  },
+                  {
+                    coefficient: '{oc}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-{od}',
+                    letter: '',
+                  },
+                ],
+                isSolved: true,
+                result: '{unsorted} = {oAnswer}',
+              },
+              mustBeRight: true,
+              prompt:
+                'En {unsorted}, tapa los baches: primero los altos y después los bajitos.',
+              ask: '¿Qué quedó?',
+              ifWrong: 'Mira cada altura: ¿quedaron bloques o baches?',
+              ifRight:
+                '¡Correcto! Quedan {oLeft} baches de x y {oRest} de 1 en bloques.',
+              solution: '{sorted} = {oAnswer}.',
+            },
+            {
+              options: ['−{zSum}', '{zKept}', '{zZero}'],
+              move: 'fill',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Tapa y junta',
+                terms: [
+                  {
+                    coefficient: '-{za}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-{zb}',
+                    letter: '',
+                  },
+                  {
+                    coefficient: '{za}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-{zc}',
+                    letter: '',
+                  },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'La calle quedó plana en x',
+                terms: [
+                  {
+                    coefficient: '-{za}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-{zb}',
+                    letter: '',
+                  },
+                  {
+                    coefficient: '{za}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-{zc}',
+                    letter: '',
+                  },
+                ],
+                isSolved: true,
+                result: '{flat} = −{zSum}',
+              },
+              mustBeRight: true,
+              prompt: 'En {flat}, tapa los baches altos y junta los bajitos.',
+              ask: '¿Qué quedó?',
+              ifWrong: 'Los baches tapados ya no cuentan.',
+              ifRight:
+                '¡Correcto! Las x se cancelan y queda solo el número: −{zSum}.',
+              solution:
+                '−{za}x + {za}x = 0 y −{zb} − {zc} = −{zSum}. Queda −{zSum}.',
+            },
+            {
+              options: ['{largeAnswer}', '{largeAll}', '{largeAdded}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{large}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Por qué',
+                terms: [
+                  { coefficient: '{ga}', letter: 'y' },
+                  { coefficient: '-{gb}', letter: '' },
+                  { coefficient: '{gc}', letter: 'y' },
+                  { coefficient: '{gd}', letter: '' },
+                ],
+                isSolved: true,
+                result: '{large} = {largeAnswer}',
+              },
+              prompt: 'Simplifica {large}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Junta las y con las y, y los números con los números.',
+              ifWrong: 'Revisa el signo de cada número.',
+              ifRight: '¡Correcto! Quedan {gTall}y y −{gRest}.',
+              solution:
+                '{ga}y + {gc}y = {gTall}y y −{gb} + {gd} = −{gRest}. Queda {largeAnswer}.',
+            },
+            {
+              options: ['{leadAnswer}', '{leadSign}', '{leadAdded}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{lead}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Por qué',
+                terms: [
+                  { coefficient: '-{ha}', letter: '' },
+                  { coefficient: '-1', letter: 'a' },
+                  { coefficient: '{hb}', letter: '' },
+                  { coefficient: '{hc}', letter: 'a' },
+                ],
+                isSolved: true,
+                result: '{lead} = {leadAnswer}',
+              },
+              prompt: 'Simplifica {lead}.',
+              ask: '¿Cuál es el resultado?',
+              hint: '−a es lo mismo que −1a.',
+              ifWrong: 'Fíjate en el signo que va antes de cada término.',
+              ifRight:
+                '¡Correcto! −a + {hc}a deja {hTall}a, y −{ha} + {hb} deja −{hRest}.',
+              solution:
+                '−a + {hc}a = {hTall}a y −{ha} + {hb} = −{hRest}. Queda {leadAnswer}.',
+            },
+          ],
+        },
       },
       {
         number: 4,

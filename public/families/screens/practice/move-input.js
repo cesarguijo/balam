@@ -5,7 +5,7 @@
 
 import { illustration } from '../../../components/illustration/illustration.js';
 import { t } from '../../../js/i18n/es.js';
-import { moveCount } from '../../../progress/js/piles.js';
+import { heightGroups } from '../../../progress/js/piles.js';
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -17,7 +17,7 @@ import { moveCount } from '../../../progress/js/piles.js';
  */
 function tapsNeeded(question) {
   const { terms } = /** @type {any} */ (question.illustration);
-  return moveCount(terms.map(({ coefficient }) => Number(coefficient)));
+  return heightGroups(terms, 'all').reduce((sum, { taps }) => sum + taps, 0);
 }
 
 /**

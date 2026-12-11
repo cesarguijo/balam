@@ -11,7 +11,7 @@ import { divisionCells } from '../../progress/js/long-division.js';
 import { veeCells } from '../../progress/js/vee.js';
 import {
   groupsAfter,
-  moveCount,
+  heightGroups,
   pileColumns,
 } from '../../progress/js/piles.js';
 
@@ -1103,14 +1103,16 @@ export function slotFraction({ top, slot, isNew, result }) {
 /**
  * Piles and holes (ADR 0116): each term is a row of blocks of the size of its
  * letter, piles above the ground if it is positive and holes below it if it
- * is negative. Once solved, a pile and the hole under it fill each other.
+ * is negative. A number alone is a block of height 1. Once solved, a pile and
+ * the hole under it fill each other.
  * @param {{ title?: string, terms: { coefficient: number | string, letter: string }[], isSolved?: boolean, showSizes?: boolean, exampleUnits?: number, moved?: number | 'all', result?: string }} data -
  *   The terms in the order of the expression (the coefficient may come as
- *   text from a template), whether to write the sides of one block and, once
- *   solved, the result. Two terms on the same side show as two framed groups
- *   until solved, when they join into one. `moved` is how many blocks the
- *   child has moved (ADR 0117), or 'all'. With `exampleUnits`,
- *   a worked example goes beside the block: that many unit squares.
+ *   text from a template; the letter is '' for a number), whether to write the
+ *   sides of one block and, once solved, the result. Terms on the same side
+ *   show as framed groups until solved; two of the same height join into one.
+ *   `moved` is how many blocks the child has moved (ADR 0117), or 'all'. With
+ *   `exampleUnits`, a worked example goes beside the block: that many unit
+ *   squares.
  * @returns {string} HTML of the drawing.
  * @example
  * pilesAndHoles({ terms: [{ coefficient: 1, letter: 'x' }, { coefficient: -6, letter: 'x' }] });
@@ -1124,58 +1126,84 @@ export function pilesAndHoles({
   moved,
   result,
 }) {
-  const coefficients = terms.map(({ coefficient }) => Number(coefficient));
-  const columns = pileColumns(coefficients);
-  const taps = moved === 'all' ? moveCount(coefficients) : (moved ?? 0);
-  // Two terms on the same side are two framed groups until they join
-  const isSameSide =
-    coefficients.length === 2 &&
-    Math.sign(coefficients[0]) === Math.sign(coefficients[1]);
+  const heights = heightGroups(terms, moved ?? 0);
   const block = (term, side, isFilled) => {
     if (term === null) return '<span class="piles__slot"></span>';
     const { letter } = terms[term];
     const filled = isFilled ? ' piles__block--filled' : '';
-    return `<span class="piles__block piles__block--${side} piles__block--${letter}${filled}">${letter}</span>`;
+    return `<span class="piles__block piles__block--${side} piles__block--${letter || 'one'}${filled}">${letter || '1'}</span>`;
   };
   const column = (pile, hole, isFilled, extraClass = '', height = '') => `
     <span class="piles__column${extraClass}"${height}>
       ${block(pile, 'pile', isFilled)}${block(hole, 'hole', isFilled)}
     </span>`;
-  const framed = () => {
-    const sizes = groupsAfter(coefficients, taps);
-    const isJoined = sizes.length === 1;
-    return sizes
-      .map((size, term) => {
-        const side = size > 0 ? 'pile' : 'hole';
-        const blocks = Array.from({ length: Math.abs(size) }, (_, index) => {
-          // Once joined, a small gap still shows the two parts
-          const isSecondPart = isJoined && index === Math.abs(coefficients[0]);
-          return column(
-            side === 'pile' ? term : null,
-            side === 'hole' ? term : null,
-            false,
-            isSecondPart ? ' piles__column--apart' : '',
-          );
-        }).join('');
-        // The child still has to say what the two parts make
-        const label = isJoined
-          ? sumText(coefficients, terms[term].letter)
-          : termText(size, terms[term].letter);
-        return `<span class="piles__group"><span class="piles__frame">${blocks}</span><span>${label}</span></span>`;
-      })
-      .join('');
+  // One frame for each term still apart, in its place of the expression
+  const framed = ({ indices, coefficients, taps }) => {
+    const sizes =
+      coefficients.length === 2
+        ? groupsAfter(coefficients, taps)
+        : coefficients;
+    const isJoined = sizes.length < coefficients.length;
+    return sizes.map((size, position) => {
+      const term = indices[position];
+      const side = size > 0 ? 'pile' : 'hole';
+      const blocks = Array.from({ length: Math.abs(size) }, (_, index) => {
+        // Once joined, a small gap still shows the two parts
+        const isSecondPart = isJoined && index === Math.abs(coefficients[0]);
+        return column(
+          side === 'pile' ? term : null,
+          side === 'hole' ? term : null,
+          false,
+          isSecondPart ? ' piles__column--apart' : '',
+        );
+      }).join('');
+      // The child still has to say what the two parts make
+      const label = isJoined
+        ? sumText(coefficients, terms[term].letter)
+        : termText(size, terms[term].letter);
+      const html = `<span class="piles__group"><span class="piles__frame">${blocks}</span><span>${label}</span></span>`;
+      return { term, html };
+    });
   };
-  const inColumns = () =>
-    columns
+  // Piles right above the holes of the same height
+  const inColumns = ({ indices, coefficients, taps }) => {
+    const toTerm = (position) => (position === null ? null : indices[position]);
+    const html = pileColumns(coefficients)
       .map(({ pile, hole, isCancelled }, index) => {
         // The height is written beside the first block, outside the row
         const height =
-          showSizes && index === 0 ? ` data-height="${terms[0].letter}"` : '';
+          showSizes && index === 0
+            ? ` data-height="${terms[0].letter || '1'}"`
+            : '';
         const isFilled = isCancelled && (isSolved || index < taps);
-        return column(pile, hole, isFilled, '', height);
+        return column(toTerm(pile), toTerm(hole), isFilled, '', height);
       })
       .join('');
-  const drawn = isSameSide && !isSolved ? framed() : inColumns();
+    // With two heights, each one keeps its blocks together
+    return [
+      {
+        term: indices[0],
+        html:
+          heights.length === 1
+            ? html
+            : `<span class="piles__height">${html}</span>`,
+      },
+    ];
+  };
+  const drawn = heights
+    .flatMap((height) => {
+      const [first, second] = height.coefficients;
+      const isSameSide =
+        second === undefined
+          ? heights.length > 1
+          : Math.sign(first) === Math.sign(second);
+      return isSameSide && !isSolved ? framed(height) : inColumns(height);
+    })
+    .sort((one, other) => one.term - other.term)
+    .map(({ html }) => html)
+    .join('');
+  const coefficients = terms.map(({ coefficient }) => Number(coefficient));
+  const columns = pileColumns(coefficients);
   const hasHoles = columns.some(({ hole }) => hole !== null);
   // The sides of the rectangle: one per block at the base, the letter as the height
   const base = showSizes ? `<p class="piles__base">${columns.length}</p>` : '';
@@ -1210,7 +1238,7 @@ export function pilesAndHoles({
 function termText(coefficient, letter) {
   const sign = coefficient < 0 ? '−' : '';
   const size = Math.abs(coefficient);
-  return `${sign}${size === 1 ? '' : size}${letter}`;
+  return `${sign}${size === 1 && letter ? '' : size}${letter}`;
 }
 
 /**
