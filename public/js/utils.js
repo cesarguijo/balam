@@ -263,8 +263,8 @@ function getStartOfWeek(date) {
 }
 
 /**
- * Keeps an operation such as "(+1) + (+3)", or the value of a letter such as
- * "x = −4", on one line: its spaces become non-breaking spaces, so the whole
+ * Keeps an operation such as "(+1) + (+3)" or "a × a", or the value of a
+ * letter such as "x = −4", on one line: its spaces become non-breaking spaces, so the whole
  * piece moves to the next line. A `value` attribute stays as it is: it is
  * compared with the right answer.
  * @param {string} html - Text or HTML to show.
@@ -272,9 +272,10 @@ function getStartOfWeek(date) {
  */
 export function keepTogether(html) {
   return html.replace(
-    /(value="[^"]*")|\) ([-+−×÷]) (?=\()|(?<!\p{L})(\p{L}) = (?=[-+−]?\d)/gu,
-    (match, value, sign, letter) => {
+    /(value="[^"]*")|\) ([-+−×÷]) (?=\()|(?<!\p{L})(\p{L}²?) = (?=[-+−]?\d)|(?<!\p{L})(\p{L}) × (?=\p{L}(?!\p{L}))/gu,
+    (match, value, sign, letter, factor) => {
       if (value) return value;
+      if (factor) return `${factor}\u00a0×\u00a0`;
       return letter ? `${letter}\u00a0=\u00a0` : `)\u00a0${sign}\u00a0`;
     },
   );

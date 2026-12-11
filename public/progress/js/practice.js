@@ -614,7 +614,7 @@ import { longDivision } from './long-division.js';
 
 /**
  * The numeric value: a number takes the place of the letter (Unit 2, exercise
- * 1.17 to 1.20, where the number can be negative). The options of each case are written, the right one first; all texts
+ * 1.17 to 1.21, where the number can be negative). The options of each case are written, the right one first; all texts
  * have blanks for the numbers the app gives (see `fillSubstituteTemplate`).
  * `bar` is the drawing before answering and `solved` the one after: a whole of
  * two parts, the expression with its letter marked, or a table of the values.
