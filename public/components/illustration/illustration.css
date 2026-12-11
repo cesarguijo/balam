@@ -901,6 +901,26 @@
   border-block-start: var(--_ground) solid var(--text-primary);
 }
 
+/* Two kinds of blocks: the ground is the line between the two rows */
+.piles__sides {
+  display: grid;
+  column-gap: var(--space-12);
+  justify-items: center;
+}
+
+.piles__sides .piles__layers--pile {
+  align-self: end;
+}
+
+.piles__sides .piles__layers--hole {
+  align-self: start;
+}
+
+.piles__side-name {
+  align-self: center;
+  padding-block: var(--space-4);
+}
+
 .piles__layer {
   display: flex;
   justify-content: center;

@@ -430,6 +430,34 @@ function divisionNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.11: a number times two terms. None uses the ×10 or
+ * ×7 of the task.
+ * @returns {Record<string, number | number[]>}
+ */
+function binomialNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  // [letter coefficient, number, factor]
+  const three = (factors) => [
+    pick([3, 4, 5]),
+    pick([2, 3, 5, 6]),
+    pick(factors),
+  ];
+  return {
+    // 2 × (binA·x + binB) and 2 × (binC·x − binD), drawn: few blocks
+    binA: pick([2, 3]),
+    binB: pick([3, 4]),
+    binC: pick([2, 3]),
+    binD: pick([3, 5]),
+    binE: three([3, 4, 6]),
+    binF: three([4, 6, 8]),
+    binG: three([3, 4, 6]),
+    binH: three([4, 8, 9]),
+    // Review: (2·j)x ÷ 2/3
+    binReview: pick([2, 4, 5]),
+  };
+}
+
+/**
  * The numbers of exercise 2.10: an expression divided by a fraction. None is
  * 3/2 or 3/4, which are in the task.
  * @returns {object}
@@ -637,6 +665,7 @@ function randomNumbers(type) {
       difference: differenceNumbers(),
       times: timesNumbers(),
       division: divisionNumbers(),
+      binomial: binomialNumbers(),
     };
   }
   if (type === 'group') {

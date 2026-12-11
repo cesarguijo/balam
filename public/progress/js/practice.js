@@ -2924,6 +2924,15 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   // Exercise 2.9: an expression divided by a number
   const { divA, divB, divK, divC, divD, divJ, divE, divF, divG } =
     numbers.division ?? {};
+  // Exercise 2.11: a number times two terms
+  const { binA, binB, binC, binD, binReview } = numbers.binomial ?? {};
+  const { binE = [], binF = [], binG = [], binH = [] } = numbers.binomial ?? {};
+  const [eX, eN, eK] = binE;
+  const [fX, fN, fK] = binF;
+  const [gX, gN, gK] = binG;
+  const [hX, hN, hK] = binH;
+  // The factor that repeats stands out once answered
+  const marked = (factor) => `<mark>${factor}</mark>`;
   // One more than the first number, so the numbers never cancel
   const difD = difB + 1;
   // A sign that changed: amber for the first one, blue for the second
@@ -3384,6 +3393,76 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     divReview: `−${divF * divG}x`,
     divReviewSign: `${divF * divG}x`,
     divReviewAdded: `−${divF + divG}x`,
+    binA,
+    binB,
+    binC,
+    binD,
+    binPlusTray: `2(${unbroken(`${binA}x`, '+', binB)})`,
+    binPlus: unbroken(`${binA * 2}x`, '+', binB * 2),
+    binPlusFirst: unbroken(`${binA * 2}x`, '+', binB),
+    binPlusSecond: unbroken(`${binA}x`, '+', binB * 2),
+    binLessTray: `2(${unbroken(`${binC}x`, '−', binD)})`,
+    binLess: unbroken(`${binC * 2}x`, '−', binD * 2),
+    binLessFirst: unbroken(`${binC * 2}x`, '−', binD),
+    binLessSign: unbroken(`${binC * 2}x`, '+', binD * 2),
+    binRuleTray: `${eK}(${unbroken(`${eX}x`, '+', eN)})`,
+    binRule: unbroken(eK, '×', `${eX}x`, '+', eK, '×', eN),
+    binRuleFirst: unbroken(eK, '×', `${eX}x`, '+', eN),
+    binRuleSecond: unbroken(`${eX}x`, '+', eK, '×', eN),
+    binRuleMarked: unbroken(
+      `${marked(eK)}(${unbroken(`${eX}x`, '+', eN)})`,
+      '=',
+      marked(eK),
+      '×',
+      `${eX}x`,
+      '+',
+      marked(eK),
+      '×',
+      eN,
+    ),
+    binRuleResult: unbroken(`${eK * eX}x`, '+', eK * eN),
+    binBackTray: `(${unbroken(`${fX}x`, '+', fN)}) × ${fK}`,
+    binBack: unbroken(`${fX * fK}x`, '+', fN * fK),
+    binBackFirst: unbroken(`${fX * fK}x`, '+', fN),
+    binBackJoined: `${(fX + fN) * fK}x`,
+    binTakeTray: `${gK}(${unbroken(`${gX}x`, '−', gN)})`,
+    binTakeSteps: unbroken(
+      gK,
+      '×',
+      `${gX}x`,
+      '+',
+      gK,
+      '×',
+      `(−${gN})`,
+      '=',
+      `${gK * gX}x`,
+      '−',
+      gK * gN,
+    ),
+    binTakeMarked: unbroken(
+      marked(gK),
+      '×',
+      `${gX}x`,
+      '+',
+      marked(gK),
+      '×',
+      `(−${gN})`,
+      '=',
+      `${gK * gX}x`,
+      '−',
+      gK * gN,
+    ),
+    binTake: unbroken(`${gK * gX}x`, '−', gK * gN),
+    binTakeFirst: unbroken(`${gK * gX}x`, '−', gN),
+    binTakeSign: unbroken(`${gK * gX}x`, '+', gK * gN),
+    binLastTray: `(${unbroken(`${hX}x`, '−', hN)}) × ${hK}`,
+    binLast: unbroken(`${hX * hK}x`, '−', hN * hK),
+    binLastFirst: unbroken(`${hX * hK}x`, '−', hN),
+    binLastSign: unbroken(`${hX * hK}x`, '+', hN * hK),
+    binReviewTray: unbroken(`${2 * binReview}x`, '÷', fractionHtml(2, 3)),
+    binReviewResult: `${3 * binReview}x`,
+    binReviewKept: `${4 * binReview}x`,
+    binReviewHalf: `${binReview}x`,
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

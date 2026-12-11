@@ -1305,7 +1305,35 @@ export function pilesAndHoles({
       .replaceAll('+ −', '− ');
     return `<span class="piles__group"><span class="piles__layers piles__layers--${side}">${layers}</span><span>${isNamed ? (whole ?? name) : '?'}</span></span>`;
   };
+  // Two kinds of blocks (exercise 2.11): a stack for each one, over or under
+  // the same ground, with its name on the other side of it
+  const sidedStacks = () => {
+    const letters = [...new Set(terms.map(({ letter }) => letter))];
+    const sides = letters.map((letter, position) => {
+      const copies = terms.filter((term) => term.letter === letter);
+      const sizes = copies.map(({ coefficient }) => Number(coefficient));
+      const side = sizes[0] > 0 ? 'pile' : 'hole';
+      const first = terms.findIndex((term) => term.letter === letter);
+      const layers = sizes
+        .map(
+          (size) =>
+            `<span class="piles__layer">${block(first, side, false, false).repeat(Math.abs(size))}</span>`,
+        )
+        .join('');
+      const name = sizes
+        .map((size) => termText(size, letter))
+        .join(' + ')
+        .replaceAll('+ −', '− ');
+      const rows = side === 'pile' ? [1, 2] : [2, 1];
+      const column = `grid-column: ${position + 1}; grid-row:`;
+      return `<span class="piles__layers piles__layers--${side}" style="${column} ${rows[0]}">${layers}</span>
+        <span class="piles__side-name" style="${column} ${rows[1]}">${name}</span>`;
+    });
+    return `<span class="piles__sides">${sides.join('')}</span>`;
+  };
   const stackedDrawing = () => {
+    if (new Set(terms.map(({ letter }) => letter)).size > 1)
+      return sidedStacks();
     if (!isMirrored) return stacked(1, true, stackName);
     const glass = placed
       ? `<span class="piles__mirror">

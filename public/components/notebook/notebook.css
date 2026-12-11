@@ -50,7 +50,13 @@ th.notebook__cell {
 
 /* What changes from one line to the next, like a highlighter: amber for the
    operation, blue for the sign of a number */
-:is(.notebook__line, .piles__result, .practice__solved, .practice__feedback)
+:is(
+    .notebook__line,
+    .piles__result,
+    .value-bar__slot,
+    .practice__solved,
+    .practice__feedback
+  )
   mark {
   padding: 0 var(--space-4);
   border-radius: var(--space-4);
@@ -59,7 +65,13 @@ th.notebook__cell {
   font-weight: var(--font-weight-bold);
 }
 
-:is(.notebook__line, .piles__result, .practice__solved, .practice__feedback)
+:is(
+    .notebook__line,
+    .piles__result,
+    .value-bar__slot,
+    .practice__solved,
+    .practice__feedback
+  )
   mark.notebook__sign {
   background: var(--blue-200);
 }
