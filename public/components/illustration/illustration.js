@@ -1051,21 +1051,21 @@ export function valueBar({ title, parts, result }) {
 /**
  * An expression with one spot marked: the letter, or the number that took its
  * place (exercise 1.18).
- * @param {{ title: string, before: string, slot: string, isNew?: boolean, result?: string }} data -
+ * @param {{ title?: string, before: string, slot: string, after?: string, isNew?: boolean, result?: string }} data -
  *   The text before the spot, what is in it and, once known, the value.
  * @returns {string} HTML of the drawing.
  * @example
  * slotExpression({ title: 'Si x = −5', before: '8 − 3 × ', slot: '(−5)', isNew: true });
  */
-export function slotExpression({ title, before, slot, isNew, result }) {
+export function slotExpression({ title, before, slot, after, isNew, result }) {
   return /* HTML */ `
     <div class="value-bar">
-      <p class="value-bar__title">${title}</p>
+      ${title ? `<p class="value-bar__title">${title}</p>` : ''}
       <p class="value-bar__expression">
         ${before}<span
           class="value-bar__slot value-bar__cell--variable${isNew ? ' value-bar__cell--new' : ''}"
           >${slot}</span
-        >
+        >${after ?? ''}
       </p>
       ${result ? `<p class="value-bar__result">${result}</p>` : ''}
     </div>

@@ -30,6 +30,7 @@ import {
   hasPractice,
   practiceParts,
   startPractice,
+  wrongChoice,
 } from '../../../progress/js/practice.js';
 import {
   fitNotebook,
@@ -137,6 +138,20 @@ function negativeNumbers() {
 }
 
 /**
+ * The numbers of −a − take (exercise 1.19), never the ones of the task (3, 3
+ * and −4). The negative a is bigger than take, so the last result is positive.
+ * @returns {{ pos: number, neg: number, take: number }} The numbers.
+ */
+function oppositeNumbers() {
+  const take = [2, 4, 5][randomBetween(0, 2)];
+  return {
+    take,
+    pos: [2, 5, 6, 7, 8][randomBetween(0, 4)],
+    neg: randomBetween(take + 1, 9),
+  };
+}
+
+/**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
@@ -161,7 +176,8 @@ function negativeNumbers() {
  *   the prices of an adult and a child ticket.
  * - substitute: a bonus (not the task's 150), two daily pays and what is
  *   spent; and, for a negative x, a number to subtract from, one to multiply
- *   by and the value of x, twice (never 10, 2 or 6, the ones of the task).
+ *   by and the value of x, twice (never 10, 2 or 6, the ones of the task); and
+ *   the ones of −a − take (see `oppositeNumbers`).
  * - volume: letters, a length of 10, 20, 30 or 40 and a height from 2 to 5.
  * - seats: two different numbers of tables, from 4 to 9, e.g. 4 and 7.
  * - order: five sizes from 2 to 6.
@@ -246,6 +262,7 @@ function randomNumbers(type) {
       pays: [10 * randomBetween(21, 29), 10 * randomBetween(31, 39)],
       expense: 10 * randomBetween(5, 9),
       ...negativeNumbers(),
+      ...oppositeNumbers(),
     };
   }
   if (type === 'group') {
@@ -547,6 +564,8 @@ function drawFeedback(question, chosen, isRetry, name) {
   const comesBack =
     isRight || canTryAgain ? '' : `${name} ${t('practice.comes-back')}`;
 
+  const picked = wrongChoice(question, chosen);
+
   return /* HTML */ `
     <div
       class="practice__feedback practice__feedback--${isRight ? 'right' : 'wrong'}"
@@ -558,6 +577,7 @@ function drawFeedback(question, chosen, isRetry, name) {
         </p>
         <p class="practice__balam">${balam}</p>
       </div>
+      ${picked ? `<p>${t('practice.you-chose')} <strong>${picked}</strong></p>` : ''}
       <p>${why} ${comesBack}</p>
       ${question.notebook && (isRight || !question.mustBeRight) ? notebook(t('practice.notebook-write'), question.notebook) : ''}
       ${illustration((isRight ? question.answeredIllustration : question.solutionIllustration) ?? '')}

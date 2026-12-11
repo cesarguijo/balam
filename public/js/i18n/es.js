@@ -635,6 +635,7 @@ export const messages = {
   'practice.part': 'Práctica',
   'practice.right': 'Respuesta correcta',
   'practice.not-yet': 'Todavía no es la respuesta',
+  'practice.you-chose': 'Usted respondió:',
   // What Balam says after an answer (balam-messages.js)
   'balam.right-1': 'Exacto. El jaguar ya vio el patrón.',
   'balam.right-2': 'Eso. Así se caza.',

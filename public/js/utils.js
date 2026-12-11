@@ -264,10 +264,14 @@ function getStartOfWeek(date) {
 
 /**
  * Keeps an operation such as "(+1) + (+3)" on one line: its spaces become
- * non-breaking spaces, so the whole operation moves to the next line.
+ * non-breaking spaces, so the whole operation moves to the next line. A
+ * `value` attribute stays as it is: it is compared with the right answer.
  * @param {string} html - Text or HTML to show.
  * @returns {string}
  */
 export function keepTogether(html) {
-  return html.replace(/\) ([-+−×÷]) (?=\()/g, ')\u00a0$1\u00a0');
+  return html.replace(
+    /(value="[^"]*")|\) ([-+−×÷]) (?=\()/g,
+    (match, value, sign) => value ?? `)\u00a0${sign}\u00a0`,
+  );
 }

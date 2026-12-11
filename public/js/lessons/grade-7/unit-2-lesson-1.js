@@ -1740,6 +1740,180 @@ export const CLASSES = [
         page: 49,
         prompt: 'Encuentre el valor numérico de la expresión -a - 3 cuando:',
         items: ['a = 3', 'a = -4'],
+        // A model to copy the form, with numbers that are not in the task
+        notebookExample: [
+          'Con −a + 5, si a = −2:',
+          '<span class="practice__math">(−1) × (−2) + 5</span>',
+          '<span class="practice__math">= 2 + 5 = 7</span>',
+        ],
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['(−1) × a', '−1 + a', 'a − 1'],
+              bar: {
+                name: 'slot-expression',
+                before: '',
+                slot: '−a',
+                after: ' − {take}',
+              },
+              solved: {
+                name: 'slot-expression',
+                before: '',
+                slot: '(−1) × a',
+                after: ' − {take}',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'Queremos el valor de −a − {take} cuando a = {pos}.',
+              ask: 'Como 2a es 2 × a, ¿qué quiere decir −a?',
+              ifWrong:
+                'En 2a, el 2 multiplica a la a. En −a, delante de la a está el signo menos.',
+              ifRight:
+                '¡Correcto! Delante de la a hay un −1 que no se escribe.',
+              solution: '−a es (−1) × a.',
+            },
+            {
+              options: [
+                '(−1) × {pos} − {take}',
+                '−1 − {pos} − {take}',
+                '{pos} − {take}',
+              ],
+              bar: {
+                name: 'slot-expression',
+                before: '(−1) × ',
+                slot: 'a',
+                after: ' − {take}',
+              },
+              solved: {
+                name: 'slot-expression',
+                before: '(−1) × ',
+                slot: '{pos}',
+                after: ' − {take}',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'Queremos el valor de −a − {take} cuando a = {pos}.',
+              ask: '−a es (−1) × a. ¿Cómo queda al poner el {pos}?',
+              ifWrong: 'El {pos} ocupa el lugar de a. Lo demás queda igual.',
+              ifRight: '¡Correcto! El {pos} ocupa el lugar de a.',
+              solution:
+                'En (−1) × a − {take}, el {pos} va donde está la a: (−1) × {pos} − {take}.',
+            },
+            {
+              options: ['−{together}', '{back}', '{together}'],
+              bar: {
+                name: 'vee',
+                tokens: ['(−1)', '×', '{pos}', '−', '{take}'],
+                steps: [
+                  [{ op: 1, result: '−{pos}' }],
+                  [{ op: 1, result: '−{together}' }],
+                ],
+                shown: 2,
+                unknown: true,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['(−1)', '×', '{pos}', '−', '{take}'],
+                steps: [
+                  [{ op: 1, result: '−{pos}' }],
+                  [{ op: 1, result: '−{together}' }],
+                ],
+                shown: 2,
+              },
+              prompt: 'Queremos el valor de −a − {take} cuando a = {pos}.',
+              ask: '¿Cuánto es −{pos} − {take}?',
+              ifRight: '¡Correcto! −{pos} − {take} = −{together}.',
+              solution:
+                'Dos negativos se juntan: −{pos} − {take} = −{together}.',
+            },
+            {
+              options: [
+                '(−1) × (−{neg}) − {take}',
+                '(−1) × −{neg} − {take}',
+                '−1 − {neg} − {take}',
+              ],
+              bar: {
+                name: 'slot-expression',
+                before: '(−1) × ',
+                slot: 'a',
+                after: ' − {take}',
+              },
+              solved: {
+                name: 'slot-expression',
+                before: '(−1) × ',
+                slot: '(−{neg})',
+                after: ' − {take}',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'Queremos el valor de −a − {take} cuando a = −{neg}.',
+              ask: '−a es (−1) × a. ¿Cómo queda al poner el −{neg}?',
+              ifWrong:
+                'El número entra completo, con su signo. El paréntesis lo protege.',
+              ifRight:
+                '¡Correcto! Un número negativo se escribe entre paréntesis.',
+              solution:
+                'El número negativo va entre paréntesis: (−1) × (−{neg}) − {take}.',
+            },
+            {
+              options: ['+{neg}', '−{neg}', '−{negOne}'],
+              bar: {
+                name: 'vee',
+                tokens: ['(−1)', '×', '(−{neg})', '−', '{take}'],
+                steps: [
+                  [{ op: 1, result: '+{neg}' }],
+                  [{ op: 1, result: '{rest}' }],
+                ],
+                shown: 1,
+                unknown: true,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['(−1)', '×', '(−{neg})', '−', '{take}'],
+                steps: [
+                  [{ op: 1, result: '+{neg}' }],
+                  [{ op: 1, result: '{rest}' }],
+                ],
+                shown: 1,
+              },
+              mustBeRight: true,
+              prompt: 'Queremos el valor de −a − {take} cuando a = −{neg}.',
+              ask: 'Repaso: ¿cuánto es (−1) × (−{neg})?',
+              ifWrong:
+                'Al multiplicar, signos iguales dan + y signos diferentes dan −.',
+              ifRight: '¡Correcto! (−1) × (−{neg}) = +{neg}.',
+              solution: 'Signos iguales (− y −) dan positivo: +{neg}.',
+            },
+            {
+              options: ['{rest}', '{negPlus}', '−{rest}'],
+              bar: {
+                name: 'vee',
+                tokens: ['(−1)', '×', '(−{neg})', '−', '{take}'],
+                steps: [
+                  [{ op: 1, result: '+{neg}' }],
+                  [{ op: 1, result: '{rest}' }],
+                ],
+                shown: 2,
+                unknown: true,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['(−1)', '×', '(−{neg})', '−', '{take}'],
+                steps: [
+                  [{ op: 1, result: '+{neg}' }],
+                  [{ op: 1, result: '{rest}' }],
+                ],
+                shown: 2,
+              },
+              prompt: 'Queremos el valor de −a − {take} cuando a = −{neg}.',
+              ask: '¿Cuánto es {neg} − {take}?',
+              ifRight:
+                '¡Correcto! Si a = −{neg}, entonces −a − {take} = {rest}.',
+              solution: '{neg} − {take} = {rest}.',
+            },
+          ],
+        },
       },
       {
         number: 20,

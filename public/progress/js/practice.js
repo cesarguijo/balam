@@ -614,7 +614,7 @@ import { longDivision } from './long-division.js';
 
 /**
  * The numeric value: a number takes the place of the letter (Unit 2, exercise
- * 1.17 and 1.18, where the number can be negative). The options of each case are written, the right one first; all texts
+ * 1.17 to 1.19, where the number can be negative). The options of each case are written, the right one first; all texts
  * have blanks for the numbers the app gives (see `fillSubstituteTemplate`).
  * `bar` is the drawing before answering and `solved` the one after: a whole of
  * two parts, the expression with its letter marked, or a table of the values.
@@ -2872,7 +2872,7 @@ export function fillTwoPartsTemplate(template, numbers, caseIndex) {
 /**
  * Fills a substitute template (exercise 1.17). The blanks are {bonus}, {pay},
  * {pay2}, {expense}, {total}, {total2}, {glued}, {glued2}, {less}, {left} and
- * {more}.
+ * {more}; the ones of exercises 1.18 and 1.19 are listed below.
  * @param {SubstituteTemplate} template - The template to fill.
  * @param {{ bonus: number, pays: number[], expense: number }} numbers - The
  *   bonus, two daily pays and what is spent.
@@ -2881,6 +2881,7 @@ export function fillTwoPartsTemplate(template, numbers, caseIndex) {
  */
 export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const { bonus, pays, expense, base, factor, x, base2, factor2, x2 } = numbers;
+  const { pos, neg, take } = numbers;
   const [pay, pay2] = pays;
   // The app writes the minus sign as in the book, not as a hyphen
   const signed = (number) => String(number).replace('-', '−');
@@ -2913,6 +2914,15 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     product2: factor2 * x2,
     total3: base2 + factor2 * x2,
     result2: signed(base2 - factor2 * x2),
+    // −a − take (exercise 1.19), with a = pos and then a = −neg
+    pos,
+    neg,
+    take,
+    together: pos + take,
+    back: signed(take - pos),
+    negOne: neg + 1,
+    rest: neg - take,
+    negPlus: neg + take,
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
@@ -3832,6 +3842,21 @@ function writtenQuestions(exercise) {
     ({ options, input }) => options || input,
   );
   return /** @type {PracticeQuestion[]} */ (questions);
+}
+
+/**
+ * The option picked by mistake, to show it back: the child can compare it with
+ * the others. Empty if right, or if the answer was not one of the options
+ * (a point on a line, a drawing).
+ * @param {PracticeQuestion} question - The question answered.
+ * @param {string | number} chosen - The answer given.
+ * @returns {string} The option, as written on its button.
+ * @example
+ * wrongChoice({ answer: '+6', options: ['+6', '−6'] }, '−6'); // '−6'
+ */
+export function wrongChoice({ answer, options }, chosen) {
+  const picked = String(chosen);
+  return chosen !== answer && options?.includes(picked) ? picked : '';
 }
 
 /**
