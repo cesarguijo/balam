@@ -378,6 +378,30 @@ function differenceNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.8: an expression times a number. The drawings stay
+ * small to fit 320 px, and never one of the items of the task.
+ * @returns {Record<string, number>}
+ */
+function timesNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  return {
+    // Three copies of mulA·a
+    mulA: pick([2, 4]),
+    // mulB·x × mulK, with no drawing
+    mulB: pick([6, 7, 8]),
+    mulK: pick([4, 5]),
+    // mulC·a × (−2) and −mulD·x × (−2), with the mirror
+    mulC: pick([3, 4]),
+    mulD: pick([3, 4]),
+    // −a × (−mulE)
+    mulE: pick([4, 6, 8]),
+    // Review: mulF·a + mulG·a
+    mulF: pick([5, 6]),
+    mulG: pick([2, 3]),
+  };
+}
+
+/**
  * The numbers of exercise 2.3: letter terms and numbers. At most 9 columns in
  * a drawing, so it fits 320 px, and never one of the items of the task.
  * @returns {Record<string, number>}
@@ -540,6 +564,7 @@ function randomNumbers(type) {
       minusParens: minusParenthesisNumbers(),
       column: columnNumbers(),
       difference: differenceNumbers(),
+      times: timesNumbers(),
     };
   }
   if (type === 'group') {

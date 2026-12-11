@@ -840,6 +840,27 @@
   white-space: nowrap;
 }
 
+/* Copies one on top of the other (ADR 0119): piles stand on the ground and
+   holes hang from it */
+.piles__layers {
+  display: grid;
+  gap: 2px;
+}
+
+.piles__layers--pile {
+  border-block-end: var(--_ground) solid var(--text-primary);
+}
+
+.piles__layers--hole {
+  border-block-start: var(--_ground) solid var(--text-primary);
+}
+
+.piles__layer {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
 .piles__stack {
   display: grid;
 }

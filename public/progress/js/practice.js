@@ -2915,6 +2915,9 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const { colI, colK, colL, colM, colN } = numbers.column ?? {};
   // Exercise 2.7: subtracting two parentheses
   const { difA, difB, difE, difF, difH, difI } = numbers.difference ?? {};
+  // Exercise 2.8: an expression times a number
+  const { mulA, mulB, mulK, mulC, mulD, mulE, mulF, mulG } =
+    numbers.times ?? {};
   // One more than the first number, so the numbers never cancel
   const difD = difB + 1;
   // A sign that changed: amber for the first one, blue for the second
@@ -3303,6 +3306,39 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     difPlus: unbroken(`${difE + 1}x`, '+', difF - 2),
     difPlusSign: unbroken(`${difE + 1}x`, '+', difF + 2),
     difPlusMirror: unbroken(`${difE - 1}x`, '+', difF - 2),
+    mulA,
+    mulC,
+    mulD,
+    mulCopiesTray: unbroken(`${mulA}a`, '×', 3),
+    mulCopies: `${mulA * 3}a`,
+    mulCopiesAdded: `${mulA + 3}a`,
+    mulCopiesNumber: `${mulA * 3}`,
+    mulRuleTray: unbroken(`${mulB}x`, '×', mulK),
+    mulRuleSteps: unbroken(mulB, '×', mulK, '×', 'x', '=', `${mulB * mulK}x`),
+    mulRule: `${mulB * mulK}x`,
+    mulRuleAdded: `${mulB + mulK}x`,
+    mulRuleNumber: `${mulB * mulK}`,
+    mulMirrorTray: unbroken(`${mulC}a`, '×', '(−2)'),
+    mulMirror: `−${mulC * 2}a`,
+    mulMirrorSign: `${mulC * 2}a`,
+    mulMirrorAdded: `−${mulC + 2}a`,
+    mulTwice: mulD * 2,
+    mulPattern: unbroken(`${mulD}x`, 'y', `${mulD * 2}x`),
+    mulPatternSign: unbroken(`−${mulD}x`, 'y', `−${mulD * 2}x`),
+    mulPatternDown: unbroken(`−${mulD * 3}x`, 'y', `−${mulD * 4}x`),
+    mulHolesTray: unbroken(`−${mulD}x`, '×', '(−2)'),
+    mulHoles: `${mulD * 2}x`,
+    mulHolesSign: `−${mulD * 2}x`,
+    mulHolesAdded: `−${mulD + 2}x`,
+    mulOneTray: unbroken('−a', '×', `(−${mulE})`),
+    mulOneSteps: unbroken('(−1)', '×', `(−${mulE})`, '×', 'a', '=', `${mulE}a`),
+    mulOne: `${mulE}a`,
+    mulOneSign: `−${mulE}a`,
+    mulOneNumber: `${mulE}`,
+    mulReviewTray: unbroken(`${mulF}a`, '+', `${mulG}a`),
+    mulReview: `${mulF + mulG}a`,
+    mulReviewTimes: `${mulF * mulG}a`,
+    mulReviewNumber: `${mulF + mulG}`,
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

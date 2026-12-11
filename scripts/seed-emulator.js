@@ -256,6 +256,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u2-2-2', name: 'Camila', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-3', name: 'Pablo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-4', name: 'Josué', grade: 7, groupId: '7-1' },
+    { id: 'practice-u2-2-8', name: 'Elías', grade: 7, groupId: '7-1' },
   ],
   groupIds: ['7-1'],
 });
@@ -438,6 +439,17 @@ const progress = [
     markedUpTo: 43,
     reviewedUpTo: classPoints(
       UNIT_2_LESSON_2.find(({ id }) => id === 'g7-c043'),
+    ).at(-1),
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-u2-2-8',
+    name: 'Elías',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 44,
+    reviewedUpTo: classPoints(
+      UNIT_2_LESSON_2.find(({ id }) => id === 'g7-c044'),
     ).at(-1),
     wrongExercises: [],
   },
