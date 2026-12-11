@@ -906,12 +906,482 @@ export const CLASSES = [
         page: 53,
         prompt: 'Calcule.',
         items: ['2x + (3 - x)', '6y - 2 + (-4y - 2)'],
+        // A model to copy the form, with expressions that are not in the task
+        notebookExample: ['3a + (5a − 2)', '= 3a + 5a − 2', '= 8a − 2'],
+        // The tray is the parenthesis; with + it empties as it is (ADR 0118)
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{openP}', '{openPFlip}', '{openPPlus}'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'La bandeja es el paréntesis',
+                terms: [
+                  { coefficient: '{pa}', letter: 'x' },
+                  { coefficient: '{pb}', letter: '' },
+                  { coefficient: '-1', letter: 'x' },
+                ],
+                trayFrom: 1,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Se vació tal como estaba',
+                terms: [
+                  { coefficient: '{pa}', letter: 'x' },
+                  { coefficient: '{pb}', letter: '' },
+                  { coefficient: '-1', letter: 'x' },
+                ],
+                isApart: true,
+                result: '{trayP} = {openP}',
+              },
+              mustBeRight: true,
+              prompt:
+                'En {trayP}, el paréntesis es una bandeja. Tiene + delante: se vacía en la calle tal como está.',
+              ask: '¿Cómo queda sin paréntesis?',
+              ifWrong: 'Mira la bandeja: nada se voltea.',
+              ifRight: '¡Correcto! Queda {openP}, con los mismos signos.',
+              solution: '{trayP} = {openP}.',
+            },
+            {
+              options: ['{sumP}', '{sumPPlus}', '{sumPSign}'],
+              move: 'fill',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Sin paréntesis',
+                terms: [
+                  { coefficient: '{pa}', letter: 'x' },
+                  { coefficient: '{pb}', letter: '' },
+                  { coefficient: '-1', letter: 'x' },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Lo que quedó',
+                terms: [
+                  { coefficient: '{pa}', letter: 'x' },
+                  { coefficient: '{pb}', letter: '' },
+                  { coefficient: '-1', letter: 'x' },
+                ],
+                isSolved: true,
+                result: '{trayP} = {sumP}',
+              },
+              mustBeRight: true,
+              prompt: '{trayP} sin paréntesis es {openP}. Tapa el bache.',
+              ask: '¿Qué quedó?',
+              ifWrong: 'Junta solo los bloques de la misma altura.',
+              ifRight: '¡Correcto! Quedan {pLeft}x y {pb} de 1.',
+              solution: '{openP} = {sumP}.',
+            },
+            {
+              options: ['{sumY}', '{sumYAdded}', '{sumYSign}'],
+              move: 'fill',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'Sin paréntesis',
+                terms: [
+                  { coefficient: '{ya}', letter: 'y' },
+                  { coefficient: '-{yb}', letter: '' },
+                  { coefficient: '-{yc}', letter: 'y' },
+                  { coefficient: '-{yd}', letter: '' },
+                ],
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Lo que quedó',
+                terms: [
+                  { coefficient: '{ya}', letter: 'y' },
+                  { coefficient: '-{yb}', letter: '' },
+                  { coefficient: '-{yc}', letter: 'y' },
+                  { coefficient: '-{yd}', letter: '' },
+                ],
+                isSolved: true,
+                result: '{trayY} = {sumY}',
+              },
+              mustBeRight: true,
+              prompt:
+                'En {trayY} hay + delante: los signos no cambian. Primero los altos y después los bajitos.',
+              ask: '¿Qué quedó?',
+              ifWrong: 'Mira cada altura: ¿quedaron bloques o baches?',
+              ifRight:
+                '¡Correcto! Quedan {yLeft}y en bloques y {yRest} baches de 1.',
+              solution: '{trayY} = {sumY}.',
+            },
+            {
+              options: ['{sumQ}', '{sumQAdded}', '{sumQSign}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{trayQ}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Por qué',
+                terms: [
+                  { coefficient: '{qa}', letter: 'a' },
+                  { coefficient: '{qb}', letter: '' },
+                  { coefficient: '-{qc}', letter: 'a' },
+                ],
+                isSolved: true,
+                result: '{trayQ} = {sumQ}',
+              },
+              prompt: 'Simplifica {trayQ}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Quita el paréntesis sin cambiar signos y junta las a.',
+              ifWrong: 'Fíjate en el signo que va antes de cada término.',
+              ifRight: '¡Correcto! {qa}a − {qc}a deja a, y queda {sumQ}.',
+              solution: '{qa}a − {qc}a = a. Queda {sumQ}.',
+            },
+            {
+              options: ['{sumR}', '{sumRAdded}', '{sumRSign}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{trayR}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Por qué',
+                terms: [
+                  { coefficient: '{ra}', letter: 'y' },
+                  { coefficient: '-{rb}', letter: '' },
+                  { coefficient: '-{rc}', letter: 'y' },
+                  { coefficient: '-1', letter: '' },
+                ],
+                isSolved: true,
+                result: '{trayR} = {sumR}',
+              },
+              prompt: 'Simplifica {trayR}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Junta las y con las y, y los números con los números.',
+              ifWrong: 'Revisa el signo de cada término.',
+              ifRight: '¡Correcto! Quedan {rLeft}y y −{rRest}.',
+              solution:
+                '{ra}y − {rc}y = {rLeft}y y −{rb} − 1 = −{rRest}. Queda {sumR}.',
+            },
+          ],
+        },
       },
       {
         number: 5,
         page: 53,
         prompt: 'Calcule.',
         items: ['4x - (x - 1)', '6y - (-5y + 2)'],
+        // A model to copy the form, with expressions that are not in the task
+        notebookExample: ['3a − (5a − 2)', '= 3a − 5a + 2', '= −2a + 2'],
+        // With − in front, the tray is reflected in a mirror (ADR 0118)
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{openRef}', '{openRefFirst}', '{insideRef}'],
+              bar: {
+                name: 'piles-and-holes',
+                title: 'El espejo de la bandeja',
+                terms: [
+                  {
+                    coefficient: '-{refA}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{refK}',
+                    letter: '',
+                  },
+                ],
+                trayFrom: 0,
+                isMirrored: true,
+                isUnnamed: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'El reflejo',
+                terms: [
+                  {
+                    coefficient: '-{refA}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{refK}',
+                    letter: '',
+                  },
+                ],
+                trayFrom: 0,
+                isMirrored: true,
+                result: '{trayRef} = {openRef}',
+              },
+              mirror: true,
+              mustBeRight: true,
+              prompt:
+                'En {trayRef} hay − delante: toda la bandeja se mira en el espejo. Pon el espejo.',
+              ask: '¿Qué dice el reflejo?',
+              ifWrong:
+                'Mira dentro del espejo: cada bloque se volvió bache y cada bache, bloque.',
+              ifRight: '¡Correcto! Cambiaron los dos signos: {openRef}.',
+              solution: '{trayRef} = {openRef}.',
+            },
+            {
+              options: ['{sumTake}', '{sumTakeFirst}', '{sumTakeNone}'],
+              move: 'fill',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'El − pone un espejo',
+                terms: [
+                  {
+                    coefficient: '{takeA}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-1',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{takeK}',
+                    letter: '',
+                  },
+                ],
+                trayFrom: 1,
+                equation: '{trayTake} = {openTake}',
+                isMirrored: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Lo que quedó',
+                terms: [
+                  {
+                    coefficient: '{takeA}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-1',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '{takeK}',
+                    letter: '',
+                  },
+                ],
+                isSolved: true,
+                equation: '{trayTake} = {openTake}',
+                result: '= {sumTake}',
+              },
+              mustBeRight: true,
+              prompt:
+                '{trayTake}: pon el espejo, vacíalo en la calle y tapa el bache.',
+              ask: '¿Qué quedó?',
+              ifWrong: 'Usa lo que se ve en el espejo, no la bandeja.',
+              ifRight: '¡Correcto! {openTake} deja {sumTake}.',
+              solution: '{trayTake} = {openTake} = {sumTake}.',
+            },
+            {
+              options: ['{sumJoin}', '{sumJoinFirst}', '{sumJoinNone}'],
+              move: 'join',
+              bar: {
+                name: 'piles-and-holes',
+                title: 'El − pone un espejo',
+                terms: [
+                  {
+                    coefficient: '{joinB}',
+                    letter: 'y',
+                  },
+                  {
+                    coefficient: '{joinC}',
+                    letter: 'y',
+                  },
+                  {
+                    coefficient: '-{joinK}',
+                    letter: '',
+                  },
+                ],
+                trayFrom: 1,
+                equation: '{trayJoin} = {openJoin}',
+                isMirrored: true,
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Lo que quedó',
+                terms: [
+                  {
+                    coefficient: '{joinB}',
+                    letter: 'y',
+                  },
+                  {
+                    coefficient: '{joinC}',
+                    letter: 'y',
+                  },
+                  {
+                    coefficient: '-{joinK}',
+                    letter: '',
+                  },
+                ],
+                isSolved: true,
+                equation: '{trayJoin} = {openJoin}',
+                result: '= {sumJoin}',
+              },
+              mustBeRight: true,
+              prompt:
+                '{trayJoin}: en el espejo, los baches de la bandeja se vuelven bloques. Vacía el espejo y junta.',
+              ask: '¿Qué quedó?',
+              ifWrong: 'Usa el reflejo: ¿quedaron bloques o baches?',
+              ifRight:
+                '¡Correcto! Quedan {joinAll}y en bloques y {joinK} de 1 en baches.',
+              solution: '{trayJoin} = {openJoin} = {sumJoin}.',
+            },
+            {
+              options: ['{openOpen}', '{openOpenFirst}', '{openOpenNone}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{trayOpen}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Por qué',
+                terms: [
+                  {
+                    coefficient: '{openD}',
+                    letter: 'a',
+                  },
+                  {
+                    coefficient: '-{openE}',
+                    letter: 'a',
+                  },
+                  {
+                    coefficient: '{openF}',
+                    letter: '',
+                  },
+                ],
+                trayFrom: 1,
+                isMirrored: true,
+                result: '{trayOpen} = {openOpen}',
+              },
+              prompt: 'Quita el paréntesis de {trayOpen}.',
+              ask: '¿Cómo queda sin paréntesis?',
+              hint: 'Hay − delante: piensa en el espejo.',
+              ifWrong:
+                'El espejo voltea toda la bandeja, no solo el primer término.',
+              ifRight: '¡Correcto! Cambiaron los dos signos de adentro.',
+              solution: '{trayOpen} = {openOpen}.',
+            },
+            {
+              options: ['{sumLose}', '{sumLoseFirst}', '{sumLoseNone}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{trayLose}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Por qué',
+                terms: [
+                  {
+                    coefficient: '{loseG}',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-1',
+                    letter: 'x',
+                  },
+                  {
+                    coefficient: '-{loseH}',
+                    letter: '',
+                  },
+                ],
+                isSolved: true,
+                result: '{trayLose} = {sumLose}',
+              },
+              prompt: 'Simplifica {trayLose}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Primero quita el paréntesis y después junta.',
+              ifWrong: 'Con − delante cambian todos los signos de adentro.',
+              ifRight: '¡Correcto! Queda {sumLose}.',
+              solution:
+                'El − cambia los dos signos: −x y −{loseH}. Queda {sumLose}.',
+            },
+            {
+              options: ['{sumPlus}', '{sumPlusSign}', '{sumPlusMirror}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{trayPlus}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Por qué',
+                terms: [
+                  {
+                    coefficient: '{plusI}',
+                    letter: 'a',
+                  },
+                  {
+                    coefficient: '1',
+                    letter: 'a',
+                  },
+                  {
+                    coefficient: '-{plusK}',
+                    letter: '',
+                  },
+                ],
+                isSolved: true,
+                result: '{trayPlus} = {sumPlus}',
+              },
+              prompt: 'Repaso: simplifica {trayPlus}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Mira el signo que está antes del paréntesis.',
+              ifWrong: 'Con + delante no hay espejo: nada cambia.',
+              ifRight: '¡Correcto! Con + delante nada cambia: {sumPlus}.',
+              solution:
+                'Hay + delante: los signos no cambian. Queda {sumPlus}.',
+            },
+            {
+              options: ['{zeroK}', '{sumZeroSign}', '{sumZeroNone}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Ahora sin dibujo',
+                before: '',
+                slot: '{trayZero}',
+                after: '',
+              },
+              solved: {
+                name: 'piles-and-holes',
+                title: 'Por qué',
+                terms: [
+                  {
+                    coefficient: '{zeroM}',
+                    letter: 'y',
+                  },
+                  {
+                    coefficient: '-{zeroM}',
+                    letter: 'y',
+                  },
+                  {
+                    coefficient: '{zeroK}',
+                    letter: '',
+                  },
+                ],
+                isSolved: true,
+                result: '{trayZero} = {zeroK}',
+              },
+              prompt: 'Simplifica {trayZero}.',
+              ask: '¿Cuál es el resultado?',
+              hint: 'Quita el paréntesis con cuidado y junta las y.',
+              ifWrong:
+                'Revisa los signos dentro del paréntesis: cambian los dos.',
+              ifRight: '¡Correcto! Las y se cancelan y queda {zeroK}.',
+              solution:
+                '{zeroM}y − {zeroM}y = 0 y −(−{zeroK}) = +{zeroK}. Queda {zeroK}.',
+            },
+          ],
+        },
       },
     ],
   },

@@ -611,7 +611,9 @@
 
 .piles__field {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--space-12);
 }
 
 /* One column: the pile, the ground and the hole under it */
@@ -722,6 +724,68 @@
   padding: var(--space-4);
   border: 2px solid var(--text-primary);
   border-radius: var(--space-8);
+}
+
+/* The sign never leaves its tray when they go to a second line */
+.piles__parenthesis,
+.piles__terms {
+  display: flex;
+}
+
+/* The tray holds the terms of the parenthesis, apart from the others */
+.piles__tray {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4);
+  border: 2px solid var(--illustration-clock-after);
+  border-block-end-width: 4px;
+  border-radius: var(--space-8);
+  background: var(--surface-secondary);
+}
+
+/* With − in front, the tray and under it the mirror (ADR 0118) */
+.piles__reflected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The same glass as the mirror on 0 (ADR 0083) */
+.piles__mirror {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-4);
+  border: 3px solid var(--illustration-clock-rim);
+  border-radius: var(--space-4);
+  background: var(--blue-100);
+}
+
+/* The shine over the reflection makes it read as behind glass */
+.piles__mirror::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 12%,
+    var(--illustration-clock-face) 12% 15%,
+    transparent 15% 19%,
+    var(--illustration-clock-face) 19% 20%,
+    transparent 20%
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.piles__mirror-label {
+  font-weight: var(--font-weight-bold);
+}
+
+/* The sign in front of the parenthesis, as in the expression */
+.piles__sign {
+  align-self: center;
+  margin-inline: var(--space-4);
 }
 
 /* The sides of one block: its height beside it, its base under it */

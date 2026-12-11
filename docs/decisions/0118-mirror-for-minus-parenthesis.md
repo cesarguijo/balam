@@ -31,18 +31,22 @@ happens.
 1. **Tray.** The terms inside the parenthesis are drawn apart, on their own
    piece of street, so the terms outside it (4x) are clearly not touched.
 2. **+ ( ):** the tray is emptied onto the street as it is. No mirror.
-3. **− ( ):** a mirror appears on the street line of the tray, and the
-   reflection of the whole tray shows on the other side: blocks become
-   potholes and potholes become blocks. All the terms are reflected at once.
-   This is a reflection over an axis, which the pupils know from geometry.
-4. **The reflection is what counts.** After the reflection appears:
-   - the real picture turns into a ghost (dashed, grey) and then disappears;
-   - the reflection is solid and in colour, with its expression under it
-     (−x + 1);
-   - only solid pieces can be moved, so the ghost cannot be used by mistake.
-5. **Two pictures, not an animation:** before (tray with the real picture) and
-   after (ghost and reflection). The pupil can compare at their own pace, and
-   it works on simple phones.
+3. **− ( ):** the same mirror as in ADR 0083 (unit 1, times −1): the child
+   puts it with a button, and it is a glass with a shine and the reflection
+   inside. It goes under the tray, along the street: what is above the street
+   shows below it, so blocks become potholes and potholes become blocks. All
+   the terms are reflected at once.
+4. **The child empties the mirror.** The tray stays above the mirror as it
+   was written. A second tap ("Vaciar el espejo en la calle") takes the
+   reflection down to the street, next to the terms outside, and tray and
+   mirror go away. It is the same step as emptying the tray in 2.4, so the
+   only difference is the mirror. The step in symbols (4x − (x − 2) =
+   4x − x + 2) shows at that moment, so each line comes from a tap.
+5. **The blocks slide.** Each tap moves the blocks from where they were to
+   where they go, and a pile drops into its hole. Reflecting is not moving:
+   the mirror fades in with its reflection already in it, and nothing slides. Each
+   move lasts 1.2 s, slow enough to follow. Nothing jumps, and with
+   reduced motion they just change place.
 
 The UI calls it "espejo" (mirror). It never shows when the sign in front is +.
 
@@ -50,21 +54,19 @@ The UI calls it "espejo" (mirror). It never shows when the sign in front is +.
 
 - **Flip without a mirror (ADR 0116 as written):** the pieces just change
   side; the pupil does not see why, nor that all of them change.
-- **Original and reflection with the same look:** the pupil does not know
-  which one to work with.
-- **Remove the original at once:** nothing to compare with, so the change of
-  sign is not visible.
+- **A grey, dashed ghost of the original and no glass (first version):** it did
+  not look like a mirror, and the child already knows the one of unit 1.
 - **Animated turn over the ground:** heavier on simple phones and too fast to
   compare.
 
 ## Consequences
 
-- The drawing component needs new states: tray, mirror, ghost and reflection.
-- The "only solid pieces move" rule needs a change in the move input
+- The drawing component needs new states: tray, mirror and reflection.
+- The mirror button needs a step before moving in the move input
   (ADR 0117).
 - The same mirror can explain later classes: a negative number times an
   expression is a mirror plus a stretch.
 - The teacher should show the mirror in class, so the app and the notebook
   tell the same story.
-- Revisit if the pupils read the ghost as part of the answer, or if the tray
+- Revisit if the pupils read the tray as part of the answer, or if the tray
   and its reflection do not fit 320 px.

@@ -266,6 +266,70 @@ function likeTermNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.4: a parenthesis with + in front. At most 3 blocks
+ * of one height in the tray, so the drawing fits 320 px, and never one of the
+ * items of the task.
+ * @returns {Record<string, number>}
+ */
+function plusParenthesisNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  const qa = pick([3, 4, 5]);
+  return {
+    // pa·x + (pb − x)
+    pa: pick([3, 4]),
+    pb: pick([2, 3]),
+    // ya·y − yb + (−yc·y − yd)
+    ya: pick([4, 5]),
+    yb: 1,
+    yc: 2,
+    yd: pick([2, 3]),
+    // qa·a + (qb − qc·a): one a is left
+    qa,
+    qb: pick([1, 2]),
+    qc: qa - 1,
+    // ra·y − rb + (−rc·y − 1)
+    ra: 5,
+    rb: pick([2, 3]),
+    rc: pick([2, 3]),
+  };
+}
+
+/**
+ * The numbers of exercise 2.5: a parenthesis with − in front. At most 3 blocks
+ * of one height in the tray and 6 in the drawing, so it fits 320 px, and never
+ * one of the items of the task.
+ * @returns {Record<string, number>}
+ */
+function minusParenthesisNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  return {
+    // −(refA·x − refK)
+    refA: pick([1, 2]),
+    refK: pick([1, 2, 3]),
+    // takeA·x − (x − takeK)
+    takeA: pick([3, 4, 5]),
+    takeK: pick([2, 3]),
+    // joinB·y − (−joinC·y + joinK)
+    joinB: pick([3, 4]),
+    joinC: 2,
+    joinK: pick([1, 2]),
+    // openD·a − (openE·a − openF)
+    openD: pick([3, 4]),
+    openE: 2,
+    openF: pick([2, 3]),
+    // loseG·x − (x + loseH)
+    loseG: pick([2, 3]),
+    loseH: pick([2, 3]),
+    // plusI·a + (a − plusK)
+    plusI: pick([3, 4]),
+    plusK: pick([2, 3]),
+    // zeroM·y − (zeroM·y − zeroK)
+    zeroM: pick([2, 3]),
+    zeroK: pick([2, 3]),
+  };
+}
+
+/**
  * The numbers of exercise 2.3: letter terms and numbers. At most 9 columns in
  * a drawing, so it fits 320 px, and never one of the items of the task.
  * @returns {Record<string, number>}
@@ -424,6 +488,8 @@ function randomNumbers(type) {
       terms: termNumbers(),
       like: likeTermNumbers(),
       simplify: simplifyNumbers(),
+      parens: plusParenthesisNumbers(),
+      minusParens: minusParenthesisNumbers(),
     };
   }
   if (type === 'group') {
@@ -896,12 +962,14 @@ export async function showPractice(app, params = new URLSearchParams()) {
       <main class="practice">
         ${parts > 1 ? `<p class="practice__detail">${t('practice.part')} ${part} ${t('practice.of')} ${parts}</p>` : ''}
         <p class="practice__detail">${cheer}</p>
-        <h1 class="practice__prompt">${question.prompt}</h1>
-        ${
-          canSpeak()
-            ? `<button class="icon-button icon-button--outline ripple practice__listen" type="button" aria-label="${t('practice.listen')}">${icon('volume')}</button>`
-            : ''
-        }
+        <div class="practice__question">
+          <h1 class="practice__prompt">${question.prompt}</h1>
+          ${
+            canSpeak()
+              ? `<button class="icon-button icon-button--outline ripple practice__listen" type="button" aria-label="${t('practice.listen')}">${icon('volume')}</button>`
+              : ''
+          }
+        </div>
         ${question.hint && !isAnswered ? `<p class="practice__hint">${question.hint}</p>` : ''}
         ${drawAnswer(question, chosen)}
         ${

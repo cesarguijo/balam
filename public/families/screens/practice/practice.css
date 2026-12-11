@@ -32,8 +32,19 @@
   text-underline-offset: 0.2em;
 }
 
+/* The statement with the button to hear it beside it */
+.practice__question {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.practice__question .practice__prompt {
+  flex: 1;
+}
+
 .practice__listen {
-  align-self: flex-start;
+  flex-shrink: 0;
 }
 
 .practice__options {

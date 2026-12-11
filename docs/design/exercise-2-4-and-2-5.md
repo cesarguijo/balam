@@ -1,6 +1,6 @@
 # Exercises 2.4 and 2.5 (unit 2): screen plan
 
-**Status:** planned. Same model as 2.2 and 2.3 (ADR 0116), blocks move as in
+**Status:** 2.4 and 2.5 built. Same model as 2.2 and 2.3 (ADR 0116), blocks move as in
 ADR 0117, the mirror as in ADR 0118.
 
 **Tasks:**
@@ -36,9 +36,9 @@ in Spanish. "Move" means the child moves the blocks before the options show.
 
 | #   | Question                                | Before answering                                     | Right answer  | Distractors              |
 | --- | --------------------------------------- | ---------------------------------------------------- | ------------- | ------------------------ |
-| 1   | −(x − 1): what does the reflection say? | the tray, the mirror, the ghost and the reflection   | −x + 1        | −x − 1, x − 1            |
-| 2   | 4x − (x − 1)                            | move: only the reflection moves                      | 3x + 1        | 3x − 1, 5x + 1           |
-| 3   | 3y − (−2y + 1)                          | move: the pothole in the tray becomes a block        | 5y − 1        | 5y + 1, y + 1            |
+| 1   | −(x − 1): what does the reflection say? | the tray; put the mirror   | −x + 1        | −x − 1, x − 1            |
+| 2   | 4x − (x − 1)                            | mirror, then move the reflection                      | 3x + 1        | 3x − 1, 5x + 1           |
+| 3   | 3y − (−2y + 1)                          | mirror, then move: the pothole becomes a block        | 5y − 1        | 5y + 1, y + 1            |
 | 4   | 5a − (2a − 3): how does it look without the parenthesis? | the expression alone        | 5a − 2a + 3   | 5a − 2a − 3, 5a + 2a − 3 |
 | 5   | 2x − (x + 4)                            | the expression alone                                 | x − 4         | x + 4, 3x − 4            |
 | 6   | Repaso: 3a + (a − 2)                    | the expression alone                                 | 4a − 2        | 4a + 2, 2a + 2           |
@@ -68,9 +68,9 @@ Each distractor is a typical mistake, built from the generated numbers:
   tray, so the street and the tray fit in 320 px. Screens without a drawing
   use small numbers too, because the feedback shows it.
 - The tray sits after the terms outside it, in the order of the expression.
-- The mirror shows only with − in front. The ghost is dashed and grey, the
-  reflection is solid and in colour, with its expression under it.
-- Ghost pieces cannot be moved.
+- The mirror shows only with − in front. It is the glass of ADR 0083, under
+  the tray, with the reflection inside.
+- Tray and mirror go away on the first move.
 - The sign moves with its term, as in 2.3.
 
 ## Edge cases

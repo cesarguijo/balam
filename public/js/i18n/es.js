@@ -728,6 +728,7 @@ export const messages = {
   'practice.moved': 'Bloques movidos',
   'practice.count-aloud': 'Pídanle que cuente en voz alta mientras mueve.',
   'practice.put-mirror': 'Poner el espejo',
+  'practice.empty-mirror': 'Vaciar el espejo en la calle',
   'practice.first-arrow': 'Primera flecha: desliza el dedo desde el 0',
   'practice.second-arrow': 'Segunda flecha: desliza desde la punta',
   'practice.next-arrow': 'Seguir con la otra flecha',

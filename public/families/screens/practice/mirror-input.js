@@ -7,6 +7,7 @@
 import { illustration } from '../../../components/illustration/illustration.js';
 import { t } from '../../../js/i18n/es.js';
 import { mirrorLine } from '../../../progress/js/practice.js';
+import { redraw } from './slide-blocks.js';
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -45,7 +46,8 @@ export function listenMirror(app, question) {
   const line = /** @type {any} */ (question.illustration);
 
   button.addEventListener('click', () => {
-    box.innerHTML = illustration(mirrorLine(line, true));
+    // The mirror of the piles fades in; the one on 0 just shows (ADR 0083)
+    redraw(box, illustration(mirrorLine(line, true)));
     button.remove();
     options.removeAttribute('hidden');
   });

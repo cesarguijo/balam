@@ -1105,11 +1105,19 @@ export function slotFraction({ top, slot, isNew, result }) {
  * letter, piles above the ground if it is positive and holes below it if it
  * is negative. A number alone is a block of height 1. Once solved, a pile and
  * the hole under it fill each other.
- * @param {{ title?: string, terms: { coefficient: number | string, letter: string }[], isSolved?: boolean, showSizes?: boolean, exampleUnits?: number, moved?: number | 'all', result?: string }} data -
+ * @param {{ title?: string, terms: { coefficient: number | string, letter: string }[], trayFrom?: number, isMirrored?: boolean, placed?: boolean, equation?: string, isUnnamed?: boolean, isApart?: boolean, isSolved?: boolean, showSizes?: boolean, exampleUnits?: number, moved?: number | 'all', result?: string }} data -
  *   The terms in the order of the expression (the coefficient may come as
  *   text from a template; the letter is '' for a number), whether to write the
  *   sides of one block and, once solved, the result. Terms on the same side
  *   show as framed groups until solved; two of the same height join into one.
+ *   With `trayFrom` (the parenthesis), the terms from that position on are
+ *   drawn apart in a tray; with `isApart`, every term keeps its own frame.
+ *   With `isMirrored` (a − in front, ADR 0118), the tray terms come already
+ *   reflected: the tray shows them as written and a mirror under it shows the
+ *   reflection (`placed: false` before the mirror is put). Tray and mirror go
+ *   away on the first move. `isUnnamed` hides the reflected terms.
+ *   `equation` is the step in symbols, shown once the tray is emptied. Each
+ *   block says its term (`data-term`), so it can slide to its new place.
  *   `moved` is how many blocks the child has moved (ADR 0117), or 'all'. With
  *   `exampleUnits`, a worked example goes beside the block: that many unit
  *   squares.
@@ -1120,6 +1128,12 @@ export function slotFraction({ top, slot, isNew, result }) {
 export function pilesAndHoles({
   title,
   terms,
+  trayFrom,
+  isMirrored = false,
+  placed = true,
+  equation,
+  isUnnamed = false,
+  isApart = false,
   isSolved = false,
   showSizes = false,
   exampleUnits,
@@ -1127,18 +1141,31 @@ export function pilesAndHoles({
   result,
 }) {
   const heights = heightGroups(terms, moved ?? 0);
-  const block = (term, side, isFilled) => {
+  // Once the blocks move, only what is real stays: no tray and no ghost
+  const hasTray = trayFrom !== undefined && !moved && !isSolved;
+  const isInTray = (term) => hasTray && term >= trayFrom;
+  // The tray as written has no term: only its reflection moves on
+  const block = (term, side, isFilled, isKeyed) => {
     if (term === null) return '<span class="piles__slot"></span>';
     const { letter } = terms[term];
     const filled = isFilled ? ' piles__block--filled' : '';
-    return `<span class="piles__block piles__block--${side} piles__block--${letter || 'one'}${filled}">${letter || '1'}</span>`;
+    const key = isKeyed ? ` data-term="${term}"` : '';
+    return `<span class="piles__block piles__block--${side} piles__block--${letter || 'one'}${filled}"${key}>${letter || '1'}</span>`;
   };
-  const column = (pile, hole, isFilled, extraClass = '', height = '') => `
+  const column = (
+    pile,
+    hole,
+    isFilled,
+    extraClass = '',
+    height = '',
+    isKeyed = true,
+  ) => `
     <span class="piles__column${extraClass}"${height}>
-      ${block(pile, 'pile', isFilled)}${block(hole, 'hole', isFilled)}
+      ${block(pile, 'pile', isFilled, isKeyed)}${block(hole, 'hole', isFilled, isKeyed)}
     </span>`;
   // One frame for each term still apart, in its place of the expression
-  const framed = ({ indices, coefficients, taps }) => {
+  // `sign` −1 draws a tray term as it was before the mirror
+  const framed = ({ indices, coefficients, taps }, sign = 1) => {
     const sizes =
       coefficients.length === 2
         ? groupsAfter(coefficients, taps)
@@ -1146,22 +1173,29 @@ export function pilesAndHoles({
     const isJoined = sizes.length < coefficients.length;
     return sizes.map((size, position) => {
       const term = indices[position];
-      const side = size > 0 ? 'pile' : 'hole';
+      const side = size * sign > 0 ? 'pile' : 'hole';
       const blocks = Array.from({ length: Math.abs(size) }, (_, index) => {
         // Once joined, a small gap still shows the two parts
-        const isSecondPart = isJoined && index === Math.abs(coefficients[0]);
+        const first = Math.abs(coefficients[0]);
+        const isSecondPart = isJoined && index === first;
+        // A block that already moved is still the second term's
+        const source = position === 0 && index >= first ? indices[1] : term;
         return column(
-          side === 'pile' ? term : null,
-          side === 'hole' ? term : null,
+          side === 'pile' ? source : null,
+          side === 'hole' ? source : null,
           false,
           isSecondPart ? ' piles__column--apart' : '',
+          '',
+          sign === 1,
         );
       }).join('');
       // The child still has to say what the two parts make
       const label = isJoined
         ? sumText(coefficients, terms[term].letter)
-        : termText(size, terms[term].letter);
-      const html = `<span class="piles__group"><span class="piles__frame">${blocks}</span><span>${label}</span></span>`;
+        : termText(size * sign, terms[term].letter);
+      const isHidden = isUnnamed && sign === 1 && isInTray(term);
+      const name = isHidden ? '?' : label;
+      const html = `<span class="piles__group"><span class="piles__frame">${blocks}</span><span>${name}</span></span>`;
       return { term, html };
     });
   };
@@ -1190,21 +1224,53 @@ export function pilesAndHoles({
       },
     ];
   };
-  const drawn = heights
+  // Before and right after leaving the tray, nothing cancels yet
+  const keepsApart = isApart || hasTray;
+  const parts = heights
     .flatMap((height) => {
       const [first, second] = height.coefficients;
       const isSameSide =
         second === undefined
           ? heights.length > 1
           : Math.sign(first) === Math.sign(second);
-      return isSameSide && !isSolved ? framed(height) : inColumns(height);
+      return keepsApart || (isSameSide && !isSolved)
+        ? framed(height)
+        : inColumns(height);
     })
-    .sort((one, other) => one.term - other.term)
-    .map(({ html }) => html)
-    .join('');
+    .sort((one, other) => one.term - other.term);
+  const join = (list) => list.map(({ html }) => html).join('');
+  const tray = (list) => `<span class="piles__tray">${join(list)}</span>`;
+  // The tray as written and, once put, the mirror with its reflection
+  const mirrored = () => {
+    const written = heights
+      .flatMap((height) => framed(height, -1))
+      .filter(({ term }) => isInTray(term))
+      .sort((one, other) => one.term - other.term);
+    const glass = placed
+      ? `<span class="piles__mirror">
+          <span class="piles__mirror-label">${t('illustration.mirror')}</span>
+          <span class="piles__terms">${join(parts.filter(({ term }) => isInTray(term)))}</span>
+        </span>`
+      : '';
+    return `<span class="piles__reflected">${tray(written)}${glass}</span>`;
+  };
+  const drawn = !hasTray
+    ? join(parts)
+    : `${join(parts.filter(({ term }) => !isInTray(term)))}
+        ${
+          // The mirror stands for the − sign; only + is written
+          isMirrored
+            ? mirrored()
+            : `<span class="piles__parenthesis">
+                <span class="piles__sign">+</span>
+                ${tray(parts.filter(({ term }) => isInTray(term)))}
+              </span>`
+        }`;
   const coefficients = terms.map(({ coefficient }) => Number(coefficient));
   const columns = pileColumns(coefficients);
-  const hasHoles = columns.some(({ hole }) => hole !== null);
+  // The reflection turns piles into holes, so it needs the room under too
+  const hasHoles =
+    (isMirrored && hasTray) || columns.some(({ hole }) => hole !== null);
   // The sides of the rectangle: one per block at the base, the letter as the height
   const base = showSizes ? `<p class="piles__base">${columns.length}</p>` : '';
   const drawing = /* HTML */ `
@@ -1215,7 +1281,9 @@ export function pilesAndHoles({
     >
       ${drawn}
     </div>
-    ${base} ${result ? `<p class="piles__result">${result}</p>` : ''}
+    ${base}
+    ${equation && !hasTray ? `<p class="piles__result piles__equation">${equation}</p>` : ''}
+    ${result ? `<p class="piles__result">${result}</p>` : ''}
   `;
   const compared = exampleUnits
     ? `<div class="piles__compare">

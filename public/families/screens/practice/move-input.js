@@ -1,11 +1,13 @@
 /**
  * @file Moving blocks before answering (ADR 0117): each tap moves one block,
- * and the options show once there is nothing left to move.
+ * and the options show once there is nothing left to move. With a mirror (ADR
+ * 0118), the first tap puts it and the second one empties it onto the street.
  */
 
 import { illustration } from '../../../components/illustration/illustration.js';
 import { t } from '../../../js/i18n/es.js';
 import { heightGroups } from '../../../progress/js/piles.js';
+import { redraw } from './slide-blocks.js';
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -18,6 +20,14 @@ import { heightGroups } from '../../../progress/js/piles.js';
 function tapsNeeded(question) {
   const { terms } = /** @type {any} */ (question.illustration);
   return heightGroups(terms, 'all').reduce((sum, { taps }) => sum + taps, 0);
+}
+
+/**
+ * @param {PracticeQuestion} question - One with `move`.
+ * @returns {boolean} True if a mirror goes on before moving.
+ */
+function hasMirror(question) {
+  return Boolean(/** @type {any} */ (question.illustration).isMirrored);
 }
 
 /**
@@ -38,13 +48,17 @@ export function drawMove(question) {
   return /* HTML */ `
     <div class="repeat-answer">
       <div class="repeat-answer__line">
-        ${illustration(question.illustration ?? '')}
+        ${illustration(
+          hasMirror(question)
+            ? { .../** @type {any} */ (question.illustration), placed: false }
+            : (question.illustration ?? ''),
+        )}
       </div>
       <p class="repeat-answer__count" aria-live="polite">
         ${countText(0, tapsNeeded(question))}
       </p>
       <button class="flat-button repeat-answer__tap" type="button">
-        ${t('practice.move-block')}
+        ${t(hasMirror(question) ? 'practice.put-mirror' : 'practice.move-block')}
       </button>
     </div>
   `;
@@ -65,14 +79,27 @@ export function listenMove(app, question) {
   const drawing = /** @type {any} */ (question.illustration);
   const total = tapsNeeded(question);
   let done = 0;
+  // With a mirror, it is put and then emptied before moving (ADR 0118)
+  const steps = hasMirror(question) ? ['put', 'empty'] : [];
 
   button.addEventListener('click', () => {
+    const step = steps.shift();
+    if (step === 'put') {
+      redraw(box, illustration(drawing));
+      button.textContent = t('practice.empty-mirror');
+      return;
+    }
+    if (step === 'empty') {
+      redraw(box, illustration({ ...drawing, trayFrom: undefined }));
+      button.textContent = t('practice.move-block');
+      return;
+    }
     done += 1;
     // After the last tap the title says what happened
     const { title } = /** @type {any} */ (
       done === total ? question.answeredIllustration : drawing
     );
-    box.innerHTML = illustration({ ...drawing, title, moved: done });
+    redraw(box, illustration({ ...drawing, title, moved: done }));
     count.textContent = countText(done, total);
     if (done === total) {
       button.remove();

@@ -243,7 +243,7 @@ await db.doc('families/family-16').set({
 // the one of 1.20 and 1.21 is Diego's, and the one of 1.22 and 1.23 is Valeria's.
 // The class of exercise 2.1 (ADR 0115) is Andrés's task, and the one of
 // exercise 2.2 (piles and holes, ADR 0116) is Camila's, and the one of
-// exercise 2.3 is Pablo's
+// exercises 2.3 to 2.5 is Pablo's
 await createUser('family-18', 'familia18');
 await db.doc('families/family-18').set({
   username: 'familia18',

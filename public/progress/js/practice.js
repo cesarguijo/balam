@@ -2901,6 +2901,16 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   // Exercise 2.3: letter terms and numbers
   const { sn, sa, sb, ma, mb, mc, md, oa, ob, oc, od } = numbers.simplify ?? {};
   const { za, zb, zc, ga, gb, gc, gd, ha, hb, hc } = numbers.simplify ?? {};
+  // Exercise 2.4: a parenthesis with + in front
+  const { pa, pb, ya, yb, yc, yd } = numbers.parens ?? {};
+  const { qa, qb, qc, ra, rb, rc } = numbers.parens ?? {};
+  // Exercise 2.5: a parenthesis with − in front
+  const { refA, refK, takeA, takeK, joinB, joinC, joinK } =
+    numbers.minusParens ?? {};
+  const { openD, openE, openF, loseG, loseH, plusI, plusK, zeroM, zeroK } =
+    numbers.minusParens ?? {};
+  // x, not 1x
+  const term = (size, letter) => `${size === 1 ? '' : size}${letter}`;
   // No line break inside a short expression
   const unbroken = (...parts) => parts.join('\u00a0');
   // The app writes the minus sign as in the book, not as a hyphen
@@ -3099,6 +3109,91 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     leadAdded: unbroken(`${hc - 1}a`, '+', ha + hb),
     hTall: hc - 1,
     hRest: ha - hb,
+    // A parenthesis with + in front (exercise 2.4)
+    pa,
+    pb,
+    pLeft: pa - 1,
+    trayP: unbroken(`${pa}x`, '+', `(${pb}`, '−', 'x)'),
+    openP: unbroken(`${pa}x`, '+', pb, '−', 'x'),
+    openPFlip: unbroken(`${pa}x`, '−', pb, '+', 'x'),
+    openPPlus: unbroken(`${pa}x`, '+', pb, '+', 'x'),
+    sumP: unbroken(`${pa - 1}x`, '+', pb),
+    sumPPlus: unbroken(`${pa + 1}x`, '+', pb),
+    sumPSign: unbroken(`${pa - 1}x`, '−', pb),
+    ya,
+    yb,
+    yc,
+    yd,
+    yLeft: ya - yc,
+    yRest: yb + yd,
+    trayY: unbroken(`${ya}y`, '−', yb, '+', `(−${yc}y`, '−', `${yd})`),
+    sumY: unbroken(`${ya - yc}y`, '−', yb + yd),
+    sumYAdded: unbroken(`${ya + yc}y`, '−', yb + yd),
+    sumYSign: unbroken(`${ya - yc}y`, '+', yd - yb),
+    qa,
+    qb,
+    qc,
+    trayQ: unbroken(`${qa}a`, '+', `(${qb}`, '−', `${qc}a)`),
+    sumQ: unbroken('a', '+', qb),
+    sumQAdded: unbroken(`${qa + qc}a`, '+', qb),
+    sumQSign: unbroken('−a', '+', qb),
+    ra,
+    rb,
+    rc,
+    rLeft: ra - rc,
+    rRest: rb + 1,
+    trayR: unbroken(`${ra}y`, '−', rb, '+', `(−${rc}y`, '−', '1)'),
+    sumR: unbroken(`${ra - rc}y`, '−', rb + 1),
+    sumRAdded: unbroken(`${ra + rc}y`, '−', rb + 1),
+    sumRSign: unbroken(`${ra - rc}y`, '−', rb - 1),
+    // A parenthesis with − in front (exercise 2.5)
+    refA,
+    refK,
+    takeA,
+    takeK,
+    joinB,
+    joinC,
+    joinK,
+    openD,
+    openE,
+    openF,
+    loseG,
+    loseH,
+    plusI,
+    plusK,
+    zeroM,
+    zeroK,
+    takeLeft: takeA - 1,
+    joinAll: joinB + joinC,
+    trayRef: `−(${unbroken(term(refA, 'x'), '−', `${refK})`)}`,
+    insideRef: unbroken(term(refA, 'x'), '−', refK),
+    openRef: unbroken(`−${term(refA, 'x')}`, '+', refK),
+    openRefFirst: unbroken(`−${term(refA, 'x')}`, '−', refK),
+    trayTake: unbroken(`${takeA}x`, '−', '(x', '−', `${takeK})`),
+    openTake: unbroken(`${takeA}x`, '−', 'x', '+', takeK),
+    sumTake: unbroken(term(takeA - 1, 'x'), '+', takeK),
+    sumTakeFirst: unbroken(term(takeA - 1, 'x'), '−', takeK),
+    sumTakeNone: unbroken(`${takeA + 1}x`, '+', takeK),
+    trayJoin: unbroken(`${joinB}y`, '−', `(−${joinC}y`, '+', `${joinK})`),
+    openJoin: unbroken(`${joinB}y`, '+', `${joinC}y`, '−', joinK),
+    sumJoin: unbroken(`${joinB + joinC}y`, '−', joinK),
+    sumJoinFirst: unbroken(`${joinB + joinC}y`, '+', joinK),
+    sumJoinNone: unbroken(term(joinB - joinC, 'y'), '+', joinK),
+    trayOpen: unbroken(`${openD}a`, '−', `(${openE}a`, '−', `${openF})`),
+    openOpen: unbroken(`${openD}a`, '−', `${openE}a`, '+', openF),
+    openOpenFirst: unbroken(`${openD}a`, '−', `${openE}a`, '−', openF),
+    openOpenNone: unbroken(`${openD}a`, '+', `${openE}a`, '−', openF),
+    trayLose: unbroken(`${loseG}x`, '−', '(x', '+', `${loseH})`),
+    sumLose: unbroken(term(loseG - 1, 'x'), '−', loseH),
+    sumLoseFirst: unbroken(term(loseG - 1, 'x'), '+', loseH),
+    sumLoseNone: unbroken(`${loseG + 1}x`, '−', loseH),
+    trayPlus: unbroken(`${plusI}a`, '+', '(a', '−', `${plusK})`),
+    sumPlus: unbroken(`${plusI + 1}a`, '−', plusK),
+    sumPlusSign: unbroken(`${plusI + 1}a`, '+', plusK),
+    sumPlusMirror: unbroken(`${plusI - 1}a`, '+', plusK),
+    trayZero: unbroken(`${zeroM}y`, '−', `(${zeroM}y`, '−', `${zeroK})`),
+    sumZeroSign: `−${zeroK}`,
+    sumZeroNone: unbroken(`${2 * zeroM}y`, '−', zeroK),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
@@ -3118,6 +3213,8 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     mustBeRight,
     // The child moves the blocks before the options show (ADR 0117)
     move: template.cases[caseIndex].move,
+    // A button puts the mirror before the options show (ADR 0083, 0118)
+    mirror: template.cases[caseIndex].mirror,
     answer: written[0],
     options: turnOptions(written, bonus / 10 + caseIndex),
     illustration: drawing,
