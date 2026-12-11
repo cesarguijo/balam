@@ -43,6 +43,8 @@ expression and fades out as the practice goes on (Renkl).
 Exercise 2.3 adds the numbers: a number alone is a block of height 1, which only
 joins or covers other blocks of height 1.
 
+Exercises 2.4 and 2.5 show the flip as a mirror on the street (ADR 0118).
+
 ## Alternatives considered
 
 - **Repeated letters (x x x x + x x x):** shows 7x, but not negatives or areas.
