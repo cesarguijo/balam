@@ -2913,6 +2913,13 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const { colA, colB, colC, colD, colE, colF, colG, colH } =
     numbers.column ?? {};
   const { colI, colK, colL, colM, colN } = numbers.column ?? {};
+  // Exercise 2.7: subtracting two parentheses
+  const { difA, difB, difE, difF, difH, difI } = numbers.difference ?? {};
+  // One more than the first number, so the numbers never cancel
+  const difD = difB + 1;
+  // A sign that changed: amber for the first one, blue for the second
+  const first = (sign) => `<mark>${sign}</mark>`;
+  const second = (sign) => `<mark class='notebook__sign'>${sign}</mark>`;
   // x, not 1x
   const term = (size, letter) => `${size === 1 ? '' : size}${letter}`;
   // No line break inside a short expression
@@ -3239,6 +3246,63 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     colAloneX: `−${colM + colN}x`,
     colAloneLess: `−${Math.abs(colM - colN)}`,
     colTakeX: term(takeA - 1, 'x'),
+    // Subtracting two parentheses (exercise 2.7)
+    difA,
+    difB,
+    difD,
+    difE,
+    difF,
+    difH,
+    difI,
+    difSecond: `(${unbroken('2x', '−', difD)})`,
+    difTray: `(${unbroken(`${difA}x`, '+', difB)}) − (${unbroken('2x', '−', difD)})`,
+    difOpen: unbroken(`${difA}x`, '+', difB, '−', '2x', '+', difD),
+    difOpenFirst: unbroken(`${difA}x`, '+', difB, '−', '2x', '−', difD),
+    difOpenBoth: unbroken(`−${difA}x`, '−', difB, '−', '2x', '+', difD),
+    difSum: unbroken(term(difA - 2, 'x'), '+', difB + difD),
+    difSumSign: unbroken(term(difA - 2, 'x'), '−', difD - difB),
+    difSumAdded: unbroken(`${difA + 2}x`, '+', difB + difD),
+    difTakeTray: `(${unbroken(`${difE}x`, '+', difF)}) − (${unbroken('x', '−', 2)})`,
+    difTakeOpen: unbroken(`${difE}x`, '+', difF, '−', 'x', '+', 2),
+    difTake: unbroken(`${difE - 1}x`, '+', difF + 2),
+    difTakeSign: unbroken(`${difE - 1}x`, '+', difF - 2),
+    difTakeAdded: unbroken(`${difE + 1}x`, '+', difF + 2),
+    difNegTray: `(${unbroken(term(difH, 'x'), '−', difI)}) − (${unbroken('−3x', '−', 1)})`,
+    difNegOpen: unbroken(term(difH, 'x'), '−', difI, '+', '3x', '+', 1),
+    difNeg: unbroken(`${difH + 3}x`, '−', difI - 1),
+    difNegFirst: unbroken(`−${term(3 - difH, 'x')}`, '−', difI - 1),
+    difNegSecond: unbroken(`${difH + 3}x`, '−', difI + 1),
+    difOpenMarked: unbroken(
+      `${difA}x`,
+      '+',
+      difB,
+      first('−'),
+      '2x',
+      second('+'),
+      difD,
+    ),
+    difTakeOpenMarked: unbroken(
+      `${difE}x`,
+      '+',
+      difF,
+      first('−'),
+      'x',
+      second('+'),
+      2,
+    ),
+    difNegOpenMarked: unbroken(
+      term(difH, 'x'),
+      '−',
+      difI,
+      first('+'),
+      '3x',
+      second('+'),
+      1,
+    ),
+    difPlusTray: `(${unbroken(`${difE}x`, '+', difF)}) + (${unbroken('x', '−', 2)})`,
+    difPlus: unbroken(`${difE + 1}x`, '+', difF - 2),
+    difPlusSign: unbroken(`${difE + 1}x`, '+', difF + 2),
+    difPlusMirror: unbroken(`${difE - 1}x`, '+', difF - 2),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

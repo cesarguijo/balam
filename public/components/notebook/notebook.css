@@ -50,7 +50,8 @@ th.notebook__cell {
 
 /* What changes from one line to the next, like a highlighter: amber for the
    operation, blue for the sign of a number */
-.notebook__line mark {
+:is(.notebook__line, .piles__result, .practice__solved, .practice__feedback)
+  mark {
   padding: 0 var(--space-4);
   border-radius: var(--space-4);
   background: var(--amber-200);
@@ -58,6 +59,7 @@ th.notebook__cell {
   font-weight: var(--font-weight-bold);
 }
 
-.notebook__line mark.notebook__sign {
+:is(.notebook__line, .piles__result, .practice__solved, .practice__feedback)
+  mark.notebook__sign {
   background: var(--blue-200);
 }

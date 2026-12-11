@@ -358,6 +358,26 @@ function columnNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.7: subtracting two parentheses. Small, so the
+ * blocks fit 320 px, and never one of the items of the task.
+ * @returns {Record<string, number>}
+ */
+function differenceNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  return {
+    // (difA·x + difB) − (2x − (difB + 1))
+    difA: pick([3, 4]),
+    difB: pick([1, 2]),
+    // (difE·x + difF) − (x − 2), and the same added
+    difE: pick([4, 5]),
+    difF: pick([3, 4]),
+    // (difH·x − difI) − (−3x − 1)
+    difH: pick([1, 2]),
+    difI: pick([4, 5]),
+  };
+}
+
+/**
  * The numbers of exercise 2.3: letter terms and numbers. At most 9 columns in
  * a drawing, so it fits 320 px, and never one of the items of the task.
  * @returns {Record<string, number>}
@@ -519,6 +539,7 @@ function randomNumbers(type) {
       parens: plusParenthesisNumbers(),
       minusParens: minusParenthesisNumbers(),
       column: columnNumbers(),
+      difference: differenceNumbers(),
     };
   }
   if (type === 'group') {
