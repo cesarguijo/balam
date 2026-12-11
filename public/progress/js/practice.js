@@ -614,7 +614,8 @@ import { longDivision } from './long-division.js';
 
 /**
  * The numeric value: a number takes the place of the letter (Unit 2, exercise
- * 1.17 to 1.23, where the number can be negative). The options of each case are written, the right one first; all texts
+ * 1.17 to 1.23, where the number can be negative; also exercise 2.1, about
+ * terms and coefficients). The options of each case are written, the right one first; all texts
  * have blanks for the numbers the app gives (see `fillSubstituteTemplate`).
  * `bar` is the drawing before answering and `solved` the one after: a whole of
  * two parts, the expression with its letter marked, or a table of the values.
@@ -2891,6 +2892,10 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   // Exercise 1.21: a = sp and then a = −sm
   const { sp, sm } = numbers.squares ?? {};
   const withSign = (number) => (number > 0 ? `+${number}` : `−${-number}`);
+  // Exercise 2.1: terms and coefficients
+  const { ta, tb, tc, td, tn } = numbers.terms ?? {};
+  // No line break inside a short expression
+  const unbroken = (...parts) => parts.join('\u00a0');
   // The app writes the minus sign as in the book, not as a hyphen
   const signed = (number) => String(number).replace('-', '−');
   const values = {
@@ -2993,6 +2998,16 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     spTwice: 2 * sp,
     smSq: sm * sm,
     smTwice: 2 * sm,
+    // Terms and coefficients (exercise 2.1)
+    ta,
+    tb,
+    tc,
+    td,
+    tn,
+    twoTerms: unbroken(`${ta}x`, '−', tb),
+    twoSum: unbroken(`${ta}x`, '+', `(−${tb})`),
+    oneTerm: unbroken('x', '−', `${tc}y`),
+    threeTerms: unbroken('x', '−', `${tc}y`, '+', td),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>

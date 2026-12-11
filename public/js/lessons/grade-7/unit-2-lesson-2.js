@@ -21,6 +21,198 @@ export const CLASSES = [
           '<math><mfrac><mi>x</mi><mn>4</mn></mfrac></math> - 3y',
           'x - 2y + 8',
         ],
+        // A model to copy the form, with an expression that is not in the task
+        notebookExample: [
+          '6x − 5y = 6x + (−5y)',
+          'Términos: 6x y −5y',
+          'Coeficientes: 6 y −5',
+        ],
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['{ta}x, −{tb}', '{ta}x, {tb}', '{ta}, x'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Mira la resta',
+                before: '',
+                slot: '{twoTerms}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Escrita como suma',
+                before: '',
+                slot: '{ta}x + (−{tb})',
+                after: '',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'La resta {twoTerms} se escribe como suma así: {twoSum}.',
+              ask: '¿Cuáles son los términos?',
+              ifWrong:
+                'Mira la suma. Los términos son lo que se está sumando, con su signo.',
+              ifRight: '¡Correcto! El signo menos va con su número.',
+              solution:
+                '{twoTerms} = {ta}x + (−{tb}). Los términos son {ta}x y −{tb}.',
+            },
+            {
+              options: ['{ta}', '−{tb}', 'x'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Mira el término con letra',
+                before: '',
+                slot: '{ta}x',
+                after: '− {tb}',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'El coeficiente de x',
+                before: '',
+                slot: '{ta}',
+                after: 'x − {tb}',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt:
+                'En {twoTerms}, el coeficiente es el número que multiplica a la letra.',
+              ask: '¿Cuál es el coeficiente de x?',
+              ifWrong: '{ta}x es un número por una letra. ¿Cuál es el número?',
+              ifRight: '¡Correcto! {ta}x es {ta} × x.',
+              solution: '{ta}x es {ta} × x. El coeficiente de x es {ta}.',
+            },
+            {
+              options: ['1', '0', '−{tc}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Mira la x',
+                before: '',
+                slot: 'x',
+                after: '− {tc}y',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Hay un uno escondido',
+                before: '',
+                slot: '1 × x',
+                after: '− {tc}y',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'En {oneTerm}, no se ve ningún número junto a la x.',
+              ask: '¿Cuál es el coeficiente de x?',
+              ifWrong:
+                'Piensa: ¿cuántas veces está la x? Ese número no se escribe.',
+              ifRight: '¡Correcto! x es 1 × x.',
+              solution: 'x es 1 × x. El coeficiente de x es 1.',
+            },
+            {
+              options: ['−{tc}', '{tc}', 'y'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Mira el término con y',
+                before: 'x',
+                slot: '−{tc}y',
+                after: '+ {td}',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Escrita como suma',
+                before: 'x +',
+                slot: '(−{tc}y)',
+                after: '+ {td}',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'Tenemos la expresión {threeTerms}.',
+              ask: '¿Cuál es el coeficiente de y?',
+              ifWrong:
+                'Escribe la resta como suma y mira el número que multiplica a la y, con su signo.',
+              ifRight: '¡Correcto! El signo va con el coeficiente.',
+              solution:
+                '{threeTerms} = x + (−{tc}y) + {td}. El coeficiente de y es −{tc}.',
+            },
+            {
+              options: ['−1', '+1', '0'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Mira la b',
+                before: '<math><mfrac><mi>a</mi><mn>{tn}</mn></mfrac></math>',
+                slot: '−b',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Escrita como suma',
+                before: '<math><mfrac><mi>a</mi><mn>{tn}</mn></mfrac></math> +',
+                slot: '(−1) × b',
+                after: '',
+                isNew: true,
+              },
+              prompt:
+                'Tenemos la expresión <math><mfrac><mi>a</mi><mn>{tn}</mn></mfrac></math> − b.',
+              ask: 'Repaso: ¿cuál es el coeficiente de b?',
+              ifWrong: 'No se ve el número, pero está. Mira el signo.',
+              ifRight: '¡Correcto! −b es (−1) × b.',
+              solution: '−b es (−1) × b. El coeficiente de b es −1.',
+            },
+            {
+              options: [
+                '<math><mfrac><mn>1</mn><mn>{tn}</mn></mfrac></math>',
+                '{tn}',
+                'a',
+              ],
+              bar: {
+                name: 'slot-expression',
+                title: 'Mira la a',
+                before: '',
+                slot: '<math><mfrac><mi>a</mi><mn>{tn}</mn></mfrac></math>',
+                after: '− b',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'La a partida en {tn}',
+                before: '',
+                slot: '<math><mfrac><mn>1</mn><mn>{tn}</mn></mfrac></math> × a',
+                after: '− b',
+                isNew: true,
+              },
+              prompt:
+                'Tenemos la expresión <math><mfrac><mi>a</mi><mn>{tn}</mn></mfrac></math> − b.',
+              ask: '¿Cuál es el coeficiente de a?',
+              ifWrong:
+                'Dividir entre un número es multiplicar por una fracción. ¿Cuál?',
+              ifRight: '¡Correcto! Dividir es multiplicar por la fracción.',
+              solution:
+                '<math><mfrac><mi>a</mi><mn>{tn}</mn></mfrac></math> es <math><mfrac><mn>1</mn><mn>{tn}</mn></mfrac></math> × a. El coeficiente de a es <math><mfrac><mn>1</mn><mn>{tn}</mn></mfrac></math>.',
+            },
+            {
+              options: ['x, −{tc}y, {td}', 'x, {tc}y, {td}', 'x, −{tc}y'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Todos los términos',
+                before: '',
+                slot: '{threeTerms}',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Escrita como suma',
+                before: '',
+                slot: 'x + (−{tc}y) + {td}',
+                after: '',
+                isNew: true,
+              },
+              prompt: 'Tenemos la expresión {threeTerms}.',
+              ask: '¿Cuáles son los términos?',
+              ifWrong:
+                'Escribe la resta como suma. Un número solo también es un término.',
+              ifRight: '¡Correcto! Son tres términos.',
+              solution:
+                '{threeTerms} = x + (−{tc}y) + {td}. Los términos son x, −{tc}y y {td}.',
+            },
+          ],
+        },
       },
     ],
   },

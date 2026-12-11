@@ -216,6 +216,24 @@ function hiddenOneNumbers() {
 }
 
 /**
+ * The numbers of exercise 2.1: ta·x − tb, x − tc·y + td and a/tn − b. Never
+ * the ones of the task, and always bigger than 1, so a written 1 stands out.
+ * @returns {{ ta: number, tb: number, tc: number, td: number, tn: number }}
+ */
+function termNumbers() {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  const ta = pick([5, 7, 8, 9]);
+  return {
+    ta,
+    // Two equal numbers on one screen would be confusing
+    tb: pick([4, 6, 7, 9].filter((number) => number !== ta)),
+    tc: pick([4, 5, 6, 7]),
+    td: pick([3, 5, 7, 9]),
+    tn: pick([2, 3, 5, 6]),
+  };
+}
+
+/**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
@@ -331,6 +349,7 @@ function randomNumbers(type) {
       letters: twoLetterNumbers(),
       hidden: hiddenOneNumbers(),
       squares: squareNumbers(),
+      terms: termNumbers(),
     };
   }
   if (type === 'group') {
