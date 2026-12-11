@@ -713,6 +713,8 @@ import { longDivision } from './long-division.js';
  * @property {{ term: string, divisor: import('./invert.js').Divisor }} [invert] -
  *   For `input: 'invert'`.
  * @property {string[]} [notebook] - How to write it, shown once answered.
+ * @property {{ times: number, plus: number, right: number }} [balance] - The
+ *   equation drawn on a balance, with `input: 'balance'`.
  * @property {boolean} [mustBeRight] - True if the next question depends on it: it
  *   stays until it is right, and a mistake shows `ifWrong`.
  * @property {string} [ifWrong] - A hint that does not give the answer.
@@ -1214,6 +1216,109 @@ export function fillChainTemplate(template, numbers, caseIndex) {
       `= ${values.markedHalf}`,
       ...(step === 'first' ? [] : [`= ${signed(product)}`]),
     ],
+  };
+}
+
+/**
+ * Which way a balance leans: 1 when the right pan is heavier (it goes down),
+ * -1 when the left one is, 0 when both weigh the same.
+ * @param {number} left - Value of the left side.
+ * @param {number} right - Value of the right side.
+ * @returns {number} -1, 0 or 1.
+ * @example
+ * balanceTilt(7, 10); // 1
+ */
+export function balanceTilt(left, right) {
+  return Math.sign(right - left);
+}
+
+/**
+ * Fills a solution template: is a number the solution of an equation? First on
+ * a balance, then by computing the left side, then answering yes or no.
+ * @param {any} template - The template to fill.
+ * @param {{ value: number, times: number, number: number, gap: number, yes: boolean }} numbers -
+ *   The value of x, a multiplier from 2 to 4, a number from 1 to 3, the gap
+ *   from x to the number taken from or taken away, and whether it is a solution.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSolutionTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { value, times, number, gap, yes } = numbers;
+  const written = (n) => String(n).replace('-', '−');
+  const big = value + gap;
+  // Each step has its own left side, right side and answer
+  const [equation, work, left, right] = {
+    balance: [
+      `${times}x + ${number}`,
+      `${times} × (${value}) + ${number}`,
+      times * value + number,
+      times * value + number,
+    ],
+    left: [
+      `${times}x − ${number}`,
+      `${times} × (${value}) − ${number}`,
+      times * value - number,
+      times * value - number,
+    ],
+    // x − 8 is negative: the trap is to take it as 8 − x
+    minus: [
+      `x − ${big}`,
+      `(${value}) − ${big}`,
+      -gap,
+      yes ? -gap : gap,
+    ],
+    from: [
+      `${big} − x`,
+      `${big} − (${value})`,
+      gap,
+      yes ? gap : gap + 1,
+    ],
+  }[step];
+  const values = {
+    value: String(value),
+    times: String(times),
+    equation: keepTogether(`${equation} = ${written(right)}`),
+    side: equation.replaceAll(' ', '\u00a0'),
+    work: keepTogether(`${work} = ${written(left)}`),
+    left: written(left),
+    right: written(right),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const isSolution = left === right;
+  const verdict = isSolution ? texts.ifYes : texts.ifNo;
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(verdict ?? texts.ifRight)),
+    solution: /** @type {string} */ (fill(verdict ?? texts.solution)),
+    mustBeRight,
+    notebook: [values.equation, values.work],
+  };
+  if (step === 'balance') {
+    return {
+      ...question,
+      answer: String(value),
+      input: 'balance',
+      balance: { times, plus: number, right },
+    };
+  }
+  if (step === 'left') {
+    // Real mistakes: reading 4x as the digits 4 and 3, and adding 4 + x
+    const mistakes = [Number(`${times}${value}`) - number, times + value - number];
+    const options = [...new Set([left, ...mistakes])].map(written);
+    return {
+      ...question,
+      answer: written(left),
+      options: turnOptions(options, value + number),
+    };
+  }
+  return {
+    ...question,
+    answer: isSolution ? 'Sí' : 'No',
+    options: ['Sí', 'No'],
   };
 }
 
@@ -4868,6 +4973,7 @@ const FILLERS = {
   add: fillAddTemplate,
   boxes: fillBoxesTemplate,
   chain: fillChainTemplate,
+  solution: fillSolutionTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

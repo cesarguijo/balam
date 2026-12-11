@@ -274,6 +274,11 @@ function getStartOfWeek(date) {
  */
 export function keepTogether(html) {
   return html
+    // A short equation with x: "3x + 3 = 9", "12 − x = 8"
+    .replace(
+      /(?<![\p{L}\d])(?:\d*x [+−] \d+|\d+ − x) = −?\d+(?![\p{L}\d])/gu,
+      (side) => side.replaceAll(' ', '\u00a0'),
+    )
     .replace(
       /(?<!<span class="no-break">)(<math>(?:(?!<\/math>).)*<\/math>\([^()<]*\)|\([^()<]*\) × <math>(?:(?!<\/math>).)*<\/math>)/g,
       '<span class="no-break">$1</span>',

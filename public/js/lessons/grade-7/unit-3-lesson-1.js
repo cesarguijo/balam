@@ -15,6 +15,53 @@ export const CLASSES = [
         prompt:
           'Para cuáles de las siguientes ecuaciones, x = 3 es una solución.',
         items: ['x - 8 = 5', '4x - 5 = 7', '12 - x = 8'],
+        keyIdea:
+          'Una <strong>solución</strong> es el número que hace que los dos lados den lo mismo.',
+        // A model to copy the form, with an equation that is not in the task
+        notebookExample: [
+          '¿x = 2 es solución de 3x + 1 = 7?',
+          '3 × (2) + 1 = 7',
+          '7 = 7. Sí es solución.',
+        ],
+        practiceTemplate: {
+          type: 'solution',
+          cases: [
+            {
+              step: 'balance',
+              mustBeRight: true,
+              prompt: 'La balanza muestra {equation}.',
+              ask: '¿Qué valor de x la deja nivelada?',
+              ifWrong:
+                'Los platos no pesan igual. Prueba otro valor y mira la balanza.',
+              ifRight:
+                '¡Correcto! {work}. Los dos lados dan lo mismo: x = {value} es la <strong>solución</strong>.',
+              solution: '{work}, igual que el otro lado.',
+            },
+            {
+              step: 'left',
+              mustBeRight: true,
+              prompt: 'Si x = {value}, ¿cuánto da {side}?',
+              ask: 'Elige el resultado.',
+              ifWrong: '{times}x quiere decir {times} × x. Primero multiplica.',
+              ifRight: '¡Correcto! {work}.',
+              solution: '{work}.',
+            },
+            {
+              step: 'minus',
+              prompt: '¿x = {value} es solución de {equation}?',
+              ask: 'Calcula el lado izquierdo y compara.',
+              ifYes: '¡Correcto! {work}, igual que el lado derecho. Sí es solución.',
+              ifNo: '{work}, pero el lado derecho es {right}. No es solución.',
+            },
+            {
+              step: 'from',
+              prompt: '¿x = {value} es solución de {equation}?',
+              ask: 'Calcula el lado izquierdo y compara.',
+              ifYes: '¡Correcto! {work}, igual que el lado derecho. Sí es solución.',
+              ifNo: '{work}, pero el lado derecho es {right}. No es solución.',
+            },
+          ],
+        },
       },
     ],
   },

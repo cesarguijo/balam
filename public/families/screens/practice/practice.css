@@ -630,3 +630,137 @@
 .practice__math {
   white-space: nowrap;
 }
+
+/* The balance of an equation: --tilt is -1, 0 or 1 */
+.balance {
+  text-align: center;
+}
+
+.balance__drawing {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.balance__tray {
+  fill: var(--text-primary);
+}
+
+.balance__rim {
+  stroke: var(--amber-500);
+}
+
+.balance__pivot {
+  fill: var(--amber-500);
+}
+
+.balance__beam,
+.balance__pan {
+  transition: transform 0.6s ease;
+}
+
+.balance__beam {
+  transform-origin: 120px 20px;
+  transform: rotate(calc(var(--tilt) * 8deg));
+}
+
+.balance__pan--left {
+  transform: translateY(calc(var(--tilt) * -8px));
+}
+
+.balance__pan--right {
+  transform: translateY(calc(var(--tilt) * 8px));
+}
+
+/* One card under each pan, so each side keeps its own numbers */
+.balance__sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+
+/* Each card holds its side: the V on the left, the number on the right */
+.balance__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+  min-height: calc(var(--space-32) * 3);
+  padding: var(--space-8) var(--space-4);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+}
+
+.balance__number {
+  margin-block: auto;
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.balance[data-state='uneven'] .balance__card:first-child {
+  border-color: var(--status-pending);
+}
+
+.balance[data-state='level'] .balance__card {
+  border-color: var(--feedback-correct);
+}
+
+.balance__status {
+  margin-block: var(--space-8);
+  font-weight: var(--font-weight-bold);
+}
+
+.balance[data-state='uneven'] .balance__status {
+  color: var(--status-pending);
+}
+
+.balance__answer {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.balance__values {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-8);
+  margin-block: var(--space-8) var(--space-16);
+}
+
+.balance__value {
+  height: var(--size-control);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
+.balance__value[aria-pressed='true'] {
+  background: var(--action-default-primary-background);
+  color: var(--action-default-primary-text);
+}
+
+.practice__skip--quiet {
+  min-height: var(--size-control);
+  border: 0;
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balance__beam,
+  .balance__pan {
+    transition: none;
+  }
+}

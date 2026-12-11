@@ -55,6 +55,7 @@ import {
   isOnPaper,
   needsNotebook,
 } from '../../../progress/js/draw-line.js';
+import { drawBalance, listenBalance } from './balance-input.js';
 import { drawPaper, listenPaper } from './draw-line-input.js';
 import { drawNumberLine, listenNumberLine } from './number-line-input.js';
 import { drawComplete, drawPracticeDone } from '../task/complete.js';
@@ -971,6 +972,16 @@ function randomNumbers(type) {
     while (sizes.size < 3) sizes.add(randomBetween(2, 6));
     return { sizes: [...sizes] };
   }
+  if (type === 'solution') {
+    return {
+      // Never 3: it is the value of the task
+      value: [2, 4, 5][randomBetween(0, 2)],
+      times: randomBetween(2, 4),
+      number: randomBetween(1, 3),
+      gap: randomBetween(2, 6),
+      yes: randomBetween(0, 1) === 1,
+    };
+  }
   if (type === 'boxes') {
     return { sizes: [1, 2, 3, 4].map(() => randomBetween(1, 9)) };
   }
@@ -1079,6 +1090,7 @@ function drawOptions(question, chosen) {
 function drawAnswer(question, chosen) {
   if (question.input === 'number-line') return drawNumberLine(question, chosen);
   if (question.input === 'jumps') return drawJumps(question, chosen);
+  if (question.input === 'balance') return drawBalance(question, chosen);
   if (question.input === 'boxes') return drawBoxes(question, chosen);
   if (question.input === 'flip') return drawFlip(question, chosen);
   if (question.input === 'invert') return drawInvert(question, chosen);
@@ -1415,7 +1427,10 @@ export async function showPractice(app, params = new URLSearchParams()) {
             ? drawFeedback(question, chosen, Boolean(isRetry), child.name)
             : question.isExam
               ? ''
-              : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
+              : question.input === 'balance'
+                ? // The balance needs the room: a quieter way out
+                  `<button class="practice__skip practice__skip--quiet" type="button">${t('practice.skip')}</button>`
+                : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
         }
         ${drawExampleSheet(question, source)}
       </main>
@@ -1481,6 +1496,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     if (!isAnswered && question.mirror) {
       listenMirror(app, question);
+    }
+    if (!isAnswered && question.input === 'balance') {
+      listenBalance(app, question, check);
     }
     if (!isAnswered && question.input === 'boxes') {
       listenBoxes(app, question, check);
