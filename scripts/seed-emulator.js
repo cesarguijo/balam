@@ -237,9 +237,9 @@ await db.doc('families/family-16').set({
   groupIds: ['7-1'],
 });
 
-// To try the practices of exercises 1.17 to 1.22 of unit 2 (ADR 0108 to 0113):
+// To try the practices of exercises 1.17 to 1.23 of unit 2 (ADR 0108 to 0114):
 // the class of 1.17 and 1.18 is Mateo's task, the one of 1.19 is Lucía's and
-// the one of 1.20 and 1.21 is Diego's, and the one of 1.22 is Valeria's
+// the one of 1.20 and 1.21 is Diego's, and the one of 1.22 and 1.23 is Valeria's
 await createUser('family-18', 'familia18');
 await db.doc('families/family-18').set({
   username: 'familia18',

@@ -614,7 +614,7 @@ import { longDivision } from './long-division.js';
 
 /**
  * The numeric value: a number takes the place of the letter (Unit 2, exercise
- * 1.17 to 1.22, where the number can be negative). The options of each case are written, the right one first; all texts
+ * 1.17 to 1.23, where the number can be negative). The options of each case are written, the right one first; all texts
  * have blanks for the numbers the app gives (see `fillSubstituteTemplate`).
  * `bar` is the drawing before answering and `solved` the one after: a whole of
  * two parts, the expression with its letter marked, or a table of the values.
@@ -2886,6 +2886,8 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   const [pay, pay2] = pays;
   // Exercise 1.22; the other classes of this type do not use them
   const { xp, ym, xr, ys, half } = numbers.letters ?? {};
+  // Exercise 1.23: x = ux, y = −uy; and y = −2 × uh for the fraction
+  const { ux, uy, uh } = numbers.hidden ?? {};
   // Exercise 1.21: a = sp and then a = −sm
   const { sp, sm } = numbers.squares ?? {};
   const withSign = (number) => (number > 0 ? `+${number}` : `−${-number}`);
@@ -2961,6 +2963,29 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     frac: withSign(-3 * half),
     fracFlip: withSign(3 * half),
     fracHalf: withSign(-half),
+    // The hidden −1 (exercise 1.23) and the mistakes next to each value
+    ux,
+    uy,
+    uh,
+    ux2: 2 * ux,
+    uy3: 3 * uy,
+    uEven: 2 * uh,
+    oneY: withSign(uy),
+    oneYKept: withSign(-uy),
+    oneYAdd: withSign(-(uy + 1)),
+    twoY: withSign(2 * uy),
+    minusY: withSign(ux + uy),
+    minusYLeft: withSign(ux - uy),
+    minusYFlip: withSign(-(ux + uy)),
+    minus2y: withSign(ux + 2 * uy),
+    minus2yLeft: withSign(ux - 2 * uy),
+    minus2yFlip: withSign(-(ux + 2 * uy)),
+    both: withSign(2 * ux - 3 * uy),
+    bothFlip: withSign(3 * uy - 2 * ux),
+    bothAll: withSign(2 * ux + 3 * uy),
+    mix: withSign(-2 * ux - uh),
+    mixHalf: withSign(-2 * ux + uh),
+    mixFlip: withSign(2 * ux + uh),
     // Squares (exercise 1.21) and the mistake of multiplying by 2
     sp,
     sm,

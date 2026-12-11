@@ -202,6 +202,20 @@ function twoLetterNumbers() {
 }
 
 /**
+ * The numbers of exercise 1.23: x = ux, y = −uy; and y = −2 × uh for the
+ * fraction. Never 3 and −6, as in the task, and x − y is never zero.
+ * @returns {{ ux: number, uy: number, uh: number }}
+ */
+function hiddenOneNumbers() {
+  const ux = [2, 4, 5][randomBetween(0, 2)];
+  let uy;
+  do {
+    uy = [3, 4, 5, 7, 8, 9][randomBetween(0, 5)];
+  } while (uy === ux);
+  return { ux, uy, uh: [2, 4, 5][randomBetween(0, 2)] };
+}
+
+/**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
@@ -315,6 +329,7 @@ function randomNumbers(type) {
       ...oppositeNumbers(),
       ...quotientNumbers(),
       letters: twoLetterNumbers(),
+      hidden: hiddenOneNumbers(),
       squares: squareNumbers(),
     };
   }

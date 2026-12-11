@@ -2412,6 +2412,176 @@ export const CLASSES = [
           'a - 2b',
           '-2a + <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>b',
         ],
+        // A model to copy the form, with numbers that are not in the task
+        notebookExample: [
+          'Si x = 4, y = −5:',
+          'x − y = 4 + (−1) × (−5) = 4 + 5 = 9',
+        ],
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              options: ['−1', '+1', '0'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Mira la y',
+                before: 'x',
+                slot: '−y',
+                after: '',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Mira la y',
+                before: 'x +',
+                slot: '(−1) × y',
+                after: '',
+                isNew: true,
+              },
+              mustBeRight: true,
+              prompt: 'En x − y no se ve ningún número junto a la y.',
+              ask: '¿Qué número multiplica a la y?',
+              ifWrong:
+                'Sin número a la vista, la letra está multiplicada por un uno. Mira el signo.',
+              ifRight: '¡Correcto! −y es (−1) × y.',
+              solution:
+                'Hay un uno escondido, con el signo menos: x − y es x + (−1) × y.',
+            },
+            {
+              options: ['{oneY}', '{oneYKept}', '{oneYAdd}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Si y = −{uy}',
+                before: '',
+                slot: '−y',
+                after: '',
+                result: '= ?',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Si y = −{uy}',
+                before: '',
+                slot: '(−1) × (−{uy})',
+                after: '',
+                isNew: true,
+                result: '= {oneY}',
+              },
+              mustBeRight: true,
+              prompt: 'Queremos el valor de −y cuando y = −{uy}.',
+              ask: '¿Cuánto es −y?',
+              ifWrong: '−y es (−1) × y. Multiplica y revisa los signos.',
+              ifRight: '¡Correcto! Signos iguales dan +.',
+              solution:
+                '(−1) × (−{uy}): signos iguales dan +, así que es {oneY}.',
+            },
+            {
+              options: ['{minusY}', '{minusYLeft}', '{minusYFlip}'],
+              bar: {
+                name: 'vee',
+                tokens: ['{ux}', '−', '1', '×', '(−{uy})'],
+                steps: [
+                  [{ op: 3, result: '{oneY}', takesSign: true }],
+                  [{ op: 1, result: '{minusY}' }],
+                ],
+                unknown: true,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['{ux}', '−', '1', '×', '(−{uy})'],
+                steps: [
+                  [{ op: 3, result: '{oneY}', takesSign: true }],
+                  [{ op: 1, result: '{minusY}' }],
+                ],
+              },
+              mustBeRight: true,
+              prompt: 'Si x = {ux}, y = −{uy}, queremos el valor de x − y.',
+              ask: '¿Cuánto es x − y?',
+              ifWrong: 'Primero multiplica −1 por la y. Después suma la x.',
+              ifRight: '¡Correcto! {ux} {oneY} = {minusY}.',
+              solution: '(−1) × (−{uy}) = {oneY}, y {ux} {oneY} = {minusY}.',
+            },
+            {
+              options: ['{minus2y}', '{minus2yLeft}', '{minus2yFlip}'],
+              bar: {
+                name: 'vee',
+                tokens: ['{ux}', '−', '2', '×', '(−{uy})'],
+                steps: [
+                  [{ op: 3, result: '{twoY}', takesSign: true }],
+                  [{ op: 1, result: '{minus2y}' }],
+                ],
+                unknown: true,
+              },
+              solved: {
+                name: 'vee',
+                tokens: ['{ux}', '−', '2', '×', '(−{uy})'],
+                steps: [
+                  [{ op: 3, result: '{twoY}', takesSign: true }],
+                  [{ op: 1, result: '{minus2y}' }],
+                ],
+              },
+              mustBeRight: true,
+              prompt: 'Si x = {ux}, y = −{uy}, queremos el valor de x − 2y.',
+              ask: '¿Cuánto es x − 2y?',
+              ifWrong: 'Primero multiplica −2 por la y. Después suma la x.',
+              ifRight: '¡Correcto! {ux} {twoY} = {minus2y}.',
+              solution: '(−2) × (−{uy}) = {twoY}, y {ux} {twoY} = {minus2y}.',
+            },
+            {
+              options: ['{both}', '{bothFlip}', '{bothAll}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Si x = {ux}, y = −{uy}',
+                before: '',
+                slot: '2x + 3y',
+                after: '',
+                result: '= ?',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Si x = {ux}, y = −{uy}',
+                before: '',
+                slot: '2 × {ux} + 3 × (−{uy})',
+                after: '',
+                isNew: true,
+                result: '= {both}',
+              },
+              prompt: 'Si x = {ux}, y = −{uy}, queremos el valor de 2x + 3y.',
+              ask: 'Repaso: ¿cuánto es 2x + 3y?',
+              ifWrong:
+                'Multiplica cada letra por su número, con su signo. Después suma.',
+              ifRight: '¡Correcto! {ux2} − {uy3} = {both}.',
+              solution:
+                '2 × {ux} = {ux2} y 3 × (−{uy}) = −{uy3}. Entonces {ux2} − {uy3} = {both}.',
+            },
+            {
+              options: ['{mix}', '{mixHalf}', '{mixFlip}'],
+              bar: {
+                name: 'slot-expression',
+                title: 'Si x = {ux}, y = −{uEven}',
+                before: '',
+                slot: '−2x + <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>y',
+                after: '',
+                result: '= ?',
+              },
+              solved: {
+                name: 'slot-expression',
+                title: 'Si x = {ux}, y = −{uEven}',
+                before: '',
+                slot: '(−2) × {ux} + <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>(−{uEven})',
+                after: '',
+                isNew: true,
+                result: '= {mix}',
+              },
+              prompt:
+                'Si x = {ux}, y = −{uEven}, queremos el valor de −2x + <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>y.',
+              ask: '¿Cuánto es −2x + <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>y?',
+              ifWrong:
+                'Calcula por separado −2 por la x y la mitad de la y. Después junta.',
+              ifRight: '¡Correcto! −{ux2} − {uh} = {mix}.',
+              solution:
+                '(−2) × {ux} = −{ux2} y la mitad de −{uEven} es −{uh}. Juntos dan {mix}.',
+            },
+          ],
+        },
       },
     ],
   },
