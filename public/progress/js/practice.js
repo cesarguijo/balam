@@ -1751,6 +1751,97 @@ export function fillDivideBothSidesTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Fills a two-steps template (exercise 1.8): solve `ax + b = c` or
+ * `x/d + b = c` in order. First the loose number `b`, then the one glued to
+ * x. Like putting on socks before shoes and taking off shoes before socks.
+ * @param {any} template - The template to fill.
+ * @param {{ kind: 'times' | 'over', factor: number, loose: number, right: number }} numbers
+ *   `kind` says if x is multiplied (`ax`) or divided (`x/d`); `factor` is `a`
+ *   or `d`; `loose` is `b` (never 0, its size is never `factor`); `right` is
+ *   `c`. The solution is a whole number and never the book's.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillTwoStepsTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { kind, factor, loose: b, right: c } = numbers;
+  const reduced = c - b;
+  const result = kind === 'times' ? reduced / factor : reduced * factor;
+  const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
+  const nbsp = '\u00a0';
+  const looseSize = Math.abs(b);
+  const sign = b < 0 ? '−' : '+';
+  // What undoes the loose number, and what undoes the glued one
+  const looseUndo = b < 0 ? `+${nbsp}${looseSize}` : `−${nbsp}${looseSize}`;
+  const looseWords = b < 0 ? `Sumar ${looseSize}` : `Restar ${looseSize}`;
+  const looseWrong = b < 0 ? `Restar ${looseSize}` : `Sumar ${looseSize}`;
+  const gluedWords =
+    kind === 'times' ? `dividir entre ${factor}` : `multiplicar por ${factor}`;
+  const glued =
+    kind === 'times'
+      ? `${factor}x`
+      : `<math><mfrac><mi>x</mi><mn>${factor}</mn></mfrac></math>`;
+  const gluedWith = (value) =>
+    kind === 'times'
+      ? `${factor}${nbsp}×${nbsp}${value}`
+      : `<math><mfrac><mn>${value}</mn><mn>${factor}</mn></mfrac></math>`;
+  const equation = `${glued}${nbsp}${sign}${nbsp}${looseSize}${nbsp}=${nbsp}${signedNumber(c)}`;
+  const undoLoose = `<mark>${looseUndo}</mark>`;
+  const values = {
+    equation,
+    loose: String(looseSize),
+    glued: String(factor),
+    gluedWords,
+    // Only what was added is marked: the undo on each side
+    taken: `${glued}${nbsp}${sign}${nbsp}${looseSize}${nbsp}${undoLoose}${nbsp}=${nbsp}${signedNumber(c)}${nbsp}${undoLoose}`,
+    reduced: `${glued}${nbsp}=${nbsp}${signedNumber(reduced)}`,
+    newRight: signedNumber(reduced),
+    solved: `x${nbsp}=${nbsp}${signedNumber(result)}`,
+    result: signedNumber(result),
+    right: signedNumber(c),
+    check: `${gluedWith(signedNumber(result))}${nbsp}${sign}${nbsp}${looseSize}`,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Real mistakes: undoing the glued number first, adding when it is a
+  // subtraction, dividing only one part, forgetting to move the number
+  const choices = {
+    order: [`Primero el ${looseSize}`, `Primero el ${factor}`],
+    loose: [
+      looseWords,
+      looseWrong,
+      kind === 'times'
+        ? `Dividir entre ${factor}`
+        : `Multiplicar por ${factor}`,
+    ],
+    side: [signedNumber(reduced), signedNumber(c + b), signedNumber(c)],
+    result: [
+      signedNumber(result),
+      signedNumber(reduced),
+      signedNumber(-result),
+    ],
+    check: [signedNumber(c), signedNumber(reduced), signedNumber(c + b)],
+  }[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, factor + looseSize + Math.abs(c) + caseIndex),
+    notebook: {
+      order: undefined,
+      loose: undefined,
+      side: [equation, values.taken],
+      result: [equation, values.taken, values.reduced, values.solved],
+      check: [equation, values.taken, values.reduced, values.solved],
+    }[step],
+  };
+}
+
+/**
  * Fills a balance-play template: the child adds or takes ones from each pan of
  * `x + plus = right` until the goal of the case is met. The answer is the
  * ones left on each pan, written `'left,right'`.
@@ -5459,6 +5550,7 @@ const FILLERS = {
   'subtract-both-sides': fillSubtractBothSidesTemplate,
   'multiply-both-sides': fillMultiplyBothSidesTemplate,
   'divide-both-sides': fillDivideBothSidesTemplate,
+  'two-steps': fillTwoStepsTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

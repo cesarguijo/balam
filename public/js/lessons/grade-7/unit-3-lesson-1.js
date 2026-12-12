@@ -539,6 +539,88 @@ export const CLASSES = [
           '<math><mfrac><mrow><mn>2</mn><mi>x</mi></mrow><mn>5</mn></mfrac></math> = 6',
           '<math><mfrac><mrow><mn>4</mn><mi>x</mi></mrow><mn>3</mn></mfrac></math> - 2 = 2',
         ],
+        keyIdea:
+          'Para vestirte, primero los calcetines y luego los zapatos. Para desvestirte, al revés: primero los zapatos. Aquí igual: primero se quita el número suelto (el que se suma o se resta) y después el que está pegado a la x. Lo que se hace de un lado, se hace del otro.',
+        // A model to copy the form, with a subtraction that is not in the task
+        notebookExample: [
+          [
+            '3x\u00a0−\u00a05\u00a0=\u00a010',
+            '3x\u00a0−\u00a05\u00a0<mark>+\u00a05</mark>\u00a0=\u00a010\u00a0<mark>+\u00a05</mark>',
+            '3x\u00a0=\u00a015',
+            '3x\u00a0<mark>÷\u00a03</mark>\u00a0=\u00a015\u00a0<mark>÷\u00a03</mark>',
+            'x\u00a0=\u00a05',
+          ],
+          [
+            '<math><mfrac><mi>x</mi><mn>3</mn></mfrac></math>\u00a0−\u00a02\u00a0=\u00a01',
+            '<math><mfrac><mi>x</mi><mn>3</mn></mfrac></math>\u00a0−\u00a02\u00a0<mark>+\u00a02</mark>\u00a0=\u00a01\u00a0<mark>+\u00a02</mark>',
+            '<math><mfrac><mi>x</mi><mn>3</mn></mfrac></math>\u00a0=\u00a03',
+            '<math><mfrac><mi>x</mi><mn>3</mn></mfrac></math>\u00a0<mark>×\u00a03</mark>\u00a0=\u00a03\u00a0<mark>×\u00a03</mark>',
+            'x\u00a0=\u00a09',
+          ],
+        ],
+        practiceTemplate: {
+          type: 'two-steps',
+          cases: [
+            {
+              step: 'order',
+              mustBeRight: true,
+              prompt: 'Queremos dejar la x sola en {equation}.',
+              ask: '¿Qué número se quita primero?',
+              hint: 'El {loose} está suelto. El {glued} está pegado a la x. Primero se quita el que está suelto.',
+              ifWrong:
+                'Primero el {loose}: está suelto. Si empiezas por el {glued}, tendrías que repartirlo también con el {loose}.',
+              ifRight:
+                '¡Correcto! Primero se quita el {loose}, que está suelto.',
+              solution: 'Primero el {loose}, que está suelto.',
+            },
+            {
+              step: 'loose',
+              mustBeRight: true,
+              prompt: 'En {equation} quitamos primero el {loose}.',
+              ask: '¿Qué hay que hacer en los dos lados?',
+              hint: 'Piensa en la operación contraria a la que ves junto al {loose}.',
+              ifWrong:
+                'Esa operación no deja solo el término con x. Hay que hacer la operación contraria a la del {loose}.',
+              ifRight: '¡Correcto! Queda {taken}.',
+              solution:
+                'Se hace la operación contraria a la del {loose}, en los dos lados.',
+            },
+            {
+              step: 'side',
+              mustBeRight: true,
+              prompt: 'Queda {taken}.',
+              ask: '¿Cuánto queda a la derecha?',
+              hint: 'Calcula {right} con la operación que está marcada.',
+              ifWrong:
+                'Haz la cuenta del lado derecho con la operación marcada. Fíjate en el signo.',
+              ifRight: '¡Correcto! Queda {reduced}.',
+              solution: 'A la derecha queda {newRight}.',
+            },
+            {
+              step: 'result',
+              mustBeRight: true,
+              prompt:
+                'Queda {reduced}. Ahora se quita el {glued} que está pegado a la x: {gluedWords} en los dos lados.',
+              ask: '¿Cuánto vale x?',
+              hint: 'Haz esa operación con el número de la derecha.',
+              ifWrong:
+                'Falta el último paso: {gluedWords} el número de la derecha.',
+              ifRight: '¡Correcto! {solved}.',
+              solution: '{solved}.',
+            },
+            {
+              step: 'check',
+              mustBeRight: true,
+              prompt: 'Comprobamos {solved} en {equation}.',
+              ask: '¿Cuánto da {check}?',
+              hint: 'Cambia la x por {result} y calcula.',
+              ifWrong: 'Calcula {check}: debe dar lo que hay a la derecha.',
+              ifRight:
+                '¡Correcto! {check} = {right}, igual al lado derecho. La solución es correcta.',
+              solution: '{check} = {right}, igual al lado derecho.',
+            },
+          ],
+        },
       },
     ],
   },

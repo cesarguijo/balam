@@ -1065,6 +1065,35 @@ function randomNumbers(type) {
     }
     return { coefficient, right: coefficient * value };
   }
+  if (type === 'two-steps') {
+    // ax + b = c or x/d + b = c, with a whole solution. The loose number b is
+    // never the size of the factor (so "the 5" or "the 3" is never unclear)
+    // and never the book's 6x + 3 = 21, 4x − 1 = 7, x/2 + 10 = 14, x/5 + 2 = 4
+    const book = [
+      ['times', 6, 3, 21],
+      ['times', 4, -1, 7],
+      ['over', 2, 10, 14],
+      ['over', 5, 2, 4],
+    ];
+    const kind = randomBetween(0, 1) ? 'times' : 'over';
+    let factor = 0;
+    let loose = 0;
+    let right = 0;
+    while (
+      Math.abs(loose) === factor ||
+      book.some(
+        ([k, f, l, r]) =>
+          k === kind && f === factor && l === loose && r === right,
+      )
+    ) {
+      factor = randomBetween(2, 9);
+      loose = randomBetween(1, 9) * (randomBetween(0, 1) ? 1 : -1);
+      const solution =
+        kind === 'times' ? randomBetween(2, 9) : randomBetween(2, 6);
+      right = (kind === 'times' ? factor * solution : solution) + loose;
+    }
+    return { kind, factor, loose, right };
+  }
   if (type === 'balance-play') {
     // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
     // the ones beside x nor the right side, and the pan still has room
