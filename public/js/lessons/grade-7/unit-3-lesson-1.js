@@ -100,7 +100,7 @@ export const CLASSES = [
               mustBeRight: true,
               prompt: 'La balanza muestra {equation}.',
               ask: 'Agrega {add} a cada plato. La balanza debe quedar horizontal.',
-              hint: 'Prueba con + y −. Cuando quieras, toca Comprobar.',
+              hint: 'Usa − y + en cada plato. Cuando lo logres, toca Comprobar.',
               ifWrong:
                 'Agrega algo a los dos platos y deja la balanza horizontal.',
               ifRight:
@@ -113,7 +113,7 @@ export const CLASSES = [
               prompt:
                 'Se agregó {add} al plato izquierdo y la balanza se inclinó.',
               ask: 'Nivela la balanza: haz que quede horizontal.',
-              hint: 'Prueba con + y −. Cuando quieras, toca Comprobar.',
+              hint: 'Usa − y + en cada plato. Cuando lo logres, toca Comprobar.',
               ifWrong:
                 'Sin quitar lo que se agregó, nivela la balanza con el otro plato.',
               ifRight:
@@ -125,7 +125,7 @@ export const CLASSES = [
               mustBeRight: true,
               prompt: 'La balanza muestra {equation}.',
               ask: 'Deja la x sola en el plato izquierdo, con la balanza horizontal.',
-              hint: 'Prueba con + y −. Cuando quieras, toca Comprobar.',
+              hint: 'Usa − y + en cada plato. Cuando lo logres, toca Comprobar.',
               ifWrong:
                 'La x debe quedar sola a la izquierda y la balanza horizontal. Quita lo mismo de cada plato.',
               ifRight:
@@ -150,7 +150,62 @@ export const CLASSES = [
         page: 67,
         prompt:
           'Observe la balanza, complete la ecuación en el paso 1 y qué significa x en el paso 2.',
-        items: ['___ x = 9', '___ x = 10', '___ x = 12'],
+        items: [
+          '___x = 9 y x = ___',
+          '___x = 10 y x = ___',
+          '___x = 12 y x = ___',
+        ],
+        // One figure for each item: the balance before and after (Paso 1 and 2)
+        itemIllustrations: [
+          { name: 'balance-steps', times: 3, ones: 9 },
+          { name: 'balance-steps', times: 2, ones: 10 },
+          { name: 'balance-steps', times: 4, ones: 12 },
+        ],
+        keyIdea:
+          'Si hay 3 x iguales, los unos se reparten en 3 grupos iguales. Una x pesa lo que un grupo: se divide.',
+        // A model to copy the form, with a balance that is not in the task
+        notebookExample: ['Paso 1: 2x = 8', 'Paso 2: x = 4'],
+        practiceTemplate: {
+          type: 'balance-share',
+          cases: [
+            {
+              step: 'read',
+              mustBeRight: true,
+              prompt: 'Observa la balanza.',
+              ask: '¿Qué ecuación representa?',
+              hint: 'Cuenta cuántas x hay y cuántos unos.',
+              ifWrong:
+                'Hay {times} x, no una x sumada: es {times} veces x. Se escribe {times}x.',
+              ifRight: '¡Correcto! Hay {times} x y {ones} unos: {equation}.',
+              solution: '{times} x contra {ones} unos: {equation}.',
+            },
+            {
+              step: 'remove',
+              mustBeRight: true,
+              prompt: 'La balanza muestra {equation}.',
+              ask: 'Quita grupos hasta dejar una x sola, con la balanza horizontal.',
+              hint: 'Usa − y + en cada plato. Cuando lo logres, toca Comprobar.',
+              ifWrong:
+                'Debe quedar una sola x y la balanza horizontal. Si quitas una x, quita también un grupo del otro plato.',
+              ifRight:
+                '¡Correcto! Una x pesa lo que un grupo de {value} unos: x = {value}.',
+              solution:
+                'Los {ones} unos se reparten en {times} grupos iguales: cada x pesa {value}.',
+            },
+            {
+              step: 'calc',
+              mustBeRight: true,
+              prompt: 'Si {equation}, ¿cómo se encuentra x?',
+              ask: 'Elige la operación.',
+              hint: 'Piensa en los grupos iguales.',
+              ifWrong:
+                'Hay {times} x iguales: los {ones} unos se reparten en {times} grupos iguales. Repartir en grupos iguales es dividir.',
+              ifRight:
+                '¡Correcto! Dividimos entre {times} porque hay {times} x: {answer}.',
+              solution: '{answer}.',
+            },
+          ],
+        },
       },
     ],
   },

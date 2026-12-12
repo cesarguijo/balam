@@ -1480,21 +1480,69 @@ export function valueTable({ headers, rows }) {
 }
 
 /**
- * Each illustration named in the lesson files and how to draw it.
- * The minutes match the worked example text.
- */
-/**
  * A balance with pieces on each pan: the figure of a task, and the board of the
  * balance practice. `tilt` is -1 (left heavier), 0 or 1 (right heavier).
- * @param {{ left: string[], right: string[], tilt?: number, change?: number[] }} balance - The
+ * @param {{ left: string[], right: string[], tilt?: number, change?: number[], groups?: number | number[], animated?: boolean }} balance - The
  *   pieces on each pan, written as they show ('x', '1'), and the net change of
  *   each pan: the last pieces added are marked, and each one taken away leaves
- *   a dotted ghost where it was.
+ *   a dotted ghost where it was. With `groups`, each x has its own box and the
+ *   ones are shared in that many equal boxes (3x = 9: three boxes of three);
+ *   a pair `[left, right]` gives each pan its own count. With `animated`, the
+ *   boxes part as the drawing appears.
  * @returns {string} HTML of the drawing.
  * @example
  * balanceDrawing({ left: ['x', '1'], right: ['1', '1', '1', '1'] });
  */
-export function balanceDrawing({ left, right, tilt = 0, change = [0, 0] }) {
+/**
+ * The pieces of a pan in equal boxes, as many as `count`: each x alone, or the
+ * ones shared out. A box grows in columns of three.
+ * @param {string[]} list - The pieces.
+ * @param {number} centre - Where the pan is.
+ * @param {number} count - How many boxes.
+ * @returns {string} SVG of the boxes with their pieces.
+ */
+function groupedPieces(list, centre, count) {
+  if (count === 0 || list.length === 0) return '';
+  const size = 14;
+  const step = size + 2;
+  const pad = 3;
+  const space = 4;
+  const per = Math.ceil(list.length / count);
+  const rows = Math.min(per, 3);
+  const width = Math.ceil(per / 3) * step - 2 + 2 * pad;
+  const total = count * width + (count - 1) * space;
+  return Array.from({ length: count }, (_, g) => {
+    const left = centre - total / 2 + g * (width + space);
+    const top = 71 - (rows - 1) * step - size - pad;
+    const box = `<rect class="scale__group" x="${left}" y="${top}" width="${width}" height="${(rows - 1) * step + size + 2 * pad}" rx="6" />`;
+    const pieces = list
+      .slice(g * per, (g + 1) * per)
+      .map((text, i) => {
+        const x = left + pad + Math.floor(i / 3) * step;
+        const y = 71 - size - (i % 3) * step;
+        const kind = text === 'x' ? ' scale__piece--x' : '';
+        return `<rect class="scale__piece scale__piece--grouped${kind}" x="${x}" y="${y}" width="${size}" height="${size}" rx="3" /><text class="scale__text scale__text--small" x="${x + size / 2}" y="${y + 11}">${text}</text>`;
+      })
+      .join('');
+    // When it is shared out, each box starts this far back, with the pieces
+    // all together, and then moves apart (like the loaves, ADR 0121)
+    const from = -(g - (count - 1) / 2) * (2 * pad + space - 2);
+    return `<g class="scale__share" style="--_from: ${from}px">${box}${pieces}</g>`;
+  }).join('');
+}
+
+export function balanceDrawing({
+  left,
+  right,
+  tilt = 0,
+  change = [0, 0],
+  groups = 0,
+  animated = false,
+}) {
+  // One number shares out both pans alike; a pair gives each pan its own
+  const [leftGroups, rightGroups] = Array.isArray(groups)
+    ? groups
+    : [groups, groups];
   // The pieces sit on the tray, four to a row, growing upwards
   const pieces = (list, centre, added) => {
     // Pieces and ghosts share the same grid of places
@@ -1516,27 +1564,76 @@ export function balanceDrawing({ left, right, tilt = 0, change = [0, 0] }) {
     return [...drawn, ...ghosts].join('');
   };
   // The tray rests on an end of the beam: no strings, so it takes little height
-  const pan = (side, centre, list, added) => `
+  // Boxes need a wider tray
+  const isGrouped = Boolean(leftGroups || rightGroups);
+  const half = isGrouped ? 48 : 42;
+  const pan = (side, centre, list, added, count) => `
     <g class="scale__pan scale__pan--${side}">
-      <path class="scale__tray" d="M${centre - 42} 72H${centre + 42}l-8 8H${centre - 34}Z" />
-      ${pieces(list, centre, added)}
+      <path class="scale__tray" d="M${centre - half} 72H${centre + half}l-8 8H${centre - half + 8}Z" />
+      ${count === undefined ? pieces(list, centre, added) : groupedPieces(list, centre, count)}
     </g>`;
   const state = tilt === 0 ? 'level' : 'uneven';
   return /* HTML */ `
-    <div class="scale" data-state="${state}" style="--tilt: ${tilt}">
+    <div
+      class="scale${animated ? ' scale--sharing' : ''}"
+      data-state="${state}"
+      style="--tilt: ${tilt}"
+    >
       <svg class="scale__drawing" viewBox="0 0 240 100" aria-hidden="true">
         <path class="scale__stand" d="M120 72V92M94 94H146" />
         <line class="scale__beam" x1="60" y1="72" x2="180" y2="72" />
-        ${pan('left', 60, left, change[0])}
-        ${pan('right', 180, right, change[1])}
+        ${pan('left', 60, left, change[0], isGrouped ? leftGroups : undefined)}
+        ${pan('right', 180, right, change[1], isGrouped ? rightGroups : undefined)}
         <circle class="scale__pivot" cx="120" cy="72" r="6" />
       </svg>
     </div>
   `;
 }
 
+/**
+ * The two steps of solving `times x = ones` on a balance, one under the other:
+ * all the x against all the ones, and then one x against its share. Each x and
+ * each share is in its own box (exercise 1.3 of unit 3).
+ * @param {{ times: number, ones: number }} equation - How many x and how many ones.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * balanceSteps({ times: 3, ones: 9 }); // 3x = 9, then x = 3
+ */
+export function balanceSteps({ times, ones }) {
+  const many = (text, count) => Array.from({ length: count }, () => text);
+  const steps = [
+    {
+      label: t('illustration.step-1'),
+      left: many('x', times),
+      right: many('1', ones),
+      groups: times,
+    },
+    {
+      label: t('illustration.step-2'),
+      left: ['x'],
+      right: many('1', ones / times),
+      groups: 1,
+    },
+  ];
+  return steps
+    .map(
+      ({ label, left, right, groups }) => /* HTML */ `
+        <figure class="scale-step">
+          <figcaption class="scale-step__label">${label}</figcaption>
+          ${balanceDrawing({ left, right, groups })}
+        </figure>
+      `,
+    )
+    .join('');
+}
+
+/**
+ * Each illustration named in the lesson files and how to draw it.
+ * The minutes match the worked example text.
+ */
 const drawings = {
   balance: (data) => balanceDrawing(data),
+  'balance-steps': (data) => balanceSteps(data),
   notebook: ({ title, lines }) => notebook(title, lines),
   'clocks-before-after': () => clockRow([-20, 0, 15]),
   'dot-array': (data) => dotArray(data),

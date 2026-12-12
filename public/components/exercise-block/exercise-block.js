@@ -15,6 +15,8 @@ import { illustration } from '../illustration/illustration.js';
  * @property {string[]} items - The items, in book order: a), b), c)…
  * @property {string | { name: string }} [illustration] - The figure of the
  * book, drawn under the prompt.
+ * @property {(string | { name: string })[]} [itemIllustrations] - A figure for
+ * each item, drawn under it.
  */
 
 /** Item letters in book order: the first item is a), the second b)… */
@@ -42,7 +44,9 @@ export function exerciseBlock(exercise, toFix) {
   `;
 
   if (toFix) {
-    const items = toFix.map((index) => item(exercise.items[index], index));
+    const items = toFix.map((index) =>
+      item(exercise.items[index], index, exercise.itemIllustrations?.[index]),
+    );
     return /* HTML */ `
       <section class="exercise-block exercise-block--to-fix">
         <h2 class="exercise-block__title">
@@ -57,7 +61,9 @@ export function exerciseBlock(exercise, toFix) {
   }
 
   // Some book exercises have no items: then there is no list at all.
-  const items = exercise.items.map((text, index) => item(text, index));
+  const items = exercise.items.map((text, index) =>
+    item(text, index, exercise.itemIllustrations?.[index]),
+  );
   const list = items.length
     ? `<ol class="exercise-block__items">${items.join('')}</ol>`
     : '';
@@ -77,13 +83,18 @@ export function exerciseBlock(exercise, toFix) {
  * Draws one item with its book letter.
  * @param {string} text The item, such as "30 minutos antes de ahora".
  * @param {number} index Its position in the book, from 0.
+ * @param {string | { name: string }} [drawing] Its figure, if it has one.
  * @returns {string} HTML of the item.
  */
-function item(text, index) {
+function item(text, index, drawing) {
+  const figure = drawing
+    ? `<div class="exercise-block__item-figure">${illustration(drawing)}</div>`
+    : '';
   return /* HTML */ `
     <li class="exercise-block__item">
       <span class="exercise-block__letter">${LETTERS[index]})</span>
       <span>${text}</span>
+      ${figure}
     </li>
   `;
 }

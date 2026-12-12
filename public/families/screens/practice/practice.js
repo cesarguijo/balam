@@ -984,6 +984,19 @@ function randomNumbers(type) {
       yes: randomBetween(0, 1) === 1,
     };
   }
+  if (type === 'balance-share') {
+    // 2x to 4x against ones, never the book's (4x = 12), and x is never the
+    // same as how many there are, so "how many groups" is not mixed up with
+    // "how many in each"
+    const sizes = [
+      { times: 2, value: 3 },
+      { times: 2, value: 4 },
+      { times: 3, value: 2 },
+      { times: 3, value: 4 },
+      { times: 4, value: 2 },
+    ];
+    return sizes[randomBetween(0, sizes.length - 1)];
+  }
   if (type === 'balance-play') {
     // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
     // the ones beside x nor the right side, and the pan still has room

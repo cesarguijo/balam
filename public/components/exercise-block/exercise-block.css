@@ -92,3 +92,12 @@
 .exercise-block__figure {
   margin: 0;
 }
+
+/* An item with a figure: the figure goes on its own line, under the text */
+.exercise-block__item:has(.exercise-block__item-figure) {
+  flex-wrap: wrap;
+}
+
+.exercise-block__item-figure {
+  flex-basis: 100%;
+}

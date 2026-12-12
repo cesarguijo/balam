@@ -1050,3 +1050,56 @@
     transition: none;
   }
 }
+
+/* One step of a balance being solved, under its label */
+.scale-step {
+  margin: 0 0 var(--space-8);
+}
+
+.scale-step__label {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The boxes that share out a pan: 3x = 9 is three boxes against three boxes.
+   Until the Figma variables illustration/balance-group-* exist, they point at
+   the deep and the light maya blue */
+.scale__group {
+  fill: var(--maya-100);
+  stroke: var(--maya-700);
+  stroke-width: 3;
+}
+
+/* Inside a box the pieces get a thin line, so the box is the one that stands out */
+.scale__piece--grouped {
+  stroke-width: 0.75;
+}
+
+.scale__text--small {
+  font-size: 10px;
+}
+
+/* Shared out as it appears (like the loaves, ADR 0121): the pieces start
+   together, then the boxes part and their outline shows */
+.scale--sharing .scale__share {
+  animation: scale-part calc(var(--duration-fast) * 10) ease-out
+    calc(var(--duration-fast) * 8) both;
+}
+
+.scale--sharing .scale__group {
+  animation: illustration-appear calc(var(--duration-fast) * 4)
+    calc(var(--duration-fast) * 18) both;
+}
+
+@keyframes scale-part {
+  from {
+    transform: translateX(var(--_from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scale--sharing .scale__share,
+  .scale--sharing .scale__group {
+    animation: none;
+  }
+}

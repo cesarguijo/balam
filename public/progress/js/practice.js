@@ -715,11 +715,13 @@ import { longDivision } from './long-division.js';
  * @property {string[]} [notebook] - How to write it, shown once answered.
  * @property {{ times: number, plus: number, right: number }} [balance] - The
  *   equation drawn on a balance, with `input: 'balance'`.
- * @property {{ x: number, plus: number, right: number, start: number[], goal: 'both' | 'fix' | 'clear' }} [balancePlay] -
- *   Balance `x + plus = right` that the child plays with (`input: 'balance-play'`):
- *   x is the hidden weight, `start` the ones on each pan when it opens and
- *   `goal` what must be done to finish. The answer is `'left,right'`, the ones
- *   on each pan when done; any pans that meet the goal are right.
+ * @property {{ x: number, plus: number, right: number, start: number[], goal: 'both' | 'fix' | 'clear' | 'share', leftKind?: 'x' }} [balancePlay] -
+ *   Balance the child plays with (`input: 'balance-play'`): x is the hidden
+ *   weight, `start` the pieces on each pan when it opens and `goal` what must be
+ *   done to finish. By default the left pan has an x and some ones, `x + plus =
+ *   right`; with `leftKind: 'x'` it has only x's, `times x = right`. The answer
+ *   is `'left,right'`, the pieces on each pan when done; any pans that meet the
+ *   goal are right.
  * @property {boolean} [mustBeRight] - True if the next question depends on it: it
  *   stays until it is right, and a mistake shows `ifWrong`.
  * @property {string} [ifWrong] - A hint that does not give the answer.
@@ -1357,20 +1359,35 @@ export function balanceEquation(
 }
 
 /**
+ * What the left pan weighs. With an x and some ones it is the x plus the ones;
+ * with only x's (`leftKind: 'x'`) it is the x's.
+ * @param {NonNullable<PracticeQuestion['balancePlay']>} play - The balance.
+ * @param {number} left - Ones on the left pan, or x's if it has only x's.
+ * @returns {number} The weight.
+ * @example
+ * balanceLeftWeight({ x: 3, leftKind: 'x' }, 2); // 6
+ */
+export function balanceLeftWeight({ x, leftKind }, left) {
+  return leftKind === 'x' ? left * x : x + left;
+}
+
+/**
  * Whether the pans of a balance meet the goal. The balance must be level, and
  * then: `both` (the same added to each pan), `fix` (something added to the
- * right pan, which started lighter) or `clear` (x alone on the left).
+ * right pan, which started lighter), `clear` (x alone on the left) or `share`
+ * (one x left, with its share of the ones).
  * @param {NonNullable<PracticeQuestion['balancePlay']>} play - The balance.
- * @param {number} left - Ones on the left pan.
+ * @param {number} left - Pieces on the left pan.
  * @param {number} right - Ones on the right pan.
  * @returns {boolean} True if the goal is met.
  * @example
  * balanceGoalMet({ x: 2, plus: 3, right: 5, start: [3, 5], goal: 'both' }, 4, 6); // true
  */
-export function balanceGoalMet({ x, plus, right: first, goal }, left, right) {
-  if (x + left !== right) return false;
-  if (goal === 'both') return left > plus;
-  if (goal === 'fix') return right > first;
+export function balanceGoalMet(play, left, right) {
+  if (balanceLeftWeight(play, left) !== right) return false;
+  if (play.goal === 'both') return left > play.plus;
+  if (play.goal === 'fix') return right > play.right;
+  if (play.goal === 'share') return left === 1;
   return left === 0;
 }
 
@@ -1385,6 +1402,98 @@ export function isRightAnswer(question, chosen) {
   if (!question.balancePlay || chosen === '') return chosen === question.answer;
   const [left, right] = String(chosen).split(',').map(Number);
   return balanceGoalMet(question.balancePlay, left, right);
+}
+
+/**
+ * The equation of a balance with only x's on the left: `3x = 9`, or `3x ≠ 9`
+ * when the pans do not weigh the same.
+ * @param {number} left - How many x's.
+ * @param {number} right - How many ones.
+ * @param {boolean} [isLevel] - False when the pans do not weigh the same.
+ * @returns {string} The equation.
+ * @example
+ * balanceShareEquation(3, 9); // '3x = 9'
+ */
+export function balanceShareEquation(left, right, isLevel = true) {
+  const x = left === 1 ? 'x' : `${left}x`;
+  return `${x}\u00a0${isLevel ? '=' : '≠'}\u00a0${right}`;
+}
+
+/**
+ * Fills a balance-share template (exercise 1.3): `times x = ones` read on a
+ * balance, taken apart on a balance to play with, and solved by dividing.
+ * @param {any} template - The template to fill.
+ * @param {{ times: number, value: number }} numbers - How many x (2 to 4) and
+ *   what one weighs (never the same as `times`, so "how many groups" is not
+ *   mixed up with "how many in each").
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillBalanceShareTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { times, value } = numbers;
+  const ones = times * value;
+  const equation = `${times}x = ${ones}`;
+  const values = {
+    times: String(times),
+    ones: String(ones),
+    value: String(value),
+    equation: keepTogether(equation),
+    division: keepTogether(`x = ${ones} ÷ ${times}`),
+    answer: keepTogether(`x = ${ones} ÷ ${times} = ${value}`),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    notebook: [values.equation, values.division, `x = ${value}`],
+  };
+  if (step === 'remove') {
+    return {
+      ...question,
+      answer: `1,${value}`,
+      input: 'balance-play',
+      balancePlay: {
+        x: value,
+        plus: 0,
+        right: ones,
+        start: [times, ones],
+        goal: 'share',
+        leftKind: 'x',
+      },
+    };
+  }
+  // Real mistakes: reading it as an addition, and forgetting the times
+  const options =
+    step === 'read'
+      ? [equation, `x + ${times} = ${ones}`, `x = ${ones}`]
+      : [
+          `x = ${ones} ÷ ${times}`,
+          `x = ${ones} − ${times}`,
+          `x = ${times} ÷ ${ones}`,
+        ];
+  const answer = keepTogether(options[0]);
+  return {
+    ...question,
+    answer,
+    options: turnOptions(options.map(keepTogether), times + value + caseIndex),
+    ...(step === 'read'
+      ? {
+          illustration: {
+            name: 'balance',
+            left: Array.from({ length: times }, () => 'x'),
+            right: Array.from({ length: ones }, () => '1'),
+            groups: times,
+            animated: true,
+          },
+        }
+      : {}),
+  };
 }
 
 /**
@@ -5091,6 +5200,7 @@ const FILLERS = {
   chain: fillChainTemplate,
   solution: fillSolutionTemplate,
   'balance-play': fillBalancePlayTemplate,
+  'balance-share': fillBalanceShareTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
