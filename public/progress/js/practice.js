@@ -1556,6 +1556,131 @@ export function fillAddBothSidesTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Fills a subtract-both-sides template (exercise 1.5, property 2): solve
+ * `x + a = b` by subtracting `a` from both sides. The last case turns the
+ * equation around (`a + x = b`): the number moves, the idea does not.
+ * @param {any} template - The template to fill.
+ * @param {{ plus: number, right: number }} numbers - `a` and `b` of
+ *   `x + a = b`. `b` is bigger than `a` (x is positive) and is never twice
+ *   `a` (so x and `a` are not mixed up); never the book's x + 2 = 10.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSubtractBothSidesTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { plus: a, right: b } = numbers;
+  const result = b - a;
+  const equation = keepTogether(`x + ${a} = ${b}`);
+  const values = {
+    a: String(a),
+    b: String(b),
+    result: String(result),
+    equation,
+    flipped: keepTogether(`${a} + x = ${b}`),
+    left: keepTogether(`x + ${a}`),
+    // Only what was added is marked: the "− a" on each side
+    taken: `x\u00a0+\u00a0${a}\u00a0<mark>−\u00a0${a}</mark>\u00a0=\u00a0${b}\u00a0<mark>−\u00a0${a}</mark>`,
+    solved: keepTogether(`x = ${result}`),
+    check: `${result}\u00a0+\u00a0${a}`,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Real mistakes: adding out of habit (exercise 1.4), subtracting the wrong
+  // number, forgetting the right side, adding at the end
+  const subtractA = `Restar ${a}`;
+  const operations = [subtractA, `Sumar ${a}`, `Restar ${b}`];
+  const choices = {
+    cancel: operations,
+    both: [`${b} − ${a}`, `${b} + ${a}`, `${b}`],
+    result: [`${result}`, `${b + a}`, `${b}`],
+    check: [`${b}`, `${result}`, `${b + a}`],
+    flip: operations,
+  }[step].map(keepTogether);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, a + b + caseIndex),
+    notebook: {
+      cancel: undefined,
+      both: [equation, values.taken],
+      result: [equation, values.taken, values.solved],
+      check: [equation, values.taken, values.solved],
+      flip: undefined,
+    }[step],
+  };
+}
+
+/**
+ * Fills a multiply-both-sides template (exercise 1.6, property 3): solve
+ * `x/d = r` by multiplying both sides by `d`. The sign has its own case:
+ * the answer is `r × d` and a negative `r` stays negative.
+ * @param {any} template - The template to fill.
+ * @param {{ divisor: number, right: number }} numbers - `d` and `r` of
+ *   `x/d = r`. `r` is never 0 and its size is never `d`; never the book's.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillMultiplyBothSidesTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { divisor: d, right: r } = numbers;
+  const result = r * d;
+  const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
+  // A negative number goes in brackets inside an operation: (−4) × 2
+  const written = (n) => (n < 0 ? `(−${-n})` : String(n));
+  const nbsp = '\u00a0';
+  const fraction = `<math><mfrac><mi>x</mi><mn>${d}</mn></mfrac></math>`;
+  const times = `<mark>×${nbsp}${d}</mark>`;
+  const left = `${fraction}${nbsp}${times}`;
+  const values = {
+    d: String(d),
+    result: signedNumber(result),
+    right: signedNumber(r),
+    equation: `${fraction}${nbsp}=${nbsp}${signedNumber(r)}`,
+    // Only what was added is marked: the "× d" on each side
+    left,
+    taken: `${left}${nbsp}=${nbsp}${written(r)}${nbsp}${times}`,
+    rightTimes: `${written(r)}${nbsp}×${nbsp}${d}`,
+    solved: `x${nbsp}=${nbsp}${signedNumber(result)}`,
+    check: `<math><mfrac><mn>${signedNumber(result)}</mn><mn>${d}</mn></mfrac></math>`,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Real mistakes: subtracting out of habit (exercise 1.5), dividing,
+  // forgetting the right side, losing the sign, adding
+  const choices = {
+    cancel: [`Multiplicar por ${d}`, `Restar ${d}`, `Dividir entre ${d}`],
+    both: [
+      values.rightTimes,
+      signedNumber(r),
+      `${written(r)}${nbsp}÷${nbsp}${d}`,
+    ],
+    result: [signedNumber(result), signedNumber(-result), signedNumber(r + d)],
+    check: [signedNumber(r), signedNumber(-r), signedNumber(result)],
+  }[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, d + Math.abs(r) + caseIndex),
+    notebook: {
+      cancel: undefined,
+      both: [values.equation, values.taken],
+      result: [values.equation, values.taken, values.solved],
+      check: [values.equation, values.taken, values.solved],
+    }[step],
+  };
+}
+
+/**
  * Fills a balance-play template: the child adds or takes ones from each pan of
  * `x + plus = right` until the goal of the case is met. The answer is the
  * ones left on each pan, written `'left,right'`.
@@ -5261,6 +5386,8 @@ const FILLERS = {
   'balance-play': fillBalancePlayTemplate,
   'balance-share': fillBalanceShareTemplate,
   'add-both-sides': fillAddBothSidesTemplate,
+  'subtract-both-sides': fillSubtractBothSidesTemplate,
+  'multiply-both-sides': fillMultiplyBothSidesTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

@@ -1008,6 +1008,42 @@ function randomNumbers(type) {
     }
     return { subtract, right };
   }
+  if (type === 'subtract-both-sides') {
+    // x + a = b with a from 2 to 6 and b above it (x stays positive), b is
+    // never twice a, and never the book's x + 2 = 10
+    let plus = 0;
+    let right = 0;
+    while (
+      right <= plus ||
+      right === 2 * plus ||
+      (plus === 2 && right === 10)
+    ) {
+      plus = randomBetween(2, 6);
+      right = randomBetween(3, 9);
+    }
+    return { plus, right };
+  }
+  if (type === 'multiply-both-sides') {
+    // x/d = r with d from 2 to 6 and r from 1 to 6, positive or negative, its
+    // size never d (so "divide by" is not mixed up with "result"), and never
+    // the book's x/5 = −1, x/4 = −3 or x/3 = 2
+    const book = [
+      [5, -1],
+      [4, -3],
+      [3, 2],
+    ];
+    let divisor = 0;
+    let right = 0;
+    while (
+      Math.abs(right) === divisor ||
+      right === 0 ||
+      book.some(([d, r]) => d === divisor && r === right)
+    ) {
+      divisor = randomBetween(2, 6);
+      right = randomBetween(1, 6) * (randomBetween(0, 1) ? 1 : -1);
+    }
+    return { divisor, right };
+  }
   if (type === 'balance-play') {
     // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
     // the ones beside x nor the right side, and the pan still has room

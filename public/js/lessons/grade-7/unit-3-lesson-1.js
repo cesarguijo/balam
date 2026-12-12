@@ -306,6 +306,72 @@ export const CLASSES = [
         prompt:
           'Resuelva las siguientes ecuaciones aplicando la propiedad 2 de la igualdad.',
         items: ['x + 2 = 10', '4 + x = 15'],
+        keyIdea:
+          'Para dejar la x sola se resta el número que la acompaña: +2 − 2 = 0. Lo que se resta de un lado, se resta del otro y la balanza sigue nivelada.',
+        // A model to copy the form, with an equation that is not in the task
+        notebookExample: ['x + 3 = 9', 'x + 3 − 3 = 9 − 3', 'x = 6'],
+        practiceTemplate: {
+          type: 'subtract-both-sides',
+          cases: [
+            {
+              step: 'cancel',
+              mustBeRight: true,
+              prompt: 'Queremos dejar la x sola en {equation}.',
+              ask: '¿Qué hay que hacer en los dos lados para que +{a} se vuelva 0?',
+              hint: 'Piensa qué hace falta para que +{a} se vuelva 0.',
+              ifWrong:
+                'Con eso, +{a} no se vuelve 0. Hay que quitar {a}: se resta.',
+              ifRight: '¡Correcto! +{a} − {a} = 0, y la x queda sola.',
+              solution: '+{a} − {a} = 0, así que se resta {a}.',
+            },
+            {
+              step: 'both',
+              mustBeRight: true,
+              prompt:
+                'En {equation} restamos {a} a la izquierda: x + {a} <mark>− {a}</mark>.',
+              ask: '¿Cómo queda el lado derecho para que la igualdad se mantenga?',
+              hint: 'Lo que se hace de un lado, se hace del otro.',
+              ifWrong:
+                'Se resta {a} también a la derecha, como en la balanza: quitas lo mismo de los dos platos.',
+              ifRight: '¡Correcto! Queda {taken}.',
+              solution: 'Se resta {a} en los dos lados: {taken}.',
+            },
+            {
+              step: 'result',
+              mustBeRight: true,
+              prompt: 'Queda {taken}.',
+              ask: '¿Cuánto vale x?',
+              hint: 'A la izquierda quedó solo x. Calcula el lado derecho.',
+              ifWrong: 'Se restó {a}: el lado derecho es {b} − {a}.',
+              ifRight: '¡Correcto! {b} − {a} = {result}, así que {solved}.',
+              solution: '{b} − {a} = {result}: {solved}.',
+            },
+            {
+              step: 'check',
+              mustBeRight: true,
+              prompt: 'Comprobamos {solved} en {equation}.',
+              ask: '¿Cuánto da {check}?',
+              hint: 'Cambia la x por {result} y calcula.',
+              ifWrong: 'Calcula {check}: debe dar lo que hay a la derecha.',
+              ifRight:
+                '¡Correcto! {check} = {b}, igual al lado derecho. La solución es correcta.',
+              solution: '{check} = {b}, igual al lado derecho.',
+            },
+            {
+              step: 'flip',
+              mustBeRight: true,
+              prompt: 'Ahora el número está antes de la x: {flipped}.',
+              ask: '¿Qué hay que hacer en los dos lados para dejar la x sola?',
+              hint: 'Es el mismo número, solo cambió de lugar.',
+              ifWrong:
+                'El número cambió de lugar, pero sigue sumando {a}. Para dejar la x sola se resta {a}.',
+              ifRight:
+                '¡Correcto! {a} + x <mark>− {a}</mark> = x: se resta {a} en los dos lados, igual que antes.',
+              solution:
+                'Se resta {a} en los dos lados, esté antes o después de la x.',
+            },
+          ],
+        },
       },
     ],
   },
@@ -327,6 +393,63 @@ export const CLASSES = [
           '<math><mfrac><mi>x</mi><mn>4</mn></mfrac></math> = -3',
           '<math><mfrac><mi>x</mi><mn>3</mn></mfrac></math> = 2',
         ],
+        keyIdea:
+          'x/5 quiere decir que x se reparte en 5 partes iguales. Para volver a juntarlas se multiplica por 5: x ÷ 5 × 5 = x. Lo que se multiplica de un lado, se multiplica del otro y la balanza sigue nivelada.',
+        // A model to copy the form, with an equation that is not in the task
+        notebookExample: [
+          '<math><mfrac><mi>x</mi><mn>2</mn></mfrac></math> = −4',
+          '<math><mfrac><mi>x</mi><mn>2</mn></mfrac></math> <mark>× 2</mark> = (−4) <mark>× 2</mark>',
+          'x = −8',
+        ],
+        practiceTemplate: {
+          type: 'multiply-both-sides',
+          cases: [
+            {
+              step: 'cancel',
+              mustBeRight: true,
+              prompt: 'Queremos dejar la x sola en {equation}.',
+              ask: '¿Qué hay que hacer en los dos lados?',
+              hint: 'La x está dividida entre {d}. ¿Qué operación deshace una división?',
+              ifWrong:
+                'Eso no deshace la división. Multiplicar por {d} sí: x ÷ {d} × {d} = x.',
+              ifRight: '¡Correcto! x ÷ {d} × {d} = x, y la x queda sola.',
+              solution: 'La x está dividida entre {d}: se multiplica por {d}.',
+            },
+            {
+              step: 'both',
+              mustBeRight: true,
+              prompt:
+                'En {equation} multiplicamos por {d} a la izquierda: {left}.',
+              ask: '¿Cómo queda el lado derecho para que la igualdad se mantenga?',
+              hint: 'Lo que se hace de un lado, se hace del otro.',
+              ifWrong:
+                'Se multiplica por {d} también a la derecha, como en la balanza: lo mismo en los dos platos.',
+              ifRight: '¡Correcto! Queda {taken}.',
+              solution: 'Se multiplica por {d} en los dos lados: {taken}.',
+            },
+            {
+              step: 'result',
+              mustBeRight: true,
+              prompt: 'Queda {taken}.',
+              ask: '¿Cuánto vale x?',
+              hint: 'A la izquierda quedó solo x. Calcula el lado derecho con la regla de los signos.',
+              ifWrong: 'Calcula {rightTimes}: fíjate en el signo.',
+              ifRight: '¡Correcto! {rightTimes} = {result}, así que {solved}.',
+              solution: '{rightTimes} = {result}: {solved}.',
+            },
+            {
+              step: 'check',
+              mustBeRight: true,
+              prompt: 'Comprobamos {solved} en {equation}.',
+              ask: '¿Cuánto da {check}?',
+              hint: 'Cambia la x por {result} y divide.',
+              ifWrong: 'Calcula {check}: debe dar lo que hay a la derecha.',
+              ifRight:
+                '¡Correcto! {check} = {right}, igual al lado derecho. La solución es correcta.',
+              solution: '{check} = {right}, igual al lado derecho.',
+            },
+          ],
+        },
       },
       {
         number: 7,
