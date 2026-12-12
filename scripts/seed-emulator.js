@@ -269,6 +269,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u3-1-10', name: 'Sofía', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-11', name: 'Camila', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-12', name: 'Valeria', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-13', name: 'Lucía', grade: 7, groupId: '7-1' },
     { id: 'unit-1-exercises', name: 'Andrea', grade: 7, groupId: '7-1' },
     { id: 'unit-2-exercises', name: 'Daniel', grade: 7, groupId: '7-1' },
   ],
@@ -621,6 +622,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 59,
     reviewedUpTo: 'g7-c059-e11-d',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 1.13 of unit 3 (equations with
+    // parentheses): exercise 1.12 is already reviewed
+    childId: 'practice-u3-1-13',
+    name: 'Lucía',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 60,
+    reviewedUpTo: 'g7-c059-e12-f',
     wrongExercises: [],
   },
   {

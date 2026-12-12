@@ -11,7 +11,12 @@ import {
   writeTerms,
 } from './flip.js';
 import { asProduct, writeDivisor } from './invert.js';
-import { correctMoves, transposedEquation, writeMoves } from './transpose.js';
+import {
+  correctMoves,
+  expandedNumbers,
+  transposedEquation,
+  writeMoves,
+} from './transpose.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -2155,10 +2160,21 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
     reduceLeft: `${written(a)}${nbsp}${arrivedX}${nbsp}${Math.abs(c)}${equals}${signedNumber(joined)}`,
     reduceRight: `${written(d)}${nbsp}${arrivedLoose}${nbsp}${Math.abs(b)}${equals}${signedNumber(rest)}`,
     reducedEq,
-    focusGlued: `${outline(signedNumber(joined))}x${equals}${signedNumber(rest)}`,
-    glueNote: `El ${signedNumber(joined)} está pegado a la x: pasa dividiendo y conserva su signo.`,
-    wrongX: `El ${signedNumber(joined)} pasa dividiendo y conserva su signo: ${division}. No se resta ni se le cambia el signo.`,
-    finish: `${division}${equals}${signedNumber(result)}`,
+    // Exercise 1.13: when only x is left there is nothing to divide (ADR 0134)
+    focusGlued:
+      joined === 1
+        ? reducedEq
+        : `${outline(signedNumber(joined))}x${equals}${signedNumber(rest)}`,
+    glueNote:
+      joined === 1
+        ? 'Ya queda la x sola: no hay nada que dividir.'
+        : `El ${signedNumber(joined)} está pegado a la x: pasa dividiendo y conserva su signo.`,
+    wrongX:
+      joined === 1
+        ? `Ya queda la x sola: ${solved}.`
+        : `El ${signedNumber(joined)} pasa dividiendo y conserva su signo: ${division}. No se resta ni se le cambia el signo.`,
+    finish:
+      joined === 1 ? solved : `${division}${equals}${signedNumber(result)}`,
     // Only when a negative is involved: that is what is new in 1.12
     signWhy:
       joined > 0 && rest > 0
@@ -2231,6 +2247,106 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
       x: [equation, values.moved, reducedEq],
       check: [equation, values.moved, reducedEq, solved],
     }[step],
+  };
+}
+
+/**
+ * Fills a template for an equation with parentheses (exercise 1.13, ADR 0134):
+ * `k(px + q) = mx + n`, or with the parentheses on the right. The new steps
+ * take the parentheses away: `first` multiplies the term with x, `second` the
+ * loose number (where most mistakes are; Ayres, 2001) and `expand` does both at
+ * once, when the help fades. The other steps (move, reduce, x, check) are those
+ * of exercise 1.12, on the equation without parentheses.
+ * @param {any} template - The template to fill.
+ * @param {import('./transpose.js').ParenthesesNumbers} numbers - The equation.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillParenthesesTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { k, p, q, m, n, parensRight } = numbers;
+  const nbsp = '\u00a0';
+  const equals = `${nbsp}=${nbsp}`;
+  const signedNumber = (value) => (value < 0 ? `−${-value}` : String(value));
+  const xTerm = (value) =>
+    value === 1 ? 'x' : value === -1 ? '−x' : `${signedNumber(value)}x`;
+  const outline = (html) => `<mark class="practice__focus">${html}</mark>`;
+  // "3x − 6": a term with x and a loose number
+  const side = (withX, loose) =>
+    `${xTerm(withX)}${nbsp}${loose < 0 ? '−' : '+'}${nbsp}${Math.abs(loose)}`;
+  const insideX = xTerm(p);
+  const insideLoose = `${q < 0 ? '−' : '+'}${nbsp}${Math.abs(q)}`;
+  // A curved arrow from k to the term it multiplies now (ADR 0134): it goes
+  // over everything from k to that term
+  const arc = (html) => `<span class="practice__arc">${html}</span>`;
+  const parentheses = (mark) =>
+    mark === 'first'
+      ? `${arc(`${k}(${outline(insideX)}`)}${nbsp}${insideLoose})`
+      : mark === 'second'
+        ? `${arc(`${k}(${insideX}${nbsp}${outline(insideLoose)}`)})`
+        : `${k}(${insideX}${nbsp}${insideLoose})`;
+  const keepOnLine = (html) => `<span class="practice__math">${html}</span>`;
+  const other = side(m, n);
+  const both = (sideWithParentheses) =>
+    parensRight
+      ? `${other}${equals}${sideWithParentheses}`
+      : `${sideWithParentheses}${equals}${other}`;
+  const equation = both(parentheses(''));
+  const expandedEq = both(side(k * p, k * q));
+  const isNew = ['first', 'second', 'expand'].includes(step);
+  if (!isNew) {
+    // Move, reduce, x and check: as in 1.12, after the parentheses
+    const question = fillTranspositionTwoTemplate(
+      template,
+      expandedNumbers(numbers),
+      caseIndex,
+    );
+    return {
+      ...question,
+      notebook: [equation, ...(question.notebook ?? [expandedEq])],
+    };
+  }
+  const firstProduct = `${k}${nbsp}×${nbsp}${insideX}`;
+  const secondProduct = `${k}${nbsp}×${nbsp}${q < 0 ? `(−${-q})` : q}`;
+  const values = {
+    k,
+    equation,
+    // The arrow is an inline block, where the browser may break the line even
+    // after a hard space: the whole equation is kept on one line
+    focusFirst: keepOnLine(both(parentheses('first'))),
+    focusSecond: keepOnLine(both(parentheses('second'))),
+    firstProduct,
+    firstResult: xTerm(k * p),
+    secondProduct,
+    secondResult: signedNumber(k * q),
+    secondWhy: q < 0 ? 'Signos distintos dan resultado negativo.' : '',
+    expandedEq,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const firstThree = (candidates) => [...new Set(candidates)].slice(0, 3);
+  const choices = {
+    // Real mistakes: adding instead of multiplying, and not multiplying
+    first: firstThree([xTerm(k * p), xTerm(k + p), insideX]),
+    // The sign lost, the number not multiplied, and adding
+    second: firstThree([
+      signedNumber(k * q),
+      signedNumber(-k * q),
+      signedNumber(q),
+      signedNumber(k + q),
+    ]),
+    // Only the first term multiplied, and the sign of the second one lost
+    expand: [expandedEq, both(side(k * p, q)), both(side(k * p, -k * q))],
+  }[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, k + p + Math.abs(q) + caseIndex),
   };
 }
 
@@ -5956,6 +6072,8 @@ const FILLERS = {
   'transposition-two': fillTranspositionTwoTemplate,
   // Exercise 1.12 (ADR 0133): same steps, other numbers
   'transposition-full': fillTranspositionTwoTemplate,
+  // Exercise 1.13 (ADR 0134): parentheses first, then the steps of 1.12
+  parentheses: fillParenthesesTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

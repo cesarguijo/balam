@@ -74,6 +74,7 @@ import { invertMistake } from '../../../progress/js/invert.js';
 import { flipMistake } from '../../../progress/js/flip.js';
 import {
   fullEquationNumbers,
+  parenthesesNumbers,
   transposeMistake,
 } from '../../../progress/js/transpose.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
@@ -1145,6 +1146,9 @@ function randomNumbers(type) {
   }
   if (type === 'transposition-full') {
     return fullEquationNumbers(randomBetween);
+  }
+  if (type === 'parentheses') {
+    return parenthesesNumbers(randomBetween);
   }
   if (type === 'transposition-two') {
     // ax + b = cx + d with a whole solution. None of the numbers of the task

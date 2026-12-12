@@ -118,6 +118,79 @@ const PRACTICE_FULL = {
   ],
 };
 
+// Exercise 1.13 (ADR 0134): the parentheses go first. The first practice
+// multiplies one term at a time (the second one is where mistakes cluster);
+// the second practice does the whole bracket at once: the help fades.
+const [MOVE_CASE, , DIVIDE_CASE] = PRACTICE_FULL.cases;
+
+const PARENTHESES_MOVE = {
+  ...MOVE_CASE,
+  prompt:
+    'Sin paréntesis queda {equation}. Las x van a la izquierda y los números a la derecha.',
+};
+
+const PARENTHESES_X = {
+  ...DIVIDE_CASE,
+  hint: 'Si hay un número pegado a la x, pasa dividiendo. Si queda la x sola, ya tienes su valor.',
+};
+
+const PRACTICE_PARENTHESES = [
+  {
+    type: 'parentheses',
+    cases: [
+      {
+        step: 'first',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {focusFirst}. Primero se quita el paréntesis: el {k} multiplica a cada término de adentro.',
+        ask: '¿Cuánto es {firstProduct}?',
+        hint: 'Multiplica el {k} por el número pegado a la x. La x se queda.',
+        ifWrong: 'Se multiplica, no se suma: {firstProduct} = {firstResult}.',
+        ifRight: '¡Correcto! {firstProduct} = {firstResult}.',
+        solution: '{firstProduct} = {firstResult}.',
+      },
+      {
+        step: 'second',
+        mustBeRight: true,
+        prompt:
+          'Ya tenemos {firstResult}. El {k} también multiplica al otro término: {focusSecond}.',
+        ask: '¿Cuánto es {secondProduct}?',
+        hint: 'Multiplica el {k} por el número, con su signo.',
+        ifWrong:
+          'El {k} multiplica a los dos términos, con su signo: {secondProduct} = {secondResult}. {secondWhy}',
+        ifRight:
+          '¡Correcto! {secondProduct} = {secondResult}. Sin paréntesis queda {expandedEq}.',
+        solution: '{secondProduct} = {secondResult}: queda {expandedEq}.',
+      },
+      PARENTHESES_MOVE,
+      REDUCE_CASE,
+      PARENTHESES_X,
+    ],
+  },
+  {
+    type: 'parentheses',
+    part: 2,
+    cases: [
+      {
+        step: 'expand',
+        mustBeRight: true,
+        prompt: 'Tenemos {equation}. Primero se quita el paréntesis.',
+        ask: '¿Cómo queda sin paréntesis?',
+        hint: 'El {k} multiplica a los dos términos del paréntesis, cada uno con su signo.',
+        ifWrong:
+          'El {k} multiplica a los dos términos: {firstProduct} = {firstResult} y {secondProduct} = {secondResult}. {secondWhy}',
+        ifRight:
+          '¡Correcto! {firstProduct} = {firstResult} y {secondProduct} = {secondResult}: queda {expandedEq}.',
+        solution: 'Queda {expandedEq}.',
+      },
+      PARENTHESES_MOVE,
+      REDUCE_CASE,
+      PARENTHESES_X,
+      CHECK_CASE,
+    ],
+  },
+];
+
 export const CLASSES = [
   {
     id: 'g7-c052',
@@ -999,6 +1072,18 @@ export const CLASSES = [
           '3(x - 2) = -x + 6',
           '4x - 2 = 3(x + 1)',
         ],
+        keyIdea:
+          'Primero se quita el paréntesis: el número de afuera multiplica a cada término de adentro. 2(x − 3) son dos veces (x − 3), así que da 2x − 6. Después se pasa, se junta y se divide, como antes.',
+        // Example 1.15 of the guide, with the four steps named; not a task item
+        notebookExample: [
+          '2(x\u00a0−\u00a03)\u00a0=\u00a0−x\u00a0+\u00a09',
+          '<mark>2x\u00a0−\u00a06</mark>\u00a0=\u00a0−x\u00a0+\u00a09<span class="notebook__label">1. Quitar paréntesis: el 2 multiplica a los dos términos</span>',
+          '2x\u00a0<mark class="notebook__sign">+</mark>\u00a0x\u00a0=\u00a09\u00a0<mark class="notebook__sign">+</mark>\u00a06<span class="notebook__label">2. Pasar: el −x pasa como +x y el −6 pasa como +6</span>',
+          '3x\u00a0=\u00a015<span class="notebook__label">3. Juntar los términos de cada lado</span>',
+          'x\u00a0=\u00a015\u00a0÷\u00a03<span class="notebook__label">4. Dividir: el 3 pasa dividiendo</span>',
+          'x\u00a0=\u00a05',
+        ],
+        practiceTemplate: PRACTICE_PARENTHESES,
       },
       {
         number: 14,

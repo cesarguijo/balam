@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   correctMoves,
+  expandedNumbers,
   fullEquationNumbers,
+  parenthesesNumbers,
   moveTerm,
   startTranspose,
   termsOf,
@@ -183,4 +185,69 @@ test('fullEquationNumbers: sometimes the loose number goes first on the right', 
   const sample = draw(300);
   assert.ok(sample.some(({ looseFirst }) => looseFirst));
   assert.ok(sample.some(({ looseFirst }) => !looseFirst));
+});
+
+// Exercise 1.13 (ADR 0134): numbers for equations with parentheses
+const drawParentheses = (count) =>
+  Array.from({ length: count }, () =>
+    parenthesesNumbers(
+      (min, max) => min + Math.floor(Math.random() * (max - min + 1)),
+    ),
+  );
+
+test('parenthesesNumbers: without parentheses the solution is a whole number and the x end up positive', () => {
+  for (const numbers of drawParentheses(500)) {
+    const { a, b, c, d } = expandedNumbers(numbers);
+    const joined = a - c;
+    assert.ok(joined >= 1 && joined <= 4, `joined: ${joined}`);
+    assert.ok((d - b) % joined === 0);
+    assert.ok(b !== 0 && d !== 0);
+  }
+});
+
+test('parenthesesNumbers: the number outside is 2 to 5, and nothing is written as 1x', () => {
+  for (const { k, p, m, n } of drawParentheses(500)) {
+    assert.ok(k >= 2 && k <= 5);
+    // Never "3 × 3x": the two numbers would be confused
+    assert.notEqual(k, p);
+    assert.ok(Math.abs(m) >= 2, `m: ${m}`);
+    assert.ok(Math.abs(n) <= 50);
+  }
+});
+
+test('parenthesesNumbers: the solution avoids the task ones (3, 4, 5)', () => {
+  for (const numbers of drawParentheses(500)) {
+    const { a, b, c, d } = expandedNumbers(numbers);
+    const x = (d - b) / (a - c);
+    assert.ok(![3, 4, 5].includes(Math.abs(x)), `x: ${x}`);
+  }
+});
+
+test('parenthesesNumbers: both signs inside, parentheses on both sides, and sometimes x alone', () => {
+  const sample = drawParentheses(400);
+  assert.ok(sample.some(({ q }) => q < 0));
+  assert.ok(sample.some(({ q }) => q > 0));
+  assert.ok(sample.some(({ parensRight }) => parensRight));
+  assert.ok(sample.some(({ parensRight }) => !parensRight));
+  const joined = sample.map((numbers) => {
+    const { a, c } = expandedNumbers(numbers);
+    return a - c;
+  });
+  assert.ok(joined.includes(1));
+  assert.ok(joined.some((value) => value > 1));
+});
+
+test('expandedNumbers: the side with parentheses is multiplied out', () => {
+  // 3(5x − 4) = 10x + 8  →  15x − 12 = 10x + 8
+  assert.deepEqual(expandedNumbers({ k: 3, p: 5, q: -4, m: 10, n: 8 }), {
+    a: 15,
+    b: -12,
+    c: 10,
+    d: 8,
+  });
+  // 4x − 2 = 3(x + 1)  →  4x − 2 = 3x + 3
+  assert.deepEqual(
+    expandedNumbers({ k: 3, p: 1, q: 1, m: 4, n: -2, parensRight: true }),
+    { a: 4, b: -2, c: 3, d: 3 },
+  );
 });

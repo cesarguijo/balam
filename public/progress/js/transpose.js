@@ -242,3 +242,56 @@ export function fullEquationNumbers(randomBetween) {
   );
   return { ...numbers, looseFirst: randomBetween(0, 2) === 0 };
 }
+
+/**
+ * The numbers of an equation with parentheses (exercise 1.13, ADR 0134):
+ * `k(px + q) = mx + n`, or `mx + n = k(px + q)` with `parensRight`.
+ * @typedef {{ k: number, p: number, q: number, m: number, n: number, parensRight?: boolean }} ParenthesesNumbers
+ */
+
+/**
+ * The numbers of an equation for exercise 1.13. Without the parentheses, the
+ * x left on the left are positive (the negative case was 1.12), and one out of
+ * four times only `x` is left, so nothing is divided (item c of the task).
+ * @param {(min: number, max: number) => number} randomBetween - A whole number
+ *   from `min` to `max`, both included.
+ * @returns {ParenthesesNumbers} The numbers.
+ */
+export function parenthesesNumbers(randomBetween) {
+  const pick = (list) => list[randomBetween(0, list.length - 1)];
+  let numbers;
+  do {
+    const k = randomBetween(2, 5);
+    const p = randomBetween(1, 3);
+    // The loose numbers of the task (1, 2 and 4) are not used
+    const q = pick([5, 7, 9]) * pick([1, -1]);
+    const joined = randomBetween(0, 3) === 0 ? 1 : randomBetween(2, 4);
+    // Solutions 3, 4 and 5 are those of the task
+    const x = pick([2, 6, 7]) * (randomBetween(0, 3) === 0 ? -1 : 1);
+    const parensRight = randomBetween(0, 2) === 0;
+    numbers = parensRight
+      ? // mx + n = (kp)x + kq, with m − kp = joined
+        { k, p, q, m: k * p + joined, n: k * q - joined * x, parensRight }
+      : // (kp)x + kq = mx + n, with kp − m = joined
+        { k, p, q, m: k * p - joined, n: k * q + joined * x, parensRight };
+  } while (
+    // Never written as 1x or −1x, and never "3 × 3x": the two numbers would
+    // be confused (it also keeps k + p from being the right answer, 2 × 2)
+    Math.abs(numbers.m) <= 1 ||
+    numbers.n === 0 ||
+    Math.abs(numbers.n) > 50 ||
+    numbers.k === numbers.p
+  );
+  return numbers;
+}
+
+/**
+ * The equation once the parentheses are gone, as `ax + b = cx + d`.
+ * @param {ParenthesesNumbers} numbers - The equation with parentheses.
+ * @returns {TransposeNumbers} The numbers without parentheses.
+ */
+export function expandedNumbers({ k, p, q, m, n, parensRight }) {
+  return parensRight
+    ? { a: m, b: n, c: k * p, d: k * q }
+    : { a: k * p, b: k * q, c: m, d: n };
+}
