@@ -997,6 +997,17 @@ function randomNumbers(type) {
     ];
     return sizes[randomBetween(0, sizes.length - 1)];
   }
+  if (type === 'add-both-sides') {
+    // x − a = b with a and b from 2 to 6, never equal (so "which one do I
+    // add" is not mixed up) and never the book's x − 4 = 3
+    let subtract = 0;
+    let right = 0;
+    while (subtract === right || (subtract === 4 && right === 3)) {
+      subtract = randomBetween(2, 6);
+      right = randomBetween(2, 6);
+    }
+    return { subtract, right };
+  }
   if (type === 'balance-play') {
     // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
     // the ones beside x nor the right side, and the pan still has room

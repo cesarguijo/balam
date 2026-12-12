@@ -223,6 +223,82 @@ export const CLASSES = [
         prompt:
           'Resuelva las siguientes ecuaciones aplicando la propiedad 1 de la igualdad.',
         items: ['x - 4 = 3', 'x - 1 = 7'],
+        keyIdea:
+          'Para dejar la x sola se suma el número que la acompaña: −4 + 4 = 0. Lo que se suma de un lado, se suma del otro y la balanza sigue nivelada.',
+        // A model to copy the form, with an equation that is not in the task
+        notebookExample: ['x - 5 = 1', 'x - 5 + 5 = 1 + 5', 'x = 6'],
+        practiceTemplate: {
+          type: 'add-both-sides',
+          cases: [
+            {
+              step: 'left',
+              mustBeRight: true,
+              prompt:
+                'En {equation}, el signo = separa la ecuación en dos lados.',
+              ask: '¿Qué hay en el lado izquierdo, antes del =?',
+              hint: 'El lado izquierdo es lo que está antes del signo =.',
+              ifWrong:
+                'Eso está después del =. El lado izquierdo es lo que está antes.',
+              ifRight: '¡Correcto! El lado izquierdo es {left}.',
+              solution: 'Antes del = está {left}: ese es el lado izquierdo.',
+            },
+            {
+              step: 'right',
+              mustBeRight: true,
+              prompt: 'En {equation}, el lado izquierdo es {left}.',
+              ask: '¿Qué hay en el lado derecho, después del =?',
+              hint: 'El lado derecho es lo que está después del signo =.',
+              ifWrong:
+                'Eso está antes del =. El lado derecho es lo que está después.',
+              ifRight: '¡Correcto! El lado derecho es {b}.',
+              solution: 'Después del = está {b}: ese es el lado derecho.',
+            },
+            {
+              step: 'cancel',
+              mustBeRight: true,
+              prompt: 'Queremos dejar la x sola en {equation}.',
+              ask: '¿Qué número se suma para que −{a} se vuelva 0?',
+              hint: 'Piensa: −{a} más qué número da 0.',
+              ifWrong:
+                'Restar otra vez no lo quita. Se necesita un número que sumado a −{a} dé 0: es {a}.',
+              ifRight: '¡Correcto! −{a} + {a} = 0, y la x queda sola.',
+              solution: '−{a} + {a} = 0, así que se suma {a}.',
+            },
+            {
+              step: 'both',
+              mustBeRight: true,
+              prompt:
+                'En {equation} sumamos {a} a la izquierda: x − {a} + {a}.',
+              ask: '¿Cómo queda el lado derecho para que la igualdad se mantenga?',
+              hint: 'Lo que se hace de un lado, se hace del otro.',
+              ifWrong:
+                'Se suma {a} también a la derecha, como en la balanza: lo mismo en los dos platos.',
+              ifRight: '¡Correcto! Queda {added}.',
+              solution: 'Se suma {a} en los dos lados: {added}.',
+            },
+            {
+              step: 'result',
+              mustBeRight: true,
+              prompt: 'Queda {added}.',
+              ask: '¿Cuánto vale x?',
+              hint: 'A la izquierda quedó solo x. Calcula el lado derecho.',
+              ifWrong: 'Se sumó {a}: el lado derecho es {b} + {a}.',
+              ifRight: '¡Correcto! {b} + {a} = {result}, así que {solved}.',
+              solution: '{b} + {a} = {result}: {solved}.',
+            },
+            {
+              step: 'check',
+              mustBeRight: true,
+              prompt: 'Comprobamos {solved} en {equation}.',
+              ask: '¿Cuánto da {check}?',
+              hint: 'Cambia la x por {result} y calcula.',
+              ifWrong: 'Calcula {check}: debe dar lo que hay a la derecha.',
+              ifRight:
+                '¡Correcto! {check} = {b}, igual al lado derecho. La solución es correcta.',
+              solution: '{check} = {b}, igual al lado derecho.',
+            },
+          ],
+        },
       },
       {
         number: 5,

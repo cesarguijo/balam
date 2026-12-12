@@ -273,27 +273,34 @@ function getStartOfWeek(date) {
  * @returns {string}
  */
 export function keepTogether(html) {
-  return html
-    // A short equation with x: "3x + 3 = 9", "12 − x = 8"
-    .replace(
-      /(?<![\p{L}\d])(?:\d*x [+−] \d+|\d+ − x) = −?\d+(?![\p{L}\d])/gu,
-      (side) => side.replaceAll(' ', '\u00a0'),
-    )
-    .replace(
-      /(?<!<span class="no-break">)(<math>(?:(?!<\/math>).)*<\/math>\([^()<]*\)|\([^()<]*\) × <math>(?:(?!<\/math>).)*<\/math>)/g,
-      '<span class="no-break">$1</span>',
-    )
-    .replace(
-      /(value="[^"]*")|\) ([-+−×÷]) (?=\()|(?<!\p{L})(\p{L}²?) = (?=[-+−]?\d)|(?<!\p{L})(\p{L}) × (?=\p{L}(?!\p{L}))/gu,
-      (match, value, sign, letter, factor) => {
-        if (value) return value;
-        if (factor) return `${factor}\u00a0×\u00a0`;
-        return letter ? `${letter}\u00a0=\u00a0` : `)\u00a0${sign}\u00a0`;
-      },
-    )
-    .replace(
-      /(value="[^"]*")|(?<![\p{L}\d])(\d+) \+ (?=\(−\d+\)(?![²³]))|(?<!\p{L})(\p{L}) − (?=\d\p{L})/gu,
-      (match, value, number, letter) =>
-        value ?? (number ? `${number}\u00a0+\u00a0` : `${letter}\u00a0−\u00a0`),
-    );
+  return (
+    html
+      // A short equation with x: "3x + 3 = 9", "12 − x = 8"
+      .replace(
+        /(?<![\p{L}\d])(?:\d*x(?: [+−] \d+)+|\d+ − x) = −?\d+(?: [+−] \d+)*(?![\p{L}\d])/gu,
+        (side) => side.replaceAll(' ', '\u00a0'),
+      )
+      // A short sum with x and no "=": "x − 5 + 5"
+      .replace(/(?<![\p{L}\d])\d*x(?: [+−] \d+)+(?![\p{L}\d=)])/gu, (side) =>
+        side.replaceAll(' ', '\u00a0'),
+      )
+      .replace(
+        /(?<!<span class="no-break">)(<math>(?:(?!<\/math>).)*<\/math>\([^()<]*\)|\([^()<]*\) × <math>(?:(?!<\/math>).)*<\/math>)/g,
+        '<span class="no-break">$1</span>',
+      )
+      .replace(
+        /(value="[^"]*")|\) ([-+−×÷]) (?=\()|(?<!\p{L})(\p{L}²?) = (?=[-+−]?\d)|(?<!\p{L})(\p{L}) × (?=\p{L}(?!\p{L}))/gu,
+        (match, value, sign, letter, factor) => {
+          if (value) return value;
+          if (factor) return `${factor}\u00a0×\u00a0`;
+          return letter ? `${letter}\u00a0=\u00a0` : `)\u00a0${sign}\u00a0`;
+        },
+      )
+      .replace(
+        /(value="[^"]*")|(?<![\p{L}\d])(\d+) \+ (?=\(−\d+\)(?![²³]))|(?<!\p{L})(\p{L}) − (?=\d\p{L})/gu,
+        (match, value, number, letter) =>
+          value ??
+          (number ? `${number}\u00a0+\u00a0` : `${letter}\u00a0−\u00a0`),
+      )
+  );
 }

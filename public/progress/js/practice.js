@@ -1497,6 +1497,65 @@ export function fillBalanceShareTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Fills an add-both-sides template (exercise 1.4, property 1): solve
+ * `x − a = b` by adding `a` to both sides. One idea per case: cancel the
+ * minus, add on the right too, read x, check.
+ * @param {any} template - The template to fill.
+ * @param {{ subtract: number, right: number }} numbers - `a` and `b` of
+ *   `x − a = b`. Never equal (so "which one do I add" is not mixed up), and
+ *   never the book's x − 4 = 3.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAddBothSidesTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { subtract: a, right: b } = numbers;
+  const result = a + b;
+  const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
+  const equation = keepTogether(`x − ${a} = ${b}`);
+  const values = {
+    a: String(a),
+    b: String(b),
+    result: String(result),
+    equation,
+    left: keepTogether(`x − ${a}`),
+    added: keepTogether(`x − ${a} + ${a} = ${b} + ${a}`),
+    solved: keepTogether(`x = ${result}`),
+    check: `${result}\u00a0−\u00a0${a}`,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Real mistakes: subtracting again, forgetting the right side, and
+  // subtracting instead of adding at the end
+  const choices = {
+    left: [`x − ${a}`, `${b}`, 'x'],
+    right: [`${b}`, `x − ${a}`, `${a}`],
+    cancel: [`${a}`, `−${a}`, `${b}`],
+    both: [`${b} + ${a}`, `${b} − ${a}`, `${b}`],
+    result: [`${result}`, signedNumber(b - a), `${b}`],
+    check: [`${b}`, `${result + a}`, `${a}`],
+  }[step].map(keepTogether);
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, a + b + caseIndex),
+    notebook: {
+      left: undefined,
+      right: undefined,
+      cancel: undefined,
+      both: [equation, values.added],
+      result: [equation, values.added, values.solved],
+      check: [equation, values.added, values.solved],
+    }[step],
+  };
+}
+
+/**
  * Fills a balance-play template: the child adds or takes ones from each pan of
  * `x + plus = right` until the goal of the case is met. The answer is the
  * ones left on each pan, written `'left,right'`.
@@ -5201,6 +5260,7 @@ const FILLERS = {
   solution: fillSolutionTemplate,
   'balance-play': fillBalancePlayTemplate,
   'balance-share': fillBalanceShareTemplate,
+  'add-both-sides': fillAddBothSidesTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
