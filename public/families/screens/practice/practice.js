@@ -72,7 +72,10 @@ import { drawTranspose, listenTranspose } from './transpose-input.js';
 import { drawInvert, listenInvert } from './invert-input.js';
 import { invertMistake } from '../../../progress/js/invert.js';
 import { flipMistake } from '../../../progress/js/flip.js';
-import { transposeMistake } from '../../../progress/js/transpose.js';
+import {
+  fullEquationNumbers,
+  transposeMistake,
+} from '../../../progress/js/transpose.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
@@ -1139,6 +1142,9 @@ function randomNumbers(type) {
       loose = (coefficient - moving) * randomBetween(2, 5) * randomSign();
     }
     return { coefficient, moving, loose };
+  }
+  if (type === 'transposition-full') {
+    return fullEquationNumbers(randomBetween);
   }
   if (type === 'transposition-two') {
     // ax + b = cx + d with a whole solution. None of the numbers of the task

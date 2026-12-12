@@ -20,7 +20,8 @@
 
 /**
  * The four numbers of `ax + b = cx + d`, with their signs.
- * @typedef {{ a: number, b: number, c: number, d: number }} TransposeNumbers
+ * `looseFirst` (exercise 1.12) writes the right side as `d + cx`.
+ * @typedef {{ a: number, b: number, c: number, d: number, looseFirst?: boolean }} TransposeNumbers
  */
 
 const NBSP = ' ';
@@ -206,4 +207,38 @@ export function transposeMistake(numbers, chosen) {
     ([, moves]) => writeMoves(numbers, [...moves]) === chosen,
   );
   return found ? found[0] : 'other';
+}
+
+// Numbers of the task items of exercise 1.12 (ADR 0133): none is used.
+const TASK_NUMBERS = [1, 2, 3, 4, 5, 6, 8, 9, 10, 20, 25];
+
+/**
+ * The numbers of an equation for exercise 1.12: `ax + b = cx + d` with a whole
+ * solution. Two out of three times `a − c` is negative, so the child must
+ * divide by a negative number; the solution has either sign.
+ * @param {(min: number, max: number) => number} randomBetween - A whole number
+ *   from `min` to `max`, both included.
+ * @returns {TransposeNumbers} The numbers.
+ */
+export function fullEquationNumbers(randomBetween) {
+  const sign = () => (randomBetween(0, 1) ? 1 : -1);
+  const solutions = [2, 5, 7, 8, 9];
+  const isNew = (n) => !TASK_NUMBERS.includes(Math.abs(n));
+  let numbers;
+  do {
+    const joined = randomBetween(2, 9) * (randomBetween(0, 2) < 2 ? -1 : 1);
+    const c = randomBetween(7, 13) * sign();
+    const x = solutions[randomBetween(0, solutions.length - 1)] * sign();
+    const b = randomBetween(11, 13) * sign();
+    numbers = { a: c + joined, b, c, d: b + joined * x };
+  } while (
+    numbers.a === 0 ||
+    numbers.d === 0 ||
+    !isNew(numbers.a) ||
+    !isNew(numbers.c) ||
+    !isNew(numbers.d) ||
+    Math.abs(numbers.a) > 15 ||
+    Math.abs(numbers.d) > 40
+  );
+  return { ...numbers, looseFirst: randomBetween(0, 2) === 0 };
 }

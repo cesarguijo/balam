@@ -82,6 +82,42 @@ const PRACTICE_TWO_TERMS = [
   },
 ];
 
+// Exercise 1.12 (ADR 0133): the three steps of the class (move, join, divide).
+// The move is picked from options, not tapped: the help fades. The new step is
+// dividing by a negative number, so it says why the sign comes out as it does.
+const [REDUCE_CASE, , CHECK_CASE] = FOLLOW_UP_CASES;
+
+const PRACTICE_FULL = {
+  type: 'transposition-full',
+  cases: [
+    {
+      step: 'move',
+      mustBeRight: true,
+      prompt:
+        'Tenemos {equation}. Las x van a la izquierda y los números a la derecha.',
+      ask: '¿Cómo queda la ecuación después de pasar los términos?',
+      hint: 'Pasa el término con x de la derecha y el número suelto de la izquierda. Cada uno llega con el signo contrario.',
+      ifWrong:
+        'Pasan {xTerm} y {looseTerm}, cada uno con el signo contrario: {movedMarked}.',
+      ifRight:
+        '¡Correcto! {xTerm} llega como {arrivalX} y {looseTerm} llega como {arrivalLoose}: {movedMarked}.',
+      solution: 'Pasan {xTerm} y {looseTerm}: {movedMarked}.',
+    },
+    REDUCE_CASE,
+    {
+      step: 'x',
+      mustBeRight: true,
+      prompt: 'Queda {focusGlued}. {glueNote}',
+      ask: '¿Cuánto vale x?',
+      hint: 'Divide el número de la derecha entre el número pegado a la x, con su signo. Si los signos son distintos, el resultado es negativo.',
+      ifWrong: '{wrongX} {signWhy}',
+      ifRight: '¡Correcto! {finish}. {signWhy}',
+      solution: '{finish}. {signWhy}',
+    },
+    CHECK_CASE,
+  ],
+};
+
 export const CLASSES = [
   {
     id: 'g7-c052',
@@ -932,6 +968,17 @@ export const CLASSES = [
           '4x + 8 = 20 + 2x',
           '9x + 4 = 25 + 2x',
         ],
+        keyIdea:
+          'Son tres pasos: pasar los términos, juntarlos y dividir. Si el número pegado a la x queda negativo, también pasa dividiendo y conserva su signo: −4x = 12 da x = 12 ÷ (−4) = −3.',
+        // The three steps are named, as the guide does; a model that is not in the task
+        notebookExample: [
+          '3x\u00a0−\u00a02\u00a0=\u00a07x\u00a0+\u00a010',
+          '3x\u00a0<mark class="notebook__sign">−</mark>\u00a07x\u00a0=\u00a010\u00a0<mark class="notebook__sign">+</mark>\u00a02<span class="notebook__label">1. Pasar: el +7x pasa como −7x y el −2 pasa como +2</span>',
+          '−4x\u00a0=\u00a012<span class="notebook__label">2. Juntar los términos de cada lado</span>',
+          'x\u00a0=\u00a012\u00a0÷\u00a0(−4)<span class="notebook__label">3. Dividir: el −4 pasa dividiendo y conserva su signo</span>',
+          'x\u00a0=\u00a0−3',
+        ],
+        practiceTemplate: PRACTICE_FULL,
       },
     ],
   },

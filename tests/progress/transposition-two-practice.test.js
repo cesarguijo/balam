@@ -172,3 +172,63 @@ test('no expression has a normal space: it never breaks across lines', () => {
     }
   }
 });
+
+// Exercise 1.12 (ADR 0133)
+const only = (text) => ({
+  type: 'transposition-two',
+  cases: [
+    {
+      step: 'x',
+      mustBeRight: true,
+      prompt: text,
+      ask: 'ask',
+      hint: 'hint',
+      ifWrong: 'wrong',
+      ifRight: '{signWhy}',
+      solution: '{solved}',
+    },
+  ],
+});
+
+test('looseFirst writes the right side as d + cx, and the moved equation does not change', () => {
+  const numbers = { a: 4, b: 8, c: 2, d: 20, looseFirst: true };
+  const question = fillTemplate(only('{equation}'), numbers, 0);
+  assert.equal(plain(question.prompt), '4x + 8 = 20 + 2x');
+  const moved = fillTemplate(only('{moved}'), numbers, 0);
+  assert.equal(plain(moved.prompt), '4x - 2x = 20 - 8');
+});
+
+test('looseFirst with negative numbers keeps each sign with its term', () => {
+  // −11x + 12 = −20 − 7x → −11x + 7x = −20 − 12 → −4x = −32 → x = 8
+  const numbers = { a: -11, b: 12, c: -7, d: -20, looseFirst: true };
+  assert.equal(
+    plain(fillTemplate(only('{equation}'), numbers, 0).prompt),
+    '-11x + 12 = -20 - 7x',
+  );
+  assert.equal(
+    plain(fillTemplate(only('{moved}'), numbers, 0).prompt),
+    '-11x + 7x = -20 - 12',
+  );
+});
+
+test('looseFirst marks the term with x where it is', () => {
+  const numbers = { a: 4, b: 8, c: 2, d: 20, looseFirst: true };
+  const focus = fillTemplate(only('{focusX}'), numbers, 0).prompt;
+  assert.match(focus, /<mark class="practice__focus">\+\u00a02x<\/mark>/);
+});
+
+test('signWhy says why the division gives that sign', () => {
+  const different = { a: 3, b: -2, c: 7, d: 10 }; // −4x = 12 → x = −3
+  assert.equal(
+    fillTemplate(only('p'), different, 0).ifRight,
+    'Signos distintos dan resultado negativo.',
+  );
+  const same = { a: -11, b: 12, c: -7, d: -20 }; // −4x = −32 → x = 8
+  assert.equal(
+    fillTemplate(only('p'), same, 0).ifRight,
+    'Signos iguales dan resultado positivo.',
+  );
+  // Nothing negative in the division (4x = 12): no explanation needed
+  const positive = { a: 9, b: -3, c: 5, d: 9 };
+  assert.equal(fillTemplate(only('p'), positive, 0).ifRight, '');
+});

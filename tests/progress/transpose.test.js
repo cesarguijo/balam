@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   correctMoves,
+  fullEquationNumbers,
   moveTerm,
   startTranspose,
   termsOf,
@@ -139,4 +140,47 @@ test('each mistake is told apart', () => {
     'other',
   );
   assert.equal(mistake([]), 'other');
+});
+
+// Exercise 1.12 (ADR 0133): numbers for the full procedure
+const draw = (count) =>
+  Array.from({ length: count }, () =>
+    fullEquationNumbers(
+      (min, max) => min + Math.floor(Math.random() * (max - min + 1)),
+    ),
+  );
+const TASK_NUMBERS = [1, 2, 3, 4, 5, 6, 8, 9, 10, 20, 25];
+
+test('fullEquationNumbers: the solution is a whole number and a − c is 2 to 9 in size', () => {
+  for (const { a, b, c, d } of draw(500)) {
+    const joined = a - c;
+    assert.ok(Math.abs(joined) >= 2 && Math.abs(joined) <= 9);
+    assert.ok((d - b) % joined === 0);
+    assert.ok(a !== 0 && c !== 0 && d !== 0);
+    // Small numbers: nothing like 22x
+    assert.ok(Math.abs(a) <= 15 && Math.abs(c) <= 15);
+  }
+});
+
+test('fullEquationNumbers: no number of the task items is used', () => {
+  for (const { a, b, c, d } of draw(500)) {
+    for (const n of [a, b, c, d]) {
+      assert.ok(!TASK_NUMBERS.includes(Math.abs(n)), `${n} is in the task`);
+    }
+  }
+});
+
+test('fullEquationNumbers: most equations end with a negative number glued to x, and the solution has both signs', () => {
+  const sample = draw(500);
+  const negative = sample.filter(({ a, c }) => a - c < 0).length;
+  assert.ok(negative > 200 && negative < 450, `negative: ${negative}`);
+  const solutions = sample.map(({ a, b, c, d }) => (d - b) / (a - c));
+  assert.ok(solutions.some((x) => x < 0));
+  assert.ok(solutions.some((x) => x > 0));
+});
+
+test('fullEquationNumbers: sometimes the loose number goes first on the right', () => {
+  const sample = draw(300);
+  assert.ok(sample.some(({ looseFirst }) => looseFirst));
+  assert.ok(sample.some(({ looseFirst }) => !looseFirst));
 });

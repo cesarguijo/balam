@@ -268,6 +268,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u3-1-9', name: 'Ximena', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-10', name: 'Sofía', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-11', name: 'Camila', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-12', name: 'Valeria', grade: 7, groupId: '7-1' },
     { id: 'unit-1-exercises', name: 'Andrea', grade: 7, groupId: '7-1' },
     { id: 'unit-2-exercises', name: 'Daniel', grade: 7, groupId: '7-1' },
   ],
@@ -609,6 +610,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 59,
     reviewedUpTo: 'g7-c058-e10-b',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 1.12 of unit 3 (the full procedure,
+    // dividing by a negative number): exercise 1.11 is already reviewed
+    childId: 'practice-u3-1-12',
+    name: 'Valeria',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 59,
+    reviewedUpTo: 'g7-c059-e11-d',
     wrongExercises: [],
   },
   {

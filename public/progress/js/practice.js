@@ -2091,15 +2091,16 @@ export function fillTranspositionXTemplate(template, numbers, caseIndex) {
  * `byTap` the child moves them by tapping; without it, the child picks the
  * equation that results.
  * @param {any} template - The template to fill.
- * @param {{ a: number, b: number, c: number, d: number }} numbers - `a` and `c`
- *   go with x, `b` and `d` are loose, none is 0. `a − c` is not 0, 1 or −1 and
+ * @param {{ a: number, b: number, c: number, d: number, looseFirst?: boolean }} numbers - `a` and `c`
+ *   go with x, `b` and `d` are loose, none is 0. With `looseFirst` the right
+ *   side is written `d + cx`. `a − c` is not 0, 1 or −1 and
  *   divides `d − b`, so the solution is a whole number.
  * @param {number} caseIndex - Position of the case in template.cases.
  * @returns {PracticeQuestion} The question.
  */
 export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
   const { step, byTap, mustBeRight, ...texts } = template.cases[caseIndex];
-  const { a, b, c, d } = numbers;
+  const { a, b, c, d, looseFirst } = numbers;
   const joined = a - c;
   const rest = d - b;
   const result = rest / joined;
@@ -2120,7 +2121,18 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
   const bodyB = String(Math.abs(b));
   const bodyC = `${Math.abs(c)}x`;
   const bodyD = String(Math.abs(d));
-  const equation = `${first(a, bodyA)}${nbsp}${after(b, bodyB)}${equals}${first(c, bodyC)}${nbsp}${after(d, bodyD)}`;
+  const left = (mark) =>
+    `${first(a, bodyA)}${nbsp}${mark === 'loose' || mark === 'two' ? outline(after(b, bodyB)) : after(b, bodyB)}`;
+  // Exercise 1.12: the right side can be written `d + cx` (ADR 0133)
+  const right = (mark) => {
+    const x = mark === 'x' || mark === 'two';
+    return looseFirst
+      ? `${first(d, bodyD)}${nbsp}${x ? outline(after(c, bodyC)) : after(c, bodyC)}`
+      : `${x ? outline(first(c, bodyC)) : first(c, bodyC)}${nbsp}${after(d, bodyD)}`;
+  };
+  const sides = (leftMark, rightMark) =>
+    `${left(leftMark)}${equals}${right(rightMark)}`;
+  const equation = sides('', '');
   const arrivedX = against(c);
   const arrivedLoose = against(b);
   const reducedEq = `${withX(joined)}${equals}${signedNumber(rest)}`;
@@ -2131,9 +2143,9 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
   const operation = (n) => `${n < 0 ? '−' : '+'}${nbsp}${Math.abs(n)}`;
   const values = {
     equation,
-    focusX: `${first(a, bodyA)}${nbsp}${after(b, bodyB)}${equals}${outline(first(c, bodyC))}${nbsp}${after(d, bodyD)}`,
-    focusLoose: `${first(a, bodyA)}${nbsp}${outline(after(b, bodyB))}${equals}${first(c, bodyC)}${nbsp}${after(d, bodyD)}`,
-    focusTwo: `${first(a, bodyA)}${nbsp}${outline(after(b, bodyB))}${equals}${outline(first(c, bodyC))}${nbsp}${after(d, bodyD)}`,
+    focusX: sides('', 'x'),
+    focusLoose: sides('loose', ''),
+    focusTwo: sides('loose', 'x'),
     xTerm: `${plus(c)}${bodyC}`,
     looseTerm: `${plus(b)}${bodyB}`,
     arrivalX: `${arrivedX}${bodyC}`,
@@ -2147,6 +2159,13 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
     glueNote: `El ${signedNumber(joined)} está pegado a la x: pasa dividiendo y conserva su signo.`,
     wrongX: `El ${signedNumber(joined)} pasa dividiendo y conserva su signo: ${division}. No se resta ni se le cambia el signo.`,
     finish: `${division}${equals}${signedNumber(result)}`,
+    // Only when a negative is involved: that is what is new in 1.12
+    signWhy:
+      joined > 0 && rest > 0
+        ? ''
+        : rest < 0 === joined < 0
+          ? 'Signos iguales dan resultado positivo.'
+          : 'Signos distintos dan resultado negativo.',
     solved,
     result: signedNumber(result),
     leftSide: `${written(a)}${nbsp}×${nbsp}${written(result)}${nbsp}${operation(b)}`,
@@ -5935,6 +5954,8 @@ const FILLERS = {
   transposition: fillTranspositionTemplate,
   'transposition-x': fillTranspositionXTemplate,
   'transposition-two': fillTranspositionTwoTemplate,
+  // Exercise 1.12 (ADR 0133): same steps, other numbers
+  'transposition-full': fillTranspositionTwoTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
