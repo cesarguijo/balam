@@ -457,6 +457,65 @@ export const CLASSES = [
         prompt:
           'Resuelva las siguientes ecuaciones aplicando la propiedad 4 de la igualdad.',
         items: ['5x = 40', '7x = -21', '-8x = -16'],
+        keyIdea:
+          '5x quiere decir 5 veces x. Para dejar una x sola, se reparte en 5 grupos iguales: se divide entre 5. Lo que se divide de un lado, se divide del otro y la balanza sigue nivelada. Si el número tiene signo, el menos va con su número: −8x se divide entre (−8).',
+        // A model to copy the form, with a negative number that is not in the task
+        notebookExample: [
+          '−3x = 12',
+          '−3x <mark>÷ (−3)</mark> = 12 <mark>÷ (−3)</mark>',
+          'x = −4',
+        ],
+        practiceTemplate: {
+          type: 'divide-both-sides',
+          cases: [
+            {
+              step: 'cancel',
+              mustBeRight: true,
+              prompt: 'Queremos dejar la x sola en {equation}.',
+              ask: '¿Qué hay que hacer en los dos lados?',
+              hint: 'La x está multiplicada por {a}. ¿Qué operación deshace una multiplicación?',
+              ifWrong:
+                'Eso no deshace la multiplicación. Dividir entre {a} sí: {a} × x ÷ {a} = x. Si el número es negativo, el menos va con él.',
+              ifRight: '¡Correcto! Dividimos entre {a} y la x queda sola.',
+              solution: 'La x está multiplicada por {a}: se divide entre {a}.',
+            },
+            {
+              step: 'both',
+              mustBeRight: true,
+              prompt:
+                'En {equation} dividimos entre {a} a la izquierda: {left}.',
+              ask: '¿Cómo queda el lado derecho para que la igualdad se mantenga?',
+              hint: 'Lo que se hace de un lado, se hace del otro. Primero va el número de la derecha y luego el divisor.',
+              ifWrong:
+                'Se divide también el lado derecho, y el número de la derecha va primero: {rightDivided}. Así la balanza sigue nivelada.',
+              ifRight: '¡Correcto! Queda {taken}.',
+              solution: 'Se divide entre {a} en los dos lados: {taken}.',
+            },
+            {
+              step: 'result',
+              mustBeRight: true,
+              prompt: 'Queda {taken}.',
+              ask: '¿Cuánto vale x?',
+              hint: 'A la izquierda quedó solo x. Calcula el lado derecho con la regla de los signos.',
+              ifWrong:
+                'Calcula {rightDivided}: signos iguales dan positivo y signos distintos dan negativo.',
+              ifRight:
+                '¡Correcto! {rightDivided} = {result}, así que {solved}.',
+              solution: '{rightDivided} = {result}: {solved}.',
+            },
+            {
+              step: 'check',
+              mustBeRight: true,
+              prompt: 'Comprobamos {solved} en {equation}.',
+              ask: '¿Cuánto da {check}?',
+              hint: 'Cambia la x por {result} y multiplica.',
+              ifWrong: 'Calcula {check}: debe dar lo que hay a la derecha.',
+              ifRight:
+                '¡Correcto! {check} = {right}, igual al lado derecho. La solución es correcta.',
+              solution: '{check} = {right}, igual al lado derecho.',
+            },
+          ],
+        },
       },
     ],
   },

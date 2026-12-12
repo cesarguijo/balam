@@ -1681,6 +1681,76 @@ export function fillMultiplyBothSidesTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Fills a divide-both-sides template (exercise 1.7, property 4): solve
+ * `ax = b` by dividing both sides by `a`. `a` can be negative: it travels in
+ * brackets, `÷ (−8)`, because the minus belongs to its number.
+ * @param {any} template - The template to fill.
+ * @param {{ coefficient: number, right: number }} numbers - `a` and `b` of
+ *   `ax = b`. `b` is a multiple of `a`, x is never 0 and its size is never
+ *   the size of `a`; never the book's.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillDivideBothSidesTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { coefficient: a, right: b } = numbers;
+  const result = b / a;
+  const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
+  // A negative number goes in brackets inside an operation: (−16) ÷ (−8)
+  const written = (n) => (n < 0 ? `(−${-n})` : String(n));
+  const nbsp = '\u00a0';
+  const equation = `${signedNumber(a)}x${nbsp}=${nbsp}${signedNumber(b)}`;
+  const divide = `<mark>÷${nbsp}${written(a)}</mark>`;
+  const values = {
+    a: written(a),
+    result: signedNumber(result),
+    right: signedNumber(b),
+    equation,
+    // Only what was added is marked: the "÷ a" on each side
+    left: `${signedNumber(a)}x${nbsp}${divide}`,
+    taken: `${signedNumber(a)}x${nbsp}${divide}${nbsp}=${nbsp}${signedNumber(b)}${nbsp}${divide}`,
+    rightDivided: `${written(b)}${nbsp}÷${nbsp}${written(a)}`,
+    solved: `x${nbsp}=${nbsp}${signedNumber(result)}`,
+    check: `${written(a)}${nbsp}×${nbsp}${written(result)}`,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Real mistakes: multiplying (exercise 1.6), subtracting out of habit
+  // (exercise 1.5), dividing by the number without its sign, forgetting the
+  // right side, turning the division around, losing the sign, subtracting
+  const cancelWrong = [
+    `Multiplicar por ${written(a)}`,
+    a < 0 ? `Dividir entre ${-a}` : `Restar ${a}`,
+  ];
+  const choices = {
+    cancel: [`Dividir entre ${written(a)}`, ...cancelWrong],
+    both: [
+      values.rightDivided,
+      signedNumber(b),
+      `${written(a)}${nbsp}÷${nbsp}${written(b)}`,
+    ],
+    result: [signedNumber(result), signedNumber(-result), signedNumber(b - a)],
+    check: [signedNumber(b), signedNumber(-b), signedNumber(a + result)],
+  }[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, Math.abs(a) + Math.abs(b) + caseIndex),
+    notebook: {
+      cancel: undefined,
+      both: [equation, values.taken],
+      result: [equation, values.taken, values.solved],
+      check: [equation, values.taken, values.solved],
+    }[step],
+  };
+}
+
+/**
  * Fills a balance-play template: the child adds or takes ones from each pan of
  * `x + plus = right` until the goal of the case is met. The answer is the
  * ones left on each pan, written `'left,right'`.
@@ -5388,6 +5458,7 @@ const FILLERS = {
   'add-both-sides': fillAddBothSidesTemplate,
   'subtract-both-sides': fillSubtractBothSidesTemplate,
   'multiply-both-sides': fillMultiplyBothSidesTemplate,
+  'divide-both-sides': fillDivideBothSidesTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

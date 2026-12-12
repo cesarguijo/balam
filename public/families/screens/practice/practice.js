@@ -1044,6 +1044,27 @@ function randomNumbers(type) {
     }
     return { divisor, right };
   }
+  if (type === 'divide-both-sides') {
+    // ax = b with a and x from 2 to 9, both positive or negative,
+    // x never the size of a (so "divide by" is not mixed up with "result"),
+    // and never the book's 5x = 40, 7x = −21 or −8x = −16
+    const book = [
+      [5, 8],
+      [7, -3],
+      [-8, 2],
+    ];
+    const randomSign = () => (randomBetween(0, 1) ? 1 : -1);
+    let coefficient = 0;
+    let value = 0;
+    while (
+      Math.abs(value) === Math.abs(coefficient) ||
+      book.some(([a, x]) => a === coefficient && x === value)
+    ) {
+      coefficient = randomBetween(2, 9) * randomSign();
+      value = randomBetween(2, 9) * randomSign();
+    }
+    return { coefficient, right: coefficient * value };
+  }
   if (type === 'balance-play') {
     // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
     // the ones beside x nor the right side, and the pan still has room
