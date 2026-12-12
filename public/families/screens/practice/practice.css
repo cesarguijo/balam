@@ -764,3 +764,91 @@
     transition: none;
   }
 }
+
+/* The balance to play with: the pans and their buttons */
+.balance-play {
+  text-align: center;
+}
+
+.balance-play__status {
+  margin-block: var(--space-8);
+  font-weight: var(--font-weight-bold);
+}
+
+.balance-play__controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+
+.balance-play__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+
+.balance-play__button {
+  height: var(--size-control);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.balance-play__button:disabled {
+  opacity: 0.4;
+}
+
+.balance-play__reset {
+  min-height: var(--size-control);
+  border: 0;
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  text-decoration: underline;
+}
+
+/* Each pan's buttons, grouped under its name */
+.balance-play__group {
+  padding: var(--space-8);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--radius-12);
+}
+
+.balance-play__label {
+  margin-block: 0 var(--space-8);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The equation under the balance: what was done to each side */
+.balance-play__equation {
+  margin-block: var(--space-8) 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.balance-play__equation[data-state='level'] {
+  color: var(--feedback-correct);
+}
+
+.balance-play__equation[data-state='uneven'] {
+  color: var(--feedback-to-correct);
+}
+
+/* What was added or taken away: blue and underlined, not only colored */
+.balance-play__change {
+  color: var(--blue-800);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.2em;
+}
+
+.balance-play__check {
+  width: 100%;
+  margin-block: var(--space-16) var(--space-8);
+}

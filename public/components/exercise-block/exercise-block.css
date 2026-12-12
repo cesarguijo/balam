@@ -87,3 +87,8 @@
   border-radius: var(--radius-12);
   background-color: var(--surface-primary);
 }
+
+/* The figure of the book, under the prompt */
+.exercise-block__figure {
+  margin: 0;
+}

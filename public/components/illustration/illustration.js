@@ -1483,7 +1483,60 @@ export function valueTable({ headers, rows }) {
  * Each illustration named in the lesson files and how to draw it.
  * The minutes match the worked example text.
  */
+/**
+ * A balance with pieces on each pan: the figure of a task, and the board of the
+ * balance practice. `tilt` is -1 (left heavier), 0 or 1 (right heavier).
+ * @param {{ left: string[], right: string[], tilt?: number, change?: number[] }} balance - The
+ *   pieces on each pan, written as they show ('x', '1'), and the net change of
+ *   each pan: the last pieces added are marked, and each one taken away leaves
+ *   a dotted ghost where it was.
+ * @returns {string} HTML of the drawing.
+ * @example
+ * balanceDrawing({ left: ['x', '1'], right: ['1', '1', '1', '1'] });
+ */
+export function balanceDrawing({ left, right, tilt = 0, change = [0, 0] }) {
+  // The pieces sit on the tray, four to a row, growing upwards
+  const pieces = (list, centre, added) => {
+    // Pieces and ghosts share the same grid of places
+    const place = (i) => ({
+      x: centre - 36 + (i % 4) * 19,
+      y: 54 - Math.floor(i / 4) * 19,
+    });
+    const drawn = list.map((text, i) => {
+      const { x, y } = place(i);
+      const kind = text === 'x' ? ' scale__piece--x' : '';
+      const isNew = added > 0 && i >= list.length - added;
+      const fresh = isNew ? ' scale__piece--new' : '';
+      return `<rect class="scale__piece${kind}${fresh}" x="${x}" y="${y}" width="17" height="17" rx="3" /><text class="scale__text${isNew ? ' scale__text--new' : ''}" x="${x + 8.5}" y="${y + 12.5}">${text}</text>`;
+    });
+    const ghosts = Array.from({ length: Math.max(0, -added) }, (_, i) => {
+      const { x, y } = place(list.length + i);
+      return `<rect class="scale__ghost" x="${x}" y="${y}" width="17" height="17" rx="3" />`;
+    });
+    return [...drawn, ...ghosts].join('');
+  };
+  // The tray rests on an end of the beam: no strings, so it takes little height
+  const pan = (side, centre, list, added) => `
+    <g class="scale__pan scale__pan--${side}">
+      <path class="scale__tray" d="M${centre - 42} 72H${centre + 42}l-8 8H${centre - 34}Z" />
+      ${pieces(list, centre, added)}
+    </g>`;
+  const state = tilt === 0 ? 'level' : 'uneven';
+  return /* HTML */ `
+    <div class="scale" data-state="${state}" style="--tilt: ${tilt}">
+      <svg class="scale__drawing" viewBox="0 0 240 100" aria-hidden="true">
+        <path class="scale__stand" d="M120 72V92M94 94H146" />
+        <line class="scale__beam" x1="60" y1="72" x2="180" y2="72" />
+        ${pan('left', 60, left, change[0])}
+        ${pan('right', 180, right, change[1])}
+        <circle class="scale__pivot" cx="120" cy="72" r="6" />
+      </svg>
+    </div>
+  `;
+}
+
 const drawings = {
+  balance: (data) => balanceDrawing(data),
   notebook: ({ title, lines }) => notebook(title, lines),
   'clocks-before-after': () => clockRow([-20, 0, 15]),
   'dot-array': (data) => dotArray(data),

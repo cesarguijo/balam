@@ -5,6 +5,7 @@
 
 import { t } from '../../js/i18n/es.js';
 import { keepTogether } from '../../js/utils.js';
+import { illustration } from '../illustration/illustration.js';
 
 /**
  * @typedef {object} Exercise
@@ -12,6 +13,8 @@ import { keepTogether } from '../../js/utils.js';
  * such as "1.1".
  * @property {string} prompt - What the exercise asks.
  * @property {string[]} items - The items, in book order: a), b), c)…
+ * @property {string | { name: string }} [illustration] - The figure of the
+ * book, drawn under the prompt.
  */
 
 /** Item letters in book order: the first item is a), the second b)… */
@@ -58,11 +61,14 @@ export function exerciseBlock(exercise, toFix) {
   const list = items.length
     ? `<ol class="exercise-block__items">${items.join('')}</ol>`
     : '';
+  const figure = exercise.illustration
+    ? `<figure class="exercise-block__figure">${illustration(exercise.illustration)}</figure>`
+    : '';
   return /* HTML */ `
     <section class="exercise-block exercise-block--task">
       ${tag}
       <p class="exercise-block__prompt">${keepTogether(exercise.prompt)}</p>
-      ${list}
+      ${figure} ${list}
     </section>
   `;
 }

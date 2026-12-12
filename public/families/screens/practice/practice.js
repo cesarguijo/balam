@@ -41,6 +41,7 @@ import {
   hasPractice,
   practiceParts,
   startPractice,
+  isRightAnswer,
   wrongChoice,
 } from '../../../progress/js/practice.js';
 import { examNumbers, reviewScore } from '../../../progress/js/review-exam.js';
@@ -56,6 +57,7 @@ import {
   needsNotebook,
 } from '../../../progress/js/draw-line.js';
 import { drawBalance, listenBalance } from './balance-input.js';
+import { drawBalancePlay, listenBalancePlay } from './balance-play.js';
 import { drawPaper, listenPaper } from './draw-line-input.js';
 import { drawNumberLine, listenNumberLine } from './number-line-input.js';
 import { drawComplete, drawPracticeDone } from '../task/complete.js';
@@ -982,6 +984,16 @@ function randomNumbers(type) {
       yes: randomBetween(0, 1) === 1,
     };
   }
+  if (type === 'balance-play') {
+    // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
+    // the ones beside x nor the right side, and the pan still has room
+    const value = [1, 2, 4][randomBetween(0, 2)];
+    const plus = randomBetween(2, 3);
+    const choices = [1, 2, 3].filter(
+      (add) => add !== plus && add !== value + plus,
+    );
+    return { value, plus, add: choices[randomBetween(0, choices.length - 1)] };
+  }
   if (type === 'boxes') {
     return { sizes: [1, 2, 3, 4].map(() => randomBetween(1, 9)) };
   }
@@ -1008,18 +1020,6 @@ function randomNumbers(type) {
   if (type === 'point') return randomBetween(1, 6);
   return 5 * randomBetween(1, 11);
 }
-
-/** Short words of encouragement, one per question in turn. */
-const CHEERS = /** @type {const} */ ([
-  'practice.cheer-1',
-  'practice.cheer-2',
-  'practice.cheer-3',
-  'practice.cheer-4',
-  'practice.cheer-5',
-  'practice.cheer-6',
-  'practice.cheer-7',
-  'practice.cheer-8',
-]);
 
 /**
  * Draws the sheet with the key idea and the question solved. It starts
@@ -1091,6 +1091,9 @@ function drawAnswer(question, chosen) {
   if (question.input === 'number-line') return drawNumberLine(question, chosen);
   if (question.input === 'jumps') return drawJumps(question, chosen);
   if (question.input === 'balance') return drawBalance(question, chosen);
+  if (question.input === 'balance-play') {
+    return drawBalancePlay(question, chosen);
+  }
   if (question.input === 'boxes') return drawBoxes(question, chosen);
   if (question.input === 'flip') return drawFlip(question, chosen);
   if (question.input === 'invert') return drawInvert(question, chosen);
@@ -1123,7 +1126,7 @@ function drawAnswer(question, chosen) {
       </div>
     `;
   }
-  const mustRepeat = question.mustBeRight && chosen !== question.answer;
+  const mustRepeat = question.mustBeRight && !isRightAnswer(question, chosen);
   const answered =
     chosen !== '' && !mustRepeat && question.answeredIllustration;
   return /* HTML */ `
@@ -1146,7 +1149,6 @@ function drawAnswer(question, chosen) {
 let turn = randomBetween(0, 59);
 
 /** Where the words of encouragement start, so practices do not all begin alike. */
-const cheerStart = randomBetween(0, 59);
 
 /**
  * Draws the panel under an answer: right or not yet, what Balam says, why,
@@ -1159,7 +1161,7 @@ const cheerStart = randomBetween(0, 59);
  * @returns {string} HTML of the panel.
  */
 function drawFeedback(question, chosen, isRetry, name) {
-  const isRight = chosen === question.answer;
+  const isRight = isRightAnswer(question, chosen);
   // The same question again, right now
   const canTryAgain = !isRight && (isRetry || Boolean(question.mustBeRight));
   // In an exam a mistake does not come back: the summary says what to review
@@ -1389,15 +1391,15 @@ export async function showPractice(app, params = new URLSearchParams()) {
     // Not just "chosen": the point can be on 0, which counts as an answer
     const isAnswered = chosen !== '';
     // With blocks to move, the family hears what to do together (ADR 0117)
-    const cheer = t(
-      source.isWarmUp
-        ? 'practice.warm-up'
-        : question.move
-          ? 'practice.count-aloud'
-          : CHEERS[(cheerStart + done) % CHEERS.length],
-    );
-    // What the voice reads: the encouragement first, then the question
-    const aloud = `${cheer} ${question.prompt} ${question.ask ?? ''} ${question.boxes?.operation ?? ''}. ${question.hint ?? ''}`;
+    // Only a note that helps with the task; the encouragement comes after an answer
+    const noteKey = source.isWarmUp
+      ? 'practice.warm-up'
+      : question.move
+        ? 'practice.count-aloud'
+        : '';
+    const note = noteKey ? t(noteKey) : '';
+    // What the voice reads: the note first, then the question
+    const aloud = `${note} ${question.prompt} ${question.ask ?? ''} ${question.boxes?.operation ?? ''}. ${question.hint ?? ''}`;
 
     const screen = /* HTML */ `
       ${lessonTop({
@@ -1411,7 +1413,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
       })}
       <main class="practice">
         ${parts > 1 ? `<p class="practice__detail">${t('practice.part')} ${part} ${t('practice.of')} ${parts}</p>` : ''}
-        <p class="practice__detail">${cheer}</p>
+        ${note ? `<p class="practice__detail">${note}</p>` : ''}
         <div class="practice__question">
           <h1 class="practice__prompt">${question.prompt}</h1>
           ${
@@ -1427,7 +1429,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
             ? drawFeedback(question, chosen, Boolean(isRetry), child.name)
             : question.isExam
               ? ''
-              : question.input === 'balance'
+              : question.input === 'balance' ||
+                  question.input === 'balance-play'
                 ? // The balance needs the room: a quieter way out
                   `<button class="practice__skip practice__skip--quiet" type="button">${t('practice.skip')}</button>`
                 : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
@@ -1463,7 +1466,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
 
     /** Checks an answer and shows its feedback. */
     function check(choice) {
-      const isRight = choice === question.answer;
+      const isRight = isRightAnswer(question, choice);
       playSound(isRight ? 'right' : 'notYet');
       if (!isRight && question.review) {
         examMistakes += 1;
@@ -1499,6 +1502,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     if (!isAnswered && question.input === 'balance') {
       listenBalance(app, question, check);
+    }
+    if (!isAnswered && question.input === 'balance-play') {
+      listenBalancePlay(app, question, check);
     }
     if (!isAnswered && question.input === 'boxes') {
       listenBoxes(app, question, check);

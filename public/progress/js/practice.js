@@ -702,7 +702,7 @@ import { longDivision } from './long-division.js';
  *   number of the point on a number line, e.g. -1.5.
  * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
  *   "25"]. Missing when `input` is used.
- * @property {'number-line' | 'jumps' | 'boxes' | 'flip' | 'invert' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
+ * @property {'number-line' | 'jumps' | 'balance-play' | 'boxes' | 'flip' | 'invert' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
  *   (ADR 0064), or on paper (ADR 0065).
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
@@ -715,6 +715,11 @@ import { longDivision } from './long-division.js';
  * @property {string[]} [notebook] - How to write it, shown once answered.
  * @property {{ times: number, plus: number, right: number }} [balance] - The
  *   equation drawn on a balance, with `input: 'balance'`.
+ * @property {{ x: number, plus: number, right: number, start: number[], goal: 'both' | 'fix' | 'clear' }} [balancePlay] -
+ *   Balance `x + plus = right` that the child plays with (`input: 'balance-play'`):
+ *   x is the hidden weight, `start` the ones on each pan when it opens and
+ *   `goal` what must be done to finish. The answer is `'left,right'`, the ones
+ *   on each pan when done; any pans that meet the goal are right.
  * @property {boolean} [mustBeRight] - True if the next question depends on it: it
  *   stays until it is right, and a mistake shows `ifWrong`.
  * @property {string} [ifWrong] - A hint that does not give the answer.
@@ -1262,18 +1267,8 @@ export function fillSolutionTemplate(template, numbers, caseIndex) {
       times * value - number,
     ],
     // x − 8 is negative: the trap is to take it as 8 − x
-    minus: [
-      `x − ${big}`,
-      `(${value}) − ${big}`,
-      -gap,
-      yes ? -gap : gap,
-    ],
-    from: [
-      `${big} − x`,
-      `${big} − (${value})`,
-      gap,
-      yes ? gap : gap + 1,
-    ],
+    minus: [`x − ${big}`, `(${value}) − ${big}`, -gap, yes ? -gap : gap],
+    from: [`${big} − x`, `${big} − (${value})`, gap, yes ? gap : gap + 1],
   }[step];
   const values = {
     value: String(value),
@@ -1307,7 +1302,10 @@ export function fillSolutionTemplate(template, numbers, caseIndex) {
   }
   if (step === 'left') {
     // Real mistakes: reading 4x as the digits 4 and 3, and adding 4 + x
-    const mistakes = [Number(`${times}${value}`) - number, times + value - number];
+    const mistakes = [
+      Number(`${times}${value}`) - number,
+      times + value - number,
+    ];
     const options = [...new Set([left, ...mistakes])].map(written);
     return {
       ...question,
@@ -1319,6 +1317,124 @@ export function fillSolutionTemplate(template, numbers, caseIndex) {
     ...question,
     answer: isSolution ? 'Sí' : 'No',
     options: ['Sí', 'No'],
+  };
+}
+
+/**
+ * The equation a balance shows, keeping what was done to each side:
+ * `x + 3 = 4` after adding 1 to each pan reads `x + 3 + 1 = 4 + 1`.
+ * @param {number[]} start - Ones on the left and right pans at the beginning.
+ * @param {number} left - Ones on the left pan now.
+ * @param {number} right - Ones on the right pan now.
+ * @param {boolean} [isLevel] - False when the pans do not weigh the same: the
+ *   sides are then joined with ≠.
+ * @param {boolean} [marked] - True to wrap each change in
+ *   `<span class="balance-play__change">`, to show it in color.
+ * @returns {string} The equation.
+ * @example
+ * balanceEquation([3, 4], 4, 5); // 'x + 3 + 1 = 4 + 1'
+ * balanceEquation([3, 4], 4, 4, false); // 'x + 3 + 1 ≠ 4'
+ */
+export function balanceEquation(
+  [startLeft, startRight],
+  left,
+  right,
+  isLevel = true,
+  marked = false,
+) {
+  /** @param {string} before @param {number} first @param {number} now */
+  const side = (before, first, now) => {
+    const change = now - first;
+    if (change === 0) return `${before}${first}`;
+    const text = `${change > 0 ? '+' : '−'}\u00a0${Math.abs(change)}`;
+    const shown = marked
+      ? `<span class="balance-play__change">${text}</span>`
+      : text;
+    return `${before}${first}\u00a0${shown}`;
+  };
+  const sign = isLevel ? '=' : '≠';
+  return `${side('x\u00a0+\u00a0', startLeft, left)}\u00a0${sign}\u00a0${side('', startRight, right)}`;
+}
+
+/**
+ * Whether the pans of a balance meet the goal. The balance must be level, and
+ * then: `both` (the same added to each pan), `fix` (something added to the
+ * right pan, which started lighter) or `clear` (x alone on the left).
+ * @param {NonNullable<PracticeQuestion['balancePlay']>} play - The balance.
+ * @param {number} left - Ones on the left pan.
+ * @param {number} right - Ones on the right pan.
+ * @returns {boolean} True if the goal is met.
+ * @example
+ * balanceGoalMet({ x: 2, plus: 3, right: 5, start: [3, 5], goal: 'both' }, 4, 6); // true
+ */
+export function balanceGoalMet({ x, plus, right: first, goal }, left, right) {
+  if (x + left !== right) return false;
+  if (goal === 'both') return left > plus;
+  if (goal === 'fix') return right > first;
+  return left === 0;
+}
+
+/**
+ * Whether a chosen answer is right. A balance accepts any pans that meet its
+ * goal; the other questions need the one answer.
+ * @param {PracticeQuestion} question - The question on screen.
+ * @param {string | number} chosen - What the child chose.
+ * @returns {boolean} True if it is right.
+ */
+export function isRightAnswer(question, chosen) {
+  if (!question.balancePlay || chosen === '') return chosen === question.answer;
+  const [left, right] = String(chosen).split(',').map(Number);
+  return balanceGoalMet(question.balancePlay, left, right);
+}
+
+/**
+ * Fills a balance-play template: the child adds or takes ones from each pan of
+ * `x + plus = right` until the goal of the case is met. The answer is the
+ * ones left on each pan, written `'left,right'`.
+ * @param {any} template - The template to fill.
+ * @param {{ value: number, plus: number, add: number }} numbers - The hidden
+ *   value of x, the ones beside it, and the ones to add (never equal to `plus`
+ *   or to the right side).
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillBalancePlayTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { value, plus, add } = numbers;
+  const right = value + plus;
+  // The canonical end of each goal; `isRightAnswer` accepts any that meets it
+  const goal = {
+    both: [plus + add, right + add],
+    fix: [plus + add, right + add],
+    clear: [0, value],
+  }[step];
+  // `fix` opens with the left pan already heavier: the child levels it
+  const start = step === 'fix' ? [plus + add, right] : [plus, right];
+  const values = {
+    add: String(add),
+    plus: String(plus),
+    value: String(value),
+    equation: keepTogether(`x + ${plus} = ${right}`),
+    grown: keepTogether(`x + ${plus} + ${add} = ${right} + ${add}`),
+    taken: keepTogether(`x + ${plus} − ${plus} = ${right} − ${plus}`),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const notebook =
+    step === 'clear'
+      ? [values.equation, values.taken, `x = ${value}`]
+      : [values.equation, values.grown];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    notebook,
+    answer: goal.join(','),
+    input: 'balance-play',
+    balancePlay: { x: value, plus, right, start, goal: step },
   };
 }
 
@@ -4974,6 +5090,7 @@ const FILLERS = {
   boxes: fillBoxesTemplate,
   chain: fillChainTemplate,
   solution: fillSolutionTemplate,
+  'balance-play': fillBalancePlayTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

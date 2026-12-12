@@ -50,14 +50,16 @@ export const CLASSES = [
               step: 'minus',
               prompt: '¿x = {value} es solución de {equation}?',
               ask: 'Calcula el lado izquierdo y compara.',
-              ifYes: '¡Correcto! {work}, igual que el lado derecho. Sí es solución.',
+              ifYes:
+                '¡Correcto! {work}, igual que el lado derecho. Sí es solución.',
               ifNo: '{work}, pero el lado derecho es {right}. No es solución.',
             },
             {
               step: 'from',
               prompt: '¿x = {value} es solución de {equation}?',
               ask: 'Calcula el lado izquierdo y compara.',
-              ifYes: '¡Correcto! {work}, igual que el lado derecho. Sí es solución.',
+              ifYes:
+                '¡Correcto! {work}, igual que el lado derecho. Sí es solución.',
               ifNo: '{work}, pero el lado derecho es {right}. No es solución.',
             },
           ],
@@ -83,6 +85,55 @@ export const CLASSES = [
           'Se mantiene en equilibrio',
           'Se inclina a la derecha',
         ],
+        illustration: {
+          name: 'balance',
+          left: ['x', '1'],
+          right: ['1', '1', '1', '1'],
+        },
+        keyIdea:
+          'Si pones lo mismo en los dos platos, la balanza sigue nivelada.',
+        practiceTemplate: {
+          type: 'balance-play',
+          cases: [
+            {
+              step: 'both',
+              mustBeRight: true,
+              prompt: 'La balanza muestra {equation}.',
+              ask: 'Agrega {add} a cada plato. La balanza debe quedar horizontal.',
+              hint: 'Prueba con + y −. Cuando quieras, toca Comprobar.',
+              ifWrong:
+                'Agrega algo a los dos platos y deja la balanza horizontal.',
+              ifRight:
+                '¡Correcto! {grown}: los dos lados ganan lo mismo y sigue nivelada.',
+              solution: '{grown}: los dos lados ganan lo mismo.',
+            },
+            {
+              step: 'fix',
+              mustBeRight: true,
+              prompt:
+                'Se agregó {add} al plato izquierdo y la balanza se inclinó.',
+              ask: 'Nivela la balanza: haz que quede horizontal.',
+              hint: 'Prueba con + y −. Cuando quieras, toca Comprobar.',
+              ifWrong:
+                'Sin quitar lo que se agregó, nivela la balanza con el otro plato.',
+              ifRight:
+                '¡Correcto! Para nivelarla, los dos lados tienen que ganar lo mismo.',
+              solution: '{grown}: los dos lados ganan lo mismo.',
+            },
+            {
+              step: 'clear',
+              mustBeRight: true,
+              prompt: 'La balanza muestra {equation}.',
+              ask: 'Deja la x sola en el plato izquierdo, con la balanza horizontal.',
+              hint: 'Prueba con + y −. Cuando quieras, toca Comprobar.',
+              ifWrong:
+                'La x debe quedar sola a la izquierda y la balanza horizontal. Quita lo mismo de cada plato.',
+              ifRight:
+                '¡Correcto! Quitaste {plus} de cada plato y quedó x = {value}.',
+              solution: '{taken}, entonces x = {value}.',
+            },
+          ],
+        },
       },
     ],
   },
