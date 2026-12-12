@@ -1116,6 +1116,28 @@ function randomNumbers(type) {
     }
     return { coefficient, loose, right };
   }
+  if (type === 'transposition-x') {
+    // ax = bx + c with a whole solution (positive or negative). The joined
+    // x (a − b) is never 1, −1 or 0. None of the numbers of the task (6, 2, 8,
+    // 7 and 5) nor of its example (8, 5 and 6) shows up in a, b or c.
+    const used = [2, 5, 6, 7, 8];
+    const randomSign = () => (randomBetween(0, 1) ? 1 : -1);
+    let coefficient = 0;
+    let moving = 0;
+    let loose = 0;
+    while (
+      Math.abs(coefficient - moving) < 2 ||
+      used.includes(coefficient) ||
+      used.includes(Math.abs(moving)) ||
+      used.includes(Math.abs(loose)) ||
+      Math.abs(loose) > 40
+    ) {
+      coefficient = randomBetween(3, 12);
+      moving = randomBetween(2, 9) * randomSign();
+      loose = (coefficient - moving) * randomBetween(2, 5) * randomSign();
+    }
+    return { coefficient, moving, loose };
+  }
   if (type === 'balance-play') {
     // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
     // the ones beside x nor the right side, and the pan still has room

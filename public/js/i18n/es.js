@@ -776,6 +776,8 @@ export const messages = {
   'practice.notebook-write': 'Así se escribe en el cuaderno',
   'task.notebook-cases':
     'Cada inciso es un solo caso: elijan el que se le parezca (con otros números)',
+  'task.notebook-ways':
+    'Dos maneras de resolver la misma ecuación (ejemplo con otros números)',
   'task.notebook-example':
     'Escriban cada inciso así (ejemplo con otros números)',
   'practice.flip-yours': 'Tu PO:',

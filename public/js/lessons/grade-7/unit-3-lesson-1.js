@@ -640,15 +640,16 @@ export const CLASSES = [
         keyIdea:
           'Pasar un número al otro lado es hacer lo contrario en los dos lados, sin escribir ese renglón. El número viaja con su signo y llega con el signo contrario: −4 llega como +4. El número pegado a la x pasa dividiendo y conserva su signo.',
         // Both ways side by side, with the same "+ 4" marked; a model that is not in the task
+        notebookExampleWays: true,
         notebookExample: [
           [
             '3x\u00a0−\u00a04\u00a0=\u00a011',
-            '3x\u00a0−\u00a04\u00a0<mark>+\u00a04</mark>\u00a0=\u00a011\u00a0<mark>+\u00a04</mark><span class="notebook__label">Caso 1: se suma 4 en los dos lados</span>',
+            '3x\u00a0−\u00a04\u00a0<mark>+\u00a04</mark>\u00a0=\u00a011\u00a0<mark>+\u00a04</mark><span class="notebook__label">Manera 1: se suma 4 en los dos lados</span>',
             '3x\u00a0=\u00a015',
           ],
           [
             '3x\u00a0−\u00a04\u00a0=\u00a011',
-            '3x\u00a0=\u00a011\u00a0<mark>+\u00a04</mark><span class="notebook__label">Caso 2: el −4 pasa como +4, sin escribir el renglón de arriba</span>',
+            '3x\u00a0=\u00a011\u00a0<mark>+\u00a04</mark><span class="notebook__label">Manera 2: el −4 pasa como +4, sin escribir el renglón de arriba</span>',
             '3x\u00a0=\u00a015',
             'x\u00a0=\u00a015\u00a0÷\u00a03<span class="notebook__label">El 3 pasa dividiendo</span>',
             'x\u00a0=\u00a05',
@@ -723,6 +724,87 @@ export const CLASSES = [
         prompt:
           'Resuelva las siguientes ecuaciones utilizando transposición. (Observe el caso 2 del Ejemplo 1.12)',
         items: ['6x = -2x + 8', '2x = 7x + 5'],
+        keyIdea:
+          'Las x se juntan en un lado y los números en el otro. El término con x que cambia de lado también llega con el signo contrario: −2x llega como +2x. Después se juntan las x y el número pegado a la x pasa dividiendo.',
+        // Both ways side by side, with the same "− 5x" marked; a model that is not in the task
+        notebookExampleWays: true,
+        notebookExample: [
+          [
+            '8x\u00a0=\u00a05x\u00a0+\u00a06',
+            '8x\u00a0<mark>−\u00a05x</mark>\u00a0=\u00a05x\u00a0<mark>−\u00a05x</mark>\u00a0+\u00a06<span class="notebook__label">Manera 1: se resta 5x en los dos lados</span>',
+            '8x\u00a0−\u00a05x\u00a0=\u00a06',
+          ],
+          [
+            '8x\u00a0=\u00a05x\u00a0+\u00a06',
+            '8x\u00a0<mark class="notebook__sign">−</mark>\u00a05x\u00a0=\u00a06<span class="notebook__label">Manera 2: el +5x pasa como −5x, sin escribir el renglón de arriba</span>',
+            '3x\u00a0=\u00a06<span class="notebook__label">Se juntan las x</span>',
+            'x\u00a0=\u00a06\u00a0÷\u00a03<span class="notebook__label">El 3 pasa dividiendo</span>',
+            'x\u00a0=\u00a02',
+          ],
+        ],
+        practiceTemplate: {
+          type: 'transposition-x',
+          cases: [
+            {
+              step: 'term',
+              mustBeRight: true,
+              prompt:
+                'Hay x en los dos lados de {focusTerm}. Las x deben quedar a la izquierda.',
+              ask: '¿Qué término se pasa al lado izquierdo?',
+              hint: 'Se pasa el término con x que está a la derecha. Va con su signo.',
+              ifWrong:
+                'Se pasa el término con x que está a la derecha, con su signo: {focusTerm}. El número suelto se queda donde está.',
+              ifRight:
+                '¡Correcto! Se pasa {term}: es el término con x que está a la derecha.',
+              solution: 'Se pasa {term}.',
+            },
+            {
+              step: 'arrive',
+              mustBeRight: true,
+              prompt: 'Pasamos el {term} al lado izquierdo: {focusTerm}.',
+              ask: '¿Cómo queda la ecuación?',
+              hint: 'Al pasar al otro lado, el término llega con el signo contrario.',
+              ifWrong:
+                'El {term} llega con el signo contrario, como {arrival}. Lo demás no se mueve: {moved}.',
+              ifRight:
+                '¡Correcto! El {term} llega como {arrival}: {moved}. Es lo mismo que hacer {undo} en los dos lados, sin escribir ese renglón.',
+              solution: 'El {term} llega como {arrival}: {moved}.',
+            },
+            {
+              step: 'join',
+              mustBeRight: true,
+              prompt: 'Queda {moved}.',
+              ask: 'Juntamos las x de la izquierda. ¿Cuántas x quedan?',
+              hint: 'Haz la cuenta de los números pegados a las x, con el signo que llegó.',
+              ifWrong: 'La cuenta es {joinSum}. Fíjate en el signo que llegó.',
+              ifRight: '¡Correcto! {joinSum}: queda {joinedEq}.',
+              solution: '{joinSum}.',
+            },
+            {
+              step: 'x',
+              mustBeRight: true,
+              prompt: 'Queda {focusGlued}. {glueNote}',
+              ask: '¿Cuánto vale x?',
+              hint: 'Divide el número de la derecha entre el número pegado a la x.',
+              ifWrong: '{wrongX}',
+              ifRight: '¡Correcto! {finish}.',
+              solution: '{finish}.',
+            },
+            {
+              step: 'check',
+              mustBeRight: true,
+              prompt:
+                'Comprobamos {solved} en {equation}. El lado izquierdo da {leftSide} = {left}.',
+              ask: '¿Cuánto da el lado derecho, {check}?',
+              hint: 'Cambia la x por {result} y calcula.',
+              ifWrong:
+                'Calcula {check}: debe dar lo mismo que el lado izquierdo.',
+              ifRight:
+                '¡Correcto! {check} = {left}, igual al lado izquierdo. La solución es correcta.',
+              solution: '{check} = {left}, igual al lado izquierdo.',
+            },
+          ],
+        },
       },
     ],
   },

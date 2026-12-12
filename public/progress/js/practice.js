@@ -1964,6 +1964,121 @@ export function fillTranspositionTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Fills a transposition template with x on both sides (exercise 1.10): solve
+ * `ax = bx + c` by moving the term with x from the right to the left. It
+ * arrives with the opposite sign; then the x are joined and the number glued to
+ * x passes dividing, with its sign.
+ * @param {any} template - The template to fill.
+ * @param {{ coefficient: number, moving: number, loose: number }} numbers
+ *   `coefficient` is `a`; `moving` is `b` (never 0, and not equal to `a`);
+ *   `loose` is `c` (never 0). `a − b` divides `c` and is not 1 or −1, so the
+ *   solution is a whole number and the joined x is never written `1x`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillTranspositionXTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { coefficient: a, moving: b, loose: c } = numbers;
+  const joined = a - b;
+  const result = c / joined;
+  const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
+  // A negative number goes in brackets inside an operation: 6 × (−2)
+  const written = (n) => (n < 0 ? `(−${-n})` : String(n));
+  // A number glued to x; 1 and −1 are written without the 1
+  const withX = (n) =>
+    n === 1 ? 'x' : n === -1 ? '−x' : `${signedNumber(n)}x`;
+  const nbsp = ' ';
+  const equals = `${nbsp}=${nbsp}`;
+  const size = Math.abs(b);
+  const sign = b < 0 ? '−' : '+';
+  const opposite = b < 0 ? '+' : '−';
+  const looseSign = c < 0 ? '−' : '+';
+  // The outline: "the part the question talks about" (ADR 0130)
+  const outline = (html) => `<mark class="practice__focus">${html}</mark>`;
+  // The blue mark: the sign that changed
+  const changed = `<mark class="notebook__sign">${opposite}</mark>`;
+  const rightTerm = b < 0 ? `−${size}x` : `${size}x`;
+  const rightPart = (term) =>
+    `${term}${nbsp}${looseSign}${nbsp}${Math.abs(c)}`;
+  const equation = `${a}x${equals}${rightPart(rightTerm)}`;
+  const arrived = (mark) =>
+    `${a}x${nbsp}${mark}${nbsp}${size}x${equals}${signedNumber(c)}`;
+  const moved = arrived(changed);
+  const movedPlain = arrived(opposite);
+  const joinedEq = `${withX(joined)}${equals}${signedNumber(c)}`;
+  const solved = `x${equals}${signedNumber(result)}`;
+  const division = `x${equals}${signedNumber(c)}${nbsp}÷${nbsp}${written(joined)}`;
+  const leftValue = a * result;
+  const values = {
+    equation,
+    focusTerm: `${a}x${equals}${outline(rightTerm)}${nbsp}${looseSign}${nbsp}${Math.abs(c)}`,
+    term: `${sign}${size}x`,
+    arrival: `${opposite}${size}x`,
+    undo: `${opposite}${nbsp}${size}x`,
+    moved,
+    joinSum: `${a}${nbsp}${opposite}${nbsp}${size}${equals}${signedNumber(joined)}`,
+    joined: withX(joined),
+    joinedEq,
+    focusGlued: `${outline(signedNumber(joined))}x${equals}${signedNumber(c)}`,
+    glueNote: `El ${signedNumber(joined)} está pegado a la x: pasa dividiendo y conserva su signo.`,
+    wrongX: `El ${signedNumber(joined)} pasa dividiendo y conserva su signo: ${division}. No se resta ni se le cambia el signo.`,
+    finish: `${division}${equals}${signedNumber(result)}`,
+    solved,
+    result: signedNumber(result),
+    leftSide: `${a}${nbsp}×${nbsp}${written(result)}`,
+    left: signedNumber(leftValue),
+    check: `${written(b)}${nbsp}×${nbsp}${written(result)}${nbsp}${looseSign}${nbsp}${Math.abs(c)}`,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Real mistakes: not changing the sign, moving the loose number instead of
+  // the term with x, joining with the wrong operation, writing x², changing
+  // the sign of the answer, subtracting instead of dividing
+  const firstThree = (candidates) => [...new Set(candidates)].slice(0, 3);
+  const choices = {
+    term: [`${sign}${size}x`, `${opposite}${size}x`, `${looseSign}${Math.abs(c)}`],
+    arrive: [
+      movedPlain,
+      `${a}x${nbsp}${sign}${nbsp}${size}x${equals}${signedNumber(c)}`,
+      `${a}x${nbsp}${c < 0 ? '+' : '−'}${nbsp}${Math.abs(c)}${equals}${rightTerm}`,
+    ],
+    join: [withX(joined), withX(a + b), `${signedNumber(joined)}x²`],
+    x: firstThree([
+      signedNumber(result),
+      signedNumber(-result),
+      signedNumber(c - joined),
+      signedNumber(c),
+      signedNumber(joined),
+    ]),
+    check: firstThree([
+      signedNumber(leftValue),
+      signedNumber(b * result - c),
+      signedNumber(b * result),
+      signedNumber(c),
+    ]),
+  }[step];
+  const bare = [equation, movedPlain, joinedEq, solved];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, a + size + Math.abs(c) + caseIndex),
+    notebook: {
+      term: undefined,
+      arrive: undefined,
+      join: [equation, moved],
+      x: [equation, moved, joinedEq],
+      // The last question shows the bare expressions, as in the notebook
+      check: bare,
+    }[step],
+  };
+}
+
+/**
  * Fills a balance-play template: the child adds or takes ones from each pan of
  * `x + plus = right` until the goal of the case is met. The answer is the
  * ones left on each pan, written `'left,right'`.
@@ -5681,6 +5796,7 @@ const FILLERS = {
   'divide-both-sides': fillDivideBothSidesTemplate,
   'two-steps': fillTwoStepsTemplate,
   transposition: fillTranspositionTemplate,
+  'transposition-x': fillTranspositionXTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

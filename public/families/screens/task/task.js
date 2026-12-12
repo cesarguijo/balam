@@ -54,9 +54,11 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
  * @param {any} example - Lines of the notebook, a list of them per case,
  *   `{ vee: { tokens, steps } }`, `{ columns: { rows, result } }` or
  *   `{ table: { headers, rows } }`.
+ * @param {boolean} [ways] - The lists are two ways of solving the same
+ *   equation, not different cases.
  * @returns {string} HTML.
  */
-function exampleNotebook(example) {
+function exampleNotebook(example, ways = false) {
   if ('table' in example) {
     return notebookTable(t('task.notebook-example'), example.table);
   }
@@ -75,9 +77,11 @@ function exampleNotebook(example) {
       </figure>
     `;
   }
-  const key = Array.isArray(example[0])
-    ? 'task.notebook-cases'
-    : 'task.notebook-example';
+  const key = ways
+    ? 'task.notebook-ways'
+    : Array.isArray(example[0])
+      ? 'task.notebook-cases'
+      : 'task.notebook-example';
   return notebook(t(key), example);
 }
 
@@ -294,7 +298,7 @@ export async function showTask(app, params = new URLSearchParams()) {
         { ...exercise, number: bookNumber(lessonOf(classId), exercise.number) },
         items.length > 0 ? items : undefined,
       )}
-      ${'notebookExample' in exercise ? exampleNotebook(exercise.notebookExample) : ''}
+      ${'notebookExample' in exercise ? exampleNotebook(exercise.notebookExample, exercise.notebookExampleWays) : ''}
       ${mainButton}
       ${
         canPractice
