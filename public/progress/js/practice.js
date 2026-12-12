@@ -11,6 +11,7 @@ import {
   writeTerms,
 } from './flip.js';
 import { asProduct, writeDivisor } from './invert.js';
+import { correctMoves, transposedEquation, writeMoves } from './transpose.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -703,7 +704,7 @@ import { longDivision } from './long-division.js';
  *   number of the point on a number line, e.g. -1.5.
  * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
  *   "25"]. Missing when `input` is used.
- * @property {'number-line' | 'jumps' | 'balance-play' | 'boxes' | 'flip' | 'invert' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
+ * @property {'number-line' | 'jumps' | 'balance-play' | 'boxes' | 'flip' | 'invert' | 'transpose' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
  *   (ADR 0064), or on paper (ADR 0065).
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
@@ -711,6 +712,8 @@ import { longDivision } from './long-division.js';
  * @property {{ numbers: number[], operation: string, move: 'positive' | 'negative' | 'all' | '', shown: string[], hasTotals: boolean, steps: { box: 'positive' | 'negative' | 'sum', answer: string, options: string[], operation?: string }[] }} [boxes] -
  *   For `input: 'boxes'`.
  * @property {import('./flip.js').Sum} [flip] - For `input: 'flip'`.
+ * @property {import('./transpose.js').TransposeNumbers} [transpose] - For
+ *   `input: 'transpose'` (ADR 0132): the child taps the terms to move.
  * @property {{ term: string, divisor: import('./invert.js').Divisor }} [invert] -
  *   For `input: 'invert'`.
  * @property {string[]} [notebook] - How to write it, shown once answered.
@@ -1998,8 +2001,7 @@ export function fillTranspositionXTemplate(template, numbers, caseIndex) {
   // The blue mark: the sign that changed
   const changed = `<mark class="notebook__sign">${opposite}</mark>`;
   const rightTerm = b < 0 ? `−${size}x` : `${size}x`;
-  const rightPart = (term) =>
-    `${term}${nbsp}${looseSign}${nbsp}${Math.abs(c)}`;
+  const rightPart = (term) => `${term}${nbsp}${looseSign}${nbsp}${Math.abs(c)}`;
   const equation = `${a}x${equals}${rightPart(rightTerm)}`;
   const arrived = (mark) =>
     `${a}x${nbsp}${mark}${nbsp}${size}x${equals}${signedNumber(c)}`;
@@ -2035,7 +2037,11 @@ export function fillTranspositionXTemplate(template, numbers, caseIndex) {
   // the sign of the answer, subtracting instead of dividing
   const firstThree = (candidates) => [...new Set(candidates)].slice(0, 3);
   const choices = {
-    term: [`${sign}${size}x`, `${opposite}${size}x`, `${looseSign}${Math.abs(c)}`],
+    term: [
+      `${sign}${size}x`,
+      `${opposite}${size}x`,
+      `${looseSign}${Math.abs(c)}`,
+    ],
     arrive: [
       movedPlain,
       `${a}x${nbsp}${sign}${nbsp}${size}x${equals}${signedNumber(c)}`,
@@ -2074,6 +2080,137 @@ export function fillTranspositionXTemplate(template, numbers, caseIndex) {
       x: [equation, moved, joinedEq],
       // The last question shows the bare expressions, as in the notebook
       check: bare,
+    }[step],
+  };
+}
+
+/**
+ * Fills a transposition template with a term on each side that must cross
+ * (exercise 1.11): `ax + b = cx + d`. The term with x goes to the left and the
+ * loose number to the right, each with the opposite sign (ADR 0132). With
+ * `byTap` the child moves them by tapping; without it, the child picks the
+ * equation that results.
+ * @param {any} template - The template to fill.
+ * @param {{ a: number, b: number, c: number, d: number }} numbers - `a` and `c`
+ *   go with x, `b` and `d` are loose, none is 0. `a − c` is not 0, 1 or −1 and
+ *   divides `d − b`, so the solution is a whole number.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
+  const { step, byTap, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { a, b, c, d } = numbers;
+  const joined = a - c;
+  const rest = d - b;
+  const result = rest / joined;
+  const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
+  const written = (n) => (n < 0 ? `(−${-n})` : String(n));
+  const withX = (n) =>
+    n === 1 ? 'x' : n === -1 ? '−x' : `${signedNumber(n)}x`;
+  const nbsp = '\u00a0';
+  const equals = `${nbsp}=${nbsp}`;
+  const plus = (n) => (n < 0 ? '−' : '+');
+  const against = (n) => (n < 0 ? '+' : '−');
+  const outline = (html) => `<mark class="practice__focus">${html}</mark>`;
+  const changed = (sign) => `<mark class="notebook__sign">${sign}</mark>`;
+  // A term after the first one of its side: "− 3x"
+  const after = (n, body) => `${plus(n)}${nbsp}${body}`;
+  const first = (n, body) => (n < 0 ? `−${body}` : body);
+  const bodyA = `${Math.abs(a)}x`;
+  const bodyB = String(Math.abs(b));
+  const bodyC = `${Math.abs(c)}x`;
+  const bodyD = String(Math.abs(d));
+  const equation = `${first(a, bodyA)}${nbsp}${after(b, bodyB)}${equals}${first(c, bodyC)}${nbsp}${after(d, bodyD)}`;
+  const arrivedX = against(c);
+  const arrivedLoose = against(b);
+  const reducedEq = `${withX(joined)}${equals}${signedNumber(rest)}`;
+  const solved = `x${equals}${signedNumber(result)}`;
+  const division = `x${equals}${signedNumber(rest)}${nbsp}÷${nbsp}${written(joined)}`;
+  const leftValue = a * result + b;
+  const rightValue = c * result + d;
+  const operation = (n) => `${n < 0 ? '−' : '+'}${nbsp}${Math.abs(n)}`;
+  const values = {
+    equation,
+    focusX: `${first(a, bodyA)}${nbsp}${after(b, bodyB)}${equals}${outline(first(c, bodyC))}${nbsp}${after(d, bodyD)}`,
+    focusLoose: `${first(a, bodyA)}${nbsp}${outline(after(b, bodyB))}${equals}${first(c, bodyC)}${nbsp}${after(d, bodyD)}`,
+    focusTwo: `${first(a, bodyA)}${nbsp}${outline(after(b, bodyB))}${equals}${outline(first(c, bodyC))}${nbsp}${after(d, bodyD)}`,
+    xTerm: `${plus(c)}${bodyC}`,
+    looseTerm: `${plus(b)}${bodyB}`,
+    arrivalX: `${arrivedX}${bodyC}`,
+    arrivalLoose: `${arrivedLoose}${bodyB}`,
+    moved: transposedEquation(numbers),
+    movedMarked: `${first(a, bodyA)}${nbsp}${changed(arrivedX)}${nbsp}${bodyC}${equals}${first(d, bodyD)}${nbsp}${changed(arrivedLoose)}${nbsp}${bodyB}`,
+    reduceLeft: `${written(a)}${nbsp}${arrivedX}${nbsp}${Math.abs(c)}${equals}${signedNumber(joined)}`,
+    reduceRight: `${written(d)}${nbsp}${arrivedLoose}${nbsp}${Math.abs(b)}${equals}${signedNumber(rest)}`,
+    reducedEq,
+    focusGlued: `${outline(signedNumber(joined))}x${equals}${signedNumber(rest)}`,
+    glueNote: `El ${signedNumber(joined)} está pegado a la x: pasa dividiendo y conserva su signo.`,
+    wrongX: `El ${signedNumber(joined)} pasa dividiendo y conserva su signo: ${division}. No se resta ni se le cambia el signo.`,
+    finish: `${division}${equals}${signedNumber(result)}`,
+    solved,
+    result: signedNumber(result),
+    leftSide: `${written(a)}${nbsp}×${nbsp}${written(result)}${nbsp}${operation(b)}`,
+    left: signedNumber(leftValue),
+    rightSide: `${written(c)}${nbsp}×${nbsp}${written(result)}${nbsp}${operation(d)}`,
+    right: signedNumber(rightValue),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+  };
+  const [moveX, moveLoose] = correctMoves(numbers);
+  const flipped = (move) => ({ ...move, sign: move.sign === '+' ? '−' : '+' });
+  if (step === 'move' && byTap) {
+    return {
+      ...question,
+      input: 'transpose',
+      transpose: numbers,
+      answer: values.moved,
+      notebook: [equation, values.moved],
+    };
+  }
+  const firstThree = (candidates) => [...new Set(candidates)].slice(0, 3);
+  const choices = {
+    // Real mistakes: moving only the term with x, and not changing one sign
+    move: [
+      values.moved,
+      writeMoves(numbers, [moveX]),
+      writeMoves(numbers, [moveX, flipped(moveLoose)]),
+    ],
+    reduce: [
+      reducedEq,
+      `${withX(a + c)}${equals}${signedNumber(rest)}`,
+      `${withX(joined)}${equals}${signedNumber(d + b)}`,
+    ],
+    x: firstThree([
+      signedNumber(result),
+      signedNumber(-result),
+      signedNumber(rest - joined),
+      signedNumber(rest),
+      signedNumber(joined),
+    ]),
+    check: firstThree([
+      signedNumber(leftValue),
+      signedNumber(a * result - b),
+      signedNumber(a * result),
+      signedNumber(b),
+    ]),
+  }[step];
+  return {
+    ...question,
+    answer: choices[0],
+    options: turnOptions(choices, Math.abs(a) + Math.abs(b) + caseIndex),
+    notebook: {
+      move: undefined,
+      reduce: [equation, values.moved],
+      x: [equation, values.moved, reducedEq],
+      check: [equation, values.moved, reducedEq, solved],
     }[step],
   };
 }
@@ -5797,6 +5934,7 @@ const FILLERS = {
   'two-steps': fillTwoStepsTemplate,
   transposition: fillTranspositionTemplate,
   'transposition-x': fillTranspositionXTemplate,
+  'transposition-two': fillTranspositionTwoTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

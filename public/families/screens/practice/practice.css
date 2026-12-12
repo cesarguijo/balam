@@ -598,6 +598,62 @@
   background: var(--blue-200);
 }
 
+/* Move the terms by tapping (ADR 0132): four terms of 48 px fit in 320 px */
+.transpose__equation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.transpose__term,
+.transpose__sign {
+  min-width: calc(var(--space-24) * 2);
+  min-height: calc(var(--space-24) * 2);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--text-body);
+  border-radius: var(--radius-12);
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+/* Blue is a term that crossed the equals sign, as the sign in the notebook */
+.transpose__term--moved {
+  background: var(--blue-200);
+}
+
+/* The term waiting for its sign: an outline, as the one of the prompt */
+.transpose__term--picked {
+  outline: 2px solid var(--blue-800);
+  outline-offset: var(--space-4);
+}
+
+.transpose__equals {
+  font-weight: var(--font-weight-bold);
+}
+
+.transpose__signs {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-16);
+}
+
+.transpose__title {
+  margin: var(--space-8) 0;
+  text-align: center;
+  font-weight: var(--font-weight-bold);
+}
+
+.transpose__result {
+  margin: 0;
+  text-align: center;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
 /* Divide by a fraction (ADR 0121): the first term does not change */
 .flip-answer__term {
   align-self: center;

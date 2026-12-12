@@ -790,6 +790,23 @@ export const messages = {
     'Cambiaste algo que no era. Solo cambian la resta y el número que va después de ella.',
   'practice.flip-operation': 'Cambiar la operación',
   'practice.flip-number': 'Cambiar el signo del número',
+  'practice.transpose-pick': 'Toca el término que cambia de lado',
+  'practice.transpose-arrives': '¿Con qué signo llega?',
+  'practice.transpose-tap': 'Cambiar de lado',
+  'practice.transpose-back': 'Devolver',
+  'practice.transpose-yours': 'Tu ecuación:',
+  'practice.transpose-wrong-only-x':
+    'Pasaste el término con x. Falta el número suelto: también cambia de lado.',
+  'practice.transpose-wrong-only-number':
+    'Pasaste el número suelto. Falta el término con x: va a la izquierda.',
+  'practice.transpose-wrong-sign-x':
+    'El término con x llegó con el mismo signo. Al cambiar de lado, el signo cambia.',
+  'practice.transpose-wrong-sign-number':
+    'El número llegó con el mismo signo. Al cambiar de lado, el signo cambia.',
+  'practice.transpose-wrong-signs':
+    'Los dos llegaron con el mismo signo. Al cambiar de lado, el signo cambia.',
+  'practice.transpose-wrong-other':
+    'Las x van a la izquierda y los números a la derecha. Pasa el término con x que está a la derecha y el número suelto que está a la izquierda.',
   'practice.invert-wrong-sign':
     'El signo no cambia: el recíproco tiene el mismo signo.',
   'practice.invert-wrong-operation':

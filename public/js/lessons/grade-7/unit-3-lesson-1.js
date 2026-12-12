@@ -1,6 +1,87 @@
 // Unit 3, Lesson 1: solving first-degree equations. Moved from the catalog as it was
 // (ADR 0021); help, answer keys and practice come class by class.
 
+// Exercise 1.11 (ADR 0132): the term with x and the loose number cross together.
+// The first practice moves them by tapping; the second one picks the result.
+const FOLLOW_UP_CASES = [
+  {
+    step: 'reduce',
+    mustBeRight: true,
+    prompt: 'Queda {movedMarked}.',
+    ask: 'Juntamos los términos de cada lado. ¿Qué queda?',
+    hint: 'Junta las x de la izquierda y los números de la derecha: cada lado tiene su propia cuenta.',
+    ifWrong:
+      'A la izquierda: {reduceLeft}. A la derecha: {reduceRight}. Fíjate en el signo que llegó.',
+    ifRight: '¡Correcto! {reduceLeft} y {reduceRight}: queda {reducedEq}.',
+    solution: '{reduceLeft} y {reduceRight}.',
+  },
+  {
+    step: 'x',
+    mustBeRight: true,
+    prompt: 'Queda {focusGlued}. {glueNote}',
+    ask: '¿Cuánto vale x?',
+    hint: 'Divide el número de la derecha entre el número pegado a la x.',
+    ifWrong: '{wrongX}',
+    ifRight: '¡Correcto! {finish}.',
+    solution: '{finish}.',
+  },
+  {
+    step: 'check',
+    mustBeRight: true,
+    prompt:
+      'Comprobamos {solved} en {equation}. El lado derecho da {rightSide} = {right}.',
+    ask: '¿Cuánto da el lado izquierdo, {leftSide}?',
+    hint: 'Cambia la x por {result} y calcula.',
+    ifWrong: 'Calcula {leftSide}: debe dar lo mismo que el lado derecho.',
+    ifRight:
+      '¡Correcto! {leftSide} = {left}, igual al lado derecho. La solución es correcta.',
+    solution: '{leftSide} = {left}, igual al lado derecho.',
+  },
+];
+
+const PRACTICE_TWO_TERMS = [
+  {
+    type: 'transposition-two',
+    cases: [
+      {
+        step: 'move',
+        byTap: true,
+        mustBeRight: true,
+        prompt:
+          'Tenemos {focusTwo}. Las x van a la izquierda y los números a la derecha.',
+        ask: '¿Qué dos términos cambian de lado y con qué signo llegan?',
+        hint: 'Pasa el término con x de la derecha y el número suelto de la izquierda. Cada uno llega con el signo contrario.',
+        ifWrong:
+          'Pasan {xTerm} y {looseTerm}, cada uno con el signo contrario.',
+        ifRight:
+          '¡Correcto! {xTerm} llega como {arrivalX} y {looseTerm} llega como {arrivalLoose}: {movedMarked}.',
+        solution: 'Pasan {xTerm} y {looseTerm}: {movedMarked}.',
+      },
+      ...FOLLOW_UP_CASES,
+    ],
+  },
+  {
+    type: 'transposition-two',
+    part: 2,
+    cases: [
+      {
+        step: 'move',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {focusTwo}. Las x van a la izquierda y los números a la derecha.',
+        ask: 'Pasamos {xTerm} y {looseTerm}. ¿Cómo queda la ecuación?',
+        hint: 'Cada término llega con el signo contrario.',
+        ifWrong:
+          'Pasan los dos, cada uno con el signo contrario: {movedMarked}.',
+        ifRight:
+          '¡Correcto! {xTerm} llega como {arrivalX} y {looseTerm} llega como {arrivalLoose}: {movedMarked}.',
+        solution: 'Pasan {xTerm} y {looseTerm}: {movedMarked}.',
+      },
+      ...FOLLOW_UP_CASES,
+    ],
+  },
+];
+
 export const CLASSES = [
   {
     id: 'g7-c052',
@@ -826,6 +907,17 @@ export const CLASSES = [
           '6x - 5 = 2x + 7',
           '-2x - 1 = 3x + 14',
         ],
+        keyIdea:
+          'Se pasan dos términos a la vez: el término con x (a la izquierda) y el número suelto (a la derecha). Cada uno llega con el signo contrario: +3x llega como −3x, y −4 llega como +4.',
+        // The two terms that move are marked; a model that is not in the task
+        notebookExample: [
+          '12x − 9 = 8x + 11',
+          '12x <mark class="notebook__sign">−</mark> 8x = 11 <mark class="notebook__sign">+</mark> 9<span class="notebook__label">El +8x pasa como −8x y el −9 pasa como +9</span>',
+          '4x = 20<span class="notebook__label">Se juntan los términos de cada lado</span>',
+          'x = 20 ÷ 4<span class="notebook__label">El 4 pasa dividiendo</span>',
+          'x = 5',
+        ],
+        practiceTemplate: PRACTICE_TWO_TERMS,
       },
       {
         number: 12,

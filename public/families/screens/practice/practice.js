@@ -68,9 +68,11 @@ import { drawMirror, listenMirror } from './mirror-input.js';
 import { drawRepeat, listenRepeat } from './repeat-input.js';
 import { drawMove, listenMove } from './move-input.js';
 import { drawFlip, listenFlip } from './flip-input.js';
+import { drawTranspose, listenTranspose } from './transpose-input.js';
 import { drawInvert, listenInvert } from './invert-input.js';
 import { invertMistake } from '../../../progress/js/invert.js';
 import { flipMistake } from '../../../progress/js/flip.js';
+import { transposeMistake } from '../../../progress/js/transpose.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
@@ -1138,6 +1140,32 @@ function randomNumbers(type) {
     }
     return { coefficient, moving, loose };
   }
+  if (type === 'transposition-two') {
+    // ax + b = cx + d with a whole solution. None of the numbers of the task
+    // (1 to 7 and 14) shows up, and a − c is never 0, 1 or −1 (never written
+    // 1x) nor bigger than 12.
+    const used = [1, 2, 3, 4, 5, 6, 7, 14];
+    const coefficients = [5, 7, 8, 9, 10, 11];
+    const randomSign = () => (randomBetween(0, 1) ? 1 : -1);
+    const anyOf = (list) => list[randomBetween(0, list.length - 1)];
+    let a = 0;
+    let b = 0;
+    let c = 0;
+    let d = 0;
+    while (
+      Math.abs(a - c) < 2 ||
+      Math.abs(a - c) > 12 ||
+      used.includes(Math.abs(d)) ||
+      Math.abs(d) > 40 ||
+      d === 0
+    ) {
+      a = anyOf(coefficients) * randomSign();
+      c = anyOf(coefficients) * randomSign();
+      b = randomBetween(8, 13) * randomSign();
+      d = b + (a - c) * randomBetween(2, 9) * randomSign();
+    }
+    return { a, b, c, d };
+  }
   if (type === 'balance-play') {
     // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
     // the ones beside x nor the right side, and the pan still has room
@@ -1250,6 +1278,7 @@ function drawAnswer(question, chosen) {
   }
   if (question.input === 'boxes') return drawBoxes(question, chosen);
   if (question.input === 'flip') return drawFlip(question, chosen);
+  if (question.input === 'transpose') return drawTranspose(question, chosen);
   if (question.input === 'invert') return drawInvert(question, chosen);
   if (isOnPaper(question)) return drawPaper(question, chosen);
   // A story's question goes after the drawing, with the options (ADR 0080)
@@ -1328,6 +1357,10 @@ function drawFeedback(question, chosen, isRetry, name) {
     hint = t(
       `practice.flip-wrong-${flipMistake(question.flip, String(chosen))}`,
     );
+  }
+  if (question.transpose) {
+    const mistake = transposeMistake(question.transpose, String(chosen));
+    hint = t(`practice.transpose-wrong-${mistake}`);
   }
   if (question.invert) {
     const mistake = invertMistake(question.invert.divisor, String(chosen));
@@ -1641,6 +1674,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     });
     if (!isAnswered && question.input === 'number-line') {
       listenNumberLine(app, question, check);
+    }
+    if (!isAnswered && question.input === 'transpose') {
+      listenTranspose(app, question, check);
     }
     if (!isAnswered && question.input === 'jumps') {
       listenJumps(app, question, check);
