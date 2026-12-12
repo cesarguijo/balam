@@ -626,6 +626,18 @@
   background: var(--blue-200);
 }
 
+/* The part the question talks about: an outline, not a color (ADR 0130) */
+:is(.practice__prompt, .practice__hint, .practice__feedback)
+  mark.practice__focus {
+  /* Air inside and outside, so the outline never touches the letters around */
+  margin: 0 var(--space-8) 0 var(--space-4);
+  padding: 0 var(--space-4);
+  border-radius: var(--space-8);
+  background: transparent;
+  outline: 2px solid var(--blue-800);
+  outline-offset: 0;
+}
+
 /* An operation stays on one line: the browser may break after a "-" */
 .practice__math {
   white-space: nowrap;

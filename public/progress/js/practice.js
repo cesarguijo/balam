@@ -104,7 +104,8 @@ import { longDivision } from './long-division.js';
  * @typedef {object} RationalTemplate
  * @property {'rational'} type
  * @property {string} template - "¿Qué es {fraction}?"
- * @property {{}[]} cases
+ * @property {{ kind?: 'whole' | 'fraction', sign?: '-' }[]} cases - `kind` forces
+ *   an integer (8/4) or a non-integer (3/4); without it the numbers decide.
  */
 
 /**
@@ -1842,6 +1843,127 @@ export function fillTwoStepsTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Fills a transposition template (exercise 1.9): solve `ax + b = c` by moving
+ * the loose number to the other side. It travels with its sign and arrives with
+ * the opposite one; the number glued to x then passes dividing, with its sign.
+ * Same idea as doing the opposite operation on both sides, without writing
+ * that line.
+ * @param {any} template - The template to fill.
+ * @param {{ coefficient: number, loose: number, right: number }} numbers
+ *   `coefficient` is `a` (1 or more; with 1 there is nothing to divide);
+ *   `loose` is `b` (never 0); `right` is `c`. The solution is a whole number.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillTranspositionTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { coefficient: a, loose: b, right: c } = numbers;
+  const reduced = c - b;
+  const result = reduced / a;
+  const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
+  // A negative number goes in brackets inside an operation: (−4) ÷ 2
+  const written = (n) => (n < 0 ? `(−${-n})` : String(n));
+  const nbsp = ' ';
+  const size = Math.abs(b);
+  const sign = b < 0 ? '−' : '+';
+  const opposite = b < 0 ? '+' : '−';
+  const glued = a === 1 ? 'x' : `${a}x`;
+  // The outline: "the part the question talks about" (ADR 0130)
+  const outline = (html) => `<mark class="practice__focus">${html}</mark>`;
+  // The blue mark: the sign that changed
+  const changed = `<mark class="notebook__sign">${opposite}</mark>`;
+  const equals = `${nbsp}=${nbsp}`;
+  const arrived = (mark) =>
+    `${glued}${equals}${signedNumber(c)}${nbsp}${mark}${nbsp}${size}`;
+  const equation = `${glued}${nbsp}${sign}${nbsp}${size}${equals}${signedNumber(c)}`;
+  const moved = arrived(changed);
+  const movedPlain = arrived(opposite);
+  const reducedEq = `${glued}${equals}${signedNumber(reduced)}`;
+  const solved = `x${equals}${signedNumber(result)}`;
+  const division = `x${equals}${written(reduced)}${nbsp}÷${nbsp}${a}`;
+  const values = {
+    equation,
+    focusLoose: `${glued}${nbsp}${outline(`${sign}${nbsp}${size}`)}${equals}${signedNumber(c)}`,
+    // Only the number glued to x is outlined; with a = 1 there is none
+    focusGlued:
+      a === 1
+        ? reducedEq
+        : `${outline(String(a))}x${equals}${signedNumber(reduced)}`,
+    term: `${sign}${size}`,
+    arrival: `${opposite}${size}`,
+    undo: `${opposite}${nbsp}${size}`,
+    moved,
+    rightMoved: `${signedNumber(c)}${nbsp}${changed}${nbsp}${size}`,
+    reducedEq,
+    reduced: signedNumber(reduced),
+    glued: String(a),
+    glueNote:
+      a === 1
+        ? 'La x no tiene número pegado: no hay nada que dividir.'
+        : `El ${a} está pegado a la x: pasa dividiendo y conserva su signo.`,
+    wrongX:
+      a === 1
+        ? 'La x ya está sola: su valor es el número de la derecha.'
+        : `El ${a} pasa dividiendo y conserva su signo: ${division}. No se resta ni se le cambia el signo.`,
+    finish: a === 1 ? solved : `${division}${equals}${signedNumber(result)}`,
+    solved,
+    result: signedNumber(result),
+    right: signedNumber(c),
+    check:
+      a === 1
+        ? `${written(result)}${nbsp}${sign}${nbsp}${size}`
+        : `${a}${nbsp}×${nbsp}${written(result)}${nbsp}${sign}${nbsp}${size}`,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  // Real mistakes: not changing the sign, moving the number glued to x first,
+  // leaving the term in place, changing the sign of the divisor, subtracting
+  // instead of dividing
+  const arrivalMistakes = [
+    `${glued}${equals}${signedNumber(c)}${nbsp}${sign}${nbsp}${size}`,
+    a === 1
+      ? `${glued}${nbsp}${sign}${nbsp}${size}${equals}${signedNumber(c)}${nbsp}${opposite}${nbsp}${size}`
+      : `x${nbsp}${sign}${nbsp}${size}${equals}${signedNumber(c)}${nbsp}÷${nbsp}${a}`,
+  ];
+  // Candidates in order of importance; the first three that differ are used
+  const firstThree = (candidates) => [...new Set(candidates)].slice(0, 3);
+  const choices = {
+    term: [`${sign}${size}`, `${opposite}${size}`, glued],
+    arrive: [movedPlain, ...arrivalMistakes],
+    left: [signedNumber(reduced), signedNumber(c + b), signedNumber(c)],
+    x: firstThree(
+      [
+        signedNumber(result),
+        signedNumber(-result),
+        signedNumber(reduced - a),
+        signedNumber(reduced),
+        signedNumber(c),
+      ].filter((_, i) => a > 1 || i !== 2),
+    ),
+    check: [signedNumber(c), signedNumber(reduced), signedNumber(c + b)],
+  }[step];
+  const bare = [equation, movedPlain, reducedEq, solved];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, a + size + Math.abs(c) + caseIndex),
+    notebook: {
+      term: undefined,
+      arrive: undefined,
+      left: [equation, moved],
+      x: [equation, moved, ...(a === 1 ? [] : [reducedEq])],
+      // The last question shows the bare expressions, as in the notebook
+      check: a === 1 ? [bare[0], bare[1], bare[3]] : bare,
+    }[step],
+  };
+}
+
+/**
  * Fills a balance-play template: the child adds or takes ones from each pan of
  * `x + plus = right` until the goal of the case is met. The answer is the
  * ones left on each pan, written `'left,right'`.
@@ -2820,13 +2942,20 @@ export function fillFractionTemplate(template, { top, bottom }, caseIndex) {
  * @param {number} caseIndex - Position of the case in template.cases.
  * @returns {PracticeQuestion} The question.
  */
-export function fillRationalTemplate(template, { top, bottom }, caseIndex) {
-  const fraction = fractionHtml(top, bottom);
+export function fillRationalTemplate(template, numbers, caseIndex) {
+  const { kind, sign = '' } = template.cases[caseIndex];
+  const { bottom } = numbers;
+  // A case can ask for a fraction that is an integer or one that is not.
+  // The random numbers only choose the size: 8/4 and 3/4 both come from them.
+  let top = numbers.top;
+  if (kind === 'whole') top = bottom * (1 + (top % 4));
+  if (kind === 'fraction' && top % bottom === 0) top += 1;
+  const fraction = `${sign}${fractionHtml(top, bottom)}`;
   const whole = top % bottom === 0;
-  const division = `${fraction} es ${top} ÷ ${bottom}`;
+  const division = `${fraction} es ${sign}${top} ÷ ${bottom}`;
   const reason = whole
-    ? `${division} = ${top / bottom}, un entero. Por eso es <b>entero y racional</b>.`
-    : `${division}. Ningún entero multiplicado por ${bottom} da ${top}. Por eso es <b>racional, pero no entero</b>.`;
+    ? `${division} = ${sign}${top / bottom}. Son dos formas de escribir el mismo número, por eso es <b>entero y racional</b>.`
+    : `${division}. Ningún entero multiplicado por ${bottom} da ${sign}${top}. Por eso es <b>racional, pero no entero</b>.`;
   const answer = whole ? 'Entero y racional' : 'Racional, pero no entero';
   const other = whole ? 'Racional, pero no entero' : 'Entero y racional';
   return {
@@ -5551,6 +5680,7 @@ const FILLERS = {
   'multiply-both-sides': fillMultiplyBothSidesTemplate,
   'divide-both-sides': fillDivideBothSidesTemplate,
   'two-steps': fillTwoStepsTemplate,
+  transposition: fillTranspositionTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

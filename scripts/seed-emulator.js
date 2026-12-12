@@ -265,6 +265,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u2-2-14', name: 'Camila', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-15', name: 'Emiliano', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-16', name: 'Renata', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-9', name: 'Ximena', grade: 7, groupId: '7-1' },
     { id: 'unit-1-exercises', name: 'Andrea', grade: 7, groupId: '7-1' },
     { id: 'unit-2-exercises', name: 'Daniel', grade: 7, groupId: '7-1' },
   ],
@@ -573,6 +574,17 @@ const progress = [
     familyUid: 'family-15',
     markedUpTo: 30,
     reviewedUpTo: 'g7-c030-e1-f',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 1.9 of unit 3 (transposition, ADR 0130):
+    // the class of 1.9 and 1.10 is her task; exercise 1.8 is already reviewed
+    childId: 'practice-u3-1-9',
+    name: 'Ximena',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 58,
+    reviewedUpTo: 'g7-c057-e8-f',
     wrongExercises: [],
   },
   {

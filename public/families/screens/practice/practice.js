@@ -1094,6 +1094,28 @@ function randomNumbers(type) {
     }
     return { kind, factor, loose, right };
   }
+  if (type === 'transposition') {
+    // ax + b = c with a whole solution (positive or negative). a is 1 (nothing
+    // to divide) or one of 2, 6, 7, 9; the loose number b is never the size of
+    // a. None of the numbers of the task (1 and 8; 4, 5 and 3) nor of its
+    // example (3, 4 and 11) shows up: not in b, not in c, not in a.
+    const used = [1, 3, 4, 5, 8, 11];
+    const randomSign = () => (randomBetween(0, 1) ? 1 : -1);
+    let coefficient = 0;
+    let loose = 0;
+    let right = 0;
+    while (
+      used.includes(Math.abs(loose)) ||
+      used.includes(Math.abs(right)) ||
+      right === 0 ||
+      Math.abs(loose) === coefficient
+    ) {
+      coefficient = [1, 2, 6, 7, 9][randomBetween(0, 4)];
+      loose = randomBetween(2, 9) * randomSign();
+      right = coefficient * randomBetween(2, 9) * randomSign() + loose;
+    }
+    return { coefficient, loose, right };
+  }
   if (type === 'balance-play') {
     // Never x = 3 or x + 1 = 4 (the book's balance); the ones to add are not
     // the ones beside x nor the right side, and the pan still has room

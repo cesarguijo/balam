@@ -637,6 +637,85 @@ export const CLASSES = [
         page: 73,
         prompt: 'Resuelva las siguientes ecuaciones utilizando transposición.',
         items: ['x - 1 = 8', '4x - 5 = 3'],
+        keyIdea:
+          'Pasar un número al otro lado es hacer lo contrario en los dos lados, sin escribir ese renglón. El número viaja con su signo y llega con el signo contrario: −4 llega como +4. El número pegado a la x pasa dividiendo y conserva su signo.',
+        // Both ways side by side, with the same "+ 4" marked; a model that is not in the task
+        notebookExample: [
+          [
+            '3x\u00a0−\u00a04\u00a0=\u00a011',
+            '3x\u00a0−\u00a04\u00a0<mark>+\u00a04</mark>\u00a0=\u00a011\u00a0<mark>+\u00a04</mark><span class="notebook__label">Caso 1: se suma 4 en los dos lados</span>',
+            '3x\u00a0=\u00a015',
+          ],
+          [
+            '3x\u00a0−\u00a04\u00a0=\u00a011',
+            '3x\u00a0=\u00a011\u00a0<mark>+\u00a04</mark><span class="notebook__label">Caso 2: el −4 pasa como +4, sin escribir el renglón de arriba</span>',
+            '3x\u00a0=\u00a015',
+            'x\u00a0=\u00a015\u00a0÷\u00a03<span class="notebook__label">El 3 pasa dividiendo</span>',
+            'x\u00a0=\u00a05',
+          ],
+        ],
+        practiceTemplate: {
+          type: 'transposition',
+          cases: [
+            {
+              step: 'term',
+              mustBeRight: true,
+              prompt: 'Queremos dejar la x sola en {equation}.',
+              ask: '¿Qué término se pasa primero al otro lado?',
+              hint: 'Se pasa el número suelto, el que no está pegado a la x. Va con su signo.',
+              ifWrong:
+                'Primero se pasa el número suelto, con su signo: {focusLoose}. El que está pegado a la x se pasa después.',
+              ifRight:
+                '¡Correcto! Se pasa el número suelto, con su signo: {focusLoose}.',
+              solution: 'Se pasa el número suelto, con su signo: {focusLoose}.',
+            },
+            {
+              step: 'arrive',
+              mustBeRight: true,
+              prompt: 'Pasamos el {term} al otro lado: {focusLoose}.',
+              ask: '¿Cómo queda la ecuación?',
+              hint: 'Al pasar al otro lado, el número llega con el signo contrario.',
+              ifWrong:
+                'El {term} llega con el signo contrario, como {arrival}. Lo demás no se mueve: {moved}.',
+              ifRight:
+                '¡Correcto! El {term} llega como {arrival}: {moved}. Es lo mismo que hacer {undo} en los dos lados, sin escribir ese renglón.',
+              solution: 'El {term} llega como {arrival}: {moved}.',
+            },
+            {
+              step: 'left',
+              mustBeRight: true,
+              prompt: 'Queda {moved}.',
+              ask: '¿Cuánto queda a la derecha?',
+              hint: 'Haz la cuenta de la derecha con el signo que llegó.',
+              ifWrong:
+                'La cuenta es {rightMoved}. Fíjate en el signo que llegó.',
+              ifRight:
+                '¡Correcto! {rightMoved} = {reduced}: queda {reducedEq}.',
+              solution: '{rightMoved} = {reduced}.',
+            },
+            {
+              step: 'x',
+              mustBeRight: true,
+              prompt: 'Queda {focusGlued}. {glueNote}',
+              ask: '¿Cuánto vale x?',
+              hint: 'Haz esa cuenta con el número de la derecha.',
+              ifWrong: '{wrongX}',
+              ifRight: '¡Correcto! {finish}.',
+              solution: '{finish}.',
+            },
+            {
+              step: 'check',
+              mustBeRight: true,
+              prompt: 'Comprobamos {solved} en {equation}.',
+              ask: '¿Cuánto da {check}?',
+              hint: 'Cambia la x por {result} y calcula.',
+              ifWrong: 'Calcula {check}: debe dar lo que hay a la derecha.',
+              ifRight:
+                '¡Correcto! {check} = {right}, igual al lado derecho. La solución es correcta.',
+              solution: '{check} = {right}, igual al lado derecho.',
+            },
+          ],
+        },
       },
       {
         number: 10,

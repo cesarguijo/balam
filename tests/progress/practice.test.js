@@ -538,6 +538,35 @@ describe('rational template', () => {
   });
 });
 
+describe('rational template with a kind', () => {
+  const RATIONAL = {
+    type: 'rational',
+    template: '¿Qué es {fraction}?',
+    cases: [{ kind: 'whole', sign: '-' }, { kind: 'fraction' }],
+  };
+
+  test('a whole case is always an integer, whatever the numbers', () => {
+    for (const top of [1, 5, 7, 11]) {
+      const question = fillRationalTemplate(RATIONAL, { top, bottom: 3 }, 0);
+      assert.equal(question.answer, 'Entero y racional');
+    }
+  });
+
+  test('a fraction case is never an integer, whatever the numbers', () => {
+    for (const top of [3, 6, 8, 12]) {
+      const question = fillRationalTemplate(RATIONAL, { top, bottom: 3 }, 1);
+      assert.equal(question.answer, 'Racional, pero no entero');
+    }
+  });
+
+  test('the minus stays with the number and the feedback says same number', () => {
+    const question = fillRationalTemplate(RATIONAL, { top: 4, bottom: 4 }, 0);
+    assert.match(question.prompt, /^¿Qué es -<math>/);
+    assert.match(question.solution, /-4 ÷ 4 = -1/);
+    assert.match(question.solution, /el mismo número/);
+  });
+});
+
 describe('set template', () => {
   const SET = {
     type: 'set',

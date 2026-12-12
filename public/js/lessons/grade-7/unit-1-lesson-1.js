@@ -512,7 +512,7 @@ export const CLASSES = [
           {
             type: 'rational',
             template: '¿Qué es {fraction}?',
-            cases: [{}, {}],
+            cases: [{ kind: 'whole', sign: '-' }, { kind: 'fraction' }],
           },
           {
             type: 'pick',

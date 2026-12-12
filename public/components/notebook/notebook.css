@@ -18,6 +18,14 @@
   white-space: nowrap;
 }
 
+/* What a line is for, under it: the book labels each step (ADR 0130) */
+.notebook__label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  white-space: normal;
+}
+
 /* One case of several to compare: the space and the border keep them apart */
 .notebook__case {
   margin-top: var(--space-12);
