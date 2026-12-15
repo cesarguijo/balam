@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fillTemplate } from '../../public/progress/js/practice.js';
 
-const STEPS = ['term', 'arrive', 'left', 'x', 'check'];
+const STEPS = ['term', 'arrive', 'left', 'x', 'solve', 'check'];
 const template = {
   type: 'transposition',
   cases: STEPS.map((step) => ({
@@ -190,4 +190,37 @@ test('no short expression can break across two lines', () => {
       assert.doesNotMatch(prompt.replace(/<[^>]*>/g, ''), / /, prompt);
     });
   }
+});
+
+// Exercise 2.1 (ADR 0144): the known price comes first, 15 + 3x = 45
+// 15 + 3x = 45  →  3x = 45 − 15  →  3x = 30  →  x = 30 ÷ 3 = 10
+const first = { coefficient: 3, loose: 15, right: 45, looseFirst: true };
+
+test('looseFirst: the loose number is written before the x term', () => {
+  const question = fillTemplate(template, first, at('x'));
+  assert.equal(plain(question.prompt), '15 + 3x = 45');
+});
+
+test('solve: the same choices as x, with the whole solution in the notebook', () => {
+  const question = fillTemplate(template, first, at('solve'));
+  assert.equal(question.answer, '10');
+  assert.deepEqual([...question.options].sort(), ['10', '27', '−10'].sort());
+  assert.deepEqual(question.notebook.map(plain), [
+    '15 + 3x = 45',
+    '3x = 45 - 15',
+    '3x = 30',
+    'x = 30 ÷ 3 = 10',
+  ]);
+  // The sign that changed is marked, as in the other steps
+  assert.match(question.notebook[1], /<mark class="notebook__sign">−<\/mark>/);
+});
+
+test('solve: the number written second works the same', () => {
+  const question = fillTemplate(
+    template,
+    { ...first, looseFirst: false },
+    at('solve'),
+  );
+  assert.equal(plain(question.notebook[0]), '3x + 15 = 45');
+  assert.equal(question.answer, '10');
 });

@@ -62,6 +62,7 @@ import { drawPaper, listenPaper } from './draw-line-input.js';
 import { drawNumberLine, listenNumberLine } from './number-line-input.js';
 import { drawComplete, drawPracticeDone } from '../task/complete.js';
 import { notebook } from '../../../components/notebook/notebook.js';
+import { moneyBar } from '../../../components/money-bar/money-bar.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
 import { drawMirror, listenMirror } from './mirror-input.js';
@@ -91,6 +92,7 @@ import {
   fractionAndNumberNumbers,
   twoFractionsNumbers,
 } from '../../../progress/js/several-fractions.js';
+import { moneyNumbers } from '../../../progress/js/money.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
@@ -1194,6 +1196,10 @@ function randomNumbers(type) {
   if (type === 'unlike-fractions-mixed') {
     return unlikeFractionNumbers(randomBetween, { anySide: true });
   }
+  // Exercise 2.1 (ADR 0144): both practices use the same kind of problem
+  if (type === 'money') {
+    return moneyNumbers(randomBetween);
+  }
   if (type === 'two-term-fractions') {
     return twoTermNumbers(randomBetween);
   }
@@ -1454,6 +1460,7 @@ function drawFeedback(question, chosen, isRetry, name) {
       </div>
       ${picked ? `<p>${t('practice.you-chose')} <strong>${picked}</strong></p>` : ''}
       <p>${why} ${comesBack}</p>
+      ${!isRight && question.bar && question.barAt === 'feedback' ? moneyBar({ ...question.bar, focus: 'all', label: 'x' }) : ''}
       ${question.notebook && (isRight || !question.mustBeRight) ? notebook(t('practice.notebook-write'), question.notebook) : ''}
       ${illustration((isRight ? question.answeredIllustration : question.solutionIllustration) ?? '')}
       ${
@@ -1675,6 +1682,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
           }
           <h1 class="practice__prompt">${question.prompt}</h1>
         </div>
+        ${question.bar && (question.barAt ?? 'question') === 'question' ? moneyBar(question.bar) : ''}
         ${question.hint && !isAnswered ? `<p class="practice__hint">${question.hint}</p>` : ''}
         ${drawAnswer(question, chosen)}
         ${

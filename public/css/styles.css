@@ -32,6 +32,7 @@
 @import url('../components/flat-button/flat-button.css') layer(components);
 @import url('../components/exercise-block/exercise-block.css') layer(components);
 @import url('../components/notebook/notebook.css') layer(components);
+@import url('../components/money-bar/money-bar.css') layer(components);
 @import url('../components/illustration/illustration.css') layer(components);
 @import url('../components/worked-example/worked-example.css') layer(components);
 @import url('../components/list/list.css') layer(components);

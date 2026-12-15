@@ -66,6 +66,7 @@ import {
   whichTermsOptions,
   wholeOptions,
 } from './several-fractions.js';
+import { THINGS, moneyEquations, moneyWords } from './money.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -1917,7 +1918,7 @@ export function fillTwoStepsTemplate(template, numbers, caseIndex) {
  */
 export function fillTranspositionTemplate(template, numbers, caseIndex) {
   const { step, mustBeRight, ...texts } = template.cases[caseIndex];
-  const { coefficient: a, loose: b, right: c } = numbers;
+  const { coefficient: a, loose: b, right: c, looseFirst, words } = numbers;
   const reduced = c - b;
   const result = reduced / a;
   const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
@@ -1935,7 +1936,10 @@ export function fillTranspositionTemplate(template, numbers, caseIndex) {
   const equals = `${nbsp}=${nbsp}`;
   const arrived = (mark) =>
     `${glued}${equals}${signedNumber(c)}${nbsp}${mark}${nbsp}${size}`;
-  const equation = `${glued}${nbsp}${sign}${nbsp}${size}${equals}${signedNumber(c)}`;
+  // Exercise 2.1 (ADR 0144): the loose number can be written first, 15 + 3x
+  const equation = looseFirst
+    ? `${signedNumber(b)}${nbsp}+${nbsp}${glued}${equals}${signedNumber(c)}`
+    : `${glued}${nbsp}${sign}${nbsp}${size}${equals}${signedNumber(c)}`;
   const moved = arrived(changed);
   const movedPlain = arrived(opposite);
   const reducedEq = `${glued}${equals}${signedNumber(reduced)}`;
@@ -1974,7 +1978,7 @@ export function fillTranspositionTemplate(template, numbers, caseIndex) {
         ? `${written(result)}${nbsp}${sign}${nbsp}${size}`
         : `${a}${nbsp}×${nbsp}${written(result)}${nbsp}${sign}${nbsp}${size}`,
   };
-  const fill = (text) => fillBlanks(text, values);
+  const fill = (text) => fillBlanks(text, { ...words, ...values });
   // Real mistakes: not changing the sign, moving the number glued to x first,
   // leaving the term in place, changing the sign of the divisor, subtracting
   // instead of dividing
@@ -1986,19 +1990,22 @@ export function fillTranspositionTemplate(template, numbers, caseIndex) {
   ];
   // Candidates in order of importance; the first three that differ are used
   const firstThree = (candidates) => [...new Set(candidates)].slice(0, 3);
+  const xChoices = firstThree(
+    [
+      signedNumber(result),
+      signedNumber(-result),
+      signedNumber(reduced - a),
+      signedNumber(reduced),
+      signedNumber(c),
+    ].filter((_, i) => a > 1 || i !== 2),
+  );
   const choices = {
     term: [`${sign}${size}`, `${opposite}${size}`, glued],
     arrive: [movedPlain, ...arrivalMistakes],
     left: [signedNumber(reduced), signedNumber(c + b), signedNumber(c)],
-    x: firstThree(
-      [
-        signedNumber(result),
-        signedNumber(-result),
-        signedNumber(reduced - a),
-        signedNumber(reduced),
-        signedNumber(c),
-      ].filter((_, i) => a > 1 || i !== 2),
-    ),
+    x: xChoices,
+    // Exercise 2.1: the same choices; the whole solution is in the notebook
+    solve: xChoices,
     check: [signedNumber(c), signedNumber(reduced), signedNumber(c + b)],
   }[step];
   const bare = [equation, movedPlain, reducedEq, solved];
@@ -2017,6 +2024,7 @@ export function fillTranspositionTemplate(template, numbers, caseIndex) {
       arrive: undefined,
       left: [equation, moved],
       x: [equation, moved, ...(a === 1 ? [] : [reducedEq])],
+      solve: [equation, moved, ...(a === 1 ? [] : [reducedEq]), values.finish],
       // The last question shows the bare expressions, as in the notebook
       check: a === 1 ? [bare[0], bare[1], bare[3]] : bare,
     }[step],
@@ -3593,6 +3601,86 @@ export function fillSeveralFractionsTemplate(template, numbers, caseIndex) {
       solve: solution,
       check: solution,
     }[step],
+  };
+}
+
+/**
+ * Fills a money problem template (exercise 2.1, ADR 0144): `n` equal things
+ * at `x` each and one thing at `c`, `T` paid in all. The equation is built in
+ * pieces: what `x` is (`unknown`), what the equal things cost (`group`) and the
+ * whole equation (`equation`); `solve` and `check` are those of exercise 1.9
+ * on `3x + 15 = 45` (or `15 + 3x = 45`, in the order of the story); `answer`
+ * reads x back in the story.
+ * @param {any} template - The template to fill.
+ * @param {import('./money.js').MoneyNumbers} numbers - The problem.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillMoneyTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { n, x, c, total, loneFirst } = numbers;
+  const nbsp = '\u00a0';
+  const { right, forgotten, added, swapped } = moneyEquations(numbers);
+  const words = moneyWords(numbers);
+  // What the drawing shows at this step: the unknown box and the outline
+  const bar = {
+    count: n,
+    label: step === 'unknown' ? '?' : 'x',
+    focus: { unknown: 'one', group: 'all', answer: 'one' }[step] ?? 'none',
+    known: c,
+    total,
+    knownFirst: loneFirst,
+    // The names under the boxes, so each box is tied to its thing
+    groupName: words.things,
+    knownName: THINGS[numbers.lone].singular,
+  };
+  // Where the drawing goes: with the question (default), only in the feedback
+  // of a wrong answer, or never (the second practice has less help)
+  const barAt = texts.barAt ?? 'question';
+  if (step === 'solve' || step === 'check') {
+    return {
+      ...fillTranspositionTemplate(
+        template,
+        {
+          coefficient: n,
+          loose: c,
+          right: total,
+          looseFirst: loneFirst,
+          words,
+        },
+        caseIndex,
+      ),
+      bar,
+      barAt,
+    };
+  }
+  // The story also needs what x is worth, and what the group costs
+  const fill = (text) =>
+    fillBlanks(text, { ...words, result: x, groupPrice: n * x });
+  const choices = {
+    unknown: [
+      `El precio de ${words.oneThing}`,
+      `El precio de los ${n} ${words.things}`,
+      `El precio ${words.loneOf}`,
+      'Lo que pagó en total',
+    ],
+    group: [`${n}x`, `x${nbsp}+${nbsp}${n}`, 'x'],
+    // One thing, the group and the other thing, in lempiras
+    answer: [x, n * x, c].map((price) => `${price}${nbsp}lempiras`),
+    equation: [right, forgotten, added, swapped],
+  }[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, n + numbers.c + caseIndex),
+    bar,
+    barAt,
   };
 }
 
@@ -7356,6 +7444,8 @@ const FILLERS = {
   // Exercise 1.20 (ADR 0143): the l.c.m. multiplies every term
   'several-fractions': fillSeveralFractionsTemplate,
   'several-fractions-mixed': fillSeveralFractionsTemplate,
+  // Exercise 2.1 (ADR 0144): from the words of a problem to its equation
+  money: fillMoneyTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

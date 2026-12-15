@@ -23,6 +23,13 @@
   font-size: var(--font-size-label);
 }
 
+/* Words, not math, e.g. the statement of a problem: they may go on to the
+   next line. The expressions inside keep together with hard spaces */
+.notebook__words {
+  display: block;
+  white-space: normal;
+}
+
 /* What a line is for, under it: the book labels each step (ADR 0130) */
 .notebook__label {
   display: block;

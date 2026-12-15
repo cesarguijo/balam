@@ -1,0 +1,73 @@
+/* The drawing of a money problem (ADR 0144). Not to scale: the equal boxes
+   share one width and the known box has another. Five equal boxes and the
+   known one fit in 320 px. */
+.money-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The bar of the total, above all the boxes */
+.money-bar__total {
+  padding: var(--space-4) var(--space-8);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--space-8);
+  background: var(--surface-secondary);
+  text-align: center;
+}
+
+.money-bar__groups {
+  display: flex;
+  gap: var(--space-4);
+}
+
+/* The equal boxes take room by how many they are; the known box, like two */
+.money-bar__group {
+  display: flex;
+  flex: var(--count) 1 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.money-bar__group--known {
+  --count: 2;
+}
+
+.money-bar__row {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.money-bar__box {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-8) 0;
+  border-radius: var(--space-8);
+  background: var(--blue-100);
+  text-align: center;
+}
+
+.money-bar__box--known {
+  background: var(--amber-100);
+}
+
+/* The box the question talks about: an outline, not a color (ADR 0130) */
+.money-bar__box--focus {
+  outline: 2px solid var(--blue-800);
+  outline-offset: 0;
+}
+
+/* The name under each group; the line on top says which boxes it names */
+.money-bar__name {
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+}
