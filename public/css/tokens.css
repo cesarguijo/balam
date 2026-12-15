@@ -75,6 +75,11 @@
   --button-loader-duration: 1200ms; /** One full cycle of the pyramid */
   --button-facet-width: 7px; /** Width of the side facets */
   --control-switch-track-width: 44px; /** Width of the switch track */
+  --board-grid-gap: 32px; /** Side of one grid square of the geometry board. 8 squares fit in 320 px */
+  --board-touch-size: 48px; /** Diameter of the circle a finger touches to pick a point */
+  --board-point-radius: 6px; /** Radius of a drawn point */
+  --board-line-width: 2px; /** Thickness of a line on the geometry board */
+  --board-arrow-size: 12px; /** Length of the arrow at each end of a line: a line has no beginning and no end */
   --class-marker-size: 48px; /** Width and height of the class marker stone */
   --class-marker-facet-width: 7px; /** Width of the slanted facets around the stone */
   --class-marker-lip-height: 4px; /** Height of the solid lip under the stone */
@@ -400,6 +405,13 @@
   --banner-icon-color: var(
     --amber-800
   ); /** Banner icon. Contrast 4.7:1 on amber.100 */
+  --board-grid-line: var(
+    --gray-200
+  ); /** Lines of the grid: light, so the figures stand out */
+  --board-point: var(--blue-800); /** Fill of a point and color of its letter */
+  --board-line: var(
+    --blue-800
+  ); /** A line drawn through two points and its arrows: the same color as the points, because both are the figure */
   --class-marker-icon: var(
     --cream-50
   ); /** Icon on a colored stone. Contrast 4.5:1 or more on every state fill */

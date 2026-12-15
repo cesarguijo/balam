@@ -25,6 +25,7 @@ import { showInstallFooter } from '../screens/install-footer.js';
 import { showStatusLabel } from '../screens/status-label.js';
 import { showStatusBadge } from '../screens/status-badge.js';
 import { showClassMarker } from '../screens/class-marker.js';
+import { showBoard } from '../screens/board.js';
 import { showPathRow } from '../screens/path-row.js';
 import { showLessonBlock } from '../screens/lesson-block.js';
 import { showProgressBar } from '../screens/progress-bar.js';
@@ -70,6 +71,7 @@ const screens = [
   { route: '#/status-label', title: 'Status label', show: showStatusLabel },
   { route: '#/status-badge', title: 'Status badge', show: showStatusBadge },
   { route: '#/class-marker', title: 'Class marker', show: showClassMarker },
+  { route: '#/board', title: 'Board', show: showBoard },
   { route: '#/path-row', title: 'Path row', show: showPathRow },
   { route: '#/lesson-block', title: 'Lesson block', show: showLessonBlock },
   { route: '#/progress-bar', title: 'Progress bar', show: showProgressBar },

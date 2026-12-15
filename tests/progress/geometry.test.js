@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {
   lineAcrossBoard,
   nextLetter,
+  pointNear,
   snapToGrid,
+  tapForLine,
+  undoLast,
 } from '../../public/progress/js/geometry.js';
 
 const board = { width: 300, height: 200 };
@@ -100,5 +103,84 @@ describe('lineAcrossBoard', () => {
       start: { x: 80, y: 200 },
       end: { x: 180, y: 0 },
     });
+  });
+});
+
+describe('pointNear', () => {
+  const a = { name: 'A', x: 40, y: 40 };
+  const b = { name: 'B', x: 80, y: 40 };
+
+  test('finds nothing on an empty board', () => {
+    assert.equal(pointNear([], { x: 40, y: 40 }, 24), undefined);
+  });
+
+  test('finds a point touched inside its circle', () => {
+    assert.equal(pointNear([a], { x: 50, y: 45 }, 24), a);
+  });
+
+  test('ignores a point touched outside its circle', () => {
+    assert.equal(pointNear([a], { x: 64, y: 40 }, 24), undefined);
+  });
+
+  test('picks the nearest one when two circles overlap', () => {
+    assert.equal(pointNear([a, b], { x: 62, y: 40 }, 24), b);
+  });
+});
+
+describe('tapForLine', () => {
+  const a = { name: 'A', x: 40, y: 40 };
+  const b = { name: 'B', x: 80, y: 40 };
+
+  test('the first point tapped is chosen, no line yet', () => {
+    assert.deepEqual(tapForLine(undefined, a), { chosen: a, line: undefined });
+  });
+
+  test('a second point draws the line through both', () => {
+    assert.deepEqual(tapForLine(a, b), { chosen: undefined, line: [a, b] });
+  });
+
+  test('the same point twice draws nothing and lets it go', () => {
+    assert.deepEqual(tapForLine(a, a), { chosen: undefined, line: undefined });
+  });
+
+  test('a tap where there is no point changes nothing', () => {
+    assert.deepEqual(tapForLine(a, undefined), { chosen: a, line: undefined });
+    assert.deepEqual(tapForLine(undefined, undefined), {
+      chosen: undefined,
+      line: undefined,
+    });
+  });
+});
+
+describe('undoLast', () => {
+  const a = { name: 'A', x: 40, y: 40 };
+  const b = { name: 'B', x: 80, y: 40 };
+  const ab = [a, b];
+
+  test('takes away the last point', () => {
+    const drawing = { points: [a, b], lines: [], history: ['point', 'point'] };
+    assert.deepEqual(undoLast(drawing), {
+      points: [a],
+      lines: [],
+      history: ['point'],
+    });
+  });
+
+  test('takes away the last line and keeps its points', () => {
+    const drawing = {
+      points: [a, b],
+      lines: [ab],
+      history: ['point', 'point', 'line'],
+    };
+    assert.deepEqual(undoLast(drawing), {
+      points: [a, b],
+      lines: [],
+      history: ['point', 'point'],
+    });
+  });
+
+  test('never takes away the points the board started with', () => {
+    const drawing = { points: [a, b], lines: [], history: [] };
+    assert.deepEqual(undoLast(drawing), drawing);
   });
 });

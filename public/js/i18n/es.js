@@ -778,6 +778,15 @@ export const messages = {
   'sharing-bar.play': 'Ver animación',
   'sharing-bar.over': 'sobran',
   'sharing-bar.short': 'faltan',
+  'board.label':
+    'Pizarra de geometría. Toca la cuadrícula para poner un punto.',
+  'board.undo': 'Deshacer',
+  'board.tools': 'Herramienta',
+  'board.tool-point': 'Punto',
+  'board.tool-line': 'Recta',
+  'board.label-line':
+    'Pizarra de geometría. Toca dos puntos para trazar la recta que pasa por ellos.',
+
   'chase-bar.play': 'Ver animación',
   'chase-bar.start': 'Salida',
   'chase-bar.meet': 'Mismo punto de llegada',

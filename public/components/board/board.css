@@ -1,0 +1,108 @@
+/* Geometry board (ADR 0149). Square, as wide as the screen allows: 272 px on
+   a 320 px phone, 8 squares of the grid. */
+balam-board {
+  display: block;
+  max-inline-size: var(--size-reading-width);
+}
+
+/* Tool buttons above the board, side by side, as wide as the board */
+.board__undo {
+  margin-block-start: var(--space-8);
+}
+
+.board-tools {
+  display: flex;
+  margin: 0 0 var(--space-8);
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.board-tools__option {
+  position: relative;
+  display: flex;
+  flex: 1;
+  cursor: pointer;
+}
+
+/* The text fills the whole button, so it can take the selected color */
+.board-tools__text {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--size-control);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+}
+
+.board-tools__option + .board-tools__option {
+  border-inline-start: 1px solid var(--border-subtle);
+}
+
+/* The radio circle is not shown: the whole button is what is tapped */
+.board-tools__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The tool in use: the same light blue as any selected item */
+.board-tools__input:checked + .board-tools__text {
+  background-color: var(--selection-indicator);
+  font-weight: var(--font-weight-bold);
+}
+
+.board-tools__input:focus-visible + .board-tools__text {
+  outline: var(--space-4) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--space-4));
+}
+
+.board {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  /* A quick double tap puts two points, it does not zoom the page */
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+
+.board__grid {
+  stroke: var(--board-grid-line);
+}
+
+.board__line {
+  stroke: var(--board-line);
+  stroke-width: var(--board-line-width);
+}
+
+.board__arrow {
+  fill: var(--board-line);
+}
+
+/* The first point of a line while it waits for the second: the same light
+   blue as any selected item, as big as the circle a finger touches */
+.board__chosen {
+  r: calc(var(--board-touch-size) / 2);
+  fill: var(--selection-indicator);
+}
+
+/* SVG elements do not hide with the hidden attribute on their own */
+.board__chosen[hidden] {
+  display: none;
+}
+
+.board__point {
+  r: var(--board-point-radius);
+  fill: var(--board-point);
+}
+
+.board__letter {
+  fill: var(--board-point);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}

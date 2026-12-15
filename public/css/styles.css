@@ -35,6 +35,7 @@
 @import url('../components/money-bar/money-bar.css') layer(components);
 @import url('../components/sharing-bar/sharing-bar.css') layer(components);
 @import url('../components/chase-bar/chase-bar.css') layer(components);
+@import url('../components/board/board.css') layer(components);
 @import url('../components/compare-bar/compare-bar.css') layer(components);
 @import url('../components/illustration/illustration.css') layer(components);
 @import url('../components/worked-example/worked-example.css') layer(components);

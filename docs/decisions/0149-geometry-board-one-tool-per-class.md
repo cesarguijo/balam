@@ -36,6 +36,13 @@ must not take the working memory the content needs).
   | 73             | Shows when a point lies on a line     | collinear points               |
   | Unit 5         | Turn a ray                            | angles                         |
 
+- **Changing tools:** the board takes `tools="point line"`. With two or more
+  tools, radio buttons side by side sit above the board (`Punto | Recta`),
+  the tool in use in the selection color. The browser keeps exactly one
+  selected, and the pupil always sees which tool is on. Guessing the tool
+  from what is tapped was dropped: it stops working in class 71, where
+  segment and ray both start by tapping a point. Changing tools lets go of a
+  point chosen for a half-made line.
 - **Made for a finger:** points snap to the nearest grid crossing; every
   point is touched in a circle of at least 48 px; touching an existing point
   picks it instead of adding another one on top.

@@ -1781,6 +1781,56 @@
       }
     }
   },
+  "board": {
+    "grid-gap": {
+      "$type": "dimension",
+      "$value": { "value": 32, "unit": "px" },
+      "$description": "Side of one grid square of the geometry board. 8 squares fit in 320 px",
+      "$extensions": { "mode": {} }
+    },
+    "touch-size": {
+      "$type": "dimension",
+      "$value": { "value": 48, "unit": "px" },
+      "$description": "Diameter of the circle a finger touches to pick a point",
+      "$extensions": { "mode": {} }
+    },
+    "point-radius": {
+      "$type": "dimension",
+      "$value": { "value": 6, "unit": "px" },
+      "$description": "Radius of a drawn point",
+      "$extensions": { "mode": {} }
+    },
+    "grid-line": {
+      "$type": "color",
+      "$value": "{gray.200}",
+      "$description": "Lines of the grid: light, so the figures stand out",
+      "$extensions": { "mode": {} }
+    },
+    "point": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "Fill of a point and color of its letter",
+      "$extensions": { "mode": {} }
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "A line drawn through two points and its arrows: the same color as the points, because both are the figure",
+      "$extensions": { "mode": {} }
+    },
+    "line-width": {
+      "$type": "dimension",
+      "$value": { "value": 2, "unit": "px" },
+      "$description": "Thickness of a line on the geometry board",
+      "$extensions": { "mode": {} }
+    },
+    "arrow-size": {
+      "$type": "dimension",
+      "$value": { "value": 12, "unit": "px" },
+      "$description": "Length of the arrow at each end of a line: a line has no beginning and no end",
+      "$extensions": { "mode": {} }
+    }
+  },
   "class-marker": {
     "size": {
       "$type": "dimension",

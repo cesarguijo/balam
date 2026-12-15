@@ -98,3 +98,59 @@ export function lineAcrossBoard(a, b, board) {
     end: edgePoint(board.width),
   };
 }
+
+/**
+ * The point a finger touched, if any: the nearest one whose circle holds the
+ * touch. Touching a point picks it instead of adding another one on top.
+ * @template {{ x: number, y: number }} P
+ * @param {P[]} points - Points on the board, in px.
+ * @param {{ x: number, y: number }} touch - Where the finger touched, in px.
+ * @param {number} radius - Radius of the circle that can be touched, in px.
+ * @returns {P | undefined} The point, or `undefined` if the touch is free.
+ */
+export function pointNear(points, touch, radius) {
+  // Pythagoras: distance² = Δx² + Δy²
+  const distance = (point) => Math.hypot(point.x - touch.x, point.y - touch.y);
+  const inside = points.filter((point) => distance(point) < radius);
+  inside.sort((p, q) => distance(p) - distance(q));
+  return inside[0];
+}
+
+/**
+ * One tap with the Line tool. The first point tapped is chosen; the second
+ * one draws the line through both. Tapping the chosen point again lets it go.
+ * Tapping where there is no point changes nothing.
+ * @template {{ name: string }} P
+ * @param {P | undefined} chosen - The point waiting for its pair, if any.
+ * @param {P | undefined} touched - The point tapped now, from `pointNear`.
+ * @returns {{ chosen: P | undefined, line: [P, P] | undefined }} The point
+ *   still waiting, and the two points of the new line, if there is one.
+ */
+export function tapForLine(chosen, touched) {
+  if (!touched) return { chosen, line: undefined };
+  if (!chosen) return { chosen: touched, line: undefined };
+  // The same point twice is not a line: a line needs two points
+  if (touched.name === chosen.name)
+    return { chosen: undefined, line: undefined };
+  return { chosen: undefined, line: [chosen, touched] };
+}
+
+/**
+ * Takes away the last thing the pupil drew. Things go in reverse order, so a
+ * line never stays without its points. The points the board started with are
+ * not in `history`, so they are never taken away.
+ * @template P, L
+ * @param {{ points: P[], lines: L[], history: ('point' | 'line')[] }} drawing
+ *   What is on the board; `history` says, in order, what the pupil drew.
+ * @returns {{ points: P[], lines: L[], history: ('point' | 'line')[] }} The
+ *   same, without the last point or line. Nothing to undo changes nothing.
+ */
+export function undoLast({ points, lines, history }) {
+  const last = history.at(-1);
+  if (!last) return { points, lines, history };
+  return {
+    points: last === 'point' ? points.slice(0, -1) : points,
+    lines: last === 'line' ? lines.slice(0, -1) : lines,
+    history: history.slice(0, -1),
+  };
+}
