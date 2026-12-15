@@ -73,10 +73,15 @@ import { drawInvert, listenInvert } from './invert-input.js';
 import { invertMistake } from '../../../progress/js/invert.js';
 import { flipMistake } from '../../../progress/js/flip.js';
 import {
+  bothParenthesesNumbers,
+  decimalNumbers,
+  hundredthNumbers,
+  mixedDecimalNumbers,
   fullEquationNumbers,
   parenthesesNumbers,
   transposeMistake,
 } from '../../../progress/js/transpose.js';
+import { likeFractionNumbers } from '../../../progress/js/like-fractions.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
@@ -1150,6 +1155,27 @@ function randomNumbers(type) {
   if (type === 'parentheses') {
     return parenthesesNumbers(randomBetween);
   }
+  if (type === 'both-parentheses') {
+    return bothParenthesesNumbers(randomBetween);
+  }
+  if (type === 'decimals') {
+    return decimalNumbers(randomBetween);
+  }
+  if (type === 'decimals-any-side') {
+    return decimalNumbers(randomBetween, { anySide: true });
+  }
+  if (type === 'hundredths') {
+    return hundredthNumbers(randomBetween);
+  }
+  if (type === 'decimals-mixed') {
+    return mixedDecimalNumbers(randomBetween);
+  }
+  if (type === 'like-fractions') {
+    return likeFractionNumbers(randomBetween);
+  }
+  if (type === 'like-fractions-mixed') {
+    return likeFractionNumbers(randomBetween, { anyKind: true });
+  }
   if (type === 'transposition-two') {
     // ax + b = cx + d with a whole solution. None of the numbers of the task
     // (1 to 7 and 14) shows up, and a − c is never 0, 1 or −1 (never written
@@ -1612,12 +1638,12 @@ export async function showPractice(app, params = new URLSearchParams()) {
         ${parts > 1 ? `<p class="practice__detail">${t('practice.part')} ${part} ${t('practice.of')} ${parts}</p>` : ''}
         ${note ? `<p class="practice__detail">${note}</p>` : ''}
         <div class="practice__question">
-          <h1 class="practice__prompt">${question.prompt}</h1>
           ${
             canSpeak()
               ? `<button class="icon-button icon-button--outline ripple practice__listen" type="button" aria-label="${t('practice.listen')}">${icon('volume')}</button>`
               : ''
           }
+          <h1 class="practice__prompt">${question.prompt}</h1>
         </div>
         ${question.hint && !isAnswered ? `<p class="practice__hint">${question.hint}</p>` : ''}
         ${drawAnswer(question, chosen)}

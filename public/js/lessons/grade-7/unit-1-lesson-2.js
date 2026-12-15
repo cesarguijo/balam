@@ -49,6 +49,7 @@ export const CLASSES = [
             {
               step: 'second',
               signs: ['+', '+'],
+              sameAsBefore: true,
               prompt: '¿Qué número es la flecha de arriba?',
               hint: 'Cuenta solo los pasos de esa flecha, de donde sale hasta su punta.',
               ifRight: '¡Correcto! Esa flecha avanza {second}.',
@@ -58,6 +59,7 @@ export const CLASSES = [
             {
               step: 'sum',
               signs: ['+', '+'],
+              sameAsBefore: true,
               prompt: '¿Cuánto es {operation}?',
               hint: 'El punto marca dónde terminan las dos flechas.',
               ifRight: '¡Correcto! {operation} = {result}.',

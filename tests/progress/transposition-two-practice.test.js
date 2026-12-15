@@ -28,6 +28,7 @@ const negative = { a: -2, b: -1, c: 3, d: 14 };
 
 const plain = (text) =>
   text
+    .replace(/<span class="notebook__label">.*?<\/span>/g, '')
     .replaceAll('\u00a0', ' ')
     .replace(/<\/?mark[^>]*>/g, '')
     .replaceAll('−', '-');
@@ -123,7 +124,8 @@ test('the notebook grows with each step', () => {
     '5x - 4 = 3x + 6',
     '5x - 3x = 6 + 4',
   ]);
-  assert.equal(lines('check').length, 4);
+  // Equation, move, join, divide and x: no step is skipped
+  assert.equal(lines('check').length, 5);
 });
 
 test('no expression has a normal space: it never breaks across lines', () => {

@@ -1077,6 +1077,7 @@ export const CLASSES = [
                 fraction: 'exact',
                 drawing: 3,
                 mustBeRight: true,
+                sameAsBefore: true,
                 prompt:
                   '{division}: el {bottom} no cabe en {top}. Se escribe 0 arriba, el punto, y se baja un 0, como antes.',
                 ask: '¿Cuánto es {fraction} en decimal?',
@@ -1087,6 +1088,7 @@ export const CLASSES = [
               {
                 step: 'sign',
                 fraction: 'exact',
+                sameAsBefore: true,
                 prompt:
                   'Con signo menos: primero se divide sin el signo, y después se copia el signo.',
                 ask: '¿Cuánto es -{fraction} en decimal?',
@@ -1117,6 +1119,7 @@ export const CLASSES = [
                 step: 'decimal',
                 fraction: 'repeating',
                 drawing: 0,
+                sameAsBefore: true,
                 prompt:
                   'Lo que se repite sin fin se escribe tres veces, y después "…".',
                 ask: '¿Cómo se escribe {fraction} en decimal?',
@@ -1343,6 +1346,7 @@ export const CLASSES = [
             {
               factors: 3,
               step: 'result',
+              sameAsBefore: true,
               prompt: 'Ahora tú:<br>{power} = {expanded}',
               ask: '¿Cuánto es {power}?',
               hint: 'Multiplica el {size} {factors} veces, no {size} por {factors}.',
@@ -1867,6 +1871,7 @@ export const CLASSES = [
               {
                 step: 'sum',
                 shape: 'over',
+                sameAsBefore: true,
                 prompt:
                   'Un estudiante tiene {grades}.<br>Respecto a {reference}%: {diffs}.',
                 ask: '¿Cuánto da {expression}?',

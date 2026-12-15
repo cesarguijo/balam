@@ -18,7 +18,8 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - familia3: Elena, from last school year.
- * - familia4: Lucía (7-1), with units 1 and 2 reviewed, ready for unit 3.
+ * - familia4: Lucía (7-1), with classes up to 58 reviewed and class 59 marked,
+ *   ready for review (the class before exercise 1.13 of unit 3).
  * - familia16: Nora (7-1), with exercise 1.12 of unit 2 as the task.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
@@ -270,6 +271,10 @@ await db.doc('families/family-18').set({
     { id: 'practice-u3-1-11', name: 'Camila', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-12', name: 'Valeria', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-13', name: 'Lucía', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-14', name: 'Gabriel', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-15', name: 'Elisa', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-16', name: 'Samuel', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-17', name: 'Tomás', grade: 7, groupId: '7-1' },
     { id: 'unit-1-exercises', name: 'Andrea', grade: 7, groupId: '7-1' },
     { id: 'unit-2-exercises', name: 'Daniel', grade: 7, groupId: '7-1' },
   ],
@@ -633,6 +638,50 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 60,
     reviewedUpTo: 'g7-c059-e12-f',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 1.14 of unit 3 (parentheses on both
+    // sides, a negative outside): exercise 1.13 is already reviewed
+    childId: 'practice-u3-1-14',
+    name: 'Gabriel',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 60,
+    reviewedUpTo: 'g7-c060-e13-c',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 1.15 of unit 3 (equations with
+    // decimals): class 60 is already reviewed and class 61 is marked
+    childId: 'practice-u3-1-15',
+    name: 'Elisa',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 61,
+    reviewedUpTo: 'g7-c060-e14-b',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 1.16 of unit 3 (equations with
+    // hundredths): exercise 1.15 is already reviewed
+    childId: 'practice-u3-1-16',
+    name: 'Samuel',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 61,
+    reviewedUpTo: 'g7-c061-e15-c',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 1.17 of unit 3 (equations with
+    // fractions of equal denominator): class 61 is reviewed, 62 is marked
+    childId: 'practice-u3-1-17',
+    name: 'Tomás',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 62,
+    reviewedUpTo: 'g7-c061-e16-b',
     wrongExercises: [],
   },
   {
@@ -1048,7 +1097,8 @@ for (const { id, days, ...data } of notices) {
 //   fill in with "Editar".
 // - Carlos: no family account yet, to try "Crear cuenta a un alumno".
 // - Elena: enrolled last school year, to try "Matricular".
-// - Lucía: units 1 and 2 reviewed, ready for unit 3.
+// - Lucía: classes up to 58 reviewed, class 59 marked and ready for review
+//   (the class before exercise 1.13 of unit 3).
 // - Pedro: last year is closed, so he has no group ("Sin matrícula").
 const guardianMaria = {
   name: 'María López',
@@ -1156,8 +1206,11 @@ for (const { id, ...data } of students) {
 }
 // The students that are not in the `progress` list above need theirs
 const classTwoEnd = classPoints(CLASSES[1]).at(-1);
-// The last class of unit 2. Fixed id, so adding unit 3 does not mark it too
-const unitTwoEnd = CLASSES_7.findIndex(({ id }) => id === 'g7-c051');
+// The class before the one of exercise 1.13 of unit 3 (g7-c060). Fixed id, so
+// adding classes does not move Lucía's progress
+const classBeforeOneThirteen = CLASSES_7.findIndex(
+  ({ id }) => id === 'g7-c058',
+);
 for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
   ['old-student', 'Mateo', '7-1', ['family-demo'], null],
   ['no-family', 'Carlos Mejía', '7-2', [], null],
@@ -1167,8 +1220,9 @@ for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
     'Lucía Rivas',
     '7-1',
     ['family-4'],
-    classPoints(CLASSES_7[unitTwoEnd]).at(-1),
-    unitTwoEnd + 1,
+    classPoints(CLASSES_7[classBeforeOneThirteen]).at(-1),
+    // Class 59 is marked and waiting for review
+    59,
   ],
   ['closed-year', 'Pedro Núñez', null, [], classTwoEnd],
 ]) {

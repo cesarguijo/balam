@@ -29,6 +29,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{ta}x, −{tb}', '{ta}x, {tb}', '{ta}, x'],
@@ -237,6 +238,7 @@ export const CLASSES = [
         // Piles and holes (ADR 0116): the letter is the height of each block
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             // First the block alone: what x, 4x and −2x look like
             {
@@ -555,6 +557,7 @@ export const CLASSES = [
         // Numbers are blocks of height 1 (ADR 0116)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{sn}', '{sn}x', '{snNext}'],
@@ -911,6 +914,7 @@ export const CLASSES = [
         // The tray is the parenthesis; with + it empties as it is (ADR 0118)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{openP}', '{openPFlip}', '{openPPlus}'],
@@ -1076,6 +1080,7 @@ export const CLASSES = [
         // With − in front, the tray is reflected in a mirror (ADR 0118)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{openRef}', '{openRefFirst}', '{insideRef}'],
@@ -1415,6 +1420,7 @@ export const CLASSES = [
         // One column for each kind of term
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{colX}', '{colXSquare}', '{colXLess}'],
@@ -1625,6 +1631,7 @@ export const CLASSES = [
         // The mirror takes only the second parenthesis (ADR 0118)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['Al segundo', 'Al primero', 'A los dos'],
@@ -1838,6 +1845,7 @@ export const CLASSES = [
         // Copies first, then the mirror for a negative number (ADR 0119)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{mulCopies}', '{mulCopiesAdded}', '{mulCopiesNumber}'],
@@ -2060,6 +2068,7 @@ export const CLASSES = [
         // The stack of exercise 2.8, split into layers (ADR 0120)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{divLayer}', '{divLayerSubtract}', '{divLayerNumber}'],
@@ -2305,6 +2314,7 @@ export const CLASSES = [
             {
               step: 'product',
               mustBeRight: true,
+              sameAsBefore: true,
               prompt: 'Calcula en tu cuaderno: {multiplication}.',
               ask: '¿Cuál es el resultado simplificado?',
               ifWrong:
@@ -2325,6 +2335,7 @@ export const CLASSES = [
             {
               step: 'negative',
               numbers: 'negative',
+              sameAsBefore: true,
               prompt: 'Calcula en tu cuaderno: {division}.',
               ask: '¿Cuál es el resultado?',
               ifWrong: 'Voltea la fracción, multiplica y cuida el signo.',
@@ -2366,6 +2377,7 @@ export const CLASSES = [
         // Copies of the parenthesis, with piles and holes (ADR 0122)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{binPlus}', '{binPlusFirst}', '{binPlusSecond}'],
@@ -2569,6 +2581,7 @@ export const CLASSES = [
         // Copies of the parenthesis, then the mirror (ADR 0123)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{oppPlus}', '{oppPlusFirst}', '{oppPlusKept}'],
@@ -2794,6 +2807,7 @@ export const CLASSES = [
         // Split in layers, then take some (ADR 0124)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{parOne}', '{parOneFirst}', '{parOneWhole}'],
@@ -3019,6 +3033,7 @@ export const CLASSES = [
         // Each term is divided, with the sign of the divisor (ADR 0125)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{quoOne}', '{quoOneFirst}', '{quoOneSecond}'],
@@ -3231,6 +3246,7 @@ export const CLASSES = [
         // The fraction bar groups: simplify, then both terms (ADR 0126)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{ovrOne}', '{ovrOneLayer}', '{ovrOneTimes}'],
@@ -3441,6 +3457,7 @@ export const CLASSES = [
         // Open both parentheses, then join like terms (ADR 0127)
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{twoOpen}', '{twoOpenAdded}', '{twoOpenMinus}'],

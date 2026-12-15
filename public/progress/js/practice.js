@@ -14,9 +14,27 @@ import { asProduct, writeDivisor } from './invert.js';
 import {
   correctMoves,
   expandedNumbers,
+  joinedNumbers,
+  timesTen,
+  timesTenOptions,
+  timesHundred,
+  timesHundredOptions,
+  factorOptions,
   transposedEquation,
   writeMoves,
 } from './transpose.js';
+import {
+  likeFractionEquation,
+  joinedRight,
+  moveOptions,
+  joinOptions,
+  xOptions,
+  checkOptions,
+  fractionName,
+  fractionHtml as likeFractionHtml,
+  writeFractionTerms,
+  writeFractionEquation,
+} from './like-fractions.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -133,6 +151,9 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * In any template, a case with `sameAsBefore: true` is another step of the
+ * problem before it, so it keeps its numbers (ADR 0135).
+ *
  * A division asked in several ways (ADR 0052). Its texts may have the blanks
  * {divisor}, {quotient}, {dividend} and {fraction}.
  * @typedef {object} DivisionTemplate
@@ -2090,6 +2111,15 @@ export function fillTranspositionXTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * A notebook line with a short label saying what the step is for (ADR 0130).
+ * @param {string} line - The expression written in the notebook.
+ * @param {string} label - What the step does, e.g. "Juntar".
+ * @returns {string} The line with its label.
+ */
+const labelled = (line, label) =>
+  `${line}<span class="notebook__label">${label}</span>`;
+
+/**
  * Fills a transposition template with a term on each side that must cross
  * (exercise 1.11): `ax + b = cx + d`. The term with x goes to the left and the
  * loose number to the right, each with the opposite sign (ADR 0132). With
@@ -2142,6 +2172,8 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
   const arrivedLoose = against(b);
   const reducedEq = `${withX(joined)}${equals}${signedNumber(rest)}`;
   const solved = `x${equals}${signedNumber(result)}`;
+  // Exercise 1.15: −x hides a −1, shown before dividing by it (ADR 0137)
+  const hiddenOne = joined === -1 ? [`−1x${equals}${signedNumber(rest)}`] : [];
   const division = `x${equals}${signedNumber(rest)}${nbsp}÷${nbsp}${written(joined)}`;
   const leftValue = a * result + b;
   const rightValue = c * result + d;
@@ -2174,7 +2206,11 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
         ? `Ya queda la x sola: ${solved}.`
         : `El ${signedNumber(joined)} pasa dividiendo y conserva su signo: ${division}. No se resta ni se le cambia el signo.`,
     finish:
-      joined === 1 ? solved : `${division}${equals}${signedNumber(result)}`,
+      joined === 1
+        ? solved
+        : [...hiddenOne, `${division}${equals}${signedNumber(result)}`].join(
+            `${nbsp}→ `,
+          ),
     // Only when a negative is involved: that is what is new in 1.12
     signWhy:
       joined > 0 && rest > 0
@@ -2199,6 +2235,28 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
     solution: /** @type {string} */ (fill(texts.solution)),
     mustBeRight,
   };
+  // The whole solution, to compare with the one done in the notebook
+  const divisionSteps =
+    joined === 1
+      ? []
+      : [
+          labelled(
+            division,
+            `Dividir: el ${signedNumber(joined)} pasa dividiendo`,
+          ),
+        ];
+  const solution = [
+    equation,
+    labelled(
+      values.movedMarked,
+      'Pasar: cada término que pasa cambia de signo',
+    ),
+    labelled(reducedEq, 'Juntar los términos de cada lado'),
+    ...hiddenOne.map((line) => labelled(line, 'La x con menos es −1x')),
+    ...divisionSteps,
+    // When x is already alone, reducedEq and solved are the same line
+    ...(solved === reducedEq ? [] : [solved]),
+  ];
   const [moveX, moveLoose] = correctMoves(numbers);
   const flipped = (move) => ({ ...move, sign: move.sign === '+' ? '−' : '+' });
   if (step === 'move' && byTap) {
@@ -2207,10 +2265,17 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
       input: 'transpose',
       transpose: numbers,
       answer: values.moved,
-      notebook: [equation, values.moved],
+      notebook: solution.slice(0, 2),
     };
   }
   const firstThree = (candidates) => [...new Set(candidates)].slice(0, 3);
+  const xChoices = firstThree([
+    signedNumber(result),
+    signedNumber(-result),
+    signedNumber(rest - joined),
+    signedNumber(rest),
+    signedNumber(joined),
+  ]);
   const choices = {
     // Real mistakes: moving only the term with x, and not changing one sign
     move: [
@@ -2223,13 +2288,9 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
       `${withX(a + c)}${equals}${signedNumber(rest)}`,
       `${withX(joined)}${equals}${signedNumber(d + b)}`,
     ],
-    x: firstThree([
-      signedNumber(result),
-      signedNumber(-result),
-      signedNumber(rest - joined),
-      signedNumber(rest),
-      signedNumber(joined),
-    ]),
+    x: xChoices,
+    // Exercise 1.14 (ADR 0136): move, join and divide in the notebook at once
+    solve: xChoices,
     check: firstThree([
       signedNumber(leftValue),
       signedNumber(a * result - b),
@@ -2243,9 +2304,10 @@ export function fillTranspositionTwoTemplate(template, numbers, caseIndex) {
     options: turnOptions(choices, Math.abs(a) + Math.abs(b) + caseIndex),
     notebook: {
       move: undefined,
-      reduce: [equation, values.moved],
-      x: [equation, values.moved, reducedEq],
-      check: [equation, values.moved, reducedEq, solved],
+      reduce: solution.slice(0, 2),
+      x: solution,
+      solve: solution,
+      check: solution,
     }[step],
   };
 }
@@ -2301,9 +2363,14 @@ export function fillParenthesesTemplate(template, numbers, caseIndex) {
       expandedNumbers(numbers),
       caseIndex,
     );
+    const [expandedLine = expandedEq, ...rest] = question.notebook ?? [];
     return {
       ...question,
-      notebook: [equation, ...(question.notebook ?? [expandedEq])],
+      notebook: [
+        equation,
+        labelled(expandedLine, 'Quitar paréntesis'),
+        ...rest,
+      ],
     };
   }
   const firstProduct = `${k}${nbsp}×${nbsp}${insideX}`;
@@ -2347,6 +2414,428 @@ export function fillParenthesesTemplate(template, numbers, caseIndex) {
     mustBeRight,
     answer: choices[0],
     options: turnOptions(choices, k + p + Math.abs(q) + caseIndex),
+  };
+}
+
+/**
+ * Fills a template for an equation with parentheses on both sides (exercise
+ * 1.14, ADR 0136): `j(rx + s) + R = L − m(px + q)`. The new steps, one idea
+ * each: `which` asks what multiplies the parentheses (the minus goes with the
+ * m, and nothing is subtracted first), `first` and `second` multiply by the
+ * negative number, `other` removes the positive parentheses at once, and
+ * `join` joins the loose numbers of each side. `expand` removes both
+ * parentheses at once, when the help fades. `solve` and `check` are those of
+ * exercise 1.12, on the joined equation.
+ * @param {any} template - The template to fill.
+ * @param {import('./transpose.js').BothParenthesesNumbers} numbers - The equation.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillBothParenthesesTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { j, r, s, R, L, m, p, q } = numbers;
+  const nbsp = ' ';
+  const equals = `${nbsp}=${nbsp}`;
+  const signedNumber = (n) => (n < 0 ? `−${-n}` : String(n));
+  // A product's result keeps its sign in sight: (−4) × (+1) = −4, +12
+  const withSign = (n) => (n < 0 ? `−${-n}` : `+${n}`);
+  const xTerm = (n) =>
+    n === 1 ? 'x' : n === -1 ? '−x' : `${signedNumber(n)}x`;
+  // " + 3" or " − 3": a term after the first one of its side
+  const then = (n) => `${nbsp}${n < 0 ? '−' : '+'}${nbsp}${Math.abs(n)}`;
+  const outline = (html) => `<mark class="practice__focus">${html}</mark>`;
+  const arc = (html) => `<span class="practice__arc">${html}</span>`;
+  const keepOnLine = (html) => `<span class="practice__math">${html}</span>`;
+
+  const leftSide = `${j}(${xTerm(r)}${then(s)})${then(R)}`;
+  const insideX = xTerm(p);
+  const insideLoose = then(q);
+  const minusM = `−${nbsp}${m}`;
+  const rightSide = (mark) =>
+    ({
+      which: `${L}${nbsp}${outline(`−${m}`)}(${insideX}${insideLoose})`,
+      first: `${L}${nbsp}${arc(`${minusM}(${outline(insideX)}`)}${insideLoose})`,
+      second: `${L}${nbsp}${arc(`${minusM}(${insideX}${nbsp}${outline(insideLoose.trim())}`)})`,
+    })[mark] ?? `${L}${nbsp}${minusM}(${insideX}${insideLoose})`;
+  const equation = `${leftSide}${equals}${rightSide('')}`;
+  const focus = (mark) => keepOnLine(`${leftSide}${equals}${rightSide(mark)}`);
+
+  // Without parentheses: j·r x + j·s + R = L − m·p x − m·q
+  const otherExpanded = `${xTerm(j * r)}${then(j * s)}${then(R)}`;
+  const negativeExpanded = `${L}${nbsp}−${nbsp}${m * p}x${then(-m * q)}`;
+  const expandedEq = `${otherExpanded}${equals}${negativeExpanded}`;
+  const joined = joinedNumbers(numbers);
+  const joinedLeft = `${xTerm(joined.a)}${then(joined.b)}`;
+  const joinedRight = (d) => `${signedNumber(d)}${nbsp}−${nbsp}${m * p}x`;
+  const joinedEq = `${joinedLeft}${equals}${joinedRight(joined.d)}`;
+
+  const unparenthesized = labelled(expandedEq, 'Quitar paréntesis');
+  const joinedStep = (line) =>
+    labelled(line, 'Juntar los números de cada lado');
+  const isNew = ['which', 'first', 'second', 'other', 'join', 'expand'];
+  if (!isNew.includes(step)) {
+    // Solve and check: as in 1.12, on the joined equation
+    const question = fillTranspositionTwoTemplate(template, joined, caseIndex);
+    const [joinedLine, ...rest] = question.notebook ?? [];
+    return {
+      ...question,
+      notebook: [equation, unparenthesized, joinedStep(joinedLine), ...rest],
+    };
+  }
+
+  const negative = `−${m}`;
+  const values = {
+    equation,
+    focusWhich: focus('which'),
+    focusFirst: focus('first'),
+    focusSecond: focus('second'),
+    rightInside: keepOnLine(`(${insideX}${insideLoose})`),
+    m: String(m),
+    loose: String(L),
+    negative,
+    looseFirst: String(L - m),
+    firstProduct: `(${negative})${nbsp}×${nbsp}${insideX}`,
+    firstResult: xTerm(-m * p),
+    secondProduct: `(${negative})${nbsp}×${nbsp}(${withSign(q)})`,
+    secondResult: withSign(-m * q),
+    secondWhy:
+      q < 0
+        ? 'Signos iguales dan resultado positivo.'
+        : 'Signos distintos dan resultado negativo.',
+    negativeExpanded,
+    otherSide: keepOnLine(leftSide),
+    j: String(j),
+    otherLoose: signedNumber(R),
+    otherExpanded,
+    expandedEq,
+    joinLeftWork: `${signedNumber(j * s)}${then(R)}${equals}${signedNumber(joined.b)}`,
+    joinRightWork: `${L}${then(-m * q)}${equals}${signedNumber(joined.d)}`,
+    joinedEq,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const firstThree = (candidates) => [...new Set(candidates)].slice(0, 3);
+  const choices = {
+    // The minus separated from the 4, and 5 − 4 subtracted first
+    which: [negative, String(m), signedNumber(L - m)],
+    // The sign lost, and adding instead of multiplying
+    first: firstThree([xTerm(-m * p), xTerm(m * p), xTerm(p - m)]),
+    // The sign of the second term lost (the most common), and adding
+    second: firstThree(
+      [-m * q, m * q, q - m, (L - m) * q].filter((n) => n !== 0).map(withSign),
+    ),
+    // Only the first term multiplied, and the loose number multiplied too
+    other: [
+      otherExpanded,
+      `${xTerm(j * r)}${then(s)}${then(R)}`,
+      `${xTerm(j * r)}${then(j * s)}${then(j * R)}`,
+    ],
+    // A loose number joined without its sign, on each side
+    join: [
+      joinedEq,
+      `${joinedLeft}${equals}${joinedRight(-L - m * q)}`,
+      `${xTerm(joined.a)}${then(j * s - R)}${equals}${joinedRight(joined.d)}`,
+    ],
+    // The sign of the second term lost, and 5 − 4 subtracted first
+    expand: [
+      expandedEq,
+      `${otherExpanded}${equals}${L}${nbsp}−${nbsp}${m * p}x${then(m * q)}`,
+      `${otherExpanded}${equals}${xTerm((L - m) * p)}${then((L - m) * q)}`,
+    ],
+  }[step];
+  const notebook = {
+    join: [equation, unparenthesized, joinedStep(joinedEq)],
+    expand: [equation, unparenthesized],
+  }[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, m + p + Math.abs(q) + caseIndex),
+    ...(notebook && { notebook }),
+  };
+}
+
+/**
+ * Fills a template for an equation with decimals: tenths (exercise 1.15, ADR
+ * 0137), `x + d = 0.kx + w`, or hundredths (exercise 1.16, ADR 0138),
+ * `0.tx + 0.dd = 0.hhx + w`; the sides may be swapped. The new step is
+ * multiplying both sides by 10 or 100, written in front as in 1.13. `factor`
+ * chooses between them; `decimal`, `bare`, `hundredth`, `tenth` and `whole`
+ * multiply one term each; `multiply` does the whole equation at once, when the
+ * help fades. `solve` and `check` are those of exercise 1.12, on the equation
+ * without decimals.
+ * @param {any} template - The template to fill.
+ * @param {import('./transpose.js').DecimalNumbers
+ *   | import('./transpose.js').HundredthNumbers} numbers - The equation.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillDecimalTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const hundredths = 'h' in numbers;
+  const factor = hundredths ? 100 : 10;
+  const nbsp = '\u00a0';
+  const equals = `${nbsp}=${nbsp}`;
+  const times = `${nbsp}×${nbsp}`;
+  const outline = (html) => `<mark class="practice__focus">${html}</mark>`;
+  const arc = (html) => `<span class="practice__arc">${html}</span>`;
+  // With hundredths the equation is too wide for a small phone at the size of
+  // the question: it is written smaller, never broken in two
+  const size = hundredths ? ' practice__math--long' : '';
+  const keepOnLine = (html) =>
+    `<span class="practice__math${size}">${html}</span>`;
+  // Each side is a term with x and a loose number. `first` has the tenth
+  // (1.16) or the bare x (1.15); `second`, the hundredth or 0.kx
+  const first = hundredths
+    ? { x: `${numbers.t / 10}x`, loose: numbers.d / 100 }
+    : { x: 'x', loose: numbers.d / 10 };
+  const second = hundredths
+    ? { x: `${numbers.h / 100}x`, loose: numbers.w }
+    : { x: `${(numbers.k / 10).toFixed(1)}x`, loose: numbers.w };
+  const swapped = hundredths ? numbers.tenthRight : numbers.bareRight;
+  const sides = swapped ? [second, first] : [first, second];
+  const sign = (n) => (n < 0 ? '−' : '+');
+  const written = ({ x, loose }) =>
+    `${x}${nbsp}${sign(loose)}${nbsp}${Math.abs(loose)}`;
+  const equation = sides.map(written).join(equals);
+  const inParentheses = (side) => `${factor}(${written(side)})`;
+  const factorEquation = sides.map(inParentheses).join(equals);
+  // The equation with the arrow from the factor to one term of one side
+  const focus = (target, part) => {
+    const marked = (side) => {
+      if (side !== target) return inParentheses(side);
+      const { x, loose } = side;
+      const rest = `${nbsp}${sign(loose)}${nbsp}`;
+      const size = Math.abs(loose);
+      return part === 'x'
+        ? `${arc(`${factor}(${outline(x)}`)}${rest}${size})`
+        : `${arc(`${factor}(${x}${rest}${outline(size)}`)})`;
+    };
+    return keepOnLine(sides.map(marked).join(equals));
+  };
+
+  const whole = hundredths ? timesHundred(numbers) : timesTen(numbers);
+  const marked = factorEquation.replaceAll(
+    `${factor}(`,
+    `<mark>${factor}</mark>(`,
+  );
+  const multiplied = labelled(
+    hundredths ? `<span class="notebook__long">${marked}</span>` : marked,
+    hundredths
+      ? 'Multiplicar por 100: hay dos cifras después del punto'
+      : 'Multiplicar por 10 los dos lados',
+  );
+  const unparenthesized = (line) =>
+    labelled(line, `Quitar paréntesis: el ${factor} multiplica a cada término`);
+  if (step === 'solve' || step === 'check') {
+    // As in 1.12, on the equation without decimals
+    const question = fillTranspositionTwoTemplate(template, whole, caseIndex);
+    const [wholeEq, ...rest] = question.notebook ?? [];
+    return {
+      ...question,
+      notebook: [equation, multiplied, unparenthesized(wholeEq), ...rest],
+    };
+  }
+
+  const options = hundredths ? timesHundredOptions : timesTenOptions;
+  const noDecimals = options(numbers, 'multiply')[0];
+  const byFactor = (term) => `${factor}${times}${term}`;
+  const signedNumber = (n) => (n < 0 ? `(−${-n})` : String(n));
+  const values = {
+    // Kept in one piece; with hundredths it is also written smaller
+    equation: hundredths ? keepOnLine(equation) : equation,
+    factor: String(factor),
+    factorEquation: keepOnLine(factorEquation),
+    // What decides the factor: the term with the most digits after the point
+    mostDigits: second.x,
+    digits: hundredths ? 'dos cifras' : 'una cifra',
+    focusDecimal: focus(second, 'x'),
+    focusHundredth: focus(second, 'x'),
+    focusTenth: focus(first, 'x'),
+    focusWhole: focus(second, 'loose'),
+    focusBare: focus(first, 'x'),
+    decimalProduct: byFactor(second.x),
+    decimalResult: `${'k' in numbers ? numbers.k : ''}x`,
+    hundredthProduct: byFactor(second.x),
+    hundredthResult: `${'h' in numbers ? numbers.h : ''}x`,
+    tenthProduct: byFactor(first.x),
+    tenthResult: `${'t' in numbers ? 10 * numbers.t : ''}x`,
+    tenthAsHundredths: `${'t' in numbers ? numbers.t / 10 : ''}0`,
+    tenth: first.x.slice(0, -1),
+    wholeProduct: byFactor(signedNumber(second.loose)),
+    wholeResult: String(factor * second.loose).replace('-', '−'),
+    bareProduct: byFactor('x'),
+    bareResult: `${factor}x`,
+    looseProduct: byFactor(first.loose),
+    looseResult: String(numbers.d),
+    noDecimals,
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const choices =
+    step === 'factor' ? factorOptions(numbers) : options(numbers, step);
+  const seed = hundredths ? numbers.t + numbers.h : numbers.k;
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(
+      choices,
+      seed + Math.abs(numbers.w) + numbers.d + caseIndex,
+    ),
+    notebook: step === 'multiply' ? [equation, multiplied] : undefined,
+  };
+}
+
+/**
+ * Fills a template for an equation with fractions of equal denominator
+ * (exercise 1.17, ADR 0139), solved with the steps of 1.12, keeping the
+ * fractions. `join-fractions` and `divide-fraction` ask each new piece alone;
+ * `solve` does the whole equation in the notebook; `move`, `join`, `divide`
+ * and `check` are the steps of 1.12, with less help.
+ * @param {any} template - The template to fill.
+ * @param {import('./like-fractions.js').LikeFractionNumbers} numbers - The
+ *   equation, of kind A or B.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillLikeFractionsTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const kindB = 'q' in numbers;
+  const { d } = numbers;
+  const n = joinedRight(numbers);
+  const x = n * d;
+  const nbsp = ' ';
+  const equals = `${nbsp}=${nbsp}`;
+  const times = `${nbsp}×${nbsp}`;
+  const blue = (html) => `<mark class="notebook__sign">${html}</mark>`;
+  const signed = (value) => (value < 0 ? `−${-value}` : String(value));
+  const inParens = (value) => (value < 0 ? `(−${-value})` : String(value));
+  // A loose term after the first one: "− 2/7", "+ 4"
+  const after = (top, bottom) =>
+    `${top < 0 ? '−' : '+'}${nbsp}${writeFractionTerms([{ top: Math.abs(top), bottom }])}`;
+  const unit = likeFractionHtml(1, d);
+  const equation = writeFractionEquation(likeFractionEquation(numbers));
+  const [moved, ...wrongMoves] = moveOptions(numbers);
+  const joinChoices = joinOptions(numbers);
+  const joined = writeFractionEquation(joinChoices[0]);
+
+  // What crosses the =: (b/d)x in kind A, p/q in kind B
+  const crossing = kindB
+    ? { top: numbers.p, bottom: numbers.q }
+    : { top: numbers.b, bottom: d, x: true };
+  const asTerm = (term) =>
+    `${term.top < 0 ? '−' : '+'}${writeFractionTerms([{ ...term, top: Math.abs(term.top) }])}`;
+  const [movedLeft, movedRight] = moved;
+  // The moved equation, with the sign that changed in blue
+  const markedSide = ([firstTerm, movedTerm]) =>
+    `${writeFractionTerms([firstTerm])}${nbsp}${blue(movedTerm.top < 0 ? '−' : '+')}${nbsp}${writeFractionTerms([{ ...movedTerm, top: Math.abs(movedTerm.top) }])}`;
+  const movedMarked = kindB
+    ? `${writeFractionTerms(movedLeft)}${equals}${markedSide(movedRight)}`
+    : `${markedSide(movedLeft)}${equals}${writeFractionTerms(movedRight)}`;
+
+  // Joining like terms, in words: "2 tercios − 1 tercio = 1 tercio"
+  const op = (top) => `${nbsp}${top < 0 ? '−' : '+'}${nbsp}`;
+  const joinWords = kindB
+    ? `${fractionName(numbers.r, numbers.q)}${op(-numbers.p)}${fractionName(Math.abs(numbers.p), numbers.q)}${equals}${fractionName(numbers.r - numbers.p, numbers.q)}${equals}${signed(n)}`
+    : `${fractionName(numbers.a, d)}${op(-numbers.b)}${fractionName(numbers.b, d)}${equals}${fractionName(1, d)}`;
+  // What changed when joining: the top of 1/d, or the number on the right
+  const joinedMarked = kindB
+    ? `${writeFractionTerms(joinChoices[0][0])}${equals}<mark>${signed(n)}</mark>`
+    : `${likeFractionHtml(1, d, 'notebook__top')}x${equals}${signed(n)}`;
+
+  const solved = `x${equals}${signed(x)}`;
+  const divideWork = `x${equals}${signed(n)}${times}${d}${equals}${signed(x)}`;
+  const divideCheck = `${unit}${times}${inParens(x)}${equals}${signed(n)}`;
+  const division = `x${equals}${signed(n)}${nbsp}<mark>÷</mark>${nbsp}${blue(unit)}`;
+  const product = `x${equals}${signed(n)}${nbsp}<mark>×</mark>${nbsp}${blue(String(d))}`;
+
+  // Checking: the right side worked out, the left one asked
+  const check = kindB
+    ? {
+        rightWork: writeFractionTerms([{ top: numbers.r, bottom: numbers.q }]),
+        leftSide: `${unit}${times}${inParens(x)}${nbsp}${after(numbers.p, numbers.q)}`,
+        leftWork: `${signed(n)}${nbsp}${after(numbers.p, numbers.q)}${equals}${writeFractionTerms([{ top: n * numbers.q, bottom: numbers.q }])}${nbsp}${after(numbers.p, numbers.q)}${equals}${writeFractionTerms([{ top: numbers.r, bottom: numbers.q }])}`,
+      }
+    : {
+        rightWork: `${likeFractionHtml(numbers.b, d)}${times}${inParens(x)}${nbsp}${after(numbers.w, 1)}${equals}${signed(numbers.a * numbers.w)}`,
+        leftSide: `${likeFractionHtml(numbers.a, d)}${times}${inParens(x)}`,
+        leftWork: `${numbers.a}${times}${inParens(x)}${nbsp}÷${nbsp}${d}${equals}${signed(numbers.a * numbers.w)}`,
+      };
+
+  const values = {
+    equation: noBreak(equation),
+    joinTerms: noBreak(writeFractionTerms(movedLeft)),
+    joinedTerm: writeFractionTerms(joinChoices[0][0]),
+    // The name of the pieces, without the number: "tercios", "tercio"
+    pieces: fractionName(2, d).split(' ')[1],
+    piece: fractionName(1, d).split(' ')[1],
+    joinWords,
+    moved: noBreak(writeFractionEquation(moved)),
+    movedMarked: noBreak(movedMarked),
+    movedTerm: asTerm(crossing),
+    arrival: asTerm({ ...crossing, top: -crossing.top }),
+    joined: noBreak(joined),
+    unit,
+    d: String(d),
+    n: signed(n),
+    divideWork: noBreak(divideWork),
+    divideCheck: noBreak(divideCheck),
+    solved: noBreak(solved),
+    result: signed(x),
+    rightWork: noBreak(check.rightWork),
+    leftSide: noBreak(check.leftSide),
+    leftWork: noBreak(check.leftWork),
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+
+  // The whole solution, to compare with the one done in the notebook
+  const solution = [
+    equation,
+    labelled(movedMarked, 'Pasar: el término que pasa cambia de signo'),
+    labelled(joinedMarked, `Juntar: ${joinWords}`),
+    labelled(division, `Dividir: ${unit} pasa dividiendo`),
+    labelled(product, `Dividir entre ${unit} es multiplicar por ${d}`),
+    solved,
+  ];
+  const writeTerm = (term) => writeFractionTerms([term]);
+  const choices = {
+    'join-fractions': joinChoices.map(([left]) => writeFractionTerms(left)),
+    'divide-fraction': xOptions(numbers).map(
+      (term) => `x${equals}${writeTerm(term)}`,
+    ),
+    solve: xOptions(numbers).map(writeTerm),
+    move: [moved, ...wrongMoves].map(writeFractionEquation),
+    join: joinChoices.map(writeFractionEquation),
+    divide: xOptions(numbers).map((term) => `x${equals}${writeTerm(term)}`),
+    check: checkOptions(numbers).map(writeTerm),
+  }[step];
+  return {
+    prompt: fill(texts.prompt),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: fill(texts.ifRight),
+    solution: fill(texts.solution),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, d + Math.abs(n) + caseIndex),
+    notebook: {
+      // Up to the moved line: the joined one is the answer
+      join: solution.slice(0, 2),
+      solve: solution,
+      divide: solution,
+      check: solution,
+    }[step],
   };
 }
 
@@ -6074,6 +6563,17 @@ const FILLERS = {
   'transposition-full': fillTranspositionTwoTemplate,
   // Exercise 1.13 (ADR 0134): parentheses first, then the steps of 1.12
   parentheses: fillParenthesesTemplate,
+  // Exercise 1.14 (ADR 0136): parentheses on both sides, a negative outside
+  'both-parentheses': fillBothParenthesesTemplate,
+  // Exercise 1.15 (ADR 0137): the second type lets the bare x be on the right
+  decimals: fillDecimalTemplate,
+  'decimals-any-side': fillDecimalTemplate,
+  // Exercise 1.16 (ADR 0138): hundredths; the second type mixes in 1.15
+  hundredths: fillDecimalTemplate,
+  'decimals-mixed': fillDecimalTemplate,
+  // Exercise 1.17 (ADR 0139): the second type mixes kinds A and B
+  'like-fractions': fillLikeFractionsTemplate,
+  'like-fractions-mixed': fillLikeFractionsTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
@@ -6204,22 +6704,29 @@ export function hasPractice(exercise) {
 }
 
 /**
- * Asks each case of a template once.
+ * Asks each case of a template once. New numbers come with each case, except
+ * in the steps of one problem: a template with `sameNumbers` keeps them for
+ * all its cases, and a case with `sameAsBefore` keeps those of the one before.
  * @param {Template} template
  * @param {any} exercise - Where the questions come from.
  * @param {NextNumbers} nextNumbers
  * @returns {PracticeItem[]}
  */
 function templateItems(template, exercise, nextNumbers) {
-  const next = () => nextNumbers(template.type);
   const isShared = 'sameNumbers' in template && template.sameNumbers;
-  const shared = isShared ? next() : null;
-  return template.cases.map((_, caseIndex) => ({
-    question: fillTemplate(template, shared ?? next(), caseIndex),
-    exercise,
-    template,
-    caseIndex,
-  }));
+  let numbers;
+  return template.cases.map((templateCase, caseIndex) => {
+    // A step of the same problem keeps the numbers of the screen before
+    const keeps =
+      caseIndex > 0 && (isShared || Boolean(templateCase.sameAsBefore));
+    if (!keeps) numbers = nextNumbers(template.type);
+    return {
+      question: fillTemplate(template, numbers, caseIndex),
+      exercise,
+      template,
+      caseIndex,
+    };
+  });
 }
 
 /**

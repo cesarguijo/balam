@@ -33,18 +33,15 @@
 }
 
 /* The statement with the button to hear it beside it */
+/* The text goes around the listen button, so an equation that cannot break
+   drops below it and uses the whole width */
 .practice__question {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-8);
-}
-
-.practice__question .practice__prompt {
-  flex: 1;
+  display: flow-root;
 }
 
 .practice__listen {
-  flex-shrink: 0;
+  float: right;
+  margin: 0 0 var(--space-8) var(--space-8);
 }
 
 .practice__options {
@@ -730,6 +727,16 @@
 /* An operation stays on one line: the browser may break after a "-" */
 .practice__math {
   white-space: nowrap;
+}
+
+/* A long equation (hundredths) still fits on one line at 320 px */
+.practice__math--long {
+  font-size: var(--font-size-body);
+}
+
+/* The air around the outline is what would not fit */
+.practice__math--long mark.practice__focus {
+  margin: 0;
 }
 
 /* The balance of an equation: --tilt is -1, 0 or 1 */

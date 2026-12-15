@@ -18,6 +18,11 @@
   white-space: nowrap;
 }
 
+/* A line too long for a small phone, e.g. 100(…) = 100(…) */
+.notebook__long {
+  font-size: var(--font-size-label);
+}
+
 /* What a line is for, under it: the book labels each step (ADR 0130) */
 .notebook__label {
   display: block;
@@ -82,4 +87,13 @@ th.notebook__cell {
   )
   mark.notebook__sign {
   background: var(--blue-200);
+}
+
+/* The top of a fraction that changed (ADR 0139): a <mark> cannot go inside
+   MathML, so the number itself is painted like one */
+:is(.notebook__line, .practice__solved, .practice__feedback) mn.notebook__top {
+  padding: 0 var(--space-4);
+  border-radius: var(--space-4);
+  background: var(--amber-200);
+  font-weight: var(--font-weight-bold);
 }

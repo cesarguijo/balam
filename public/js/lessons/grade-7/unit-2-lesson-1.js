@@ -152,6 +152,7 @@ export const CLASSES = [
             {
               price: 'second',
               amount: 3,
+              sameAsBefore: true,
               prompt:
                 'Cada camiseta cuesta {price} lempiras: {price} × 1.<br>Ahora se compran 3.',
               ask: '¿Qué operación da el precio de 3 camisetas?',
@@ -164,6 +165,7 @@ export const CLASSES = [
             {
               price: 'second',
               letter: 'second',
+              sameAsBefore: true,
               prompt:
                 'Cada camiseta cuesta {price} lempiras, pero no sabemos cuántas se compran. La cajita guarda el lugar de ese número.',
               ask: '¿Qué operación da el precio de <var>{letter}</var> camisetas?',
@@ -229,6 +231,7 @@ export const CLASSES = [
                 { price: 'second', letter: 'second' },
               ],
               find: 'second',
+              sameAsBefore: true,
               prompt:
                 'Cada cuaderno cuesta {price} lempiras y cada bolígrafo {price2}. Calcule solo los bolígrafos.',
               ask: '¿Qué operación da el precio de <var>{letter2}</var> bolígrafos?',
@@ -242,6 +245,7 @@ export const CLASSES = [
                 { price: 'second', letter: 'second' },
               ],
               find: 'total',
+              sameAsBefore: true,
               prompt:
                 'Se compran <var>{letter}</var> cuadernos y <var>{letter2}</var> bolígrafos.<br>Cuadernos: {part1}<br>Bolígrafos: {part2}',
               ask: '¿Qué operación da el precio total?',
@@ -1280,6 +1284,7 @@ export const CLASSES = [
                 },
               ],
               mustBeRight: true,
+              sameAsBefore: true,
               prompt:
                 'José compra {letter} bolígrafos azules a {price} lempiras y {letter2} rojos a {price2} lempiras.',
               ask: '¿Cuánto gasta en total?',
@@ -1406,6 +1411,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['a + {bonus}', 'a − {bonus}', '{bonus}a'],
@@ -1554,6 +1560,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: [
@@ -1748,6 +1755,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['(−1) × a', '−1 + a', 'a − 1'],
@@ -1930,6 +1938,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['{top1} ÷ x', '{top1} × x', '{top1} − x'],
@@ -2049,6 +2058,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['a × a', 'a × 2', 'a + a'],
@@ -2234,6 +2244,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: [
@@ -2419,6 +2430,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'substitute',
+          sameNumbers: true,
           cases: [
             {
               options: ['−1', '+1', '0'],

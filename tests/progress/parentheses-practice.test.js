@@ -32,6 +32,7 @@ const itemC = { k: 3, p: 1, q: 1, m: 4, n: -2, parensRight: true };
 
 const plain = (text) =>
   text
+    .replace(/<span class="notebook__label">.*?<\/span>/g, '')
     .replaceAll(' ', ' ')
     .replace(/<\/?(mark|span)[^>]*>/g, '')
     .replaceAll('−', '-');
@@ -124,4 +125,10 @@ test('the equation with an arrow never breaks: it is wrapped as a whole', () => 
       assert.match(prompt, /^<span class="practice__math">.*<\/span>$/);
     }
   }
+});
+
+test('the notebook does not write a line twice when x is already alone', () => {
+  const lines = fill(itemC, 'check').notebook.map(plain);
+  assert.deepEqual(lines, [...new Set(lines)]);
+  assert.equal(lines.at(-1), 'x = 5');
 });

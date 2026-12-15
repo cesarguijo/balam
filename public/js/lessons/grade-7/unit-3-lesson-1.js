@@ -29,19 +29,20 @@ const FOLLOW_UP_CASES = [
     step: 'check',
     mustBeRight: true,
     prompt:
-      'Comprobamos {solved} en {equation}. El lado derecho da {rightSide} = {right}.',
+      'Comprobamos {solved} en {equation}. El lado derecho da {rightSide}\u00a0=\u00a0{right}.',
     ask: '¿Cuánto da el lado izquierdo, {leftSide}?',
     hint: 'Cambia la x por {result} y calcula.',
     ifWrong: 'Calcula {leftSide}: debe dar lo mismo que el lado derecho.',
     ifRight:
-      '¡Correcto! {leftSide} = {left}, igual al lado derecho. La solución es correcta.',
-    solution: '{leftSide} = {left}, igual al lado derecho.',
+      '¡Correcto! {leftSide}\u00a0=\u00a0{left}, igual al lado derecho. La solución es correcta.',
+    solution: '{leftSide}\u00a0=\u00a0{left}, igual al lado derecho.',
   },
 ];
 
 const PRACTICE_TWO_TERMS = [
   {
     type: 'transposition-two',
+    sameNumbers: true,
     cases: [
       {
         step: 'move',
@@ -62,6 +63,7 @@ const PRACTICE_TWO_TERMS = [
   },
   {
     type: 'transposition-two',
+    sameNumbers: true,
     part: 2,
     cases: [
       {
@@ -89,6 +91,7 @@ const [REDUCE_CASE, , CHECK_CASE] = FOLLOW_UP_CASES;
 
 const PRACTICE_FULL = {
   type: 'transposition-full',
+  sameNumbers: true,
   cases: [
     {
       step: 'move',
@@ -137,6 +140,7 @@ const PARENTHESES_X = {
 const PRACTICE_PARENTHESES = [
   {
     type: 'parentheses',
+    sameNumbers: true,
     cases: [
       {
         step: 'first',
@@ -145,9 +149,10 @@ const PRACTICE_PARENTHESES = [
           'Tenemos {focusFirst}. Primero se quita el paréntesis: el {k} multiplica a cada término de adentro.',
         ask: '¿Cuánto es {firstProduct}?',
         hint: 'Multiplica el {k} por el número pegado a la x. La x se queda.',
-        ifWrong: 'Se multiplica, no se suma: {firstProduct} = {firstResult}.',
-        ifRight: '¡Correcto! {firstProduct} = {firstResult}.',
-        solution: '{firstProduct} = {firstResult}.',
+        ifWrong:
+          'Se multiplica, no se suma: {firstProduct}\u00a0=\u00a0{firstResult}.',
+        ifRight: '¡Correcto! {firstProduct}\u00a0=\u00a0{firstResult}.',
+        solution: '{firstProduct}\u00a0=\u00a0{firstResult}.',
       },
       {
         step: 'second',
@@ -157,10 +162,11 @@ const PRACTICE_PARENTHESES = [
         ask: '¿Cuánto es {secondProduct}?',
         hint: 'Multiplica el {k} por el número, con su signo.',
         ifWrong:
-          'El {k} multiplica a los dos términos, con su signo: {secondProduct} = {secondResult}. {secondWhy}',
+          'El {k} multiplica a los dos términos, con su signo: {secondProduct}\u00a0=\u00a0{secondResult}. {secondWhy}',
         ifRight:
-          '¡Correcto! {secondProduct} = {secondResult}. Sin paréntesis queda {expandedEq}.',
-        solution: '{secondProduct} = {secondResult}: queda {expandedEq}.',
+          '¡Correcto! {secondProduct}\u00a0=\u00a0{secondResult}. Sin paréntesis queda {expandedEq}.',
+        solution:
+          '{secondProduct}\u00a0=\u00a0{secondResult}: queda {expandedEq}.',
       },
       PARENTHESES_MOVE,
       REDUCE_CASE,
@@ -169,6 +175,7 @@ const PRACTICE_PARENTHESES = [
   },
   {
     type: 'parentheses',
+    sameNumbers: true,
     part: 2,
     cases: [
       {
@@ -178,15 +185,383 @@ const PRACTICE_PARENTHESES = [
         ask: '¿Cómo queda sin paréntesis?',
         hint: 'El {k} multiplica a los dos términos del paréntesis, cada uno con su signo.',
         ifWrong:
-          'El {k} multiplica a los dos términos: {firstProduct} = {firstResult} y {secondProduct} = {secondResult}. {secondWhy}',
+          'El {k} multiplica a los dos términos: {firstProduct}\u00a0=\u00a0{firstResult} y {secondProduct}\u00a0=\u00a0{secondResult}. {secondWhy}',
         ifRight:
-          '¡Correcto! {firstProduct} = {firstResult} y {secondProduct} = {secondResult}: queda {expandedEq}.',
+          '¡Correcto! {firstProduct}\u00a0=\u00a0{firstResult} y {secondProduct}\u00a0=\u00a0{secondResult}: queda {expandedEq}.',
         solution: 'Queda {expandedEq}.',
       },
       PARENTHESES_MOVE,
       REDUCE_CASE,
       PARENTHESES_X,
       CHECK_CASE,
+    ],
+  },
+];
+
+// Exercise 1.14 (ADR 0136): parentheses on both sides and a negative number
+// outside. The first practice asks each new idea alone (what multiplies the
+// parentheses, each product by the negative, the other side, joining each
+// side) and the steps already known at once. The second one removes both
+// parentheses together: the help fades.
+const JOIN_CASE = {
+  step: 'join',
+  mustBeRight: true,
+  prompt:
+    'Sin paréntesis queda {expandedEq}. Antes de pasar, junta los números de cada lado.',
+  ask: '¿Cómo queda?',
+  hint: 'En cada lado, suma los números sueltos, cada uno con su signo. Las x se quedan.',
+  ifWrong:
+    'Cada número va con su signo. A la izquierda: {joinLeftWork}. A la derecha: {joinRightWork}. Queda {joinedEq}.',
+  ifRight: '¡Correcto! {joinLeftWork} y {joinRightWork}: queda {joinedEq}.',
+  solution: '{joinLeftWork} y {joinRightWork}: queda {joinedEq}.',
+};
+
+const SOLVE_CASE = {
+  step: 'solve',
+  mustBeRight: true,
+  prompt: 'Queda {equation}. Termina en tu cuaderno: pasa, junta y divide.',
+  ask: '¿Cuánto vale x?',
+  hint: 'Las x van a la izquierda y los números a la derecha. Cada término que pasa cambia de signo.',
+  ifWrong: 'Pasa: {movedMarked}. Junta: {reducedEq}. Divide: {finish}.',
+  ifRight: '¡Correcto! {finish}.',
+  solution: 'Pasa: {movedMarked}. Junta: {reducedEq}. Divide: {finish}.',
+};
+
+const [, , BOTH_CHECK_CASE] = FOLLOW_UP_CASES;
+
+const PRACTICE_BOTH_PARENTHESES = [
+  {
+    type: 'both-parentheses',
+    sameNumbers: true,
+    cases: [
+      {
+        step: 'which',
+        mustBeRight: true,
+        prompt: 'Tenemos {focusWhich}.',
+        ask: '¿Qué número multiplica a {rightInside}?',
+        hint: 'El menos va pegado a su número.',
+        ifWrong:
+          'Lo multiplica el {negative}: el menos va con el {m}. No se calcula primero {loose} − {m}, porque la multiplicación va antes.',
+        ifRight:
+          '¡Correcto! El {negative} multiplica a cada término del paréntesis, con su signo.',
+        solution: 'Lo multiplica el {negative}, con su signo.',
+      },
+      {
+        step: 'first',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {focusFirst}. El {negative} multiplica primero al término con x.',
+        ask: '¿Cuánto es {firstProduct}?',
+        hint: 'Multiplica los números y después mira los signos: signos distintos dan negativo.',
+        ifWrong:
+          'Se multiplica, con su signo: {firstProduct}\u00a0=\u00a0{firstResult}. Signos distintos dan resultado negativo.',
+        ifRight: '¡Correcto! {firstProduct}\u00a0=\u00a0{firstResult}.',
+        solution: '{firstProduct}\u00a0=\u00a0{firstResult}.',
+      },
+      {
+        step: 'second',
+        mustBeRight: true,
+        prompt:
+          'Ya tenemos {firstResult}. El {negative} también multiplica al otro término: {focusSecond}.',
+        ask: '¿Cuánto es {secondProduct}?',
+        hint: 'El menos de afuera es como un espejo: cambia el signo de cada término de adentro.',
+        ifWrong:
+          'El {negative} multiplica a los dos términos, con su signo: {secondProduct}\u00a0=\u00a0{secondResult}. {secondWhy}',
+        ifRight:
+          '¡Correcto! {secondProduct}\u00a0=\u00a0{secondResult}. Ese lado queda {negativeExpanded}.',
+        solution:
+          '{secondProduct}\u00a0=\u00a0{secondResult}: ese lado queda {negativeExpanded}.',
+      },
+      {
+        step: 'other',
+        mustBeRight: true,
+        prompt: 'Ahora el otro lado: {otherSide}.',
+        ask: '¿Cómo queda sin paréntesis?',
+        hint: 'El {j} multiplica a los dos términos de adentro. El {otherLoose} de afuera no se multiplica.',
+        ifWrong:
+          'El {j} multiplica solo lo de adentro, a los dos términos. El {otherLoose} se queda igual: {otherExpanded}.',
+        ifRight: '¡Correcto! Queda {otherExpanded}.',
+        solution: 'Queda {otherExpanded}.',
+      },
+      JOIN_CASE,
+      SOLVE_CASE,
+    ],
+  },
+  {
+    type: 'both-parentheses',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      {
+        step: 'expand',
+        mustBeRight: true,
+        prompt: 'Tenemos {equation}. Primero se quitan los dos paréntesis.',
+        ask: '¿Cómo queda sin paréntesis?',
+        hint: 'Cada número de afuera multiplica a los dos términos de su paréntesis, con su signo.',
+        ifWrong:
+          'El {negative} multiplica a los dos términos, con su signo: {secondProduct}\u00a0=\u00a0{secondResult}. Queda {expandedEq}.',
+        ifRight: '¡Correcto! Queda {expandedEq}.',
+        solution: 'Queda {expandedEq}.',
+      },
+      JOIN_CASE,
+      SOLVE_CASE,
+      BOTH_CHECK_CASE,
+    ],
+  },
+];
+
+// Exercise 1.15 (ADR 0137): decimals. Both sides are multiplied by 10 first.
+// The first practice multiplies each kind of term alone (with x, loose, bare
+// x); the second one does the whole equation at once: the help fades.
+const DECIMAL_SOLVE_CASE = {
+  ...SOLVE_CASE,
+  prompt: 'Sin decimales queda {equation}. Termina en tu cuaderno.',
+  // The second practice can end dividing by a negative number
+  ifWrong: `${SOLVE_CASE.ifWrong} {signWhy}`,
+};
+
+const PRACTICE_DECIMALS = [
+  {
+    type: 'decimals',
+    sameNumbers: true,
+    cases: [
+      {
+        step: 'decimal',
+        mustBeRight: true,
+        prompt:
+          'Para quitar los decimales de {equation} se multiplican los dos lados por 10: {focusDecimal}.',
+        ask: '¿Cuánto es {decimalProduct}?',
+        hint: 'Al multiplicar por 10, cada cifra sube un lugar: las décimas pasan a ser unidades.',
+        ifWrong:
+          'Multiplicar por 10 no es agregar un cero: {decimalProduct}\u00a0=\u00a0{decimalResult}.',
+        ifRight: '¡Correcto! {decimalProduct}\u00a0=\u00a0{decimalResult}.',
+        solution: '{decimalProduct}\u00a0=\u00a0{decimalResult}.',
+      },
+      {
+        step: 'whole',
+        mustBeRight: true,
+        prompt:
+          'El 10 también multiplica al número que no tiene decimales: {focusWhole}.',
+        ask: '¿Cuánto es {wholeProduct}?',
+        hint: 'El 10 multiplica a todos los términos, tengan decimales o no.',
+        ifWrong:
+          'El 10 multiplica a todos los términos: {wholeProduct}\u00a0=\u00a0{wholeResult}.',
+        ifRight: '¡Correcto! {wholeProduct}\u00a0=\u00a0{wholeResult}.',
+        solution: '{wholeProduct}\u00a0=\u00a0{wholeResult}.',
+      },
+      {
+        step: 'bare',
+        mustBeRight: true,
+        prompt: 'Y también a la x sola, que es 1x: {focusBare}.',
+        ask: '¿Cuánto es {bareProduct}?',
+        hint: 'La x sola tiene un 1 escondido: es 1x.',
+        ifWrong:
+          'La x es 1x, y el 10 la multiplica: {bareProduct}\u00a0=\u00a0{bareResult}.',
+        ifRight:
+          '¡Correcto! {bareProduct}\u00a0=\u00a0{bareResult}. Además, {looseProduct}\u00a0=\u00a0{looseResult}. Sin decimales queda {noDecimals}.',
+        solution: '{bareProduct}\u00a0=\u00a0{bareResult}.',
+      },
+      DECIMAL_SOLVE_CASE,
+    ],
+  },
+  {
+    type: 'decimals-any-side',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      {
+        step: 'multiply',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {equation}. Primero se multiplican los dos lados por 10.',
+        ask: '¿Cómo queda sin decimales?',
+        hint: 'El 10 multiplica a todos los términos de los dos lados: también a los números enteros y a la x sola.',
+        ifWrong:
+          'El 10 multiplica a todos los términos de los dos lados: {factorEquation}. Queda {noDecimals}.',
+        ifRight: '¡Correcto! Queda {noDecimals}.',
+        solution: '{factorEquation}: queda {noDecimals}.',
+      },
+      DECIMAL_SOLVE_CASE,
+      BOTH_CHECK_CASE,
+    ],
+  },
+];
+
+// Exercise 1.16 (ADR 0138): hundredths. The new step is choosing 10 or 100.
+// The first practice multiplies each kind of term alone; the second one mixes
+// in equations of 1.15, so choosing is a real choice.
+const FACTOR_CASE = {
+  step: 'factor',
+  mustBeRight: true,
+  prompt: 'Vamos a quitar los decimales de {equation}.',
+  ask: '¿Por cuánto multiplicas los dos lados?',
+  hint: 'Busca el número con más cifras después del punto. Una cifra: por 10. Dos cifras: por 100.',
+  ifWrong:
+    'El término con más cifras después del punto, {mostDigits}, tiene {digits}: se multiplica por {factor}.',
+  ifRight:
+    '¡Correcto! El término con más cifras después del punto, {mostDigits}, tiene {digits}: se multiplica por {factor}.',
+  solution: 'Se multiplica por {factor}, porque {mostDigits} tiene {digits}.',
+};
+
+const PRACTICE_HUNDREDTHS = [
+  {
+    type: 'hundredths',
+    sameNumbers: true,
+    cases: [
+      FACTOR_CASE,
+      {
+        step: 'hundredth',
+        mustBeRight: true,
+        prompt:
+          'El 100 multiplica al término con centésimas: {focusHundredth}.',
+        ask: '¿Cuánto es {hundredthProduct}?',
+        hint: 'Al multiplicar por 100, cada cifra sube dos lugares.',
+        ifWrong:
+          'Con 100 cada cifra sube dos lugares, no uno: {hundredthProduct}\u00a0=\u00a0{hundredthResult}.',
+        ifRight: '¡Correcto! {hundredthProduct}\u00a0=\u00a0{hundredthResult}.',
+        solution: '{hundredthProduct}\u00a0=\u00a0{hundredthResult}.',
+      },
+      {
+        step: 'tenth',
+        mustBeRight: true,
+        prompt:
+          'El 100 también multiplica al término con décimas: {focusTenth}.',
+        ask: '¿Cuánto es {tenthProduct}?',
+        hint: '{tenth} es lo mismo que {tenthAsHundredths}: sube dos lugares.',
+        ifWrong:
+          'Como {tenth}\u00a0=\u00a0{tenthAsHundredths}, sube dos lugares: {tenthProduct}\u00a0=\u00a0{tenthResult}.',
+        ifRight:
+          '¡Correcto! Como {tenth}\u00a0=\u00a0{tenthAsHundredths}, {tenthProduct}\u00a0=\u00a0{tenthResult}.',
+        solution: '{tenthProduct}\u00a0=\u00a0{tenthResult}.',
+      },
+      {
+        step: 'whole',
+        mustBeRight: true,
+        prompt:
+          'El 100 también multiplica al número que no tiene decimales: {focusWhole}.',
+        ask: '¿Cuánto es {wholeProduct}?',
+        hint: 'Un número entero por 100 termina con dos ceros más.',
+        ifWrong:
+          'Un número entero recibe dos ceros: {wholeProduct}\u00a0=\u00a0{wholeResult}.',
+        ifRight:
+          '¡Correcto! {wholeProduct}\u00a0=\u00a0{wholeResult}. Además, {looseProduct}\u00a0=\u00a0{looseResult}. Sin decimales queda {noDecimals}.',
+        solution: '{wholeProduct}\u00a0=\u00a0{wholeResult}.',
+      },
+      DECIMAL_SOLVE_CASE,
+    ],
+  },
+  {
+    type: 'decimals-mixed',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      FACTOR_CASE,
+      {
+        step: 'multiply',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {equation}. Los dos lados se multiplican por {factor}.',
+        ask: '¿Cómo queda sin decimales?',
+        hint: 'El {factor} multiplica a todos los términos de los dos lados: también a los números enteros.',
+        ifWrong:
+          'El {factor} multiplica a todos los términos de los dos lados: {factorEquation}. Queda {noDecimals}.',
+        ifRight: '¡Correcto! Queda {noDecimals}.',
+        solution: '{factorEquation}: queda {noDecimals}.',
+      },
+      DECIMAL_SOLVE_CASE,
+      BOTH_CHECK_CASE,
+    ],
+  },
+];
+
+// Exercise 1.17 (ADR 0139): fractions of equal denominator, with the steps of
+// 1.12. The first practice asks each new piece alone (join the fractions,
+// divide by 1/d) and then the whole equation; the second one is 1.12 with
+// fractions, of kind A or B at random.
+const FRACTION_DIVIDE_CASE = {
+  step: 'divide',
+  mustBeRight: true,
+  prompt: 'Queda {joined}: un {piece} de x es {n}.',
+  ask: '¿Cuánto vale x?',
+  hint: 'Dividir entre {unit} es multiplicar por {d}.',
+  ifWrong:
+    'Dividir entre {unit} es multiplicar por {d}, no dividir: {divideWork}. Comprobamos: {divideCheck}.',
+  ifRight: '¡Correcto! {divideWork}. Comprobamos: {divideCheck}.',
+  solution: '{divideWork}. Comprobamos: {divideCheck}.',
+};
+
+const PRACTICE_LIKE_FRACTIONS = [
+  {
+    type: 'like-fractions',
+    sameNumbers: true,
+    cases: [
+      {
+        step: 'join-fractions',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {joinTerms}. Las dos fracciones tienen el mismo número abajo: son {pieces} de x.',
+        ask: '¿Cómo queda al juntarlas?',
+        hint: 'Se juntan como 2x\u00a0−\u00a0x: se restan los de arriba y el de abajo se queda.',
+        ifWrong:
+          'El de abajo no se resta ni se pierde: {joinWords}. Queda {joinedTerm}.',
+        ifRight: '¡Correcto! {joinWords}: queda {joinedTerm}.',
+        solution: '{joinWords}: queda {joinedTerm}.',
+      },
+      { ...FRACTION_DIVIDE_CASE, step: 'divide-fraction' },
+      {
+        step: 'solve',
+        mustBeRight: true,
+        prompt:
+          'Ahora la ecuación completa: {equation}. Resuélvela en tu cuaderno: pasa, junta y divide.',
+        ask: '¿Cuánto vale x?',
+        hint: 'El término con x de la derecha pasa con el signo contrario. Después junta las fracciones y divide.',
+        ifWrong: 'Pasa: {movedMarked}. Junta: {joined}. Divide: {divideWork}.',
+        ifRight: '¡Correcto! {divideWork}.',
+        solution: 'Pasa: {movedMarked}. Junta: {joined}. Divide: {divideWork}.',
+      },
+    ],
+  },
+  {
+    type: 'like-fractions-mixed',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      {
+        step: 'move',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {equation}. Las x van a la izquierda y los números a la derecha.',
+        ask: '¿Cómo queda después de pasar?',
+        hint: 'Pasa solo el término que está del lado equivocado. Llega con el signo contrario.',
+        ifWrong:
+          '{movedTerm} pasa y llega como {arrival}. Lo demás se queda igual: {movedMarked}.',
+        ifRight: '¡Correcto! {movedTerm} llega como {arrival}: {movedMarked}.',
+        solution: '{movedTerm} llega como {arrival}: {movedMarked}.',
+      },
+      {
+        step: 'join',
+        mustBeRight: true,
+        prompt: 'Queda {moved}.',
+        ask: 'Juntamos las fracciones del mismo tipo. ¿Qué queda?',
+        hint: 'Se suman o restan los de arriba, cada uno con su signo. El de abajo se queda.',
+        ifWrong:
+          'El de abajo se queda y cada número va con el signo con que llegó: {joinWords}. Queda {joined}.',
+        ifRight: '¡Correcto! {joinWords}: queda {joined}.',
+        solution: '{joinWords}: queda {joined}.',
+      },
+      FRACTION_DIVIDE_CASE,
+      {
+        step: 'check',
+        mustBeRight: true,
+        prompt:
+          'Comprobamos {solved} en {equation}. El lado derecho da {rightWork}.',
+        ask: '¿Cuánto da el lado izquierdo, {leftSide}?',
+        hint: 'Para multiplicar por una fracción, multiplica por el de arriba y divide entre el de abajo.',
+        ifWrong: 'Calcula: {leftWork}. Debe dar lo mismo que el lado derecho.',
+        ifRight:
+          '¡Correcto! {leftWork}, igual al lado derecho. La solución es correcta.',
+        solution: '{leftWork}, igual al lado derecho.',
+      },
     ],
   },
 ];
@@ -284,6 +659,7 @@ export const CLASSES = [
           'Si pones lo mismo en los dos platos, la balanza sigue nivelada.',
         practiceTemplate: {
           type: 'balance-play',
+          sameNumbers: true,
           cases: [
             {
               step: 'both',
@@ -357,6 +733,7 @@ export const CLASSES = [
         notebookExample: ['Paso 1: 2x = 8', 'Paso 2: x = 4'],
         practiceTemplate: {
           type: 'balance-share',
+          sameNumbers: true,
           cases: [
             {
               step: 'read',
@@ -419,6 +796,7 @@ export const CLASSES = [
         notebookExample: ['x - 5 = 1', 'x - 5 + 5 = 1 + 5', 'x = 6'],
         practiceTemplate: {
           type: 'add-both-sides',
+          sameNumbers: true,
           cases: [
             {
               step: 'left',
@@ -517,6 +895,7 @@ export const CLASSES = [
             {
               step: 'both',
               mustBeRight: true,
+              sameAsBefore: true,
               prompt:
                 'En {equation} restamos {a} a la izquierda: x + {a} <mark>− {a}</mark>.',
               ask: '¿Cómo queda el lado derecho para que la igualdad se mantenga?',
@@ -529,6 +908,7 @@ export const CLASSES = [
             {
               step: 'result',
               mustBeRight: true,
+              sameAsBefore: true,
               prompt: 'Queda {taken}.',
               ask: '¿Cuánto vale x?',
               hint: 'A la izquierda quedó solo x. Calcula el lado derecho.',
@@ -539,6 +919,7 @@ export const CLASSES = [
             {
               step: 'check',
               mustBeRight: true,
+              sameAsBefore: true,
               prompt: 'Comprobamos {solved} en {equation}.',
               ask: '¿Cuánto da {check}?',
               hint: 'Cambia la x por {result} y calcula.',
@@ -593,6 +974,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'multiply-both-sides',
+          sameNumbers: true,
           cases: [
             {
               step: 'cancel',
@@ -657,6 +1039,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'divide-both-sides',
+          sameNumbers: true,
           cases: [
             {
               step: 'cancel',
@@ -750,6 +1133,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'two-steps',
+          sameNumbers: true,
           cases: [
             {
               step: 'order',
@@ -847,6 +1231,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'transposition',
+          sameNumbers: true,
           cases: [
             {
               step: 'term',
@@ -934,6 +1319,7 @@ export const CLASSES = [
         ],
         practiceTemplate: {
           type: 'transposition-x',
+          sameNumbers: true,
           cases: [
             {
               step: 'term',
@@ -1090,6 +1476,19 @@ export const CLASSES = [
         page: 75,
         prompt: 'Resuelva las siguientes ecuaciones.',
         items: ['5(3x - 2) = 2(x + 3) - 3', '5 - 4(3x + 1) = 1 + 4(2x + 20)'],
+        keyIdea:
+          'Cuando hay paréntesis en los dos lados, se quitan los dos. El menos va con su número: en 5 − 4(3x + 1) lo multiplica el −4, y no se resta 5 − 4 primero. −4(3x + 1) son cuatro veces (3x + 1) en el espejo: −12x − 4. Antes de pasar, se juntan los números de cada lado.',
+        // Example 1.16 of the guide, with the five steps named; not a task item
+        notebookExample: [
+          '4(x\u00a0−\u00a02)\u00a0+\u00a01\u00a0=\u00a0−5(x\u00a0−\u00a05)\u00a0−\u00a05',
+          '<mark>4x\u00a0−\u00a08</mark>\u00a0+\u00a01\u00a0=\u00a0<mark>−5x\u00a0+\u00a025</mark>\u00a0−\u00a05<span class="notebook__label">1. Quitar paréntesis: el −5 multiplica a los dos términos, con su signo</span>',
+          '4x\u00a0−\u00a07\u00a0=\u00a0−5x\u00a0+\u00a020<span class="notebook__label">2. Juntar los números de cada lado</span>',
+          '4x\u00a0<mark class="notebook__sign">+</mark>\u00a05x\u00a0=\u00a020\u00a0<mark class="notebook__sign">+</mark>\u00a07<span class="notebook__label">3. Pasar: el −5x pasa como +5x y el −7 pasa como +7</span>',
+          '9x\u00a0=\u00a027<span class="notebook__label">4. Juntar los términos de cada lado</span>',
+          'x\u00a0=\u00a027\u00a0÷\u00a09<span class="notebook__label">5. Dividir: el 9 pasa dividiendo</span>',
+          'x\u00a0=\u00a03',
+        ],
+        practiceTemplate: PRACTICE_BOTH_PARENTHESES,
       },
     ],
   },
@@ -1110,12 +1509,38 @@ export const CLASSES = [
           '0.3x + 1.8 = 0.2x + 2.2',
           '0.9x + 2 = x + 1.7',
         ],
+        keyIdea:
+          'Con decimales, primero se multiplican por 10 los dos lados, en <strong>todos</strong> los términos. Cada cifra sube un lugar: 0.6\u00a0×\u00a010\u00a0=\u00a06, no se agrega un cero. Un número entero sí termina en cero: 3\u00a0×\u00a010\u00a0=\u00a030. La x sola es 1x: 10\u00a0×\u00a0x\u00a0=\u00a010x.',
+        // Example 1.17 of the guide, with the five steps named; not a task item
+        notebookExample: [
+          'x\u00a0+\u00a00.6\u00a0=\u00a00.2x\u00a0+\u00a03',
+          '10(x\u00a0+\u00a00.6)\u00a0=\u00a010(0.2x\u00a0+\u00a03)<span class="notebook__label">1. Multiplicar por 10 los dos lados</span>',
+          '<mark>10x\u00a0+\u00a06</mark>\u00a0=\u00a0<mark>2x\u00a0+\u00a030</mark><span class="notebook__label">2. Quitar paréntesis: el 10 multiplica a cada término</span>',
+          '10x\u00a0<mark class="notebook__sign">−</mark>\u00a02x\u00a0=\u00a030\u00a0<mark class="notebook__sign">−</mark>\u00a06<span class="notebook__label">3. Pasar: el 2x pasa como −2x y el 6 pasa como −6</span>',
+          '8x\u00a0=\u00a024<span class="notebook__label">4. Juntar los términos de cada lado</span>',
+          'x\u00a0=\u00a024\u00a0÷\u00a08<span class="notebook__label">5. Dividir: el 8 pasa dividiendo</span>',
+          'x\u00a0=\u00a03',
+        ],
+        practiceTemplate: PRACTICE_DECIMALS,
       },
       {
         number: 16,
         page: 76,
         prompt: 'Resuelva las siguientes ecuaciones.',
         items: ['4x + 5 = 2 + 3.25x', '2 + 1.25x = 10 - 2.75x'],
+        keyIdea:
+          'Mira el término con más cifras después del punto: una cifra, por 10; dos cifras, por 100. Con 100: 0.25\u00a0×\u00a0100\u00a0=\u00a025, y 0.2\u00a0×\u00a0100\u00a0=\u00a020, porque 0.2\u00a0=\u00a00.20. Un número entero recibe dos ceros: 5\u00a0×\u00a0100\u00a0=\u00a0500.',
+        // Example 1.18 of the guide, with the five steps named; not a task item
+        notebookExample: [
+          '−0.2x\u00a0+\u00a00.15\u00a0=\u00a0−0.25x',
+          '<span class="notebook__long">100(−0.2x\u00a0+\u00a00.15)\u00a0=\u00a0100(−0.25x)</span><span class="notebook__label">1. Multiplicar por 100: hay dos cifras después del punto</span>',
+          '<mark>−20x\u00a0+\u00a015</mark>\u00a0=\u00a0<mark>−25x</mark><span class="notebook__label">2. Quitar paréntesis: el 100 multiplica a cada término</span>',
+          '−20x\u00a0<mark class="notebook__sign">+</mark>\u00a025x\u00a0=\u00a0<mark class="notebook__sign">−</mark>15<span class="notebook__label">3. Pasar: el −25x pasa como +25x y el +15 pasa como −15</span>',
+          '5x\u00a0=\u00a0−15<span class="notebook__label">4. Juntar los términos de cada lado</span>',
+          'x\u00a0=\u00a0−15\u00a0÷\u00a05<span class="notebook__label">5. Dividir: el 5 pasa dividiendo</span>',
+          'x\u00a0=\u00a0−3',
+        ],
+        practiceTemplate: PRACTICE_HUNDREDTHS,
       },
     ],
   },
@@ -1135,6 +1560,18 @@ export const CLASSES = [
           '<math><mfrac><mn>3</mn><mn>7</mn></mfrac></math>x = <math><mfrac><mn>2</mn><mn>7</mn></mfrac></math>x + 2',
           '<math><mfrac><mn>1</mn><mn>9</mn></mfrac></math>x - <math><mfrac><mn>1</mn><mn>5</mn></mfrac></math> = <math><mfrac><mn>4</mn><mn>5</mn></mfrac></math>',
         ],
+        keyIdea:
+          'Las fracciones con el mismo número abajo se juntan como términos semejantes: se suman o restan los de arriba y el de abajo se queda. 2 tercios − 1 tercio = 1 tercio. La x de <math><mfrac><mn>1</mn><mn>9</mn></mfrac></math>x tiene un 1 arriba: es un noveno de x. Dividir entre <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math> es multiplicar por 3.',
+        // Example 1.19 of the guide, with the three steps of 1.12; not a task item
+        notebookExample: [
+          '<math><mfrac><mn>2</mn><mn>3</mn></mfrac></math>x = <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>x − 1',
+          '<math><mfrac><mn>2</mn><mn>3</mn></mfrac></math>x <mark class="notebook__sign">−</mark> <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>x = −1<span class="notebook__label">1. Pasar: el +<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>x pasa como −<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>x</span>',
+          '<math><mfrac><mn class="notebook__top">1</mn><mn>3</mn></mfrac></math>x = −1<span class="notebook__label">2. Juntar: 2 tercios − 1 tercio = 1 tercio</span>',
+          'x = −1 <mark>÷</mark> <mark class="notebook__sign"><math><mfrac><mn>1</mn><mn>3</mn></mfrac></math></mark><span class="notebook__label">3. Dividir: <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math> pasa dividiendo</span>',
+          'x = −1 <mark>×</mark> <mark class="notebook__sign">3</mark><span class="notebook__label">Dividir entre <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math> es multiplicar por 3</span>',
+          'x = −3',
+        ],
+        practiceTemplate: PRACTICE_LIKE_FRACTIONS,
       },
       {
         number: 18,
