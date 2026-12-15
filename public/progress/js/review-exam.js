@@ -221,6 +221,190 @@ const UNIT_TWO_TOPICS = {
 };
 
 /**
+ * Asks for new numbers until the options they give are all different.
+ * @template T
+ * @param {() => T} make - Gives the numbers.
+ * @param {(numbers: T) => unknown[]} optionsOf
+ * @returns {T}
+ */
+function untilDifferent(make, optionsOf) {
+  const numbers = make();
+  const options = optionsOf(numbers);
+  return new Set(options).size === options.length
+    ? numbers
+    : untilDifferent(make, optionsOf);
+}
+
+/** The solution of an equation, as the exam shows it: `x = −4`. */
+const solution = (number) =>
+  joined('x', '=', number < 0 ? `−${-number}` : number);
+
+/** A decimal written with its period, as in the book. */
+const decimal = (tenths) => String(tenths / 10);
+
+/** A fraction with an expression on top: `x − 4` over 2. */
+const barOf = (top, bottom) =>
+  `<math><mfrac><mrow>${top}</mrow><mn>${bottom}</mn></mfrac></math>`;
+
+/** The `x ± number` that goes on top of a fraction. */
+const onTop = (sign, number) => `<mi>x</mi><mo>${sign}</mo><mn>${number}</mn>`;
+
+/**
+ * The numbers of the topics of unit 3.
+ * @param {RandomBetween} random
+ */
+function unitThreeNumbers(random) {
+  const bottom = random(4, 9);
+  // x + p = qx − r has x = s when p + r = (q − 1)s
+  const [q, s] = [random(3, 4), random(2, 8)];
+  return {
+    // ax + b = N: [a, k, b], where x = k is the solution
+    checkSolution: [random(2, 5), random(2, 6), random(1, 3)],
+    // x + a = −b: [a, b]
+    moveNumber: [random(2, 9), random(2, 9)],
+    // −ax = a × m: [a, m]
+    negativeFactor: [random(2, 9), random(2, 9)],
+    // −ax + b = a × m + b: [a, m, b]
+    twoSteps: [random(2, 5), random(2, 6), random(2, 9)],
+    // x + p = qx − r, with x = s: [q, s, p]
+    moveTerms: [q, s, random(1, (q - 1) * s - 1)],
+    // k(ax + b) = (ka − 1)x + s + kb: [k, a, b, s]
+    brackets: [random(2, 4), random(2, 3), random(1, 6), random(2, 9)],
+    // x + P = (m)x + R, in tenths, with x = s: [m, s, P]
+    decimals: [random(5, 8), random(2, 9), random(1, 9)],
+    // (q + 1)/b x = q/b x + n: [b, q, n]
+    sameBottom: [bottom, random(2, bottom - 2), random(2, 5)],
+    // (x − p)/a = (x + q)/2a: [a, p, q]
+    fractionBars: [random(2, 4), random(1, 8), random(1, 8)],
+    // [shirts, pants, price of one pair, price of one shirt]
+    shirts: untilDifferent(
+      () => [random(2, 5), random(2, 3), 5 * random(6, 16), 5 * random(4, 12)],
+      ([count, pairs, price, shirt]) => [shirt, count * shirt, pairs * price],
+    ),
+    // [age of Carlos, years Alicia has less]
+    ages: [random(12, 30), random(2, 10)],
+    // [speed of the slow one, difference of speeds, steps]: x = speed × steps
+    catchUp: [random(4, 7), random(2, 3), random(2, 6)],
+    // [times, width]
+    rectangle: [random(3, 5), random(3, 9)],
+  };
+}
+
+/** For each topic of unit 3, the same as in `TOPICS`. */
+const UNIT_THREE_TOPICS = {
+  checkSolution: ({ checkSolution: [a, k, b] }) => {
+    const equation = (right) => joined(withNumber(a, b), '=', right);
+    return {
+      values: { k },
+      options: [
+        equation(a * k + b),
+        equation(a * k - b),
+        equation(a * (k + b)),
+      ],
+    };
+  },
+  moveNumber: ({ moveNumber: [a, b] }) => ({
+    values: { expression: joined('x', '+', a, '=', `−${b}`) },
+    options: [solution(-(a + b)), solution(a + b), solution(-b)],
+  }),
+  negativeFactor: ({ negativeFactor: [a, m] }) => ({
+    values: { expression: joined(term(-a), '=', a * m) },
+    options: [solution(-m), solution(m), solution(-a * m)],
+  }),
+  twoSteps: ({ twoSteps: [a, m, b] }) => ({
+    values: { expression: joined(withNumber(-a, b), '=', a * m + b) },
+    options: [solution(-m), solution(m), solution(a * m)],
+  }),
+  moveTerms: ({ moveTerms: [q, s, p] }) => ({
+    values: {
+      expression: joined('x', '+', p, '=', `${q}x`, '−', (q - 1) * s - p),
+    },
+    options: [solution(s), solution(-s), solution((q - 1) * s)],
+  }),
+  brackets: ({ brackets: [k, a, b, s] }) => ({
+    values: {
+      expression: joined(
+        `${k}(${withNumber(a, b)})`,
+        '=',
+        withNumber(k * a - 1, s + k * b),
+      ),
+    },
+    options: [solution(s), solution(s + (k - 1) * b), solution(s + 2 * k * b)],
+  }),
+  decimals: ({ decimals: [m, s, first] }) => ({
+    values: {
+      expression: joined(
+        'x',
+        '+',
+        decimal(first),
+        '=',
+        `${decimal(m)}x`,
+        '+',
+        decimal(first + (10 - m) * s),
+      ),
+    },
+    options: [
+      solution(s),
+      joined('x', '=', decimal((10 - m) * s)),
+      joined('x', '=', decimal(s)),
+    ],
+  }),
+  sameBottom: ({ sameBottom: [bottom, q, n] }) => ({
+    values: {
+      expression: joined(
+        `${frac(q + 1, bottom)}x`,
+        '=',
+        `${frac(q, bottom)}x`,
+        '+',
+        n,
+      ),
+    },
+    options: [solution(bottom * n), solution(n), solution(-bottom * n)],
+  }),
+  fractionBars: ({ fractionBars: [a, p, q] }) => ({
+    values: {
+      expression: joined(
+        barOf(onTop('−', p), a),
+        '=',
+        barOf(onTop('+', q), 2 * a),
+      ),
+    },
+    options: [solution(2 * p + q), solution(p + q), solution(q - 2 * p)],
+  }),
+  shirts: ({ shirts: [count, pairs, price, shirt] }) => ({
+    values: {
+      shirts: count,
+      pants: pairs,
+      price,
+      total: count * shirt + pairs * price,
+    },
+    options: [shirt, count * shirt, pairs * price].map(
+      (number) => `${number}\u00a0lempiras`,
+    ),
+  }),
+  ages: ({ ages: [carlos, less] }) => ({
+    values: { sum: 2 * carlos - less, less },
+    options: [carlos, carlos - less, 2 * carlos].map(
+      (number) => `${number}\u00a0años`,
+    ),
+  }),
+  catchUp: ({ catchUp: [speed, gap, steps] }) => ({
+    values: {
+      head: gap * steps,
+      slow: 10 * speed,
+      fast: 10 * (speed + gap),
+    },
+    options: [speed * steps, speed * steps + gap * steps, gap * steps].map(
+      (number) => `${number}\u00a0minutos`,
+    ),
+  }),
+  rectangle: ({ rectangle: [times, width] }) => ({
+    values: { times, perimeter: 2 * (times + 1) * width },
+    options: [width, times * width, 2 * width].map((number) => `${number}\u00a0cm`),
+  }),
+};
+
+/**
  * The numbers of every topic of the exam.
  * @param {RandomBetween} random - Gives a whole number between two.
  */
@@ -230,6 +414,7 @@ export function examNumbers(random) {
   );
   return {
     ...unitTwoNumbers(random),
+    ...unitThreeNumbers(random),
     turn: random(0, 2),
     // [kilometers West, kilometers East]
     situation: twoDifferent(random, 2, 9),
@@ -381,7 +566,7 @@ const TOPICS = {
   }),
 };
 
-const ALL_TOPICS = { ...TOPICS, ...UNIT_TWO_TOPICS };
+const ALL_TOPICS = { ...TOPICS, ...UNIT_TWO_TOPICS, ...UNIT_THREE_TOPICS };
 
 /** The topics the exam can ask. */
 export const EXAM_TOPICS = Object.keys(ALL_TOPICS);

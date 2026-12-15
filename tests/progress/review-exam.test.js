@@ -13,8 +13,9 @@ import {
 } from '../../public/progress/js/practice.js';
 import { CLASSES as UNIT_1 } from '../../public/js/lessons/grade-7/unit-1-exercises.js';
 import { CLASSES as UNIT_2 } from '../../public/js/lessons/grade-7/unit-2-exercises.js';
+import { CLASSES as UNIT_3 } from '../../public/js/lessons/grade-7/unit-3-exercises.js';
 
-const CLASSES = [...UNIT_1, ...UNIT_2];
+const CLASSES = [...UNIT_1, ...UNIT_2, ...UNIT_3];
 
 /** Always the same numbers for the same seed, so a failure can be repeated. */
 function seeded(seed) {
@@ -42,13 +43,15 @@ test('review exam: two classes with no notebook work', () => {
       ['g7-c029', 0],
       ['g7-c050', 0],
       ['g7-c051', 0],
+      ['g7-c068', 0],
+      ['g7-c069', 0],
     ],
   );
   assert.deepEqual(
     CLASSES.map(
       ({ introPractice }) => introPractice.practiceTemplate.cases.length,
     ),
-    [4, 11, 4, 9],
+    [4, 11, 4, 9, 5, 8],
   );
 });
 
@@ -150,6 +153,56 @@ test('review exam: the answers of unit 2 are right', () => {
   assert.equal(answer('opened'), '−5a + 15');
   assert.equal(answer('split'), '−10x − 7');
   assert.equal(answer('groups'), '3x − 57');
+});
+
+test('review exam: the answers of unit 3 are right', () => {
+  const numbers = {
+    ...examNumbers(seeded(1)),
+    checkSolution: [3, 4, 2],
+    moveNumber: [3, 8],
+    negativeFactor: [4, 6],
+    twoSteps: [3, 5, 2],
+    moveTerms: [3, 4, 3],
+    brackets: [3, 2, 5, 2],
+    decimals: [7, 7, 3],
+    sameBottom: [7, 2, 2],
+    fractionBars: [2, 4, 2],
+    shirts: [4, 2, 75, 35],
+    ages: [26, 8],
+    catchUp: [5, 3, 3],
+    rectangle: [3, 6],
+  };
+  const answer = (topic) => plain(examValues(topic, numbers).options[0]);
+  assert.equal(answer('checkSolution'), '3x + 2 = 14');
+  assert.equal(answer('moveNumber'), 'x = −11');
+  assert.equal(answer('negativeFactor'), 'x = −6');
+  assert.equal(answer('twoSteps'), 'x = −5');
+  assert.equal(answer('moveTerms'), 'x = 4');
+  assert.equal(answer('brackets'), 'x = 2');
+  assert.equal(answer('decimals'), 'x = 7');
+  assert.equal(answer('sameBottom'), 'x = 14');
+  assert.equal(answer('fractionBars'), 'x = 10');
+  assert.equal(answer('shirts'), '35 lempiras');
+  assert.equal(answer('ages'), '26 años');
+  assert.equal(answer('catchUp'), '15 minutos');
+  assert.equal(answer('rectangle'), '6 cm');
+});
+
+test('review exam: the equations of unit 3 have the solution they say', () => {
+  const numbers = {
+    ...examNumbers(seeded(1)),
+    brackets: [3, 2, 5, 2],
+    moveTerms: [3, 4, 3],
+  };
+  // 3(2x + 5) = 5x + 17 and x + 3 = 3x − 5, with the numbers of the book
+  assert.equal(
+    plain(examValues('brackets', numbers).values.expression),
+    '3(2x + 5) = 5x + 17',
+  );
+  assert.equal(
+    plain(examValues('moveTerms', numbers).values.expression),
+    'x + 3 = 3x − 5',
+  );
 });
 
 test('review exam: the score adds up every exam of the unit', () => {
