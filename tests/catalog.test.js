@@ -156,3 +156,13 @@ for (const { grade, units, classes, totalClasses } of catalogs) {
     });
   });
 }
+
+describe('grade 7 lesson files', () => {
+  test('every class has an exercises list, even an empty one', () => {
+    // The path counts the pieces of each class with exercises.reduce
+    const missing = moved7
+      .filter((c) => !Array.isArray(c.exercises))
+      .map((c) => c.id);
+    assert.deepEqual(missing, []);
+  });
+});

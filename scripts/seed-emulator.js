@@ -18,8 +18,8 @@
  * - familia2: two siblings (Luis 7-1, Sofía 7-2), to test that a notice
  *   for both groups shows only once.
  * - familia3: Elena, from last school year.
- * - familia4: Lucía (7-1), with classes up to 58 reviewed and class 59 marked,
- *   ready for review (the class before exercise 1.13 of unit 3).
+ * - familia4: Lucía (7-1), with classes up to 67 reviewed: the review of
+ *   unit 3 is next, then unit 4.
  * - familia16: Nora (7-1), with exercise 1.12 of unit 2 as the task.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
@@ -1192,7 +1192,7 @@ for (const { id, days, ...data } of notices) {
 //   fill in with "Editar".
 // - Carlos: no family account yet, to try "Crear cuenta a un alumno".
 // - Elena: enrolled last school year, to try "Matricular".
-// - Lucía: classes up to 58 reviewed, class 59 marked and ready for review
+// - Lucía: classes up to 67 reviewed; the review of unit 3 is next
 //   (the class before exercise 1.13 of unit 3).
 // - Pedro: last year is closed, so he has no group ("Sin matrícula").
 const guardianMaria = {
@@ -1301,11 +1301,9 @@ for (const { id, ...data } of students) {
 }
 // The students that are not in the `progress` list above need theirs
 const classTwoEnd = classPoints(CLASSES[1]).at(-1);
-// The class before the one of exercise 1.13 of unit 3 (g7-c060). Fixed id, so
-// adding classes does not move Lucía's progress
-const classBeforeOneThirteen = CLASSES_7.findIndex(
-  ({ id }) => id === 'g7-c058',
-);
+// The last class of lesson 2 of unit 3. Fixed id, so adding classes does not
+// move Lucía's progress
+const lastEquationClass = CLASSES_7.findIndex(({ id }) => id === 'g7-c067');
 for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
   ['old-student', 'Mateo', '7-1', ['family-demo'], null],
   ['no-family', 'Carlos Mejía', '7-2', [], null],
@@ -1315,9 +1313,8 @@ for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
     'Lucía Rivas',
     '7-1',
     ['family-4'],
-    classPoints(CLASSES_7[classBeforeOneThirteen]).at(-1),
-    // Class 59 is marked and waiting for review
-    59,
+    classPoints(CLASSES_7[lastEquationClass]).at(-1),
+    lastEquationClass + 1,
   ],
   ['closed-year', 'Pedro Núñez', null, [], classTwoEnd],
 ]) {
