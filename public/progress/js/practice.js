@@ -45,6 +45,17 @@ import {
   multiplyOptions,
   wholeEquation,
 } from './unlike-fractions.js';
+import {
+  askedSide,
+  checkOptions as twoTermCheckOptions,
+  expandOptions,
+  multiplied as twoTermMultiplied,
+  multiplyOptions as twoTermMultiplyOptions,
+  needsOptions,
+  simplifyOptions,
+  twoTermHtml,
+  writeTerms as writeTwoTerms,
+} from './two-term-fractions.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -2937,7 +2948,6 @@ export function fillUnlikeFractionsTemplate(template, numbers, caseIndex) {
   const inParens = (n) => (n < 0 ? `(−${-n})` : String(n));
   const plusTerm = (n) => `${n < 0 ? '−' : '+'}${nbsp}${Math.abs(n)}`;
   const outline = (html) => `<mark class="practice__focus">${html}</mark>`;
-  const blue = (html) => `<mark class="notebook__sign">${html}</mark>`;
   const keepOnLine = (html) =>
     `<span class="practice__math practice__math--long">${html}</span>`;
   const inOrder = (pair) => (swapped ? [pair[1], pair[0]] : pair);
@@ -2959,28 +2969,9 @@ export function fillUnlikeFractionsTemplate(template, numbers, caseIndex) {
   const whole = wholeEquation(numbers);
   const wholeText = writeSides(whole.sides);
 
-  // Moving: the x terms go to the left, the number to the right
-  const arrived = (term) =>
-    `${blue(term.top < 0 ? '−' : '+')}${nbsp}${write([{ ...term, top: Math.abs(term.top) }])}`;
-  const [staysLeft, crosses] = whole.moving;
-  const movedMarked = `${write([staysLeft])}${nbsp}${arrived(crosses)}${equals}${signed(whole.rest)}`;
-
+  const { movedMarked, reduced, solved, finish, divideWhy, signWhy, lines } =
+    solvingSteps(whole);
   const { joined, rest, x } = whole;
-  const reduced = `${write([{ top: joined, bottom: 1, x: true }])}${equals}${signed(rest)}`;
-  const solved = `x${equals}${signed(x)}`;
-  const division = `x${equals}${signed(rest)}${nbsp}÷${nbsp}${inParens(joined)}`;
-  // Only x left: nothing to divide. −x hides a −1, shown first (ADR 0137)
-  const hiddenOne = joined === -1 ? `−1x${equals}${signed(rest)}` : '';
-  const finish =
-    joined === 1
-      ? solved
-      : [hiddenOne, `${division}${equals}${signed(x)}`]
-          .filter(Boolean)
-          .join(`${nbsp}→ `);
-  const divideWhy =
-    joined === 1
-      ? 'Ya queda la x sola: no hay nada que dividir.'
-      : `El ${signed(joined)} está pegado a la x: pasa dividiendo y conserva su signo.`;
 
   const multiplied = labelled(
     `<span class="notebook__long">${inFront(`<mark>${factor}</mark>`)}</span>`,
@@ -2993,15 +2984,7 @@ export function fillUnlikeFractionsTemplate(template, numbers, caseIndex) {
       wholeText,
       `Quitar paréntesis: el ${factor} multiplica a cada término`,
     ),
-    labelled(movedMarked, 'Pasar: cada término que pasa cambia de signo'),
-    ...(joined === 1
-      ? []
-      : [
-          labelled(reduced, 'Juntar los términos de cada lado'),
-          ...(hiddenOne ? [labelled(hiddenOne, 'La x con menos es −1x')] : []),
-          labelled(division, `Dividir: el ${signed(joined)} pasa dividiendo`),
-        ]),
-    solved,
+    ...lines,
   ];
 
   // The equation with the arrow from the l.c.m. to one term of the first side
@@ -3019,13 +3002,6 @@ export function fillUnlikeFractionsTemplate(template, numbers, caseIndex) {
     return keepOnLine(marked.join(equals));
   };
 
-  // A list of multiples up to the l.c.m., the first one both have, marked
-  const upToFactor = (n) => {
-    const list = Array.from({ length: factor / n }, (_, i) => n * (i + 1));
-    list[list.length - 1] = `<mark>${factor}</mark>`;
-    return noBreak(`${n}:${nbsp}${list.join(', ')}`);
-  };
-
   // Checking: the side with the whole number is worked out, the other asked
   const value = (s * x) / b;
   const withWhole = `${likeFractionHtml(1, a)}${times}${inParens(x)}${nbsp}${plusTerm(w)}`;
@@ -3037,7 +3013,7 @@ export function fillUnlikeFractionsTemplate(template, numbers, caseIndex) {
     a: String(a),
     b: String(b),
     factor: String(factor),
-    lists: `${upToFactor(a)} y ${upToFactor(b)}`,
+    lists: listsUpToLcm(a, b),
     helpLists: listsOfMultiples(a, b),
     productNote:
       a * b === factor
@@ -3058,13 +3034,7 @@ export function fillUnlikeFractionsTemplate(template, numbers, caseIndex) {
     reduced: noBreak(reduced),
     finish: noBreak(finish),
     divideWhy,
-    // Only when a negative is involved
-    signWhy:
-      joined > 0 && rest > 0
-        ? ''
-        : rest < 0 === joined < 0
-          ? 'Signos iguales dan resultado positivo.'
-          : 'Signos distintos dan resultado negativo.',
+    signWhy,
     solved: noBreak(solved),
     givenName: swapped ? 'derecho' : 'izquierdo',
     askName: swapped ? 'izquierdo' : 'derecho',
@@ -3126,6 +3096,254 @@ export function fillUnlikeFractionsTemplate(template, numbers, caseIndex) {
 function exampleWay(lines) {
   const hard = lines.map((line) => line.replaceAll(' ', ' '));
   return `<span class="practice__way">${hard.join('<br>')}</span>`;
+}
+
+/**
+ * The lists of multiples up to the l.c.m., the first one both have, marked.
+ * @param {number} a - One denominator.
+ * @param {number} b - The other one.
+ * @returns {string} The HTML.
+ */
+function listsUpToLcm(a, b) {
+  const factor = lcm(a, b);
+  const upTo = (n) => {
+    const list = Array.from({ length: factor / n }, (_, i) => n * (i + 1));
+    list[list.length - 1] = `<mark>${factor}</mark>`;
+    return `Múltiplos de ${n}:\u00a0${list.join(',\u00a0')}`;
+  };
+  return `<span class="practice__way">${upTo(a)}<br>${upTo(b)}</span>`;
+}
+
+/**
+ * The steps of 1.12 once an equation has only whole numbers: move, join and
+ * divide (exercises 1.18 and 1.19).
+ * @param {{ moving: import('./like-fractions.js').Term[], joined: number,
+ *   rest: number, x: number, numbersSide?: string }} whole - The two x terms
+ *   once on the left (the second one crossed), `joined`x = `rest` and the
+ *   solution. `numbersSide` writes the right side of "move" before joining it.
+ * @returns {{ movedMarked: string, reduced: string, solved: string,
+ *   finish: string, divideWhy: string, signWhy: string, lines: string[] }}
+ *   The texts, and the notebook lines from "move" on.
+ */
+function solvingSteps({ moving, joined, rest, x, numbersSide }) {
+  const nbsp = '\u00a0';
+  const equals = `${nbsp}=${nbsp}`;
+  const signed = (n) => (n < 0 ? `−${-n}` : String(n));
+  const inParens = (n) => (n < 0 ? `(−${-n})` : String(n));
+  const blue = (html) => `<mark class="notebook__sign">${html}</mark>`;
+  const write = writeFractionTerms;
+
+  // Moving: the x terms go to the left, the number to the right
+  const [staysLeft, crosses] = moving;
+  const arrived = `${blue(crosses.top < 0 ? '−' : '+')}${nbsp}${write([{ ...crosses, top: Math.abs(crosses.top) }])}`;
+  const movedMarked = `${write([staysLeft])}${nbsp}${arrived}${equals}${numbersSide ?? signed(rest)}`;
+
+  const reduced = `${write([{ top: joined, bottom: 1, x: true }])}${equals}${signed(rest)}`;
+  const solved = `x${equals}${signed(x)}`;
+  const division = `x${equals}${signed(rest)}${nbsp}÷${nbsp}${inParens(joined)}`;
+  // Only x left: nothing to divide. −x hides a −1, shown first (ADR 0137)
+  const hiddenOne = joined === -1 ? `−1x${equals}${signed(rest)}` : '';
+  const finish =
+    joined === 1
+      ? solved
+      : [hiddenOne, `${division}${equals}${signed(x)}`]
+          .filter(Boolean)
+          .join(`${nbsp}→ `);
+  const divideWhy =
+    joined === 1
+      ? 'Ya queda la x sola: no hay nada que dividir.'
+      : `El ${signed(joined)} está pegado a la x: pasa dividiendo y conserva su signo.`;
+  // Only when a negative is involved
+  const signWhy =
+    joined > 0 && rest > 0
+      ? ''
+      : rest < 0 === joined < 0
+        ? 'Signos iguales dan resultado positivo.'
+        : 'Signos distintos dan resultado negativo.';
+
+  const lines = [
+    labelled(movedMarked, 'Pasar: cada término que pasa cambia de signo'),
+    ...(joined === 1
+      ? []
+      : [
+          labelled(reduced, 'Juntar los términos de cada lado'),
+          ...(hiddenOne ? [labelled(hiddenOne, 'La x con menos es −1x')] : []),
+          labelled(division, `Dividir: el ${signed(joined)} pasa dividiendo`),
+        ]),
+    solved,
+  ];
+  return { movedMarked, reduced, solved, finish, divideWhy, signWhy, lines };
+}
+
+/**
+ * Fills a template for an equation with a fraction on each side and two terms
+ * on top (exercise 1.19, ADR 0142). The new steps are `simplify`, where the
+ * parenthesis the bar hid appears, and `needs-parenthesis`. `lcm` shows the
+ * lists of multiples if its prompt has {helpLists}.
+ * @param {any} template - The template to fill.
+ * @param {import('./two-term-fractions.js').TwoTermNumbers} numbers - The
+ *   equation.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillTwoTermFractionsTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, both, ...texts } = template.cases[caseIndex];
+  const { a, b, p, q, r, s } = numbers;
+  const factor = lcm(a, b);
+  const nbsp = '\u00a0';
+  const equals = `${nbsp}=${nbsp}`;
+  const times = `${nbsp}×${nbsp}`;
+  const signed = (n) => (n < 0 ? `−${-n}` : String(n));
+  const inParens = (n) => (n < 0 ? `(−${-n})` : String(n));
+  const keepOnLine = (html) =>
+    `<span class="practice__math practice__math--long">${html}</span>`;
+  const arc = (html) => `<span class="practice__arc">${html}</span>`;
+
+  const sides = [
+    { p, q, bottom: a, by: factor / a },
+    { p: r, q: s, bottom: b, by: factor / b },
+  ];
+  const fraction = (side) => twoTermHtml(side.p, side.q, side.bottom);
+  const equation = sides.map(fraction).join(equals);
+  const grouped = sides
+    .map((side) => `(${writeTwoTerms(side.p, side.q)})${times}${side.by}`)
+    .join(equals);
+  const { left, right } = twoTermMultiplied(numbers);
+  const whole = [left, right]
+    .map((side) => writeTwoTerms(side.x, side.loose))
+    .join(equals);
+
+  const joined = left.x - right.x;
+  const rest = right.loose - left.loose;
+  const x = rest / joined;
+  const crossedSign = `<mark class="notebook__sign">${left.loose < 0 ? '+' : '−'}</mark>`;
+  const solving = solvingSteps({
+    moving: [
+      { top: left.x, bottom: 1, x: true },
+      { top: -right.x, bottom: 1, x: true },
+    ],
+    joined,
+    rest,
+    x,
+    // "4 + 4", not 8: the number that crossed is still in sight
+    numbersSide: `${signed(right.loose)}${nbsp}${crossedSign}${nbsp}${Math.abs(left.loose)}`,
+  });
+
+  const multipliedLine = labelled(
+    `<span class="notebook__long">${sides
+      .map((side) => arc(`<mark>${factor}</mark>${times}${fraction(side)}`))
+      .join(equals)}</span>`,
+    `Multiplicar por ${factor}: el m.c.m. de ${a} y ${b}`,
+  );
+  const solution = [
+    equation,
+    multipliedLine,
+    labelled(
+      grouped,
+      `Simplificar: ${sides
+        .map(
+          (side) => `${factor}${nbsp}÷${nbsp}${side.bottom}${equals}${side.by}`,
+        )
+        .join(' y ')}<br>La raya agrupaba: va entre paréntesis`,
+    ),
+    labelled(whole, 'Quitar paréntesis: multiplica a los dos términos'),
+    ...solving.lines,
+  ];
+
+  const asked = askedSide(numbers);
+  const other = sides[asked.bottom === a ? 1 : 0];
+  const oneTerm = `<math><mfrac><mn>1</mn><mn>${asked.bottom}</mn></mfrac></math>x`;
+
+  // Checking: the left side is worked out, the right one asked
+  const top = (side) => side.p * x + side.q;
+  const substituted = (side) => {
+    const product =
+      side.p === 1 ? signed(x) : `${side.p}${times}${inParens(x)}`;
+    const sign = side.q < 0 ? '−' : '+';
+    return `<math><mfrac><mrow><mn>${product}</mn><mo>${sign}</mo><mn>${Math.abs(side.q)}</mn></mrow><mn>${side.bottom}</mn></mfrac></math>`;
+  };
+  const value = top(sides[1]) / b;
+
+  const values = {
+    equation: keepOnLine(equation),
+    factor: String(factor),
+    helpLists: listsOfMultiples(a, b),
+    lists: listsUpToLcm(a, b),
+    productNote:
+      a * b === factor
+        ? ''
+        : ` Con ${a * b} también se quitan las fracciones, pero los números quedan más grandes.`,
+    focusProduct: keepOnLine(
+      `<mark>${factor}</mark>${times}<mark class="practice__focus">${fraction(asked)}</mark>`,
+    ),
+    bottom: String(asked.bottom),
+    by: String(asked.by),
+    top: noBreak(writeTwoTerms(asked.p, asked.q)),
+    otherBottom: String(other.bottom),
+    otherBy: String(other.by),
+    otherResult: noBreak(
+      other.by === 1
+        ? writeTwoTerms(other.p, other.q)
+        : `(${writeTwoTerms(other.p, other.q)})${times}${other.by}`,
+    ),
+    product: noBreak(
+      `<mark class="practice__focus">(${writeTwoTerms(asked.p, asked.q)})${times}${asked.by}</mark>`,
+    ),
+    firstProduct: noBreak(
+      `${asked.by}${times}${asked.p === 1 ? 'x' : `${asked.p}x`}`,
+    ),
+    firstResult: `${asked.by * asked.p}x`,
+    secondProduct: noBreak(`${asked.by}${times}${inParens(asked.q)}`),
+    secondResult: signed(asked.by * asked.q),
+    expanded: noBreak(writeTwoTerms(asked.by * asked.p, asked.by * asked.q)),
+    twoWays: `<span class="practice__way">${factor}${times}${oneTerm}<br>${factor}${times}${fraction(asked)}</span>`,
+    grouped: keepOnLine(grouped),
+    whole: noBreak(whole),
+    movedMarked: noBreak(solving.movedMarked),
+    finish: noBreak(solving.finish),
+    divideWhy: solving.divideWhy,
+    signWhy: solving.signWhy,
+    solved: noBreak(solving.solved),
+    givenWork: noBreak(substituted(sides[0])),
+    askWork: noBreak(substituted(sides[1])),
+    askSteps: noBreak(
+      `${signed(top(sides[1]))}${nbsp}÷${nbsp}${b}${equals}${signed(value)}`,
+    ),
+    askBottom: String(b),
+    value: signed(value),
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+
+  const choices = {
+    lcm: () => lcmOptions(a, b).map(String),
+    simplify: () => simplifyOptions(numbers),
+    expand: () => expandOptions(numbers),
+    'needs-parenthesis': () => needsOptions(numbers, both),
+    multiply: () => twoTermMultiplyOptions(numbers),
+    // The sign lost, and subtracted instead of divided
+    solve: () =>
+      [...new Set([x, -x, rest - joined, rest + joined, 2 * x])]
+        .slice(0, 3)
+        .map(signed),
+    check: () => twoTermCheckOptions(numbers).map(signed),
+  }[step]();
+
+  return {
+    prompt: fill(texts.prompt),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: fill(texts.ifRight),
+    solution: fill(texts.solution),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, a + b + Math.abs(q) + caseIndex),
+    notebook: {
+      multiply: [equation, multipliedLine],
+      solve: solution,
+      check: solution,
+    }[step],
+  };
 }
 
 /**
@@ -6868,6 +7086,9 @@ const FILLERS = {
   multiples: fillMultiplesTemplate,
   'unlike-fractions': fillUnlikeFractionsTemplate,
   'unlike-fractions-mixed': fillUnlikeFractionsTemplate,
+  // Exercise 1.19 (ADR 0142): the fraction bar hides a parenthesis
+  'two-term-fractions': fillTwoTermFractionsTemplate,
+  'two-term-fractions-mixed': fillTwoTermFractionsTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

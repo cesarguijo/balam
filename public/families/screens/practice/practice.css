@@ -739,6 +739,13 @@
   margin: 0;
 }
 
+/* A whole fraction in focus: room above and below, or the outline is notched */
+.practice__math mark.practice__focus:has(> math) {
+  display: inline-block;
+  padding: var(--space-4);
+  vertical-align: middle;
+}
+
 /* Two ways of solving, one above the other (two columns do not fit 320 px) */
 .practice__way {
   display: block;

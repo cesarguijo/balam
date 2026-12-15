@@ -275,6 +275,8 @@ await db.doc('families/family-18').set({
     { id: 'practice-u3-1-15', name: 'Elisa', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-16', name: 'Samuel', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-17', name: 'Tomás', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-18', name: 'Daniela', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-19', name: 'Julián', grade: 7, groupId: '7-1' },
     { id: 'unit-1-exercises', name: 'Andrea', grade: 7, groupId: '7-1' },
     { id: 'unit-2-exercises', name: 'Daniel', grade: 7, groupId: '7-1' },
   ],
@@ -693,6 +695,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 62,
     reviewedUpTo: 'g7-c062-e17-b',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 1.19 of unit 3 (fractions with two
+    // terms on top): exercise 1.18 is already reviewed
+    childId: 'practice-u3-1-19',
+    name: 'Julián',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 63,
+    reviewedUpTo: 'g7-c062-e18-c',
     wrongExercises: [],
   },
   {

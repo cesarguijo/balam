@@ -26,6 +26,12 @@ body {
   font-family: var(--font-family), sans-serif;
 }
 
+/* The browser shrinks a fraction written inside a line: too small to read on
+   a simple phone. With this it keeps the size of the text around it */
+math {
+  math-style: normal;
+}
+
 button,
 input {
   font: inherit;

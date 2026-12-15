@@ -576,10 +576,10 @@ const LCM_CASE = {
   ask: '¿Por cuánto multiplicas los dos lados?',
   hint: 'Escribe los múltiplos de cada número de abajo. Busca el primero que está en las dos listas.',
   ifWrong:
-    'El primer número que está en las dos listas es el {factor}: {lists}.{productNote}',
+    'El primer número que está en las dos listas es el {factor}. {lists}{productNote}',
   ifRight:
-    '¡Correcto! El primer número que está en las dos listas es el {factor}: {lists}.',
-  solution: 'Se multiplica por {factor}: {lists}.',
+    '¡Correcto! El primer número que está en las dos listas es el {factor}. {lists}',
+  solution: 'Se multiplica por {factor}. {lists}',
 };
 
 const UNLIKE_SOLVE_CASE = {
@@ -716,6 +716,100 @@ const PRACTICE_UNLIKE_FRACTIONS = [
           'Divide entre {b}, el número de abajo, y fíjate en el signo: {askWork} = {value}.',
         ifRight: '¡Correcto! {askWork} = {value}: los dos lados dan lo mismo.',
         solution: '{askWork} = {value}, igual al otro lado.',
+      },
+    ],
+  },
+];
+
+// Exercise 1.19 (ADR 0142): two terms on top. The bar groups them like a
+// parenthesis, written apart before the distributive property. The first
+// practice asks each piece alone; the second one, with less help, adds the
+// pairs where neither denominator divides the other
+const TWO_TERM_LCM_CASE = {
+  ...LCM_CASE,
+  hint: 'Busca el primer número que está en las dos listas de múltiplos.',
+};
+
+const PRACTICE_TWO_TERM_FRACTIONS = [
+  {
+    type: 'two-term-fractions',
+    sameNumbers: true,
+    cases: [
+      {
+        ...TWO_TERM_LCM_CASE,
+        // The lists are in sight here, and not in the next practice
+        prompt: 'Vamos a quitar las fracciones de {equation}. {helpLists}',
+      },
+      {
+        step: 'simplify',
+        mustBeRight: true,
+        prompt: 'El {factor} multiplica a la fracción: {focusProduct}.',
+        ask: '¿Qué queda?',
+        hint: 'Divide {factor} entre el número de abajo. La raya agrupa todo lo que está arriba.',
+        ifWrong:
+          '{factor}\u00a0÷\u00a0{bottom}\u00a0=\u00a0{by}: se multiplica por {by}. La raya agrupaba {top}: va entre paréntesis.',
+        ifRight:
+          '¡Correcto! {factor}\u00a0÷\u00a0{bottom}\u00a0=\u00a0{by}. La raya agrupaba {top}: ahora va entre paréntesis. Del otro lado, {factor}\u00a0÷\u00a0{otherBottom}\u00a0=\u00a0{otherBy}: queda {otherResult}.',
+        solution: '{top} va entre paréntesis, por {by}.',
+      },
+      {
+        step: 'expand',
+        mustBeRight: true,
+        prompt: 'Tenemos {product}. Ahora se quita el paréntesis.',
+        ask: '¿Cómo queda sin paréntesis?',
+        hint: 'El {by} multiplica a los dos términos del paréntesis, cada uno con su signo.',
+        ifWrong:
+          'El {by} multiplica a los dos términos: {firstProduct}\u00a0=\u00a0{firstResult} y {secondProduct}\u00a0=\u00a0{secondResult}. Queda {expanded}.',
+        ifRight:
+          '¡Correcto! {firstProduct}\u00a0=\u00a0{firstResult} y {secondProduct}\u00a0=\u00a0{secondResult}: queda {expanded}.',
+        solution: 'Queda {expanded}.',
+      },
+      UNLIKE_SOLVE_CASE,
+    ],
+  },
+  {
+    type: 'two-term-fractions-mixed',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      { ...TWO_TERM_LCM_CASE, prompt: LCM_CASE.prompt },
+      {
+        step: 'needs-parenthesis',
+        mustBeRight: true,
+        both: 'Las dos',
+        prompt: 'Mira estas dos: {twoWays}',
+        ask: '¿Cuál necesita paréntesis al quitar la raya?',
+        hint: 'Cuenta los términos que hay arriba de cada raya.',
+        ifWrong:
+          'La raya agrupa lo que está arriba. Con dos términos hace falta el paréntesis; con uno solo, no.',
+        ifRight:
+          '¡Correcto! Arriba hay dos términos: la raya los agrupa. Con un solo término no hace falta.',
+        solution: 'La que tiene dos términos arriba.',
+      },
+      {
+        step: 'multiply',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {equation}. Los dos lados se multiplican por {factor}.',
+        ask: '¿Cómo queda sin fracciones?',
+        hint: 'Primero divide {factor} entre cada número de abajo. Lo de arriba va entre paréntesis.',
+        ifWrong:
+          'Se divide entre el número de abajo y se multiplica a los dos términos: {grouped}. Queda {whole}.',
+        ifRight: '¡Correcto! {grouped}: queda {whole}.',
+        solution: '{grouped}: queda {whole}.',
+      },
+      UNLIKE_SOLVE_CASE,
+      {
+        step: 'check',
+        mustBeRight: true,
+        prompt:
+          'Comprobamos {solved} en {equation}. El lado izquierdo es {givenWork}, que da {value}.',
+        ask: '¿Cuánto da el lado derecho, {askWork}?',
+        hint: 'Primero calcula lo de arriba. Después divide entre el número de abajo.',
+        ifWrong:
+          'Calcula arriba y divide entre {askBottom}, sin perder el signo: {askSteps}.',
+        ifRight: '¡Correcto! {askSteps}: los dos lados dan lo mismo.',
+        solution: '{askSteps}, igual al otro lado.',
       },
     ],
   },
@@ -1770,6 +1864,18 @@ export const CLASSES = [
           '<math><mfrac><mrow><mn>2</mn><mi>x</mi><mo>-</mo><mn>7</mn></mrow><mn>5</mn></mfrac></math> = <math><mfrac><mrow><mi>x</mi><mo>-</mo><mn>5</mn></mrow><mn>10</mn></mfrac></math>',
           '<math><mfrac><mrow><mn>5</mn><mi>x</mi><mo>-</mo><mn>1</mn></mrow><mn>6</mn></mfrac></math> = <math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>3</mn></mrow><mn>2</mn></mfrac></math>',
         ],
+        keyIdea:
+          'La raya de fracción agrupa lo que está arriba, como un paréntesis. Al multiplicar por el m.c.m., primero divide entre el número de abajo y escribe el paréntesis: (x\u00a0−\u00a02)\u00a0×\u00a02. Después ese número multiplica a los dos términos: 2x\u00a0−\u00a04.',
+        // Example 1.21 of the guide; not a task item
+        notebookExample: [
+          '<math><mfrac><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow><mn>3</mn></mfrac></math>\u00a0=\u00a0<math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>4</mn></mrow><mn>6</mn></mfrac></math>',
+          '<span class="notebook__long"><span class="practice__arc"><mark>6</mark>\u00a0×\u00a0<math><mfrac><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow><mn>3</mn></mfrac></math></span>\u00a0=\u00a0<span class="practice__arc"><mark>6</mark>\u00a0×\u00a0<math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>4</mn></mrow><mn>6</mn></mfrac></math></span></span><span class="notebook__label">1. Multiplicar por 6: el m.c.m. de 3 y 6</span>',
+          '(x\u00a0−\u00a02)\u00a0×\u00a02\u00a0=\u00a0(x\u00a0+\u00a04)\u00a0×\u00a01<span class="notebook__label">2. Simplificar: 6\u00a0÷\u00a03\u00a0=\u00a02 y 6\u00a0÷\u00a06\u00a0=\u00a01<br>La raya agrupaba x\u00a0−\u00a02: va entre paréntesis</span>',
+          '2x\u00a0−\u00a04\u00a0=\u00a0x\u00a0+\u00a04<span class="notebook__label">3. Quitar paréntesis: el 2 multiplica a los dos términos</span>',
+          '2x\u00a0<mark class="notebook__sign">−</mark>\u00a0x\u00a0=\u00a04\u00a0<mark class="notebook__sign">+</mark>\u00a04<span class="notebook__label">4. Pasar: cada término que pasa cambia de signo</span>',
+          'x\u00a0=\u00a08<span class="notebook__label">5. Juntar los términos de cada lado</span>',
+        ],
+        practiceTemplate: PRACTICE_TWO_TERM_FRACTIONS,
       },
       {
         number: 20,
