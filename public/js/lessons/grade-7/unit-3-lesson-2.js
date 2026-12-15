@@ -2,6 +2,24 @@
 // (ADR 0021); help, answer keys and practice come class by class.
 
 import { sharingDrawing } from '../../../components/sharing-bar/sharing-bar.js';
+import { chaseDrawing } from '../../../components/chase-bar/chase-bar.js';
+
+// The drawing of the notebook example 2.3 (Gloria and Luis, 50 and 80 m/min,
+// 6 minutes before): not to scale, with "…" and x, as in stage 3
+const CHASE_EXAMPLE = chaseDrawing({
+  names: ['Gloria', 'Luis'],
+  v1: 50,
+  v2: 80,
+  h: 6,
+  x: 10,
+  d: 30,
+  unit: 'm',
+  speedUnit: 'm/min',
+  times: 'minutos',
+  headTime: '6\u00a0minutos',
+  focus: 'none',
+  toScale: false,
+});
 
 // The drawings of the notebook example 2.2 (Andrea, 6 and 7, 9 and 2): the same
 // boxes with dots as the practice, with 3 dots per row because there are many
@@ -303,6 +321,174 @@ const PRACTICE_SHARING = [
   },
 ];
 
+// Exercise 2.3 (ADR 0146): the one who leaves later reaches the same point. The
+// first practice is a small problem drawn hour by hour; the second one has large
+// numbers and less help. The drawing is `chase-bar`.
+const CATCH_COUNT_HEAD = {
+  step: 'count',
+  which: 'head',
+  mustBeRight: true,
+  prompt: '{story}',
+  ask: 'Cuando sale {name2}, ¿cuántos {unit} lleva {name1}?',
+  hint: '{name1} viaja {headTime} solo: {v1km} en cada {time1}.',
+  ifWrong:
+    '{name1} viaja {headTime} solo: {v1km} en cada {time1}. En total lleva {headDistance}.',
+  ifRight: '¡Correcto! {name1} viaja {headTime} solo: {headWork}.',
+  solution: '{name1} lleva {headDistance}.',
+};
+
+const CATCH_COUNT_GAP = {
+  step: 'count',
+  which: 'gap',
+  mustBeRight: true,
+  prompt: '{story}',
+  ask: 'En cada {time1}, ¿cuántos {unit} le quita {name2} a {name1}?',
+  hint: 'En una {time1}, {name2} avanza {v2km} y {name1} avanza {v1km}.',
+  ifWrong:
+    'Van en la misma dirección: {name2} avanza {v2km} y {name1} avanza {v1km}. Se acerca la diferencia: {dkm}.',
+  ifRight:
+    '¡Correcto! {name2} avanza {v2km} y {name1} {v1km} en cada {time1}: se acerca {dkm}.',
+  solution: 'Le quita {dkm} en cada {time1}.',
+};
+
+const CATCH_DISCOVER_CASE = {
+  step: 'discover',
+  mustBeRight: true,
+  prompt:
+    'La ventaja es {headDistance} y {name2} le quita {dkm} en cada {time1}.',
+  ask: '¿Cuánto tiempo pasa hasta que lo alcanza?',
+  hint: 'En cada {time1} la ventaja baja {dkm}. ¿Cuántas veces cabe {dkm} en {headDistance}?',
+  ifWrong:
+    '{gapWork}: la ventaja llega a 0 cuando {name2} lleva {xTime}. El tiempo extra de {name1} ({headTime}) fue antes de que saliera {name2}.',
+  ifRight: '¡Correcto! {gapWork}: después de {xTime} la ventaja es 0.',
+  solution: '{gapWork}: {xTime}.',
+};
+
+const CATCH_UNKNOWN_CASE = {
+  step: 'unknown',
+  mustBeRight: true,
+  prompt: '{statement}',
+  ask: '¿Qué representa la x?',
+  hint: 'La pregunta es cuánto tiempo viaja {name2} hasta alcanzarlo. La x es lo que no sabemos.',
+  ifWrong:
+    'La x es el tiempo que viaja {name2}, contado desde que sale. {name1} salió antes: viaja más tiempo.',
+  ifRight:
+    '¡Correcto! La x es el tiempo que viaja {name2}, contado desde que sale.',
+  solution: 'La x es el tiempo que viaja {name2}.',
+};
+
+const CATCH_CASE_SECOND = {
+  step: 'case',
+  which: 'second',
+  mustBeRight: true,
+  prompt: '{name2} viaja a {speed2} durante x {times}.',
+  ask: '¿Cuántos {unit} recorre {name2}?',
+  hint: 'En cada {time1} son {v2km}, y hay x {times}: …',
+  ifWrong:
+    'La distancia es la rapidez por el tiempo: {v2km} en cada {time1}, durante x {times}.',
+  ifRight:
+    '¡Correcto! {name2} recorre {second}: {v2km} en cada {time1}, durante x {times}.',
+  solution: '{second}.',
+};
+
+const CATCH_CASE_FIRST = {
+  step: 'case',
+  which: 'first',
+  mustBeRight: true,
+  prompt: '{name1} viaja a {speed1} y salió {headTime} antes que {name2}.',
+  ask: '¿Cuántos {unit} recorre {name1}?',
+  hint: '{name1} viaja {headTime} más x {times}: …',
+  ifWrong:
+    '{name1} salió {headTime} antes: viaja {headTime} más x {times}, y todo ese tiempo se multiplica por {v1}.',
+  ifRight: '¡Correcto! {name1} viaja {headTime} más x {times}: {first}.',
+  solution: '{first}.',
+};
+
+const CATCH_EQUATION_CASE = {
+  step: 'equation',
+  mustBeRight: true,
+  prompt: 'Cuando {name2} alcanza a {name1}, están en el mismo punto.',
+  ask: '¿Cuál es la ecuación?',
+  hint: 'Lo que recorre {name1}, {first}, es lo mismo que recorre {name2}, {second}.',
+  ifWrong:
+    '{name1} recorre {first} y {name2} recorre {second}. Están en el mismo punto: {equation}.',
+  ifRight: '¡Correcto! Los dos recorren lo mismo: {equation}.',
+  solution: '{equation}.',
+};
+
+const CATCH_SOLVE_CASE = {
+  step: 'solve',
+  mustBeRight: true,
+  prompt: 'Resolvemos {equation}.',
+  ask: '¿Cuánto vale x?',
+  hint: 'Quita el paréntesis, junta las x y reparte.',
+  ifWrong:
+    '{name2} le quita {dkm} a {name1} en cada {time1}, y la ventaja es {headDistance}: {gapWork}. Sale {solved}.',
+  ifRight:
+    '¡Correcto! {name2} le quita {dkm} en cada {time1} y la ventaja es {headDistance}: {gapWork}.',
+  solution: '{solved}.',
+};
+
+// With the small problem, the answer was already found in the gap table
+const CATCH_SOLVE_SMALL = {
+  ...CATCH_SOLVE_CASE,
+  ifWrong: `${CATCH_SOLVE_CASE.ifWrong} Es lo mismo que en la tabla.`,
+  ifRight: `${CATCH_SOLVE_CASE.ifRight} Es lo mismo que en la tabla.`,
+};
+
+const CATCH_ANSWER_CASE = {
+  step: 'answer',
+  mustBeRight: true,
+  prompt: '{statement} Al resolver {equation} salió {solved}.',
+  ask: '¿Cuánto tiempo después de salir {name2} lo alcanza?',
+  hint: 'La x es el tiempo que viaja {name2}. Responde con la unidad.',
+  ifWrong:
+    'La x es el tiempo que viaja {name2}: {xTime}. El tiempo de {name1} es {totalTime}, y la distancia no es un tiempo.',
+  ifRight:
+    '¡Correcto! {name2} alcanza a {name1} {xTime} después de salir. {name1} viajó {totalTime}.',
+  solution: '{xTime}.',
+};
+
+const CATCH_CHECK_CASE = {
+  step: 'check',
+  mustBeRight: true,
+  prompt: 'Comprobamos con {solved}.<br>{name1}: {sum1}<br>{name2}: {sum2}',
+  ask: '¿Cuántos {unit} recorrió cada uno?',
+  hint: 'Los dos deben dar lo mismo: están en el mismo punto.',
+  ifWrong: 'Calcula {sum1} y {sum2}: los dos dan {sameDistance}.',
+  ifRight:
+    '¡Correcto! {checkFirst} y {checkSecond}. Los dos recorrieron {sameDistance}: están en el mismo punto.',
+  solution: '{checkFirst} y {checkSecond}.',
+};
+
+const PRACTICE_CATCH_UP = [
+  {
+    type: 'catch-up-small',
+    sameNumbers: true,
+    cases: [
+      CATCH_COUNT_HEAD,
+      CATCH_COUNT_GAP,
+      CATCH_DISCOVER_CASE,
+      CATCH_UNKNOWN_CASE,
+      CATCH_CASE_SECOND,
+      CATCH_CASE_FIRST,
+      CATCH_EQUATION_CASE,
+      CATCH_SOLVE_SMALL,
+    ],
+  },
+  {
+    type: 'catch-up',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      { ...CATCH_EQUATION_CASE, barAt: 'feedback' },
+      { ...CATCH_SOLVE_CASE, barAt: 'never' },
+      { ...CATCH_ANSWER_CASE, barAt: 'never' },
+      { ...CATCH_CHECK_CASE, barAt: 'never' },
+    ],
+  },
+];
+
 export const CLASSES = [
   {
     id: 'g7-c064',
@@ -387,6 +573,26 @@ export const CLASSES = [
         prompt:
           'Dos autos A y B salen de una misma ciudad. El auto A sale a una velocidad de 50 km/h. 2 horas después sale el auto B hacia la misma dirección a una velocidad de 70 km/h. ¿Después de cuántas horas de salida del auto B, el auto B alcanza al auto A?',
         items: [],
+        keyIdea:
+          'La x es el tiempo del que sale después. Cada distancia es rapidez × tiempo. El que salió antes viaja más tiempo: las horas de ventaja más la x. Cuando se alcanzan, están en el mismo punto: los dos recorrieron lo mismo.',
+        // Example 2.3 of the guide; not the task
+        notebookExample: [
+          '<span class="notebook__words">Gloria camina a 50 m/min. 6 minutos después sale su hermano Luis a 80 m/min. ¿Cuánto tiempo después de salir Luis alcanza a Gloria?</span><span class="notebook__label">El problema</span>',
+          'Si Luis camina 2 minutos:<span class="notebook__label">1. Probar con un número</span>',
+          'Gloria: 50 × (6 + 2) = 400 m<br>Luis: 80 × 2 = 160 m',
+          '400 ≠ 160: todavía no la alcanza.',
+          'x: los minutos que camina Luis<span class="notebook__label">2. Nombrar con x lo que buscamos</span>',
+          `${CHASE_EXAMPLE}<span class="notebook__label">3. Dibujar: llegan al mismo punto</span>`,
+          'Luis: 80x<br>Gloria: 50(6 + x)<span class="notebook__label">4. Escribir cada distancia: rapidez × tiempo</span>',
+          '80x = 50(6 + x)<span class="notebook__label">5. Igualar: el mismo punto</span>',
+          '80x = 300 + 50x<span class="notebook__label">6. Quitar el paréntesis</span>',
+          '80x − 50x = 300<span class="notebook__label">7. Juntar las x y los números</span>',
+          '30x = 300',
+          'x = 300 ÷ 30 = 10<span class="notebook__label">8. Repartir</span>',
+          'Luis alcanza a Gloria 10 minutos después de salir.<span class="notebook__label">9. Responder con la unidad</span>',
+          '50 × 16 = 800   80 × 10 = 800 ✓<span class="notebook__label">10. Comprobar: la misma distancia</span>',
+        ],
+        practiceTemplate: PRACTICE_CATCH_UP,
       },
     ],
   },

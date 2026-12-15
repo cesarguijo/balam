@@ -778,6 +778,13 @@ export const messages = {
   'sharing-bar.play': 'Ver animación',
   'sharing-bar.over': 'sobran',
   'sharing-bar.short': 'faltan',
+  'chase-bar.play': 'Ver animación',
+  'chase-bar.start': 'Salida',
+  'chase-bar.meet': 'Mismo punto de llegada',
+  'chase-bar.before': '{time} antes',
+  'chase-bar.during': 'x\u00a0{times}',
+  'chase-bar.time': 'Tiempo de {name} ({times})',
+  'chase-bar.gap': 'Ventaja de {name} ({unit})',
   'task.notebook-cases':
     'Cada inciso es un solo caso: elijan el que se le parezca (con otros números)',
   'task.notebook-ways':

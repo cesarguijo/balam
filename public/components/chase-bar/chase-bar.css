@@ -1,0 +1,156 @@
+/* The drawing of a catch-up problem (ADR 0146). Both rows start at the same
+   edge. Each box is one time unit; `--grow` makes its width the speed when it
+   is to scale, so both rows end at the same point. The six boxes of 40 km of
+   the widest problem fit in 320 px. */
+.chase-bar {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The two rails: the place both start (left) and the point where they meet
+   (right). One line on each side, across both rows */
+.chase-bar__rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-8);
+  border-inline: 2px solid var(--text-primary);
+}
+
+.chase-bar__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.chase-bar__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.chase-bar__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding-block-start: var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+}
+
+/* The row the question talks about: an outline, not a color (ADR 0130) */
+.chase-bar__row--focus {
+  outline: 2px solid var(--blue-800);
+  outline-offset: var(--space-4);
+}
+
+.chase-bar__speed,
+.chase-bar__brace {
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+}
+
+.chase-bar__name {
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+.chase-bar__track {
+  display: flex;
+}
+
+.chase-bar__group {
+  display: flex;
+  flex: var(--grow) 1 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.chase-bar__boxes {
+  display: flex;
+}
+
+.chase-bar__group--focus > .chase-bar__boxes,
+.chase-bar__box--focus,
+.chase-bar__brace--focus {
+  outline: 2px solid var(--blue-800);
+  outline-offset: 2px;
+}
+
+/* No gap between boxes: a white line on the right separates them, so the
+   width of a row is only the sum of its speeds */
+.chase-bar__box {
+  flex: var(--grow) 1 0;
+  min-width: 0;
+  padding: var(--space-8) 0;
+  background: var(--blue-100);
+  box-shadow: inset -2px 0 0 var(--white);
+  text-align: center;
+}
+
+.chase-bar__dots {
+  flex: 0 0 auto;
+  align-self: center;
+  padding-inline: var(--space-4);
+}
+
+/* The brace of a group: a shape, not a color (ADR 0146) */
+.chase-bar__brace {
+  padding: var(--space-4);
+  border: 2px solid var(--text-secondary);
+  border-top: 0;
+  border-radius: 0 0 var(--space-8) var(--space-8);
+  text-align: center;
+}
+
+/* One card: the drawing, the table and the button that plays it */
+.chase-bar__stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--white);
+}
+
+.chase-bar__stage > .chase-bar {
+  padding: var(--space-16);
+}
+
+.chase-bar__table {
+  margin: 0 var(--space-8) var(--space-16);
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.chase-bar__table th {
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+}
+
+.chase-bar__table th,
+.chase-bar__table td {
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chase-bar__less {
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+.chase-bar__play {
+  border-width: 1px 0 0;
+  border-color: var(--border-subtle);
+  border-radius: 0;
+}

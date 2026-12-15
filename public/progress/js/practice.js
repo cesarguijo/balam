@@ -73,6 +73,15 @@ import {
   sharingCases,
   sharingEquations,
 } from './sharing.js';
+import {
+  MEDIA,
+  PLACES,
+  catchUpDistances,
+  catchUpEquations,
+  catchUpGap,
+  catchUpSolution,
+  timeText,
+} from './catch-up.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -3720,8 +3729,13 @@ function sharingCaseInStatementOrder(cases, caseIndex, shortFirst) {
  */
 export function fillSharingTemplate(template, numbers, caseIndex) {
   const { shortFirst } = numbers;
-  const { step, which, mustBeRight, barAt = 'question', ...texts } =
-    sharingCaseInStatementOrder(template.cases, caseIndex, shortFirst);
+  const {
+    step,
+    which,
+    mustBeRight,
+    barAt = 'question',
+    ...texts
+  } = sharingCaseInStatementOrder(template.cases, caseIndex, shortFirst);
   const { x, a, b, s, f, bag } = numbers;
   const nbsp = '\u00a0';
   const things = SHARED_THINGS[numbers.thing];
@@ -3762,19 +3776,32 @@ export function fillSharingTemplate(template, numbers, caseIndex) {
   const statement = `${story} ¿Cuántos ${people} hay?`;
   const fill = (text) => fillBlanks(text, { ...words, statement, story });
   // What the drawing shows at this step, and which part has the outline
-  const focus = {
-    count: which,
-    discover: 'both',
-    unknown: 'label',
-    case: which,
-    equation: 'both',
-  }[step] ?? 'none';
+  const focus =
+    {
+      count: which,
+      discover: 'both',
+      unknown: 'label',
+      case: which,
+      equation: 'both',
+    }[step] ?? 'none';
   // Stages 1 and 2 show dots; from the unknown on, boxes with numbers
   const dots = step === 'count' || step === 'discover';
   // After the dots with the bag, the same boxes with dots on every screen:
   // one drawing from the first screen to the last
   const boxDots = !dots;
-  const bar = { x, a, b, s, f, shortFirst, focus, things, people, dots, boxDots };
+  const bar = {
+    x,
+    a,
+    b,
+    s,
+    f,
+    shortFirst,
+    focus,
+    things,
+    people,
+    dots,
+    boxDots,
+  };
   if (step === 'solve') {
     // x on both sides: 8x − 3 = 7x + 4, or 7x + 4 = 8x − 3 (exercise 1.14)
     const filled = {
@@ -3813,11 +3840,7 @@ export function fillSharingTemplate(template, numbers, caseIndex) {
       ({ right, wrong }) => [right, ...wrong],
     ),
     equation: [equations.right, ...equations.wrong],
-    answer: [
-      `${x}${nbsp}${people}`,
-      bagText(bag),
-      `${x}${nbsp}${things}`,
-    ],
+    answer: [`${x}${nbsp}${people}`, bagText(bag), `${x}${nbsp}${things}`],
     check: [bag, a * x + f, b * x - s].map(String),
   }[step];
   return {
@@ -3832,6 +3855,181 @@ export function fillSharingTemplate(template, numbers, caseIndex) {
     options: turnOptions(choices, a + b + caseIndex),
     sharingBar: bar,
     barAt,
+  };
+}
+
+/**
+ * "de la escuela", "del pueblo": the place with its "de".
+ * @param {string} place - The place with its article, e.g. "el pueblo".
+ * @returns {string} E.g. "del pueblo".
+ */
+const fromPlace = (place) =>
+  place.startsWith('el ') ? `del ${place.slice(3)}` : `de ${place}`;
+
+/**
+ * Fills a catch-up problem template (exercise 2.3, ADR 0146): the first one
+ * leaves `h` time units before the second, who is faster; when the second one
+ * reaches the first, both have travelled the same distance. The steps are those
+ * of 2.1 and 2.2 with new options: `count` (`which`: `head` or `gap`), `discover`,
+ * `unknown`, `case` (`which`: `second` or `first`), `equation`, `solve`, `answer`
+ * and `check`. `solve` writes its own lines (`catchUpSolution`): the equation
+ * has no loose number on the side of the faster one.
+ * @param {any} template - The template to fill.
+ * @param {import('./catch-up.js').CatchUpNumbers} numbers - The problem.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillCatchUpTemplate(template, numbers, caseIndex) {
+  const {
+    step,
+    which,
+    mustBeRight,
+    barAt = 'question',
+    ...texts
+  } = template.cases[caseIndex];
+  const { v1, v2, h, x, d, head, distance } = numbers;
+  const medium = MEDIA[numbers.medium];
+  const nbsp = ' ';
+  const equals = `${nbsp}=${nbsp}`;
+  const name1 = BUYERS[numbers.first];
+  const name2 = BUYERS[numbers.second];
+  const distances = catchUpDistances(numbers);
+  const equations = catchUpEquations(numbers);
+  const solution = catchUpSolution(numbers);
+  const [single, plural] = medium.time;
+  const km = (n) => `${n}${nbsp}${medium.distanceUnit}`;
+  const speed = (n) => `${n}${nbsp}${medium.speedUnit}`;
+  const story = `${name1} sale ${fromPlace(PLACES[numbers.place])} ${medium.by} a ${speed(v1)}. ${timeText(h, medium)} después sale ${name2} por el mismo camino a ${speed(v2)}.`;
+  // "Cuánto tiempo" and not "cuántas horas": minutes and hours differ in gender
+  const statement = `${story} ¿Cuánto tiempo después de salir ${name2} alcanza a ${name1}?`;
+  const words = {
+    name1,
+    name2,
+    story,
+    statement,
+    v1,
+    v2,
+    h,
+    x,
+    d,
+    head,
+    distance,
+    unit: medium.distanceUnit,
+    time1: single,
+    times: plural,
+    speed1: speed(v1),
+    speed2: speed(v2),
+    v1km: km(v1),
+    v2km: km(v2),
+    headDistance: km(head),
+    dkm: km(d),
+    sameDistance: km(distance),
+    xTime: timeText(x, medium),
+    totalTime: timeText(h + x, medium),
+    headTime: timeText(h, medium),
+    solved: `x${equals}${x}`,
+    equation: equations.right,
+    second: distances.second.right,
+    first: distances.first.right,
+    headWork: `${v1}${nbsp}×${nbsp}${h}${equals}${km(head)}`,
+    gapWork: `${head}${nbsp}÷${nbsp}${d}${equals}${x}`,
+    // What `solve` joins, tied to the story and to the gap table (stage 2)
+    join: `${v2}x${nbsp}−${nbsp}${v1}x`,
+    // The check, first without the result (the question) and then with it
+    sum1: `${v1}${nbsp}×${nbsp}${h + x}`,
+    sum2: `${v2}${nbsp}×${nbsp}${x}`,
+    checkFirst: `${v1}${nbsp}×${nbsp}${h + x}${equals}${distance}`,
+    checkSecond: `${v2}${nbsp}×${nbsp}${x}${equals}${distance}`,
+  };
+  const fill = (text) => fillBlanks(text, words);
+  // What the drawing shows at this step, and which part has the outline
+  const focus =
+    {
+      count: which === 'head' ? 'head' : 'gap',
+      discover: 'both',
+      unknown: 'x',
+      case: which,
+      equation: 'both',
+    }[step] ?? 'none';
+  const chaseBar = {
+    names: [name1, name2],
+    v1,
+    v2,
+    h,
+    x,
+    d,
+    head,
+    unit: medium.distanceUnit,
+    speedUnit: medium.speedUnit,
+    times: plural,
+    headTime: timeText(h, medium),
+    focus,
+    // Stages 1 and 2 are to scale; from the unknown on, boxes with "…"
+    toScale: step === 'count' || step === 'discover',
+    gap: step === 'discover' ? catchUpGap(numbers) : undefined,
+  };
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    chaseBar,
+    barAt,
+  };
+  const choices = {
+    unknown: [
+      `El tiempo que viaja ${name2}`,
+      `El tiempo que viaja ${name1}`,
+      'La distancia que recorren',
+      `La rapidez de ${name2}`,
+    ],
+    count:
+      which === 'head'
+        ? [head, v1, v2].map(String)
+        : [d, v1 + v2, v2].map(String),
+    discover: [x, h + x, h].map(String),
+    case:
+      step === 'case'
+        ? [distances[which].right, ...distances[which].wrong]
+        : [],
+    equation: [equations.right, ...equations.wrong],
+    // The sign lost, and the time of the first one instead of the second
+    solve: [...new Set([x, h + x, -x, head, d])]
+      .slice(0, 3)
+      .map((n) => (n < 0 ? `−${-n}` : String(n))),
+    answer: [
+      timeText(x, medium),
+      timeText(h + x, medium),
+      `${distance}${nbsp}${medium.distanceUnit}`,
+    ],
+    // Both rows, the first one without the head start, and the first one's
+    // distance with the second one's time
+    check: [distance, v1 * x, v2 * (h + x)].map(String),
+  }[step];
+  const labels = [
+    '',
+    'Quitar el paréntesis',
+    'Juntar las x y los números',
+    '',
+    'Repartir',
+    '',
+  ];
+  const notebook = solution.map((line, i) =>
+    labels[i] ? labelled(line, labels[i]) : line,
+  );
+  return {
+    ...question,
+    answer: choices[0],
+    options: turnOptions(choices, v1 + v2 + caseIndex),
+    notebook:
+      step === 'solve'
+        ? notebook
+        : step === 'check'
+          ? [...notebook, words.checkFirst, words.checkSecond]
+          : undefined,
   };
 }
 
@@ -7600,6 +7798,9 @@ const FILLERS = {
   // Exercise 2.2 (ADR 0145): two ways to share, one bag
   sharing: fillSharingTemplate,
   'sharing-small': fillSharingTemplate,
+  // Exercise 2.3 (ADR 0146): the one who leaves later reaches the same point
+  'catch-up': fillCatchUpTemplate,
+  'catch-up-small': fillCatchUpTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
