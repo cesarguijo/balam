@@ -1,0 +1,175 @@
+/* The drawing of a comparison problem (ADR 0147). Both rows start at the same
+   edge. `--width` is a percentage of the long bar: to scale it comes from the
+   numbers, otherwise it is 75 and 25. The brace is under both rows so it
+   takes no width at 320 px. */
+.compare-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The line on the left is the edge both rows start from */
+.compare-bar__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-8);
+  border-inline-start: 2px solid var(--gray-300);
+}
+
+.compare-bar__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The row the question talks about: an outline, not a color (ADR 0130) */
+.compare-bar__row--focus {
+  outline: 2px solid var(--blue-800);
+  outline-offset: var(--space-4);
+}
+
+.compare-bar__name {
+  font-size: var(--font-size-label);
+  line-height: var(--font-line-height-label);
+}
+
+.compare-bar__track {
+  display: flex;
+}
+
+/* Side by side: each ribbon is a share of the row, and its pieces share it */
+.compare-bar__ribbon {
+  display: flex;
+  flex: 0 0 calc(var(--width) * 1%);
+  min-width: 0;
+}
+
+.compare-bar__bar,
+.compare-bar__extra {
+  flex: 0 0 calc(var(--width) * 1%);
+  min-width: 0;
+  padding: var(--space-8) 0;
+  /* Rounded pieces, set apart by a thin white line around each one */
+  border: 1px solid var(--white);
+  border-radius: var(--space-4);
+  text-align: center;
+}
+
+.compare-bar__bar {
+  background: var(--ribbon, var(--blue-100));
+  color: var(--on-ribbon, var(--text-primary));
+  /* One height in both rows, with or without the letter */
+  min-height: var(--font-line-height-label);
+}
+
+/* The extra piece: the same color with soft diagonal stripes, so it reads as
+   "something added" without depending on color. The stripes are a lighter
+   mix of the ribbon, so the text keeps its contrast */
+.compare-bar__extra {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ribbon, var(--blue-100)) 0 var(--space-4),
+    color-mix(
+        in srgb,
+        var(--ribbon, var(--blue-100)) 75%,
+        var(--stripe, var(--white))
+      )
+      var(--space-4) var(--space-8)
+  );
+  color: var(--on-ribbon, var(--text-primary));
+}
+
+/* A ribbon is painted as its name says. Only the ribbons of lengths have a
+   color; the text on each one keeps a contrast of 4.5:1 or more. The white
+   one has a border so it shows on the white card */
+.compare-bar__row--yellow {
+  --ribbon: var(--amber-300);
+}
+
+.compare-bar__row--green {
+  --ribbon: var(--green-600);
+  --on-ribbon: var(--white);
+}
+
+.compare-bar__row--blue {
+  --ribbon: var(--maya-500);
+  --on-ribbon: var(--white);
+}
+
+.compare-bar__row--red {
+  --ribbon: var(--pink-600);
+  --on-ribbon: var(--white);
+}
+
+.compare-bar__row--white {
+  --ribbon: var(--white);
+  --stripe: var(--gray-200);
+}
+
+.compare-bar__row--black {
+  --ribbon: var(--gray-800);
+  --on-ribbon: var(--white);
+}
+
+.compare-bar__row--white .compare-bar__bar,
+.compare-bar__row--white .compare-bar__extra {
+  border: 2px solid var(--gray-300);
+}
+
+/* Stage 2, cut: dashed and empty, a little lower; two equal bars are left.
+   With reduced motion it is shown already cut, with no movement */
+.compare-bar__extra--cut {
+  background: transparent;
+  color: var(--text-primary);
+  border: 2px dashed var(--text-secondary);
+  transform: translateY(var(--space-8));
+}
+
+/* In the joined row the cut piece stays in its place (the brace is just under
+   it): the two ribbons left are equal, side by side */
+.compare-bar__ribbon .compare-bar__extra--cut {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .compare-bar__extra--cut {
+    animation: compare-bar-cut calc(var(--duration-fast) * 6) ease-out;
+  }
+}
+
+@keyframes compare-bar-cut {
+  from {
+    transform: none;
+  }
+}
+
+.compare-bar__row--white .compare-bar__extra--cut {
+  border-style: dashed;
+  border-color: var(--text-secondary);
+}
+
+/* The brace of both rows: a shape, not a color (ADR 0146) */
+.compare-bar__brace {
+  padding: var(--space-4);
+  border: 2px solid var(--text-secondary);
+  border-top: 0;
+  border-radius: 0 0 var(--space-8) var(--space-8);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+}
+
+/* One card: the drawing */
+.compare-bar__stage {
+  overflow: hidden;
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--white);
+}

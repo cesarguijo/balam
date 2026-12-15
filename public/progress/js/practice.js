@@ -82,6 +82,14 @@ import {
   catchUpSolution,
   timeText,
 } from './catch-up.js';
+import {
+  GOODS,
+  LENGTHS,
+  amountText,
+  comparisonEquations,
+  comparisonLong,
+  comparisonWidths,
+} from './comparison.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -4034,6 +4042,201 @@ export function fillCatchUpTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Fills a comparison problem template (exercise 2.4, ADR 0147): two amounts,
+ * the long one is the short one plus `d`, together they make `T`; x is the
+ * short one. The steps are those of 2.1 to 2.3 with new options: `count` (a
+ * trial number), `discover` (the extra piece cut off), `unknown`, `case` (the
+ * long amount), `equation`, `solve`, `answer` and `check`. `solve` takes
+ * `x + (x + d) = T`, takes the parentheses away and goes on as `2x + d = T`
+ * (exercise 1.9).
+ * @param {any} template - The template to fill.
+ * @param {import('./comparison.js').ComparisonNumbers} numbers - The problem.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillComparisonTemplate(template, numbers, caseIndex) {
+  const {
+    step,
+    mustBeRight,
+    barAt = 'question',
+    ...texts
+  } = template.cases[caseIndex];
+  const { kind, x, d, total, trial = 0 } = numbers;
+  const nbsp = '\u00a0';
+  const equals = `${nbsp}=${nbsp}`;
+  const isLength = kind === 'length';
+  const pair = isLength ? LENGTHS[numbers.pair] : GOODS[numbers.pair];
+  const name = BUYERS[numbers.person];
+  const capital = (text) => text[0].toUpperCase() + text.slice(1);
+  // "la cinta verde" -> "cinta verde"
+  const bare = (text) => text.slice(text.indexOf(' ') + 1);
+  const theA = pair.short;
+  const theB = pair.long;
+  const amount = (n) => amountText(n, kind);
+  // The story without its total: stage 1 tries a number, and its drawing
+  // must not show two different totals (ADR 0147)
+  const storyStart = isLength
+    ? `${name} necesita dos ${LENGTHS[numbers.pair].plural}. ${capital(theB)} mide ${amount(d)} más que ${theA}.`
+    : `${name} compra ${theA} y ${theB}. ${capital(theB)} cuesta ${amount(d)} más que ${theA}.`;
+  const story = `${storyStart} ${isLength ? 'Juntas miden' : 'Juntos cuestan'} ${amount(total)}.`;
+  const statement = `${story} ${isLength ? '¿Cuánto mide cada una?' : '¿Cuánto cuesta cada uno?'}`;
+  const trialTotal = 2 * trial + d;
+  const equation = comparisonEquations(numbers);
+  const longAmount = comparisonLong(numbers);
+  const whole = equation.right;
+  const words = {
+    name,
+    theA,
+    theB,
+    TheA: capital(theA),
+    TheB: capital(theB),
+    // Words that change between lengths and money
+    shorter: isLength ? 'la más corta' : 'el más barato',
+    measures: isLength ? 'mide' : 'cuesta',
+    each: isLength ? 'cada una' : 'cada uno',
+    nameA: bare(theA),
+    nameB: bare(theB),
+    story,
+    storyStart,
+    statement,
+    x,
+    d,
+    total,
+    p: trial,
+    trialTotal,
+    // The trial total is too small or too big: the sign of the next hint
+    trialMore: trialTotal < total ? 'más' : 'menos',
+    longAmount: x + d,
+    half: total / 2,
+    cut: total - d,
+    xText: amount(x),
+    longText: amount(x + d),
+    dText: amount(d),
+    totalText: amount(total),
+    solved: `x${equals}${x}`,
+    equation: whole,
+    whole,
+    trialWork: `${trial}${nbsp}+${nbsp}${trial + d}${equals}${trialTotal}`,
+    cutWork: `${total}${nbsp}−${nbsp}${d}${equals}${total - d}`,
+    halfWork: `${total - d}${nbsp}÷${nbsp}2${equals}${x}`,
+    checkSum: `${x}${nbsp}+${nbsp}${x + d}${equals}${total}`,
+    checkDifference: `${x + d}${nbsp}−${nbsp}${x}${equals}${d}`,
+    halvedSum: `${total / 2}${nbsp}+${nbsp}${total / 2 + d}${equals}${total + d}`,
+  };
+  const fill = (text) => fillBlanks(text, words);
+  // What the drawing shows at this step, and which part has the outline
+  const focus =
+    {
+      // One outline at a time, on what the question asks: the total
+      // (both ribbons side by side), one ribbon, or none while the cut shows
+      count: 'together',
+      cut: 'none',
+      discover: 'none',
+      unknown: 'short',
+      case: 'long',
+      equation: 'together',
+    }[step] ?? 'none';
+  // The small problem (first practice) is always to scale: its numbers are
+  // small. The large one is not, so the drawing does not give the answer away
+  const toScale = template.type === 'comparison-small';
+  // The letters come from the unknown on: before it, a bare bar
+  const letters = !['count', 'cut', 'discover'].includes(step);
+  const comparisonBar = {
+    names: [bare(theA), bare(theB)],
+    // Ribbons are painted as their name says; prices have no color
+    colors: isLength ? LENGTHS[numbers.pair].colors : undefined,
+    x,
+    d,
+    // Stage 1 draws the trial numbers, so what the drawing says must be the
+    // trial's: the total is the question, never the problem's
+    total: step === 'count' ? '?' : total,
+    unit: isLength ? 'cm' : 'lempiras',
+    focus,
+    toScale,
+    letters,
+    // Stage 1 writes the trial number in the short part; from the unknown on, x
+    // Stage 2b asks for each of the two equal ones: "?" in each
+    label: { count: String(trial), discover: '?' }[step],
+    // Stage 2: the extra piece is cut off and two equal bars are left
+    cut: step === 'cut' || step === 'discover',
+    widths: toScale
+      ? comparisonWidths(step === 'count' ? { x: trial, d } : numbers)
+      : undefined,
+  };
+  if (step === 'solve') {
+    // `2x + d = T` from exercise 1.9, with the lines of the parentheses first
+    const joined = `x${nbsp}+${nbsp}x${nbsp}+${nbsp}${d}${equals}${total}`;
+    const filled = {
+      ...template,
+      cases: template.cases.map((one, i) =>
+        i === caseIndex
+          ? Object.fromEntries(
+              Object.entries(one).map(([key, value]) => [
+                key,
+                typeof value === 'string' ? fill(value) : value,
+              ]),
+            )
+          : one,
+      ),
+    };
+    const question = fillTranspositionTemplate(
+      filled,
+      { coefficient: 2, loose: d, right: total },
+      caseIndex,
+    );
+    const [twoX, ...rest] = question.notebook ?? [];
+    return {
+      ...question,
+      notebook: [
+        whole,
+        labelled(joined, 'Quitar el paréntesis'),
+        labelled(twoX, 'Juntar las x'),
+        ...rest,
+      ],
+      comparisonBar,
+      barAt,
+    };
+  }
+  const choices = {
+    unknown: [
+      `${isLength ? 'Los cm que mide' : 'Los lempiras que cuesta'} ${theA}`,
+      `${isLength ? 'Los cm que mide' : 'Los lempiras que cuesta'} ${theB}`,
+      isLength ? 'Lo que miden juntas' : 'Lo que cuestan juntos',
+      `Los ${d}${nbsp}${isLength ? 'cm' : 'lempiras'} de más`,
+    ],
+    count: [trialTotal, trial + d, 2 * trial].map(String),
+    // Two small calculations, one per question: cut, then share
+    cut: [total - d, total, total / 2].map(String),
+    discover: [x, total - d, x + d].map(String),
+    case: [longAmount.right, ...longAmount.wrong],
+    equation: [equation.right, ...equation.wrong],
+    answer: [
+      `${capital(bare(theA))}: ${amount(x)} y ${bare(theB)}: ${amount(x + d)}`,
+      `${capital(bare(theA))}: ${amount(x + d)} y ${bare(theB)}: ${amount(x)}`,
+      `${amount(total / 2)} y ${amount(total / 2 + d)}`,
+    ],
+    check: [total, total + d, total - d].map(String),
+  }[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, x + d + caseIndex),
+    comparisonBar,
+    barAt,
+    notebook:
+      step === 'check'
+        ? [whole, words.checkSum, words.checkDifference]
+        : undefined,
+  };
+}
+
+/**
  * A fraction with the value of x put in, as MathML: "(10 + 4)/7".
  * @param {{ p: number, q?: number, bottom: number }} side - The fraction.
  * @param {number} x - The number put in.
@@ -7801,6 +8004,9 @@ const FILLERS = {
   // Exercise 2.3 (ADR 0146): the one who leaves later reaches the same point
   'catch-up': fillCatchUpTemplate,
   'catch-up-small': fillCatchUpTemplate,
+  // Exercise 2.4 (ADR 0147): two amounts, one letter
+  comparison: fillComparisonTemplate,
+  'comparison-small': fillComparisonTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,

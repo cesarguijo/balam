@@ -3,6 +3,7 @@
 
 import { sharingDrawing } from '../../../components/sharing-bar/sharing-bar.js';
 import { chaseDrawing } from '../../../components/chase-bar/chase-bar.js';
+import { compareDrawing } from '../../../components/compare-bar/compare-bar.js';
 
 // The drawing of the notebook example 2.3 (Gloria and Luis, 50 and 80 m/min,
 // 6 minutes before): not to scale, with "…" and x, as in stage 3
@@ -19,6 +20,21 @@ const CHASE_EXAMPLE = chaseDrawing({
   headTime: '6\u00a0minutos',
   focus: 'none',
   toScale: false,
+});
+
+// The drawing of the notebook example 2.4: the same kind of problem as the
+// task (two amounts, one longer, a total) with other numbers; not to scale,
+// with x and the piece, as in stage 3
+const COMPARE_EXAMPLE = compareDrawing({
+  names: ['cuerda azul', 'cuerda roja'],
+  colors: ['blue', 'red'],
+  x: 27,
+  d: 8,
+  total: 62,
+  unit: 'cm',
+  focus: 'none',
+  toScale: false,
+  cut: false,
 });
 
 // The drawings of the notebook example 2.2 (Andrea, 6 and 7, 9 and 2): the same
@@ -489,6 +505,156 @@ const PRACTICE_CATCH_UP = [
   },
 ];
 
+// Exercise 2.4 (ADR 0147): two amounts, one letter. The first practice is a
+// small problem about lengths, drawn to scale and then with letters; the
+// second one has large numbers (lengths or money) and less help. The drawing
+// is `compare-bar`. Expressions use hard spaces so they never break.
+// Hints are always on screen, so a hint never repeats the question or the
+// drawing: it adds the next step, or there is none (ADR 0147). Texts that
+// can be lengths or money use neutral words ("la suma"), not "juntas".
+const COMPARE_COUNT_CASE = {
+  step: 'count',
+  mustBeRight: true,
+  // Without the total: the drawing is the trial, and its total is "?"
+  prompt: '{storyStart}',
+  ask: 'Si {theA} midiera {p} cm, ¿cuánto medirían juntas?',
+  ifWrong:
+    'Si {theA} midiera {p} cm, {theB} mediría {p} + {d}. Hay que sumar las dos: {trialWork}.',
+  ifRight:
+    '¡Correcto! {trialWork}. Pero el problema dice que juntas miden {total} cm: {theA} mide {trialMore} que {p} cm.',
+  solution: '{trialWork}.',
+};
+
+// Stage 2 is two small questions, so each one asks for a single calculation:
+// first cut, then share
+const COMPARE_CUT_CASE = {
+  step: 'cut',
+  mustBeRight: true,
+  prompt: '{story}',
+  ask: 'Si a {theB} le cortas los {d} cm de más, quedan dos iguales. Juntas, ¿cuánto miden?',
+  ifWrong: 'Se cortan {d} cm de los {total} cm: {cutWork}.',
+  ifRight: '¡Correcto! {cutWork}: las dos iguales miden {cut} cm juntas.',
+  solution: '{cutWork}.',
+};
+
+const COMPARE_DISCOVER_CASE = {
+  step: 'discover',
+  mustBeRight: true,
+  prompt: '{story}',
+  ask: 'Sin el pedazo cortado, quedan dos iguales que miden {cut} cm juntas. ¿Cuánto mide cada una?',
+  ifWrong:
+    'Los {cut} cm son de las dos juntas. Cada una es la mitad: {halfWork}.',
+  ifRight: '¡Correcto! Cada una es la mitad: {halfWork}.',
+  solution: '{halfWork}.',
+};
+
+const COMPARE_UNKNOWN_CASE = {
+  step: 'unknown',
+  mustBeRight: true,
+  prompt: '{story}',
+  ask: '¿Qué representa la x?',
+  // Adds meaning: the x is a number, not the name of a ribbon
+  hint: 'La x es un número: los cm de una de las dos.',
+  ifWrong: 'Llamamos x a la más corta: así la otra es x más un pedazo.',
+  ifRight: '¡Correcto! La x es lo que mide {theA}, la más corta.',
+  solution: 'La x es lo que mide {theA}.',
+};
+
+const COMPARE_CASE = {
+  step: 'case',
+  mustBeRight: true,
+  // The whole story, so the total of the drawing is in the text too
+  prompt: '{story} La x es lo que mide {theA}.',
+  ask: '¿Cuánto mide {theB}?',
+  ifWrong:
+    '{TheB} es la larga: mide {d} cm más, no {d} veces más. A la x se le suman {d}.',
+  ifRight: '¡Correcto! {TheB} mide x + {d}: la x y {d} cm más.',
+  solution: 'x + {d}.',
+};
+
+const COMPARE_EQUATION_CASE = {
+  step: 'equation',
+  mustBeRight: true,
+  prompt: '{story}',
+  ask: '¿Cuál es la ecuación?',
+  hint: 'Escribe cada cantidad con x y súmalas.',
+  ifWrong:
+    'La x es lo que {measures} {theA}, {shorter}. {TheB} es x + {d}. La suma es {total}: {equation}.',
+  ifRight:
+    '¡Correcto! {TheA} es x y {theB} es x + {d}. La suma es {total}: {equation}.',
+  solution: '{equation}.',
+};
+
+const COMPARE_SOLVE_CASE = {
+  step: 'solve',
+  mustBeRight: true,
+  prompt: 'Resolvemos {equation}.',
+  ask: '¿Cuánto vale x?',
+  hint: 'Quita el paréntesis, junta las x y reparte.',
+  ifWrong:
+    'Al quitar el paréntesis queda 2x + {d} = {total}. Pasa el {d} restando: {cutWork}. Se reparte entre 2: {halfWork}.',
+  ifRight: '¡Correcto! 2x + {d} = {total}: {cutWork}, y {halfWork}.',
+  solution: '{solved}.',
+};
+
+// With the small problem, the answer was already found by cutting
+const COMPARE_SOLVE_SMALL = {
+  ...COMPARE_SOLVE_CASE,
+  ifWrong: `${COMPARE_SOLVE_CASE.ifWrong} Es lo mismo que al cortar.`,
+  ifRight: `${COMPARE_SOLVE_CASE.ifRight} Es lo mismo que al cortar.`,
+};
+
+const COMPARE_ANSWER_CASE = {
+  step: 'answer',
+  mustBeRight: true,
+  prompt: '{story} Al resolver {equation} salió {solved}.',
+  ask: '¿Cuánto {measures} {each}?',
+  hint: 'La x es lo que {measures} {theA}. Para la otra, suma {d}.',
+  ifWrong:
+    'La x es lo que {measures} {theA}: {xText}. {TheB} es x + {d}: {longText}. La mitad de {total} no sirve: {halvedSum}.',
+  ifRight: '¡Correcto! {TheA}: {xText}. {TheB}: {longText}.',
+  solution: '{TheA}: {xText}. {TheB}: {longText}.',
+};
+
+const COMPARE_CHECK_CASE = {
+  step: 'check',
+  mustBeRight: true,
+  prompt: 'Comprobamos con {solved}: {theA} es {xText} y {theB} es {longText}.',
+  ask: '¿Cuánto da la suma?',
+  ifWrong:
+    'Se suman las dos cantidades: {checkSum}. Y {theB} es {d} más: {checkDifference}.',
+  ifRight:
+    '¡Correcto! {checkSum}, el total del problema. Y {checkDifference}: la diferencia que dice el problema.',
+  solution: '{checkSum} y {checkDifference}.',
+};
+
+const PRACTICE_COMPARISON = [
+  {
+    type: 'comparison-small',
+    sameNumbers: true,
+    cases: [
+      COMPARE_COUNT_CASE,
+      COMPARE_CUT_CASE,
+      COMPARE_DISCOVER_CASE,
+      COMPARE_UNKNOWN_CASE,
+      COMPARE_CASE,
+      COMPARE_EQUATION_CASE,
+      COMPARE_SOLVE_SMALL,
+    ],
+  },
+  {
+    type: 'comparison',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      { ...COMPARE_EQUATION_CASE, barAt: 'feedback' },
+      { ...COMPARE_SOLVE_CASE, barAt: 'never' },
+      { ...COMPARE_ANSWER_CASE, barAt: 'never' },
+      { ...COMPARE_CHECK_CASE, barAt: 'never' },
+    ],
+  },
+];
+
 export const CLASSES = [
   {
     id: 'g7-c064',
@@ -610,6 +776,29 @@ export const CLASSES = [
         prompt:
           'José necesita 2 cintas, una verde y una amarilla. El largo de la cinta verde es 10 cm más que la cinta amarilla, si la suma del largo de ambas cintas debe ser de 100 cm. ¿Cuánto debe medir la cinta amarilla? y ¿cuánto debe medir la cinta verde?',
         items: [],
+        keyIdea:
+          'La x es la cantidad menor, la que sirve de comparación. La otra es la x más el pedazo que le sobra. Las dos juntas hacen el total. La respuesta tiene las dos cantidades.',
+        // Same kind as the task, with other numbers (the example of the guide,
+        // with groups, is not shown: ADR 0147)
+        notebookExample: [
+          '<span class="notebook__words">Rosa necesita 2 cuerdas, una azul y una roja. La cuerda roja mide 8\u00a0cm más que la azul. Juntas deben medir 62\u00a0cm. ¿Cuánto debe medir cada una?</span><span class="notebook__label">El problema</span>',
+          'Si la cuerda azul midiera 20\u00a0cm:<span class="notebook__label">1. Probar con un número</span>',
+          'La roja: 20\u00a0+\u00a08\u00a0=\u00a028<br>Juntas: 20\u00a0+\u00a028\u00a0=\u00a048',
+          '48\u00a0≠\u00a062: no es 20.',
+          'x: lo que mide la cuerda azul<span class="notebook__label">2. Nombrar con x la cantidad menor</span>',
+          `${COMPARE_EXAMPLE}<span class="notebook__label">3. Dibujar: la roja es la azul más 8</span>`,
+          'Azul: x<br>Roja: x\u00a0+\u00a08<span class="notebook__label">4. Escribir cada cantidad con x</span>',
+          'x\u00a0+\u00a0(x\u00a0+\u00a08)\u00a0=\u00a062<span class="notebook__label">5. Escribir la ecuación: azul + roja = total</span>',
+          'x\u00a0+\u00a0x\u00a0+\u00a08\u00a0=\u00a062<span class="notebook__label">6. Quitar el paréntesis</span>',
+          '2x\u00a0+\u00a08\u00a0=\u00a062<span class="notebook__label">7. Juntar las x</span>',
+          '2x\u00a0=\u00a062\u00a0−\u00a08',
+          '2x\u00a0=\u00a054',
+          'x\u00a0=\u00a054\u00a0÷\u00a02\u00a0=\u00a027<span class="notebook__label">8. Repartir</span>',
+          'La roja: 27\u00a0+\u00a08\u00a0=\u00a035<span class="notebook__label">9. Calcular la otra cantidad</span>',
+          '<span class="notebook__words">La cuerda azul mide 27\u00a0cm y la roja mide 35\u00a0cm.</span><span class="notebook__label">10. Responder las dos</span>',
+          '27\u00a0+\u00a035\u00a0=\u00a062<br>35\u00a0−\u00a027\u00a0=\u00a08<span class="notebook__label">11. Comprobar las dos condiciones</span>',
+        ],
+        practiceTemplate: PRACTICE_COMPARISON,
       },
     ],
   },

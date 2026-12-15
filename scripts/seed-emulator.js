@@ -281,6 +281,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u3-2-1', name: 'Iván', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-2-2', name: 'Marta', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-2-3', name: 'Valentina', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-2-4', name: 'Camila', grade: 7, groupId: '7-1' },
     { id: 'unit-1-exercises', name: 'Andrea', grade: 7, groupId: '7-1' },
     { id: 'unit-2-exercises', name: 'Daniel', grade: 7, groupId: '7-1' },
   ],
@@ -754,6 +755,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 66,
     reviewedUpTo: 'g7-c065',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of exercise 2.4 of unit 3 (comparison problems):
+    // the whole of class 66 (catch-up problems) is already reviewed
+    childId: 'practice-u3-2-4',
+    name: 'Camila',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 67,
+    reviewedUpTo: 'g7-c066',
     wrongExercises: [],
   },
   {

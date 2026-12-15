@@ -71,6 +71,7 @@ import {
   chaseBar,
   playChase,
 } from '../../../components/chase-bar/chase-bar.js';
+import { compareBar } from '../../../components/compare-bar/compare-bar.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
 import { drawMirror, listenMirror } from './mirror-input.js';
@@ -109,6 +110,10 @@ import {
   catchUpNumbers,
   smallCatchUpNumbers,
 } from '../../../progress/js/catch-up.js';
+import {
+  comparisonNumbers,
+  smallComparisonNumbers,
+} from '../../../progress/js/comparison.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
@@ -1231,6 +1236,13 @@ function randomNumbers(type) {
   if (type === 'catch-up-small') {
     return smallCatchUpNumbers(randomBetween);
   }
+  // Exercise 2.4 (ADR 0147): a small problem drawn to scale, then a large one
+  if (type === 'comparison') {
+    return comparisonNumbers(randomBetween);
+  }
+  if (type === 'comparison-small') {
+    return smallComparisonNumbers(randomBetween);
+  }
   if (type === 'two-term-fractions') {
     return twoTermNumbers(randomBetween);
   }
@@ -1494,6 +1506,7 @@ function drawFeedback(question, chosen, isRetry, name) {
       ${!isRight && question.bar && question.barAt === 'feedback' ? moneyBar({ ...question.bar, focus: 'all', label: 'x' }) : ''}
       ${!isRight && question.sharingBar && question.barAt === 'feedback' ? sharingBar({ ...question.sharingBar, focus: 'both' }) : ''}
       ${!isRight && question.chaseBar && question.barAt === 'feedback' ? chaseBar({ ...question.chaseBar, focus: 'both' }) : ''}
+      ${!isRight && question.comparisonBar && question.barAt === 'feedback' ? compareBar({ ...question.comparisonBar, focus: 'together', toScale: false, cut: false }) : ''}
       ${question.notebook && (isRight || !question.mustBeRight) ? notebook(t('practice.notebook-write'), question.notebook) : ''}
       ${illustration((isRight ? question.answeredIllustration : question.solutionIllustration) ?? '')}
       ${
@@ -1722,6 +1735,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
         ${question.bar && (question.barAt ?? 'question') === 'question' ? moneyBar(question.bar) : ''}
         ${question.sharingBar && (question.barAt ?? 'question') === 'question' ? sharingBar({ ...question.sharingBar, start: !isAnswered }) : ''}
         ${question.chaseBar && (question.barAt ?? 'question') === 'question' ? chaseBar(question.chaseBar) : ''}
+        ${question.comparisonBar && (question.barAt ?? 'question') === 'question' ? compareBar(question.comparisonBar) : ''}
         ${question.hint && !isAnswered && !question.sharingBar?.dots ? `<p class="practice__hint">${question.hint}</p>` : ''}
         ${drawAnswer(question, chosen)}
         ${

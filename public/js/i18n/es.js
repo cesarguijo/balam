@@ -785,6 +785,8 @@ export const messages = {
   'chase-bar.during': 'x\u00a0{times}',
   'chase-bar.time': 'Tiempo de {name} ({times})',
   'chase-bar.gap': 'Ventaja de {name} ({unit})',
+  'compare-bar.together-length': 'Juntas: {total}',
+  'compare-bar.together-money': 'Juntos: {total}',
   'task.notebook-cases':
     'Cada inciso es un solo caso: elijan el que se le parezca (con otros números)',
   'task.notebook-ways':
