@@ -131,7 +131,8 @@ bottom that stays is not marked. In Divide, the ÷ that becomes × in amber and
   (fractions). Two new single steps: `join-fractions` and `divide-fraction`.
 - After 1.15 and 1.16 ("multiply first"), the pupil now keeps the fractions.
   The two ways meet in 1.18, where the guide compares them; that ADR must say
-  when each is used.
+  when each is used. Answered in ADR 0140: from 1.18 on, decimals and
+  fractions are removed first.
 - In kind B the answer is always `x = ±d`. If pupils start to guess "x is
   the bottom number", let the joined number be 2 as well (improper fractions,
   such as `7/5 + 3/5 = 2`).
