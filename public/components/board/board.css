@@ -5,6 +5,27 @@ balam-board {
   max-inline-size: var(--size-reading-width);
 }
 
+/* Length of the last segment, right under the board it measures. Its height is
+   always reserved, so the Undo button does not jump when the text appears. */
+.board__length {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-control);
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Move tool: PA, PB and, when they match, «PA y PB son congruentes». Room for
+   four lines, so the Undo button stays still while P moves. */
+.board__length--measures {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-block-size: calc(2 * var(--size-control));
+}
+
 /* Tool buttons above the board, side by side, as wide as the board */
 .board__undo {
   margin-block-start: var(--space-8);
@@ -14,6 +35,23 @@ balam-board {
   display: flex;
   margin: 0 0 var(--space-8);
   padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+/* Three or more tools do not fit in one row on a 320 px phone ("Semirrecta"
+   is long): two columns, each button as wide as half the board */
+.board-tools--grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.board-tools--grid .board-tools__option {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-full);
   overflow: hidden;
@@ -37,7 +75,9 @@ balam-board {
   font-size: var(--font-size-body);
 }
 
-.board-tools__option + .board-tools__option {
+.board-tools:not(.board-tools--grid)
+  .board-tools__option
+  + .board-tools__option {
   border-inline-start: 1px solid var(--border-subtle);
 }
 
@@ -69,6 +109,12 @@ balam-board {
   /* A quick double tap puts two points, it does not zoom the page */
   touch-action: manipulation;
   cursor: crosshair;
+}
+
+/* Only with the Move tool: the finger drags P, the page must not scroll */
+.board--moving {
+  touch-action: none;
+  cursor: grab;
 }
 
 .board__grid {

@@ -47,11 +47,11 @@
   --icon-spin-duration: 1000ms; /** One full turn of an icon that spins while loading */
   --size-control: 52px; /** Minimum height of tappable controls: buttons, fields, rows */
   --size-chip: 40px; /** Height of the child chips */
-  --size-reading-width: 600px; /** Maximum width of text to read, such as notice cards. About 65 characters */
-  --size-icon: 24px; /** Size of line icons */
   --size-avatar-small: 26px; /** Diameter of the child avatar */
   --size-avatar-large: 46px; /** Diameter of the group avatar in lists */
+  --size-reading-width: 600px; /** Maximum width of text to read, such as notice cards. About 65 characters */
   --size-primary-pane-width: 320px; /** Width of the primary pane on desktop: the list beside the secondary pane */
+  --size-icon: 24px; /** Size of line icons */
   --font-weight-regular: 400; /** Regular weight for body text */
   --font-weight-bold: 700; /** Bold weight for titles, labels and buttons */
   --font-size-display: 40px; /** Display size · big numbers and hero titles */
@@ -75,11 +75,6 @@
   --button-loader-duration: 1200ms; /** One full cycle of the pyramid */
   --button-facet-width: 7px; /** Width of the side facets */
   --control-switch-track-width: 44px; /** Width of the switch track */
-  --board-grid-gap: 32px; /** Side of one grid square of the geometry board. 8 squares fit in 320 px */
-  --board-touch-size: 48px; /** Diameter of the circle a finger touches to pick a point */
-  --board-point-radius: 6px; /** Radius of a drawn point */
-  --board-line-width: 2px; /** Thickness of a line on the geometry board */
-  --board-arrow-size: 12px; /** Length of the arrow at each end of a line: a line has no beginning and no end */
   --class-marker-size: 48px; /** Width and height of the class marker stone */
   --class-marker-facet-width: 7px; /** Width of the slanted facets around the stone */
   --class-marker-lip-height: 4px; /** Height of the solid lip under the stone */
@@ -91,6 +86,12 @@
   --path-row-connector-rail: 2px; /** Width of each side rail of the ladder */
   --path-row-connector-step: 8px; /** Distance from one rung to the next */
   --path-row-connector-rung: 2px; /** Thickness of each rung */
+  --board-grid-gap: 32px; /** Side of one grid square of the geometry board. 8 squares fit in 320 px */
+  --board-touch-size: 48px; /** Diameter of the circle a finger touches to pick a point */
+  --board-point-radius: 6px; /** Radius of a drawn point */
+  --board-line-width: 2px; /** Thickness of a line on the geometry board */
+  --board-arrow-size: 12px; /** Length of the arrow at each end of a line: a line has no beginning and no end */
+  --board-tick-size: 12px; /** Length of the tick that marks two congruent segments */
   --space-4: 4px; /** Base spacing step · 4 px */
   --space-8: 8px; /** Spacing step · 8 px */
   --space-12: 12px; /** Spacing step · 12 px */
@@ -128,23 +129,23 @@
   ); /** Skeleton blocks while content loads */
   --surface-header: var(--blue-800); /** Header background */
   --action-default-primary-background: var(
-    --blue-800
+    --amber-500
   ); /** Primary button background. One per screen */
-  --action-default-primary-border: var(--blue-800); /** Primary button border */
+  --action-default-primary-border: var(--amber-800); /** Primary button ring */
   --action-default-primary-text: var(
-    --white
-  ); /** Primary button text. Contrast 11.3:1, always bold */
+    --blue-800
+  ); /** Primary button text. Contrast 4.5:1, always bold */
   --action-default-secondary-background: var(
-    --maya-100
-  ); /** Secondary button background */
+    --cream-50
+  ); /** Secondary (outline) button background */
   --action-default-secondary-border: var(
-    --maya-500
-  ); /** Secondary button border */
+    --blue-800
+  ); /** Secondary (outline) button ring */
   --action-default-secondary-text: var(
     --blue-800
-  ); /** Secondary button text, always bold */
+  ); /** Secondary (outline) button text */
   --action-default-tertiary-text: var(
-    --blue-800
+    --maya-500
   ); /** Text-only button, for minor actions */
   --action-disabled-background: var(
     --gray-200
@@ -219,12 +220,12 @@
   --feedback-correct: var(
     --green-600
   ); /** Correct answer border, icon and message. Contrast 5.6:1 on white */
-  --alert-success-background: var(--green-50); /** Success message background */
   --alert-error-background: var(
     --pink-50
   ); /** Server error message background */
   --alert-offline-background: var(--blue-100);
   --alert-offline-text: var(--blue-800);
+  --alert-success-background: var(--green-50); /** Success message background */
   --field-border: var(
     --gray-600
   ); /** Field border at rest, 1 px. Contrast 3.7:1 */
@@ -405,13 +406,6 @@
   --banner-icon-color: var(
     --amber-800
   ); /** Banner icon. Contrast 4.7:1 on amber.100 */
-  --board-grid-line: var(
-    --gray-200
-  ); /** Lines of the grid: light, so the figures stand out */
-  --board-point: var(--blue-800); /** Fill of a point and color of its letter */
-  --board-line: var(
-    --blue-800
-  ); /** A line drawn through two points and its arrows: the same color as the points, because both are the figure */
   --class-marker-icon: var(
     --cream-50
   ); /** Icon on a colored stone. Contrast 4.5:1 or more on every state fill */
@@ -512,6 +506,13 @@
     --gray-300
   ); /** Goal pyramid not reached yet */
   --text-field-focus-border: var(--blue-800);
+  --board-grid-line: var(
+    --gray-200
+  ); /** Lines of the grid: light, so the figures stand out */
+  --board-point: var(--blue-800); /** Fill of a point and color of its letter */
+  --board-line: var(
+    --blue-800
+  ); /** A line drawn through two points and its arrows: the same color as the points, because both are the figure */
   --control-switch-track-on: var(
     --selection-indicator
   ); /** Switch track when on */

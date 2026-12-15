@@ -100,6 +100,27 @@ export function lineAcrossBoard(a, b, board) {
 }
 
 /**
+ * The ray that starts at one point, passes through another and goes on to
+ * the edge of the board: it has a beginning but no end (ADR 0149).
+ * @param {{ x: number, y: number }} from - Where the ray starts, in px.
+ * @param {{ x: number, y: number }} through - Another point of the ray, not
+ *   the same as `from`.
+ * @param {{ width: number, height: number }} board - Size of the board, in px.
+ * @returns {{ start: { x: number, y: number }, end: { x: number, y: number } }}
+ *   `start` is `from`; `end` is where the ray meets the edge.
+ */
+export function rayAcrossBoard(from, through, board) {
+  // The line has two ends; the ray goes to the one that `through` points to
+  const { start, end } = lineAcrossBoard(from, through, board);
+  const dx = through.x - from.x;
+  const dy = through.y - from.y;
+  // Dot product: positive when an end lies on the same side as `through`
+  const sameSide = (edge) =>
+    (edge.x - from.x) * dx + (edge.y - from.y) * dy > 0;
+  return { start: from, end: sameSide(end) ? end : start };
+}
+
+/**
  * The point a finger touched, if any: the nearest one whose circle holds the
  * touch. Touching a point picks it instead of adding another one on top.
  * @template {{ x: number, y: number }} P
@@ -117,22 +138,23 @@ export function pointNear(points, touch, radius) {
 }
 
 /**
- * One tap with the Line tool. The first point tapped is chosen; the second
- * one draws the line through both. Tapping the chosen point again lets it go.
- * Tapping where there is no point changes nothing.
+ * One tap with a tool that needs two points (Line, Segment or Ray). The
+ * first point tapped is chosen; the second one completes the pair. Tapping
+ * the chosen point again lets it go. Tapping where there is no point changes
+ * nothing.
  * @template {{ name: string }} P
  * @param {P | undefined} chosen - The point waiting for its pair, if any.
  * @param {P | undefined} touched - The point tapped now, from `pointNear`.
- * @returns {{ chosen: P | undefined, line: [P, P] | undefined }} The point
- *   still waiting, and the two points of the new line, if there is one.
+ * @returns {{ chosen: P | undefined, pair: [P, P] | undefined }} The point
+ *   still waiting, and the two points to join, if there are two.
  */
-export function tapForLine(chosen, touched) {
-  if (!touched) return { chosen, line: undefined };
-  if (!chosen) return { chosen: touched, line: undefined };
-  // The same point twice is not a line: a line needs two points
+export function tapForPair(chosen, touched) {
+  if (!touched) return { chosen, pair: undefined };
+  if (!chosen) return { chosen: touched, pair: undefined };
+  // The same point twice is not a pair: it needs two different points
   if (touched.name === chosen.name)
-    return { chosen: undefined, line: undefined };
-  return { chosen: undefined, line: [chosen, touched] };
+    return { chosen: undefined, pair: undefined };
+  return { chosen: undefined, pair: [chosen, touched] };
 }
 
 /**
@@ -153,4 +175,72 @@ export function undoLast({ points, lines, history }) {
     lines: last === 'line' ? lines.slice(0, -1) : lines,
     history: history.slice(0, -1),
   };
+}
+
+/**
+ * How long a segment is, measured in squares of the grid: 4 squares across
+ * is 4. A slanted segment is often not a whole number (one square across and
+ * one up is about 1.414), so the caller decides what to show.
+ * @param {{ x: number, y: number }} a - One end, in px.
+ * @param {{ x: number, y: number }} b - The other end, in px.
+ * @param {number} gap - Distance between grid lines, in px.
+ * @returns {number} Length in squares, e.g. `4`.
+ */
+export function lengthInSquares(a, b, gap) {
+  // Pythagoras again, but in squares: √(across² + up²)
+  const length = Math.hypot(b.x - a.x, b.y - a.y) / gap;
+  // Cut the tiny error of decimals, so 5.000000000000001 counts as 5
+  return Math.round(length * 1e9) / 1e9;
+}
+
+/**
+ * Whether segment AB measures the same as segment CD (congruent segments).
+ * It compares the squares of the lengths: they are whole numbers, so two
+ * lengths of √5 are equal without rounding any decimals.
+ * @param {{ x: number, y: number }} a - One end of the first segment, in px.
+ * @param {{ x: number, y: number }} b - The other end of the first segment.
+ * @param {{ x: number, y: number }} c - One end of the second segment.
+ * @param {{ x: number, y: number }} d - The other end of the second segment.
+ * @returns {boolean} e.g. `true` for two segments of 4 squares.
+ */
+export function isCongruent(a, b, c, d) {
+  return squaredLength(a, b) === squaredLength(c, d);
+}
+
+/**
+ * Length² of a segment: Δx² + Δy² (Pythagoras without the square root).
+ * @param {{ x: number, y: number }} a - One end, in px.
+ * @param {{ x: number, y: number }} b - The other end, in px.
+ * @returns {number}
+ */
+function squaredLength(a, b) {
+  return (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+}
+
+/**
+ * The midpoint of a segment: the average of the two ends. It may fall in the
+ * middle of a square, where a point can never land (e.g. a segment of 3
+ * squares), so it also says whether it is on a grid crossing.
+ * @param {{ x: number, y: number }} a - One end, in px.
+ * @param {{ x: number, y: number }} b - The other end, in px.
+ * @param {number} gap - Distance between grid lines, in px.
+ * @returns {{ x: number, y: number, onCrossing: boolean }}
+ */
+export function midpoint(a, b, gap) {
+  const x = (a.x + b.x) / 2;
+  const y = (a.y + b.y) / 2;
+  return { x, y, onCrossing: x % gap === 0 && y % gap === 0 };
+}
+
+/**
+ * Whether the dragged point may be dropped on a crossing. It may not land on
+ * a fixed point: PA or PB would be 0, which teaches nothing.
+ * @param {{ x: number, y: number }[]} fixed - The points that do not move.
+ * @param {{ x: number, y: number }} crossing - Where it would be dropped.
+ * @returns {boolean} e.g. `true` for a free crossing.
+ */
+export function canDropOn(fixed, crossing) {
+  return !fixed.some(
+    (point) => point.x === crossing.x && point.y === crossing.y,
+  );
 }

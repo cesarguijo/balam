@@ -784,8 +784,21 @@ export const messages = {
   'board.tools': 'Herramienta',
   'board.tool-point': 'Punto',
   'board.tool-line': 'Recta',
+  'board.tool-segment': 'Segmento',
+  'board.tool-ray': 'Semirrecta',
+  'board.tool-move': 'Mover',
+  'board.label-move':
+    'Pizarra de geometría. Arrastra el punto P y mira cuánto miden PA y PB.',
+  'board.congruent': '{a} y {b} son congruentes',
   'board.label-line':
     'Pizarra de geometría. Toca dos puntos para trazar la recta que pasa por ellos.',
+  'board.label-segment':
+    'Pizarra de geometría. Toca dos puntos para trazar el segmento entre ellos.',
+  'board.length': '{name} = {squares} cuadritos',
+  'board.length-one': '{name} = 1 cuadrito',
+  'board.length-not-whole': '{name} no mide un número exacto de cuadritos',
+  'board.label-ray':
+    'Pizarra de geometría. Toca dos puntos: la semirrecta empieza en el primero y pasa por el segundo.',
 
   'chase-bar.play': 'Ver animación',
   'chase-bar.start': 'Salida',

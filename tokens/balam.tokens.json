@@ -436,7 +436,7 @@
       "primary": {
         "background": {
           "$type": "color",
-          "$value": "{blue.800}",
+          "$value": "{amber.500}",
           "$description": "Primary button background. One per screen",
           "$extensions": {
             "mode": {}
@@ -444,16 +444,16 @@
         },
         "border": {
           "$type": "color",
-          "$value": "{blue.800}",
-          "$description": "Primary button border",
+          "$value": "{amber.800}",
+          "$description": "Primary button ring",
           "$extensions": {
             "mode": {}
           }
         },
         "text": {
           "$type": "color",
-          "$value": "{white}",
-          "$description": "Primary button text. Contrast 11.3:1, always bold",
+          "$value": "{blue.800}",
+          "$description": "Primary button text. Contrast 4.5:1, always bold",
           "$extensions": {
             "mode": {}
           }
@@ -462,16 +462,16 @@
       "secondary": {
         "background": {
           "$type": "color",
-          "$value": "{maya.100}",
-          "$description": "Secondary button background",
+          "$value": "{cream.50}",
+          "$description": "Secondary (outline) button background",
           "$extensions": {
             "mode": {}
           }
         },
         "border": {
           "$type": "color",
-          "$value": "{maya.500}",
-          "$description": "Secondary button border",
+          "$value": "{blue.800}",
+          "$description": "Secondary (outline) button ring",
           "$extensions": {
             "mode": {}
           }
@@ -479,7 +479,7 @@
         "text": {
           "$type": "color",
           "$value": "{blue.800}",
-          "$description": "Secondary button text, always bold",
+          "$description": "Secondary (outline) button text",
           "$extensions": {
             "mode": {}
           }
@@ -488,7 +488,7 @@
       "tertiary": {
         "text": {
           "$type": "color",
-          "$value": "{blue.800}",
+          "$value": "{maya.500}",
           "$description": "Text-only button, for minor actions",
           "$extensions": {
             "mode": {}
@@ -768,15 +768,17 @@
         }
       }
     },
-    "icon": {
-      "$type": "dimension",
-      "$value": {
-        "value": 24,
-        "unit": "px"
-      },
-      "$description": "Size of line icons",
-      "$extensions": {
-        "mode": {}
+    "primary-pane": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 320,
+          "unit": "px"
+        },
+        "$description": "Width of the primary pane on desktop: the list beside the secondary pane",
+        "$extensions": {
+          "mode": {}
+        }
       }
     },
     "avatar": {
@@ -803,17 +805,15 @@
         }
       }
     },
-    "primary-pane": {
-      "width": {
-        "$type": "dimension",
-        "$value": {
-          "value": 320,
-          "unit": "px"
-        },
-        "$description": "Width of the primary pane on desktop: the list beside the secondary pane",
-        "$extensions": {
-          "mode": {}
-        }
+    "icon": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Size of line icons",
+      "$extensions": {
+        "mode": {}
       }
     }
   },
@@ -836,6 +836,24 @@
     }
   },
   "alert": {
+    "offline": {
+      "background": {
+        "$type": "color",
+        "$value": "{blue.100}",
+        "$description": "",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
     "success": {
       "background": {
         "$type": "color",
@@ -851,24 +869,6 @@
         "$type": "color",
         "$value": "{pink.50}",
         "$description": "Server error message background",
-        "$extensions": {
-          "mode": {}
-        }
-      }
-    },
-    "offline": {
-      "background": {
-        "$type": "color",
-        "$value": "{blue.100}",
-        "$description": "",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "text": {
-        "$type": "color",
-        "$value": "{blue.800}",
-        "$description": "",
         "$extensions": {
           "mode": {}
         }
@@ -1088,6 +1088,24 @@
         }
       }
     },
+    "user": {
+      "background": {
+        "$type": "color",
+        "$value": "{amber.500}",
+        "$description": "Avatar of the signed-in parent",
+        "$extensions": {
+          "mode": {}
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{blue.800}",
+        "$description": "Letter of the parent avatar. Contrast 4.6:1 on amber",
+        "$extensions": {
+          "mode": {}
+        }
+      }
+    },
     "variant": {
       "1": {
         "background": {
@@ -1267,24 +1285,6 @@
           "$extensions": {
             "mode": {}
           }
-        }
-      }
-    },
-    "user": {
-      "background": {
-        "$type": "color",
-        "$value": "{amber.500}",
-        "$description": "Avatar of the signed-in parent",
-        "$extensions": {
-          "mode": {}
-        }
-      },
-      "text": {
-        "$type": "color",
-        "$value": "{blue.800}",
-        "$description": "Letter of the parent avatar. Contrast 4.6:1 on amber",
-        "$extensions": {
-          "mode": {}
         }
       }
     }
@@ -1636,17 +1636,6 @@
         "mode": {}
       }
     },
-    "padding-inline": {
-      "$type": "dimension",
-      "$value": {
-        "value": 28,
-        "unit": "px"
-      },
-      "$description": "Side padding between the ends and the label",
-      "$extensions": {
-        "mode": {}
-      }
-    },
     "loader": {
       "step-height": {
         "$type": "dimension",
@@ -1680,6 +1669,17 @@
         "$extensions": {
           "mode": {}
         }
+      }
+    },
+    "padding-inline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Side padding between the ends and the label",
+      "$extensions": {
+        "mode": {}
       }
     },
     "facet-width": {
@@ -1779,56 +1779,6 @@
           "mode": {}
         }
       }
-    }
-  },
-  "board": {
-    "grid-gap": {
-      "$type": "dimension",
-      "$value": { "value": 32, "unit": "px" },
-      "$description": "Side of one grid square of the geometry board. 8 squares fit in 320 px",
-      "$extensions": { "mode": {} }
-    },
-    "touch-size": {
-      "$type": "dimension",
-      "$value": { "value": 48, "unit": "px" },
-      "$description": "Diameter of the circle a finger touches to pick a point",
-      "$extensions": { "mode": {} }
-    },
-    "point-radius": {
-      "$type": "dimension",
-      "$value": { "value": 6, "unit": "px" },
-      "$description": "Radius of a drawn point",
-      "$extensions": { "mode": {} }
-    },
-    "grid-line": {
-      "$type": "color",
-      "$value": "{gray.200}",
-      "$description": "Lines of the grid: light, so the figures stand out",
-      "$extensions": { "mode": {} }
-    },
-    "point": {
-      "$type": "color",
-      "$value": "{blue.800}",
-      "$description": "Fill of a point and color of its letter",
-      "$extensions": { "mode": {} }
-    },
-    "line": {
-      "$type": "color",
-      "$value": "{blue.800}",
-      "$description": "A line drawn through two points and its arrows: the same color as the points, because both are the figure",
-      "$extensions": { "mode": {} }
-    },
-    "line-width": {
-      "$type": "dimension",
-      "$value": { "value": 2, "unit": "px" },
-      "$description": "Thickness of a line on the geometry board",
-      "$extensions": { "mode": {} }
-    },
-    "arrow-size": {
-      "$type": "dimension",
-      "$value": { "value": 12, "unit": "px" },
-      "$description": "Length of the arrow at each end of a line: a line has no beginning and no end",
-      "$extensions": { "mode": {} }
     }
   },
   "class-marker": {
@@ -2230,6 +2180,98 @@
       }
     }
   },
+  "board": {
+    "tick-size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "grid-gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "touch-size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "point-radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "line-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "arrow-size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "grid-line": {
+      "$type": "color",
+      "$value": "{gray.200}",
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "point": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{blue.800}",
+      "$description": "",
+      "$extensions": {
+        "mode": {}
+      }
+    }
+  },
   "space": {
     "4": {
       "$type": "dimension",
@@ -2333,7 +2375,7 @@
         "Components",
         "Measures"
       ],
-      "createdAt": "2026-12-06T02:57:59.893Z"
+      "createdAt": "2026-12-15T15:59:08.442Z"
     }
   }
 }

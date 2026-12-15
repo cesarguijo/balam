@@ -5,11 +5,15 @@
 
 import { t } from '../../js/i18n/es.js';
 import {
+  canDropOn,
+  isCongruent,
+  lengthInSquares,
   lineAcrossBoard,
   nextLetter,
   pointNear,
+  rayAcrossBoard,
   snapToGrid,
-  tapForLine,
+  tapForPair,
   undoLast,
 } from '../../progress/js/geometry.js';
 
@@ -19,7 +23,17 @@ const svgNamespace = 'http://www.w3.org/2000/svg';
 const toolTexts = {
   point: { button: 'board.tool-point', label: 'board.label' },
   line: { button: 'board.tool-line', label: 'board.label-line' },
+  segment: { button: 'board.tool-segment', label: 'board.label-segment' },
+  ray: { button: 'board.tool-ray', label: 'board.label-ray' },
+  move: { button: 'board.tool-move', label: 'board.label-move' },
 };
+
+/**
+ * @typedef {'point' | 'line' | 'segment' | 'ray' | 'move'} Tool
+ * @typedef {{ name: string, x: number, y: number }} Point
+ * @typedef {{ kind: 'line' | 'segment' | 'ray', points: [Point, Point] }} Figure
+ *   What a tool of two taps draws. For a ray, the first point is where it starts.
+ */
 
 /** Counts the boards, so each group of buttons gets its own name. */
 let boardCount = 0;
@@ -31,11 +45,24 @@ let boardCount = 0;
  *   does not add another one on top.
  * - `line`: tapping two points draws the line through them, edge to edge,
  *   with an arrow at each end. The first point stays marked until the second.
+ * - `segment`: tapping two points draws the piece between them, no arrows.
+ * - `ray`: tapping two points draws a ray: it starts at the first, passes
+ *   through the second and goes to the edge, with one arrow at that end.
  *
  * Attribute:
  * - `tools`: the tools the class uses, e.g. `"point line"` (default
  *   `"point"`). With two or more, one button for each sits above the board;
  *   the first one starts selected.
+ *
+ * - `move` (class 72): the pupil drags the point `movable` (P). A and B, the
+ *   first two `points`, stay where they are. P jumps from crossing to
+ *   crossing and never lands on A or B. The board draws PA and PB, and when
+ *   they measure the same it puts a small tick on each. Dragging is not
+ *   something Undo takes away.
+ *
+ * With the `segment` tool, a line of text under the board gives the length of
+ * the last segment in squares of the grid. With `move`, it gives PA and PB,
+ * and says so when they are congruent.
  *
  * A button under the board takes away the last point or line drawn. The
  * points the board starts with stay.
@@ -43,15 +70,18 @@ let boardCount = 0;
  * Property:
  * - `points`: the points drawn, e.g. `[{ name: 'A', x: 32, y: 64 }]`, in px.
  *   Set it before the board is on the page to start with points.
+ * - `movable`: the point the `move` tool drags, e.g.
+ *   `{ name: 'P', x: 96, y: 64 }`. Needed with `move`; set it before the
+ *   board is on the page.
  *
  * @example
  * <balam-board tools="point line"></balam-board>
  */
 export class BalamBoard extends HTMLElement {
-  /** @type {{ name: string, x: number, y: number }[]} */
+  /** @type {Point[]} */
   points = [];
 
-  /** @type {[{ name: string, x: number, y: number }, { name: string, x: number, y: number }][]} */
+  /** @type {Figure[]} Lines, segments and rays; undo takes the last one. */
   lines = [];
 
   /**
@@ -60,12 +90,18 @@ export class BalamBoard extends HTMLElement {
    */
   history = [];
 
-  /** @type {{ name: string, x: number, y: number } | undefined} */
+  /** @type {Point | undefined} */
   chosen = undefined;
+
+  /** @type {Point | undefined} The point the Move tool drags (P). */
+  movable = undefined;
+
+  /** True while a finger is dragging P. */
+  dragging = false;
 
   connectedCallback() {
     const tools = this.tools();
-    /** @type {'point' | 'line'} The tool in use. */
+    /** @type {Tool} The tool in use. */
     this.tool = tools[0];
     this.innerHTML = /* HTML */ `
       ${tools.length > 1 ? toolButtons(tools) : ''}
@@ -88,9 +124,18 @@ export class BalamBoard extends HTMLElement {
         </defs>
         <g class="board__grid"></g>
         <circle class="board__chosen" hidden />
+        <g class="board__measures"></g>
         <g class="board__lines"></g>
         <g class="board__points"></g>
+        <g class="board__mover"></g>
       </svg>
+      ${
+        tools.includes('segment') || tools.includes('move')
+          ? `<p class="board__length ${
+              tools.includes('move') ? 'board__length--measures' : ''
+            }" aria-live="polite"></p>`
+          : ''
+      }
       <button
         class="button button--tertiary board__undo"
         type="button"
@@ -104,6 +149,7 @@ export class BalamBoard extends HTMLElement {
     this.gap = this.tokenInPixels('--board-grid-gap');
     this.touchRadius = this.tokenInPixels('--board-touch-size') / 2;
     this.pointRadius = this.tokenInPixels('--board-point-radius');
+    this.tickSize = this.tokenInPixels('--board-tick-size');
     // A marker cannot take a CSS variable as its size, so it is set here
     const arrow = this.tokenInPixels('--board-arrow-size');
     const marker = this.querySelector('marker');
@@ -113,38 +159,66 @@ export class BalamBoard extends HTMLElement {
     this.size = { width, height };
     this.drawGrid();
     this.points.forEach((point) => this.drawPoint(point));
+    if (this.movable) {
+      // A and B: the first two points. Copies, so nothing can move them
+      this.fixed = this.points.slice(0, 2).map((point) => ({ ...point }));
+      this.drawMovable();
+    }
     this.svg.addEventListener('click', (event) => this.touch(event));
+    this.svg.addEventListener('pointerdown', (event) => this.startDrag(event));
+    this.svg.addEventListener('pointermove', (event) => this.drag(event));
+    this.svg.addEventListener('pointerup', () => this.endDrag());
+    this.svg.addEventListener('pointercancel', () => this.endDrag());
+    this.markTool();
     this.querySelector('.board__undo').addEventListener('click', () =>
       this.undo(),
     );
     // A tool button was pressed
     this.addEventListener('change', (event) => {
       const input = /** @type {HTMLInputElement} */ (event.target);
-      this.changeTool(/** @type {'point' | 'line'} */ (input.value));
+      this.changeTool(/** @type {Tool} */ (input.value));
     });
   }
 
   /**
    * The tools the class uses, from the `tools` attribute.
-   * @returns {('point' | 'line')[]} e.g. `['point', 'line']`.
+   * @returns {Tool[]} e.g. `['point', 'line']`.
    */
   tools() {
     const names = (this.getAttribute('tools') ?? 'point').split(' ');
-    return /** @type {('point' | 'line')[]} */ (
-      names.filter((name) => name in toolTexts)
-    );
+    return /** @type {Tool[]} */ (names.filter((name) => name in toolTexts));
   }
 
   /**
    * Starts using another tool. A point chosen for a line is let go, so a
    * half-made line never waits behind another tool.
-   * @param {'point' | 'line'} tool - The new tool.
+   * @param {Tool} tool - The new tool.
    */
   changeTool(tool) {
     this.tool = tool;
     this.chosen = undefined;
     this.markChosen();
     this.svg.setAttribute('aria-label', t(toolTexts[tool].label));
+    this.markTool();
+    this.showLength();
+  }
+
+  /**
+   * Only the Move tool turns off the browser's own scrolling on the board:
+   * otherwise the page would scroll while the finger drags P.
+   */
+  markTool() {
+    this.svg.classList.toggle('board--moving', this.tool === 'move');
+  }
+
+  /**
+   * Where the finger touched, measured from the corner of the board.
+   * @param {MouseEvent} event - The tap or the drag.
+   * @returns {{ x: number, y: number }} The position, in px.
+   */
+  fingerAt(event) {
+    const corner = this.svg.getBoundingClientRect();
+    return { x: event.clientX - corner.left, y: event.clientY - corner.top };
   }
 
   /**
@@ -178,31 +252,34 @@ export class BalamBoard extends HTMLElement {
    * @param {MouseEvent} event - The tap.
    */
   touch(event) {
-    // Where the finger touched, measured from the corner of the board
-    const corner = this.svg.getBoundingClientRect();
-    const finger = {
-      x: event.clientX - corner.left,
-      y: event.clientY - corner.top,
-    };
+    // The Move tool works with drags, not taps
+    if (this.tool === 'move') return;
+    const finger = this.fingerAt(event);
     const touched = pointNear(this.points, finger, this.touchRadius);
-    if (this.tool === 'line') this.touchForLine(touched);
-    else if (!touched) this.addPoint(finger);
+    if (this.tool === 'point') {
+      if (!touched) this.addPoint(finger);
+    } else this.touchForPair(touched);
   }
 
   /**
-   * Line tool: the first point is chosen, the second one draws the line.
-   * @param {{ name: string, x: number, y: number } | undefined} touched -
-   *   The point tapped, if any.
+   * Line, Segment or Ray tool: the first point is chosen, the second one
+   * draws the figure.
+   * @param {Point | undefined} touched - The point tapped, if any.
    */
-  touchForLine(touched) {
-    const { chosen, line } = tapForLine(this.chosen, touched);
+  touchForPair(touched) {
+    const { chosen, pair } = tapForPair(this.chosen, touched);
     this.chosen = chosen;
     this.markChosen();
-    if (line) {
-      this.lines.push(line);
+    if (pair) {
+      const figure = {
+        kind: /** @type {Figure['kind']} */ (this.tool),
+        points: pair,
+      };
+      this.lines.push(figure);
       this.history.push('line');
-      this.drawLine(line);
+      this.drawFigure(figure);
       this.enableUndo();
+      this.showLength();
     }
   }
 
@@ -214,8 +291,150 @@ export class BalamBoard extends HTMLElement {
     this.querySelector('.board__points').replaceChildren();
     this.querySelector('.board__lines').replaceChildren();
     this.points.forEach((point) => this.drawPoint(point));
-    this.lines.forEach((line) => this.drawLine(line));
+    this.lines.forEach((figure) => this.drawFigure(figure));
     this.enableUndo();
+    this.showLength();
+  }
+
+  /**
+   * Under the board, the length of the last segment drawn: «AB = 4 cuadritos».
+   * A slanted segment is often not a whole number of squares: then it says
+   * so, instead of showing a decimal. Lines and rays have no length. Nothing
+   * is written while there is no segment. With the Move tool it gives PA and
+   * PB instead.
+   */
+  showLength() {
+    const text = this.querySelector('.board__length');
+    if (!text) return;
+    if (this.tool === 'move' && this.movable) {
+      this.showMeasures(text);
+      return;
+    }
+    const segment = this.lines.findLast((figure) => figure.kind === 'segment');
+    if (!segment) {
+      text.textContent = '';
+      return;
+    }
+    const [a, b] = segment.points;
+    text.textContent = lengthText(
+      a.name + b.name,
+      lengthInSquares(a, b, this.gap),
+    );
+  }
+
+  /**
+   * Move tool: one line for PA, one for PB and, when they measure the same,
+   * «PA y PB son congruentes».
+   * @param {Element} text - The line of text under the board.
+   */
+  showMeasures(text) {
+    const names = this.fixed.map((end) => this.movable.name + end.name);
+    const lines = this.fixed.map((end, index) =>
+      lengthText(names[index], lengthInSquares(this.movable, end, this.gap)),
+    );
+    if (this.isBalanced()) {
+      lines.push(
+        t('board.congruent').replace('{a}', names[0]).replace('{b}', names[1]),
+      );
+    }
+    text.replaceChildren(
+      ...lines.map((line) => {
+        const row = document.createElement('span');
+        row.textContent = line;
+        return row;
+      }),
+    );
+  }
+
+  /** @returns {boolean} Whether PA and PB measure the same. */
+  isBalanced() {
+    const [a, b] = this.fixed;
+    return isCongruent(this.movable, a, this.movable, b);
+  }
+
+  /**
+   * Finger down on P with the Move tool: P is picked and shows its halo. P is
+   * checked first, so a finger near P and another point always gets P.
+   * @param {PointerEvent} event - The finger.
+   */
+  startDrag(event) {
+    if (this.tool !== 'move' || !this.movable) return;
+    const finger = this.fingerAt(event);
+    if (!pointNear([this.movable], finger, this.touchRadius)) return;
+    this.dragging = true;
+    // The finger may leave the board: it keeps sending its moves here
+    this.svg.setPointerCapture(event.pointerId);
+    this.chosen = this.movable;
+    this.markChosen();
+  }
+
+  /**
+   * Finger moving: P jumps to the nearest crossing, inside the board. A
+   * crossing taken by A or B is skipped: P stays on the last crossing that
+   * was free.
+   * @param {PointerEvent} event - The finger.
+   */
+  drag(event) {
+    if (!this.dragging) return;
+    const crossing = snapToGrid(this.fingerAt(event), this.gap, this.size);
+    if (!canDropOn(this.fixed, crossing)) return;
+    if (crossing.x === this.movable.x && crossing.y === this.movable.y) return;
+    Object.assign(this.movable, crossing);
+    this.markChosen();
+    this.drawMovable();
+  }
+
+  /**
+   * Finger up, or the system took the finger away (a call, a swipe from the
+   * edge): P stays on its last free crossing, which is where it already is.
+   */
+  endDrag() {
+    this.dragging = false;
+    this.chosen = undefined;
+    this.markChosen();
+  }
+
+  /** Draws P, then PA and PB (with their ticks) and the text under the board. */
+  drawMovable() {
+    this.querySelector('.board__mover').replaceChildren();
+    this.drawPoint(this.movable, '.board__mover');
+    const layer = this.querySelector('.board__measures');
+    layer.replaceChildren();
+    for (const end of this.fixed) {
+      const segment = svgElement('line', {
+        x1: this.movable.x,
+        y1: this.movable.y,
+        x2: end.x,
+        y2: end.y,
+      });
+      segment.classList.add('board__line');
+      layer.append(segment);
+      if (this.isBalanced()) layer.append(this.tick(this.movable, end));
+    }
+    this.showLength();
+  }
+
+  /**
+   * The small mark across the middle of a segment, the way the book shows
+   * that two segments measure the same.
+   * @param {Point} a - One end of the segment.
+   * @param {Point} b - The other end.
+   * @returns {SVGElement} The tick.
+   */
+  tick(a, b) {
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    // Half the tick, in the direction across the segment
+    const dx = (-(b.y - a.y) / length) * (this.tickSize / 2);
+    const dy = ((b.x - a.x) / length) * (this.tickSize / 2);
+    const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const tick = svgElement('line', {
+      x1: middle.x - dx,
+      y1: middle.y - dy,
+      x2: middle.x + dx,
+      y2: middle.y + dy,
+    });
+    tick.classList.add('board__line');
+    return tick;
   }
 
   /** The Undo button works only when there is something to take away. */
@@ -248,19 +467,28 @@ export class BalamBoard extends HTMLElement {
   }
 
   /**
-   * The line through two points, from edge to edge, with an arrow at each end.
-   * @param {[{ x: number, y: number }, { x: number, y: number }]} points -
-   *   Two different points of the line.
+   * A line, a segment or a ray, according to its kind:
+   * - line: edge to edge, an arrow at each end (no beginning, no end);
+   * - segment: from one point to the other, no arrows;
+   * - ray: from the first point to the edge, an arrow only at that end.
+   * @param {Figure} figure - What to draw.
    */
-  drawLine([a, b]) {
-    const { start, end } = lineAcrossBoard(a, b, this.size);
+  drawFigure({ kind, points: [a, b] }) {
+    const arrow = 'url(#board-arrow)';
+    /** @type {Record<Figure['kind'], { start: Point, end: Point }>} */
+    const ends = {
+      line: lineAcrossBoard(a, b, this.size),
+      segment: { start: a, end: b },
+      ray: rayAcrossBoard(a, b, this.size),
+    };
+    const { start, end } = ends[kind];
     const line = svgElement('line', {
       x1: start.x,
       y1: start.y,
       x2: end.x,
       y2: end.y,
-      'marker-start': 'url(#board-arrow)',
-      'marker-end': 'url(#board-arrow)',
+      ...(kind === 'line' && { 'marker-start': arrow }),
+      ...(kind !== 'segment' && { 'marker-end': arrow }),
     });
     line.classList.add('board__line');
     this.querySelector('.board__lines').append(line);
@@ -269,8 +497,9 @@ export class BalamBoard extends HTMLElement {
   /**
    * A dot and its letter, up and to the right, as in the book.
    * @param {{ name: string, x: number, y: number }} point - The point.
+   * @param {string} [layer] - Where to draw it.
    */
-  drawPoint({ name, x, y }) {
+  drawPoint({ name, x, y }, layer = '.board__points') {
     const dot = svgElement('circle', { cx: x, cy: y });
     dot.classList.add('board__point');
     const letter = svgElement('text', {
@@ -281,14 +510,14 @@ export class BalamBoard extends HTMLElement {
     });
     letter.classList.add('board__letter');
     letter.textContent = name;
-    this.querySelector('.board__points').append(dot, letter);
+    this.querySelector(layer).append(dot, letter);
   }
 }
 
 /**
  * One button for each tool, side by side. They are radio buttons: the browser
  * keeps exactly one of them selected.
- * @param {('point' | 'line')[]} tools - The tools, the first one selected.
+ * @param {Tool[]} tools - The tools, the first one selected.
  * @returns {string} HTML.
  */
 function toolButtons(tools) {
@@ -309,10 +538,29 @@ function toolButtons(tools) {
     `,
   );
   return /* HTML */ `
-    <fieldset class="board-tools" aria-label="${t('board.tools')}">
+    <fieldset
+      class="board-tools ${tools.length > 2 ? 'board-tools--grid' : ''}"
+      aria-label="${t('board.tools')}"
+    >
       ${buttons.join('')}
     </fieldset>
   `;
+}
+
+/**
+ * The text for one length: «AB = 4 cuadritos». A length that is not a whole
+ * number of squares says so, and never shows a decimal.
+ * @param {string} name - The segment, e.g. `'AB'`.
+ * @param {number} squares - Its length in squares.
+ * @returns {string} e.g. `'AB = 4 cuadritos'`.
+ */
+function lengthText(name, squares) {
+  const key = !Number.isInteger(squares)
+    ? 'board.length-not-whole'
+    : squares === 1
+      ? 'board.length-one'
+      : 'board.length';
+  return t(key).replace('{name}', name).replace('{squares}', String(squares));
 }
 
 /**

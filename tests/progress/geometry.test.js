@@ -1,11 +1,16 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  canDropOn,
+  isCongruent,
+  lengthInSquares,
   lineAcrossBoard,
+  midpoint,
   nextLetter,
   pointNear,
+  rayAcrossBoard,
   snapToGrid,
-  tapForLine,
+  tapForPair,
   undoLast,
 } from '../../public/progress/js/geometry.js';
 
@@ -106,6 +111,48 @@ describe('lineAcrossBoard', () => {
   });
 });
 
+describe('rayAcrossBoard', () => {
+  // The board is 300 wide and 200 tall
+  test('goes right along a horizontal ray, up to the edge', () => {
+    const ray = rayAcrossBoard({ x: 100, y: 100 }, { x: 200, y: 100 }, board);
+    assert.deepEqual(ray, {
+      start: { x: 100, y: 100 },
+      end: { x: 300, y: 100 },
+    });
+  });
+
+  test('goes left when the second point is on the left', () => {
+    const ray = rayAcrossBoard({ x: 100, y: 100 }, { x: 50, y: 100 }, board);
+    assert.deepEqual(ray, { start: { x: 100, y: 100 }, end: { x: 0, y: 100 } });
+  });
+
+  test('goes up along an upright ray', () => {
+    const ray = rayAcrossBoard({ x: 100, y: 100 }, { x: 100, y: 50 }, board);
+    assert.deepEqual(ray, { start: { x: 100, y: 100 }, end: { x: 100, y: 0 } });
+  });
+
+  test('goes down along an upright ray', () => {
+    const ray = rayAcrossBoard({ x: 100, y: 100 }, { x: 100, y: 150 }, board);
+    assert.deepEqual(ray, {
+      start: { x: 100, y: 100 },
+      end: { x: 100, y: 200 },
+    });
+  });
+
+  test('a slanted ray meets the bottom edge first', () => {
+    const ray = rayAcrossBoard({ x: 100, y: 100 }, { x: 150, y: 150 }, board);
+    assert.deepEqual(ray, {
+      start: { x: 100, y: 100 },
+      end: { x: 200, y: 200 },
+    });
+  });
+
+  test('starts at the first point, not at the second', () => {
+    const ray = rayAcrossBoard({ x: 150, y: 150 }, { x: 100, y: 100 }, board);
+    assert.deepEqual(ray, { start: { x: 150, y: 150 }, end: { x: 0, y: 0 } });
+  });
+});
+
 describe('pointNear', () => {
   const a = { name: 'A', x: 40, y: 40 };
   const b = { name: 'B', x: 80, y: 40 };
@@ -127,27 +174,27 @@ describe('pointNear', () => {
   });
 });
 
-describe('tapForLine', () => {
+describe('tapForPair', () => {
   const a = { name: 'A', x: 40, y: 40 };
   const b = { name: 'B', x: 80, y: 40 };
 
-  test('the first point tapped is chosen, no line yet', () => {
-    assert.deepEqual(tapForLine(undefined, a), { chosen: a, line: undefined });
+  test('the first point tapped is chosen, no pair yet', () => {
+    assert.deepEqual(tapForPair(undefined, a), { chosen: a, pair: undefined });
   });
 
-  test('a second point draws the line through both', () => {
-    assert.deepEqual(tapForLine(a, b), { chosen: undefined, line: [a, b] });
+  test('a second point completes the pair', () => {
+    assert.deepEqual(tapForPair(a, b), { chosen: undefined, pair: [a, b] });
   });
 
   test('the same point twice draws nothing and lets it go', () => {
-    assert.deepEqual(tapForLine(a, a), { chosen: undefined, line: undefined });
+    assert.deepEqual(tapForPair(a, a), { chosen: undefined, pair: undefined });
   });
 
   test('a tap where there is no point changes nothing', () => {
-    assert.deepEqual(tapForLine(a, undefined), { chosen: a, line: undefined });
-    assert.deepEqual(tapForLine(undefined, undefined), {
+    assert.deepEqual(tapForPair(a, undefined), { chosen: a, pair: undefined });
+    assert.deepEqual(tapForPair(undefined, undefined), {
       chosen: undefined,
-      line: undefined,
+      pair: undefined,
     });
   });
 });
@@ -182,5 +229,107 @@ describe('undoLast', () => {
   test('never takes away the points the board started with', () => {
     const drawing = { points: [a, b], lines: [], history: [] };
     assert.deepEqual(undoLast(drawing), drawing);
+  });
+});
+
+describe('lengthInSquares', () => {
+  test('counts the squares of a horizontal segment', () => {
+    const a = { x: 64, y: 192 };
+    const b = { x: 192, y: 192 };
+    assert.equal(lengthInSquares(a, b, 32), 4);
+  });
+
+  test('counts the squares of a vertical segment, in either order', () => {
+    const a = { x: 64, y: 192 };
+    const b = { x: 64, y: 96 };
+    assert.equal(lengthInSquares(a, b, 32), 3);
+    assert.equal(lengthInSquares(b, a, 32), 3);
+  });
+
+  test('a slanted segment can be a whole number: 3 across, 4 up is 5', () => {
+    const a = { x: 32, y: 32 };
+    const b = { x: 128, y: 160 };
+    assert.equal(lengthInSquares(a, b, 32), 5);
+  });
+
+  test('a slanted segment is often not whole: one square across and up', () => {
+    const a = { x: 32, y: 32 };
+    const b = { x: 64, y: 64 };
+    assert.ok(Math.abs(lengthInSquares(a, b, 32) - Math.SQRT2) < 1e-9);
+    assert.equal(Number.isInteger(lengthInSquares(a, b, 32)), false);
+  });
+});
+
+describe('isCongruent', () => {
+  test('two horizontal segments of the same length are congruent', () => {
+    const a = { x: 64, y: 64 };
+    const b = { x: 192, y: 64 };
+    const c = { x: 64, y: 128 };
+    const d = { x: 192, y: 128 };
+    assert.equal(isCongruent(a, b, c, d), true);
+  });
+
+  test('segments of different lengths are not congruent', () => {
+    const a = { x: 64, y: 64 };
+    const b = { x: 192, y: 64 };
+    const c = { x: 64, y: 128 };
+    const d = { x: 160, y: 128 };
+    assert.equal(isCongruent(a, b, c, d), false);
+  });
+
+  test('direction does not matter: a horizontal and a vertical segment', () => {
+    const a = { x: 64, y: 64 };
+    const b = { x: 192, y: 64 };
+    const c = { x: 64, y: 96 };
+    const d = { x: 64, y: 224 };
+    assert.equal(isCongruent(a, b, c, d), true);
+  });
+
+  test('two slanted segments of √2 squares are congruent, no decimals', () => {
+    const a = { x: 32, y: 32 };
+    const b = { x: 64, y: 64 };
+    const c = { x: 160, y: 160 };
+    const d = { x: 128, y: 192 };
+    assert.equal(isCongruent(a, b, c, d), true);
+  });
+});
+
+describe('midpoint', () => {
+  test('the midpoint of a horizontal segment, on a crossing', () => {
+    const a = { x: 64, y: 96 };
+    const b = { x: 192, y: 96 };
+    assert.deepEqual(midpoint(a, b, 32), { x: 128, y: 96, onCrossing: true });
+  });
+
+  test('a segment of 3 squares has its midpoint inside a square', () => {
+    const a = { x: 64, y: 96 };
+    const b = { x: 160, y: 96 };
+    assert.deepEqual(midpoint(a, b, 32), { x: 112, y: 96, onCrossing: false });
+  });
+
+  test('on a slanted segment both axes must land on a crossing', () => {
+    const a = { x: 64, y: 64 };
+    const b = { x: 192, y: 160 };
+    // x = 128 is a crossing, but y = 112 is in the middle of a square
+    assert.deepEqual(midpoint(a, b, 32), { x: 128, y: 112, onCrossing: false });
+  });
+});
+
+describe('canDropOn', () => {
+  test('a free crossing accepts the dragged point', () => {
+    const fixed = [
+      { name: 'A', x: 64, y: 96 },
+      { name: 'B', x: 192, y: 96 },
+    ];
+    assert.equal(canDropOn(fixed, { x: 128, y: 96 }), true);
+  });
+
+  test('a fixed point refuses the dragged point, A and B alike', () => {
+    const fixed = [
+      { name: 'A', x: 64, y: 96 },
+      { name: 'B', x: 192, y: 96 },
+    ];
+    assert.equal(canDropOn(fixed, { x: 64, y: 96 }), false);
+    assert.equal(canDropOn(fixed, { x: 192, y: 96 }), false);
   });
 });
