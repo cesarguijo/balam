@@ -128,7 +128,9 @@ decision and the number alone on their own screens; the second does not.
 - Each side must give a whole number at x, so `check` needs no fractions.
 - After multiplying, the x terms of both sides must differ (else there is no
   single solution) and no number is above 60. The final division may be by
-  a negative number or by −1, as in 1.12.
+  a negative number or by −1, as in 1.12. In the second practice the number
+  that crosses in the last step is a sum of two numbers of 60 or less, so it
+  may reach 120 (the guide's item a gives `9x = 90`).
 - No wrong option equals the right one: `n` is not 0 and the l.c.m. is 2 or
   more, so `n` and `n × l.c.m.` differ; the multiplier `l.c.m. ÷ b` on the
   parenthesis is 2 or more, so "only the first term" differs; the multiplier

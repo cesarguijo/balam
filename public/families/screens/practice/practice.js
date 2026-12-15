@@ -87,6 +87,10 @@ import {
   unlikeFractionNumbers,
 } from '../../../progress/js/unlike-fractions.js';
 import { twoTermNumbers } from '../../../progress/js/two-term-fractions.js';
+import {
+  fractionAndNumberNumbers,
+  twoFractionsNumbers,
+} from '../../../progress/js/several-fractions.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
@@ -1195,6 +1199,12 @@ function randomNumbers(type) {
   }
   if (type === 'two-term-fractions-mixed') {
     return twoTermNumbers(randomBetween, { anySide: true });
+  }
+  if (type === 'several-fractions') {
+    return fractionAndNumberNumbers(randomBetween);
+  }
+  if (type === 'several-fractions-mixed') {
+    return twoFractionsNumbers(randomBetween);
   }
   if (type === 'transposition-two') {
     // ax + b = cx + d with a whole solution. None of the numbers of the task

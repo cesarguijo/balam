@@ -815,6 +815,111 @@ const PRACTICE_TWO_TERM_FRACTIONS = [
   },
 ];
 
+// Exercise 1.20 (ADR 0143): several fractions and a number alone. The l.c.m.
+// multiplies every term, also the number with no bar. The first practice asks
+// that on its own screen (which terms) and the number alone on another; the
+// second one does not: the help fades
+// The lists are not in sight here, so the hint says which ones to write
+const SEVERAL_LCM_CASE = {
+  ...TWO_TERM_LCM_CASE,
+  hint: 'Mira los números de abajo: {a} y {b}. Escribe en tu cuaderno los múltiplos de {a} y los de {b}, y busca el primero que está en las dos listas.',
+};
+
+const PRACTICE_SEVERAL_FRACTIONS = [
+  {
+    type: 'several-fractions',
+    sameNumbers: true,
+    cases: [
+      SEVERAL_LCM_CASE,
+      {
+        step: 'which-terms',
+        mustBeRight: true,
+        all: 'Todos, en los dos lados',
+        onlyFractions: 'Solo las fracciones',
+        onlyLeft: 'Solo los del lado izquierdo',
+        prompt: 'Los dos lados se multiplican por {factor}: {focusEquation}',
+        ask: '¿Qué términos multiplicas por {factor}?',
+        hint: 'Cuenta los términos de cada lado. El {alone} también es un término.',
+        ifWrong:
+          'Cada término recibe su × {factor}, también el {alone}. Si alguno se queda sin multiplicar, ese lado cambia y la igualdad se rompe.',
+        ifRight:
+          '¡Correcto! Cada término recibe su × {factor}, también el {alone}. Así los dos lados se multiplican por lo mismo.',
+        solution: 'Todos los términos, también el {alone}.',
+      },
+      {
+        step: 'whole',
+        mustBeRight: true,
+        prompt: 'El {factor} también multiplica al {alone}: {focusWhole}.',
+        ask: '¿Cuánto es {wholeProduct}?',
+        hint: 'El {factor} multiplica al número con su signo.',
+        ifWrong:
+          'El número se multiplica con su signo: {wholeProduct} = {wholeResult}.',
+        ifRight: '¡Correcto! {wholeProduct} = {wholeResult}.',
+        solution: '{wholeProduct} = {wholeResult}.',
+      },
+      {
+        step: 'multiply',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {equation}. Los dos lados se multiplican por {factor}.',
+        ask: '¿Cómo queda sin fracciones?',
+        hint: 'Divide {factor} entre cada número de abajo. El {alone} también se multiplica.',
+        ifWrong:
+          'Se divide {factor} entre cada número de abajo y el {alone} también se multiplica: {grouped}. Queda {whole}.',
+        ifRight: '¡Correcto! {grouped}: queda {whole}.',
+        solution: '{grouped}: queda {whole}.',
+      },
+      UNLIKE_SOLVE_CASE,
+    ],
+  },
+  {
+    type: 'several-fractions-mixed',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      SEVERAL_LCM_CASE,
+      {
+        step: 'multiply',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {equation}. Los dos lados se multiplican por {factor}.',
+        ask: '¿Cómo queda sin fracciones?',
+        hint: 'Divide {factor} entre cada número de abajo; lo de arriba va entre paréntesis. El número que está solo también se multiplica.',
+        ifWrong:
+          'Se divide {factor} entre cada número de abajo y el número que está solo también se multiplica: {grouped}.',
+        ifRight: '¡Correcto! {grouped}.',
+        solution: '{grouped}.',
+      },
+      {
+        step: 'join',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {grouped}. Quita los paréntesis y junta los términos semejantes de cada lado.',
+        ask: '¿Cómo queda?',
+        hint: 'Cada número multiplica a los dos términos de su paréntesis. Después junta las x y junta los números.',
+        ifWrong:
+          'Cada paréntesis se multiplica completo: {expanded}. Se juntan las x y los números: queda {whole}.',
+        ifRight: '¡Correcto! {expanded}: queda {whole}.',
+        solution: '{expanded}: queda {whole}.',
+      },
+      UNLIKE_SOLVE_CASE,
+      {
+        step: 'check',
+        mustBeRight: true,
+        prompt:
+          'Comprobamos {solved} en {equation}. El primer término es {givenWork}, que da {givenValue}.',
+        ask: '¿Cuánto da el segundo término, {askWork}?',
+        hint: 'Primero calcula lo de arriba. Después divide entre el número de abajo.',
+        ifWrong:
+          'Calcula arriba y divide entre {askBottom}, sin perder el signo: {askSteps}.',
+        ifRight:
+          '¡Correcto! {askSteps}. Los dos términos suman {sumSteps}, igual al otro lado.',
+        solution: '{askSteps}. {sumSteps}, igual al otro lado.',
+      },
+    ],
+  },
+];
+
 export const CLASSES = [
   {
     id: 'g7-c052',
@@ -1886,6 +1991,20 @@ export const CLASSES = [
           '<math><mfrac><mn>5</mn><mn>3</mn></mfrac></math> - <math><mfrac><mi>x</mi><mn>3</mn></mfrac></math> = <math><mfrac><mrow><mn>1</mn><mo>-</mo><mi>x</mi></mrow><mn>2</mn></mfrac></math>',
           '<math><mfrac><mi>x</mi><mn>2</mn></mfrac></math> - 4 = <math><mfrac><mrow><mi>x</mi><mo>-</mo><mn>6</mn></mrow><mn>3</mn></mfrac></math>',
         ],
+        keyIdea:
+          'El m.c.m. multiplica a todos los términos de los dos lados, también al número que no tiene fracción. Cada término recibe su\u00a0×\u00a012.',
+        // Example 1.22 of the guide; not a task item
+        notebookExample: [
+          '<math><mfrac><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow><mn>4</mn></mfrac></math>\u00a0−\u00a0<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>\u00a0=\u00a0<math><mfrac><mrow><mi>x</mi><mo>−</mo><mn>1</mn></mrow><mn>3</mn></mfrac></math>',
+          '<span class="notebook__long"><span class="practice__arc"><mark>12</mark>\u00a0×\u00a0<math><mfrac><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow><mn>4</mn></mfrac></math></span>\u00a0−\u00a0<span class="practice__arc"><mark>12</mark>\u00a0×\u00a0<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math></span>\u00a0=\u00a0<span class="practice__arc"><mark>12</mark>\u00a0×\u00a0<math><mfrac><mrow><mi>x</mi><mo>−</mo><mn>1</mn></mrow><mn>3</mn></mfrac></math></span></span><span class="notebook__label">1. Multiplicar cada término por 12: el m.c.m. de 4, 2 y 3</span>',
+          '(x\u00a0−\u00a02)\u00a0×\u00a03\u00a0−\u00a01\u00a0×\u00a06\u00a0=\u00a0(x\u00a0−\u00a01)\u00a0×\u00a04<span class="notebook__label">2. Simplificar: 12\u00a0÷\u00a04\u00a0=\u00a03, 12\u00a0÷\u00a02\u00a0=\u00a06 y 12\u00a0÷\u00a03\u00a0=\u00a04</span>',
+          '3x\u00a0−\u00a06\u00a0−\u00a06\u00a0=\u00a04x\u00a0−\u00a04<span class="notebook__label">3. Quitar paréntesis</span>',
+          '3x\u00a0−\u00a012\u00a0=\u00a04x\u00a0−\u00a04<span class="notebook__label">4. Juntar los términos del mismo lado</span>',
+          '3x\u00a0<mark class="notebook__sign">−</mark>\u00a04x\u00a0=\u00a0−4\u00a0<mark class="notebook__sign">+</mark>\u00a012<span class="notebook__label">5. Pasar: cada término que pasa cambia de signo</span>',
+          '−x\u00a0=\u00a08<span class="notebook__label">6. Juntar los términos de cada lado</span>',
+          'x\u00a0=\u00a0−8<span class="notebook__label">7. Dividir entre −1</span>',
+        ],
+        practiceTemplate: PRACTICE_SEVERAL_FRACTIONS,
       },
     ],
   },

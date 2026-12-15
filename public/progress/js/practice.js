@@ -56,6 +56,16 @@ import {
   twoTermHtml,
   writeTerms as writeTwoTerms,
 } from './two-term-fractions.js';
+import {
+  checkOptions as severalCheckOptions,
+  joinOptions as severalJoinOptions,
+  multiplied as severalMultiplied,
+  multiplyOptions as severalMultiplyOptions,
+  oneTermHtml,
+  solutionOf as severalSolution,
+  whichTermsOptions,
+  wholeOptions,
+} from './several-fractions.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -3118,9 +3128,9 @@ function listsUpToLcm(a, b) {
  * The steps of 1.12 once an equation has only whole numbers: move, join and
  * divide (exercises 1.18 and 1.19).
  * @param {{ moving: import('./like-fractions.js').Term[], joined: number,
- *   rest: number, x: number, numbersSide?: string }} whole - The two x terms
- *   once on the left (the second one crossed), `joined`x = `rest` and the
- *   solution. `numbersSide` writes the right side of "move" before joining it.
+ *   rest: number, x: number, numbersSide?: string }} whole - The x terms once
+ *   on the left (the second one, if there is one, crossed), `joined`x = `rest`
+ *   and the solution. `numbersSide` writes the right side of "move" before joining it.
  * @returns {{ movedMarked: string, reduced: string, solved: string,
  *   finish: string, divideWhy: string, signWhy: string, lines: string[] }}
  *   The texts, and the notebook lines from "move" on.
@@ -3135,8 +3145,10 @@ function solvingSteps({ moving, joined, rest, x, numbersSide }) {
 
   // Moving: the x terms go to the left, the number to the right
   const [staysLeft, crosses] = moving;
-  const arrived = `${blue(crosses.top < 0 ? '−' : '+')}${nbsp}${write([{ ...crosses, top: Math.abs(crosses.top) }])}`;
-  const movedMarked = `${write([staysLeft])}${nbsp}${arrived}${equals}${numbersSide ?? signed(rest)}`;
+  const arrived = crosses
+    ? `${nbsp}${blue(crosses.top < 0 ? '−' : '+')}${nbsp}${write([{ ...crosses, top: Math.abs(crosses.top) }])}`
+    : '';
+  const movedMarked = `${write([staysLeft])}${arrived}${equals}${numbersSide ?? signed(rest)}`;
 
   const reduced = `${write([{ top: joined, bottom: 1, x: true }])}${equals}${signed(rest)}`;
   const solved = `x${equals}${signed(x)}`;
@@ -3344,6 +3356,258 @@ export function fillTwoTermFractionsTemplate(template, numbers, caseIndex) {
       check: solution,
     }[step],
   };
+}
+
+/**
+ * Fills a template for an equation with several fractions and a number alone
+ * (exercise 1.20, ADR 0143). The new step is `which-terms`: the l.c.m.
+ * multiplies every term, also the number alone, which has the focus outline.
+ * @param {any} template - The template to fill.
+ * @param {import('./several-fractions.js').FractionAndNumber | import('./several-fractions.js').TwoFractions} numbers
+ *   - The equation.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSeveralFractionsTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, all, onlyFractions, onlyLeft, ...texts } =
+    template.cases[caseIndex];
+  const { a, b, p, r, s, n } = numbers;
+  const factor = lcm(a, b);
+  const nbsp = ' ';
+  const equals = `${nbsp}=${nbsp}`;
+  const times = `${nbsp}×${nbsp}`;
+  const signed = (m) => (m < 0 ? `−${-m}` : String(m));
+  const inParens = (m) => (m < 0 ? `(−${-m})` : String(m));
+  const keepOnLine = (html) =>
+    `<span class="practice__math practice__math--long">${html}</span>`;
+  const arc = (html) => `<span class="practice__arc">${html}</span>`;
+  const outline = (html) => `<mark class="practice__focus">${html}</mark>`;
+  const xText = (m) => (m === 1 ? 'x' : `${m}x`);
+  const twoTermTerm = (side) => ({
+    shown: twoTermHtml(side.p, side.q, side.bottom),
+    grouped: `(${writeTwoTerms(side.p, side.q)})${times}${factor / side.bottom}`,
+  });
+
+  // Each side is a list of terms: how it is written, and after simplifying.
+  // `sign` joins a term to the one before; `alone` is the number with no bar
+  const right = { p: r, q: s, bottom: b };
+  const sides =
+    numbers.shape === 'fraction-and-number'
+      ? [
+          [
+            {
+              shown: oneTermHtml(p, a),
+              grouped: `${xText(p)}${times}${factor / a}`,
+            },
+            {
+              sign: n < 0 ? '−' : '+',
+              shown: String(Math.abs(n)),
+              grouped: `${Math.abs(n)}${times}${factor}`,
+              alone: true,
+            },
+          ],
+          [twoTermTerm(right)],
+        ]
+      : [
+          [
+            twoTermTerm({ p, q: numbers.q, bottom: a }),
+            { sign: '+', ...twoTermTerm(right) },
+          ],
+          [
+            {
+              shown: signed(n),
+              inArc: inParens(n),
+              grouped: signed(factor * n),
+              alone: true,
+            },
+          ],
+        ];
+  const write = (field, mark = false) =>
+    sides
+      .map((terms) =>
+        terms
+          .map((term, index) => {
+            const html =
+              mark && term.alone ? outline(term[field]) : term[field];
+            return index === 0 ? html : `${term.sign}${nbsp}${html}`;
+          })
+          .join(nbsp),
+      )
+      .join(equals);
+  const equation = write('shown');
+  const grouped = write('grouped');
+  const arcs = sides
+    .map((terms) =>
+      terms
+        .map((term, index) => {
+          const html = arc(
+            `<mark>${factor}</mark>${times}${term.inArc ?? term.shown}`,
+          );
+          return index === 0 ? html : `${term.sign}${nbsp}${html}`;
+        })
+        .join(nbsp),
+    )
+    .join(equals);
+
+  const { left: whole, right: wholeRight } = severalMultiplied(numbers);
+  const wholeText = `${writeTwoTerms(whole.x, whole.loose)}${equals}${
+    wholeRight.x === 0
+      ? signed(wholeRight.loose)
+      : writeTwoTerms(wholeRight.x, wholeRight.loose)
+  }`;
+  const joined = whole.x - wholeRight.x;
+  const rest = wholeRight.loose - whole.loose;
+  const x = severalSolution(numbers);
+  const crossedSign = `<mark class="notebook__sign">${whole.loose < 0 ? '+' : '−'}</mark>`;
+  const solving = solvingSteps({
+    moving: [
+      { top: whole.x, bottom: 1, x: true },
+      ...(wholeRight.x === 0
+        ? []
+        : [{ top: -wholeRight.x, bottom: 1, x: true }]),
+    ],
+    joined,
+    rest,
+    x,
+    // "4 + 4", not 8: the number that crossed is still in sight
+    numbersSide: `${signed(wholeRight.loose)}${nbsp}${crossedSign}${nbsp}${Math.abs(whole.loose)}`,
+  });
+
+  const byA = factor / a;
+  const byB = factor / b;
+  const simplified = labelled(
+    grouped,
+    `Simplificar: ${factor}${nbsp}÷${nbsp}${a}${equals}${byA} y ${factor}${nbsp}÷${nbsp}${b}${equals}${byB}`,
+  );
+  const expanded = `${writeTwoTerms(p * byA, numbers.q * byA)}${nbsp}+${nbsp}${writeTwoTerms(r * byB, s * byB)}${equals}${signed(wholeRight.loose)}`;
+  const solution =
+    numbers.shape === 'fraction-and-number'
+      ? [
+          equation,
+          labelled(
+            keepOnLine(arcs),
+            `Multiplicar cada término por ${factor}: el m.c.m. de ${a} y ${b}`,
+          ),
+          simplified,
+          labelled(
+            wholeText,
+            'Quitar paréntesis: cada número multiplica a sus términos',
+          ),
+          ...solving.lines,
+        ]
+      : [
+          equation,
+          labelled(
+            keepOnLine(arcs),
+            `Multiplicar cada término por ${factor}: el m.c.m. de ${a} y ${b}`,
+          ),
+          labelled(
+            grouped,
+            `Simplificar: ${factor}${nbsp}÷${nbsp}${a}${equals}${byA} y ${factor}${nbsp}÷${nbsp}${b}${equals}${byB}<br>La raya agrupaba: va entre paréntesis`,
+          ),
+          labelled(
+            expanded,
+            'Quitar paréntesis: cada número multiplica a los dos términos',
+          ),
+          labelled(wholeText, 'Juntar los términos de cada lado'),
+          ...solving.lines,
+        ];
+
+  // Checking (second practice): the first fraction is worked out, the second
+  // one asked
+  const second = { p: r, q: s, bottom: b };
+  const topOf = (side) => side.p * x + (side.q ?? 0);
+  const first = { p, q: numbers.q, bottom: a };
+  const firstValue = topOf(first) / a;
+  const secondValue = topOf(second) / b;
+  const sumSign = secondValue < 0 ? '−' : '+';
+
+  const values = {
+    equation: keepOnLine(equation),
+    focusEquation: keepOnLine(write('shown', true)),
+    a: String(a),
+    b: String(b),
+    factor: String(factor),
+    lists: listsUpToLcm(a, b),
+    productNote:
+      a * b === factor
+        ? ''
+        : ` Con ${a * b} también se quitan las fracciones, pero los números quedan más grandes.`,
+    alone: String(Math.abs(n)),
+    focusWhole: keepOnLine(
+      `<mark>${factor}</mark>${times}${outline(inParens(n))}`,
+    ),
+    wholeProduct: noBreak(`${factor}${times}${inParens(n)}`),
+    wholeResult: signed(factor * n),
+    grouped: keepOnLine(grouped),
+    expanded: noBreak(expanded),
+    whole: noBreak(wholeText),
+    movedMarked: noBreak(solving.movedMarked),
+    reducedEq: noBreak(solving.reduced),
+    finish: noBreak(solving.finish),
+    divideWhy: solving.divideWhy,
+    signWhy: solving.signWhy,
+    solved: noBreak(solving.solved),
+    givenWork: noBreak(substitutedHtml(first, x)),
+    givenValue: signed(firstValue),
+    askWork: noBreak(substitutedHtml(second, x)),
+    askSteps: noBreak(
+      `${signed(topOf(second))}${nbsp}÷${nbsp}${b}${equals}${signed(secondValue)}`,
+    ),
+    sumSteps: noBreak(
+      `${signed(firstValue)}${nbsp}${sumSign}${nbsp}${Math.abs(secondValue)}${equals}${signed(n)}`,
+    ),
+    askBottom: String(b),
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+
+  const choices = {
+    lcm: () => lcmOptions(a, b).map(String),
+    'which-terms': () => whichTermsOptions({ all, onlyFractions, onlyLeft }),
+    whole: () => wholeOptions(numbers).map(signed),
+    multiply: () => severalMultiplyOptions(numbers),
+    join: () => severalJoinOptions(numbers),
+    // The sign lost, and subtracted instead of divided
+    solve: () =>
+      [...new Set([x, -x, rest - joined, rest + joined, 2 * x])]
+        .slice(0, 3)
+        .map(signed),
+    check: () => severalCheckOptions(numbers).map(signed),
+  }[step]();
+
+  return {
+    prompt: fill(texts.prompt),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: fill(texts.ifRight),
+    solution: fill(texts.solution),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, a + b + Math.abs(n) + caseIndex),
+    notebook: {
+      multiply: [
+        equation,
+        labelled(keepOnLine(arcs), `Multiplicar cada término por ${factor}`),
+      ],
+      solve: solution,
+      check: solution,
+    }[step],
+  };
+}
+
+/**
+ * A fraction with the value of x put in, as MathML: "(10 + 4)/7".
+ * @param {{ p: number, q?: number, bottom: number }} side - The fraction.
+ * @param {number} x - The number put in.
+ * @returns {string} The HTML.
+ */
+function substitutedHtml({ p, q = 0, bottom }, x) {
+  const signed = (m) => (m < 0 ? `−${-m}` : String(m));
+  const product =
+    p === 1 ? signed(x) : `${p}\u00a0×\u00a0${x < 0 ? `(−${-x})` : x}`;
+  const sign = q < 0 ? '−' : '+';
+  return `<math><mfrac><mrow><mn>${product}</mn><mo>${sign}</mo><mn>${Math.abs(q)}</mn></mrow><mn>${bottom}</mn></mfrac></math>`;
 }
 
 /**
@@ -7089,6 +7353,9 @@ const FILLERS = {
   // Exercise 1.19 (ADR 0142): the fraction bar hides a parenthesis
   'two-term-fractions': fillTwoTermFractionsTemplate,
   'two-term-fractions-mixed': fillTwoTermFractionsTemplate,
+  // Exercise 1.20 (ADR 0143): the l.c.m. multiplies every term
+  'several-fractions': fillSeveralFractionsTemplate,
+  'several-fractions-mixed': fillSeveralFractionsTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
