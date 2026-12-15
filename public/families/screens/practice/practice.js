@@ -82,6 +82,10 @@ import {
   transposeMistake,
 } from '../../../progress/js/transpose.js';
 import { likeFractionNumbers } from '../../../progress/js/like-fractions.js';
+import {
+  multiplesNumbers,
+  unlikeFractionNumbers,
+} from '../../../progress/js/unlike-fractions.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
@@ -1175,6 +1179,15 @@ function randomNumbers(type) {
   }
   if (type === 'like-fractions-mixed') {
     return likeFractionNumbers(randomBetween, { anyKind: true });
+  }
+  if (type === 'multiples') {
+    return multiplesNumbers(randomBetween);
+  }
+  if (type === 'unlike-fractions') {
+    return unlikeFractionNumbers(randomBetween);
+  }
+  if (type === 'unlike-fractions-mixed') {
+    return unlikeFractionNumbers(randomBetween, { anySide: true });
   }
   if (type === 'transposition-two') {
     // ax + b = cx + d with a whole solution. None of the numbers of the task

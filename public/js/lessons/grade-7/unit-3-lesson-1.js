@@ -566,6 +566,161 @@ const PRACTICE_LIKE_FRACTIONS = [
   },
 ];
 
+// Exercise 1.18 (ADR 0140): different denominators. Both sides are multiplied
+// by the l.c.m. The first practice asks each new piece alone and compares the
+// two ways; the second one does the whole equation, with less help
+const LCM_CASE = {
+  step: 'lcm',
+  mustBeRight: true,
+  prompt: 'Vamos a quitar las fracciones de {equation}.',
+  ask: '¿Por cuánto multiplicas los dos lados?',
+  hint: 'Escribe los múltiplos de cada número de abajo. Busca el primero que está en las dos listas.',
+  ifWrong:
+    'El primer número que está en las dos listas es el {factor}: {lists}.{productNote}',
+  ifRight:
+    '¡Correcto! El primer número que está en las dos listas es el {factor}: {lists}.',
+  solution: 'Se multiplica por {factor}: {lists}.',
+};
+
+const UNLIKE_SOLVE_CASE = {
+  step: 'solve',
+  mustBeRight: true,
+  prompt: 'Sin fracciones queda {whole}. Termina en tu cuaderno.',
+  ask: '¿Cuánto vale x?',
+  hint: 'Las x van a la izquierda y los números a la derecha. Cada término que pasa cambia de signo.',
+  ifWrong: 'Pasa: {movedMarked}. {divideWhy} {finish}. {signWhy}',
+  ifRight: '¡Correcto! {finish}.',
+  solution: 'Pasa: {movedMarked}. {divideWhy} {finish}.',
+};
+
+const LIST_CASE = {
+  mustBeRight: true,
+  ask: '¿Cuál es tu lista?',
+  hint: 'Los múltiplos de {n} son {n}\u00a0×\u00a01, {n}\u00a0×\u00a02, {n}\u00a0×\u00a03…',
+  ifWrong: 'Se cuenta de {n} en {n}. La lista es {list}.',
+  ifRight: '¡Correcto! Se cuenta de {n} en {n}: {list}.',
+  solution: 'La lista es {list}.',
+};
+
+const PRACTICE_UNLIKE_FRACTIONS = [
+  // ADR 0141: the l.c.m. with lists of multiples, before any equation
+  {
+    type: 'multiples',
+    sameNumbers: true,
+    cases: [
+      {
+        ...LIST_CASE,
+        step: 'multiples-a',
+        prompt: 'Escribe en tu cuaderno los primeros 6 múltiplos de {n}.',
+      },
+      {
+        ...LIST_CASE,
+        step: 'multiples-b',
+        prompt: 'Ahora escribe los primeros 6 múltiplos de {n}.',
+      },
+      {
+        step: 'common',
+        mustBeRight: true,
+        prompt: 'Estas son las dos listas: {lists}',
+        ask: '¿Qué números están en las dos listas?',
+        hint: 'Busca en la segunda lista cada número de la primera.',
+        ifWrong:
+          'Solo sirven los que están en las dos: {markedLists} El más pequeño, {lcm}, es el m.c.m.',
+        ifRight:
+          '¡Correcto! El más pequeño que está en las dos, {lcm}, es el m.c.m. de {a} y {b}.',
+        solution: 'El más pequeño que está en las dos listas es {lcm}.',
+      },
+    ],
+  },
+  {
+    type: 'unlike-fractions',
+    part: 2,
+    sameNumbers: true,
+    cases: [
+      {
+        ...LCM_CASE,
+        // ADR 0141: the lists of the practice before stay in sight
+        prompt: 'Vamos a quitar las fracciones de {equation}. {helpLists}',
+        hint: 'Busca el primer número que está en las dos listas.',
+      },
+      {
+        step: 'fraction-term',
+        mustBeRight: true,
+        prompt: 'El {factor} multiplica a la fracción: {focusFraction}.',
+        ask: '¿Cuánto es {fractionProduct}?',
+        hint: 'Primero divide entre el número de abajo.',
+        ifWrong:
+          'Se divide entre {a}, el número de abajo: {factor}\u00a0÷\u00a0{a}\u00a0=\u00a0{quotient}. Arriba hay un 1, así que queda {fractionResult}.',
+        ifRight:
+          '¡Correcto! {factor}\u00a0÷\u00a0{a}\u00a0=\u00a0{quotient}: queda {fractionResult}, sin fracción.',
+        solution: '{fractionProduct} = {fractionResult}.',
+      },
+      {
+        step: 'whole',
+        mustBeRight: true,
+        prompt:
+          'El {factor} también multiplica al número entero: {focusWhole}.',
+        ask: '¿Cuánto es {wholeProduct}?',
+        hint: 'El {factor} multiplica a todos los términos, con su signo.',
+        ifWrong:
+          'El número entero también se multiplica, con su signo: {wholeProduct} = {wholeResult}.',
+        ifRight:
+          '¡Correcto! {wholeProduct} = {wholeResult}. Sin fracciones queda {whole}.',
+        solution: '{wholeProduct} = {wholeResult}.',
+      },
+      UNLIKE_SOLVE_CASE,
+      {
+        step: 'compare',
+        mustBeRight: true,
+        options: ['Con las fracciones', 'Con el m.c.m.'],
+        prompt:
+          'La ecuación del ejemplo, resuelta de dos formas. Con el m.c.m.: {lcmWay} Con las fracciones: {fractionWay}',
+        ask: '¿En qué camino hay que sumar fracciones de distinto denominador?',
+        hint: 'Mira la primera línea de cada camino.',
+        ifWrong:
+          'Con el m.c.m. todos los números son enteros: no hay fracciones que sumar.',
+        ifRight:
+          '¡Correcto! Con el m.c.m. todos los números son enteros: no hay fracciones que sumar.',
+        solution:
+          'Con las fracciones hay que sumarlas. Con el m.c.m. todos los números son enteros.',
+      },
+    ],
+  },
+  {
+    type: 'unlike-fractions-mixed',
+    part: 3,
+    sameNumbers: true,
+    cases: [
+      LCM_CASE,
+      {
+        step: 'multiply',
+        mustBeRight: true,
+        prompt:
+          'Tenemos {equation}. Los dos lados se multiplican por {factor}.',
+        ask: '¿Cómo queda sin fracciones?',
+        hint: 'El {factor} multiplica a todos los términos de los dos lados: también al número entero.',
+        ifWrong:
+          'El {factor} multiplica a todos los términos de los dos lados: {factorEquation}. Queda {whole}.',
+        ifRight: '¡Correcto! Queda {whole}.',
+        solution: '{factorEquation}: queda {whole}.',
+      },
+      UNLIKE_SOLVE_CASE,
+      {
+        step: 'check',
+        mustBeRight: true,
+        prompt:
+          'Comprobamos {solved} en {equation}. El lado {givenName} es {givenWork}, que da {givenSteps}.',
+        ask: '¿Cuánto da el lado {askName}, {askWork}?',
+        hint: 'Multiplicar por una fracción con un 1 arriba es dividir entre el número de abajo.',
+        ifWrong:
+          'Divide entre {b}, el número de abajo, y fíjate en el signo: {askWork} = {value}.',
+        ifRight: '¡Correcto! {askWork} = {value}: los dos lados dan lo mismo.',
+        solution: '{askWork} = {value}, igual al otro lado.',
+      },
+    ],
+  },
+];
+
 export const CLASSES = [
   {
     id: 'g7-c052',
@@ -1582,6 +1737,19 @@ export const CLASSES = [
           '<math><mfrac><mn>1</mn><mn>4</mn></mfrac></math>x + 2 = <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>x',
           '<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>x - 1 = <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>x',
         ],
+        keyIdea:
+          'Si hay decimales o fracciones, primero quítalos multiplicando los dos lados. Con fracciones se multiplica por el m.c.m.: el primer número que está en las dos listas de múltiplos (2:\u00a02, 4, 6 y 3:\u00a03, 6). En 6\u00a0×\u00a0<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>x primero se divide: 6\u00a0÷\u00a02\u00a0=\u00a03, queda 3x. El número entero también se multiplica: 6\u00a0×\u00a0(−5)\u00a0=\u00a0−30.',
+        // Example 1.20 of the guide, with the five steps named; not a task item
+        notebookExample: [
+          '<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>x\u00a0−\u00a05\u00a0=\u00a0−<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>x',
+          '<span class="notebook__long"><mark>6</mark>(<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>x\u00a0−\u00a05)\u00a0=\u00a0<mark>6</mark>(−<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>x)</span><span class="notebook__label">1. Multiplicar por 6: el m.c.m. de 2 y 3</span>',
+          '3x\u00a0−\u00a030\u00a0=\u00a0−2x<span class="notebook__label">2. Quitar paréntesis: el 6 multiplica a cada término</span>',
+          '3x\u00a0<mark class="notebook__sign">+</mark>\u00a02x\u00a0=\u00a0<mark class="notebook__sign">+</mark>\u00a030<span class="notebook__label">3. Pasar: el −2x pasa como +2x y el −30 pasa como +30</span>',
+          '5x\u00a0=\u00a030<span class="notebook__label">4. Juntar los términos de cada lado</span>',
+          'x\u00a0=\u00a030\u00a0÷\u00a05<span class="notebook__label">5. Dividir: el 5 pasa dividiendo</span>',
+          'x\u00a0=\u00a06',
+        ],
+        practiceTemplate: PRACTICE_UNLIKE_FRACTIONS,
       },
     ],
   },

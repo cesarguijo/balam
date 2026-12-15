@@ -685,6 +685,17 @@ const progress = [
     wrongExercises: [],
   },
   {
+    // To try the practice of exercise 1.18 of unit 3 (equations with
+    // fractions of different denominator): exercise 1.17 is already reviewed
+    childId: 'practice-u3-1-18',
+    name: 'Daniela',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 62,
+    reviewedUpTo: 'g7-c062-e17-b',
+    wrongExercises: [],
+  },
+  {
     childId: 'practice-2-13',
     name: 'Marco',
     groupId: '7-1',
