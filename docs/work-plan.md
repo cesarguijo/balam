@@ -59,7 +59,7 @@ we start a new piece.
 | 42  | **Lesson 2 of 7.º** | All subtasks (42a–42f) are done. |
 | 43  | **Lesson 3 of 7.º** | All subtasks (43a–43e) are done. |
 | ✅ 44 | **Review exam of unit 1** (ADR 0128, ADR 0129) | Done: the review of units 1 (g7-c028, g7-c029) and 2 (g7-c050, g7-c051). Missing: try them on a phone. |
-| 45 | **Equation problems** (unit 3, lesson 2: c064–c067) | Done: 2.1 money (ADR 0144), 2.2 sharing (ADR 0145), 2.3 catch-up (ADR 0146): numbers, `fillCatchUpTemplate`, both practices, notebook example and seed (Valentina). 2.3 also has the `chase-bar` drawing (practice screens and notebook). Missing in 2.3: trying it on a phone (does the head-start brace read as one story with the boxes to scale?). Then 2.4. |
+| 45 | **Equation problems** (unit 3, lesson 2: c064–c067) | Done: 2.1 money (ADR 0144), 2.2 sharing (ADR 0145), 2.3 catch-up (ADR 0146): numbers, `fillCatchUpTemplate`, both practices, notebook example and seed (Valentina). 2.3 also has the `chase-bar` drawing (practice screens and notebook). Missing in 2.3: trying it on a phone (does the head-start brace read as one story with the boxes to scale?). Then 2.4: plan in ADR 0147 (proposed; comparison, `compare-bar`). |
 
 ### Lesson 2: detailed subtasks
 
