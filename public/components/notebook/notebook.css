@@ -30,6 +30,12 @@
   white-space: normal;
 }
 
+/* The sums under a drawing: each in one line */
+.notebook__sums {
+  display: block;
+  margin-top: var(--space-8);
+}
+
 /* What a line is for, under it: the book labels each step (ADR 0130) */
 .notebook__label {
   display: block;

@@ -23,5 +23,12 @@
         "$description": "One full turn of an icon that spins while loading"
       }
     }
+  },
+  "sharing": {
+    "duration": {
+      "$type": "duration",
+      "$value": { "value": 3000, "unit": "ms" },
+      "$description": "The bag of a sharing problem emptying, one dot after another, into the containers"
+    }
   }
 }

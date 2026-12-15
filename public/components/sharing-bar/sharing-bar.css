@@ -1,0 +1,292 @@
+/* The drawing of a sharing problem (ADR 0145). Not to scale. Both rows have
+   the same two columns, so the line of the bag is at the same place in both.
+   Three equal boxes and the leftover box fit in 320 px. */
+.sharing-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.sharing-bar__row {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+}
+
+/* The row the question talks about: an outline, not a color (ADR 0130) */
+.sharing-bar__row--focus {
+  outline: 2px solid var(--blue-800);
+  outline-offset: var(--space-4);
+}
+
+/* Everything the bag holds. Its right edge is the line of the bag */
+.sharing-bar__inside {
+  display: flex;
+  gap: var(--space-4);
+  padding-right: var(--space-4);
+  border-right: 2px solid var(--text-primary);
+}
+
+.sharing-bar__outside {
+  display: flex;
+  padding-left: var(--space-4);
+}
+
+.sharing-bar__box {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-8) 0;
+  border-radius: var(--space-8);
+  background: var(--blue-100);
+  text-align: center;
+}
+
+.sharing-bar__dots {
+  align-self: center;
+}
+
+/* What is left over: inside the line, and wider than the others */
+.sharing-bar__box--extra {
+  flex: 0 0 auto;
+  padding-inline: var(--space-4);
+  background: var(--amber-100);
+}
+
+/* What is missing: past the line, with a dashed border instead of a color */
+.sharing-bar__box--missing {
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+  border: 2px dashed var(--text-secondary);
+  background: transparent;
+}
+
+.sharing-bar__label {
+  align-self: flex-start;
+  padding: var(--space-4) var(--space-8);
+  border-top: 2px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+}
+
+.sharing-bar__label--focus {
+  outline: 2px solid var(--blue-800);
+}
+
+/* Dots (stages 1 and 2): for each case, the bag and one container for each
+   child. The containers share a grid of x equal columns, so child 3 of one
+   case is under child 3 of the other. A dot is a circle; a missing thing is
+   the same circle with a dashed border: the shape says "missing", not a new
+   color. */
+/* One card: the drawing and the button that plays it are one thing */
+.sharing-bar__stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--white);
+}
+
+.sharing-bar__stage > .sharing-bar {
+  padding: var(--space-16);
+}
+
+/* The boxes need the width: less padding on the sides, so "sobran 2" and
+   "faltan 1" fit in 320 px */
+.sharing-bar__stage > .sharing-bar:not(.sharing-bar--dots) {
+  padding-inline: var(--space-8);
+}
+
+.sharing-bar--dots {
+  gap: var(--space-16);
+}
+
+.sharing-bar__case {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.sharing-bar__bag {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sharing-bar__bag-label,
+.sharing-bar__number {
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+}
+
+/* The bag keeps its size while it empties: an empty bag is still a bag */
+.sharing-bar__bag-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-self: flex-start;
+  padding: var(--space-8);
+  border: 2px solid var(--text-secondary);
+  border-radius: var(--space-8);
+}
+
+.sharing-bar__left {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.sharing-bar__containers {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.sharing-bar__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Two dots per row, like a domino: 2 + 2 is seen at a glance, and four
+   containers fit in 320 px */
+.sharing-bar__slots {
+  display: grid;
+  grid-template-columns: repeat(var(--dot-columns, 2), var(--space-12));
+  justify-content: center;
+  gap: var(--space-8);
+  align-self: stretch;
+  padding: var(--space-8);
+  border-radius: var(--space-8);
+  background: var(--blue-100);
+}
+
+/* Boxes with dots (the step before the numbers): the same dots as the first
+   drawing. Both rows have the same columns, so the boxes sit one under the
+   other: two boxes, "…", the last box, a gap, and the place of the leftover
+   (outside the boxes, only in its row). */
+.sharing-bar__row--grid {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr)) auto minmax(0, 1fr) var(--space-8)
+    minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.sharing-bar__box-dots {
+  display: grid;
+  grid-template-columns: repeat(var(--dot-columns, 2), var(--space-12));
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+/* A number tried (2 children): two boxes, a gap and the place of the leftover */
+.sharing-bar--two .sharing-bar__row--grid {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr)) var(--space-8)
+    minmax(0, 1fr);
+}
+
+.sharing-bar--two .sharing-bar__box--outside {
+  grid-column: 4;
+}
+
+.sharing-bar--two .sharing-bar__bracket {
+  grid-column: 1 / 3;
+}
+
+.sharing-bar__box--outside {
+  grid-column: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.sharing-bar__word {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+}
+
+/* "x niños" spans all the boxes, like a brace: the boxes are the children */
+.sharing-bar__bracket {
+  grid-column: 1 / 5;
+  padding: var(--space-4) var(--space-8);
+  border: 2px solid var(--text-secondary);
+  border-top: 0;
+  border-radius: 0 0 var(--space-8) var(--space-8);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-label);
+  text-align: center;
+}
+
+.sharing-bar__bracket--focus {
+  outline: 2px solid var(--blue-800);
+}
+
+/* The part the question talks about: an outline, not a color (ADR 0130) */
+.sharing-bar__left--focus {
+  outline: 2px solid var(--blue-800);
+  outline-offset: var(--space-4);
+}
+
+/* Each empty dot has its own ring: they sit next to each other */
+.sharing-bar__dot--focus {
+  outline: 2px solid var(--blue-800);
+  outline-offset: 2px;
+}
+
+.sharing-bar__dot {
+  box-sizing: border-box;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--blue-800);
+}
+
+.sharing-bar__dot--empty {
+  border: 2px dashed var(--text-secondary);
+  background: transparent;
+}
+
+/* Room for a dot this child does not get: every container is a dots wide */
+.sharing-bar__dot--blank {
+  visibility: hidden;
+}
+
+/* The final drawing: the dots that left the bag are no longer in it */
+.sharing-bar__dot--leaving {
+  opacity: 0;
+}
+
+/* Before sharing: the bag full, the containers empty */
+.sharing-bar--start .sharing-bar__dot--leaving {
+  opacity: 1;
+}
+
+.sharing-bar--start .sharing-bar__dot--arriving,
+.sharing-bar--start .sharing-bar__dot--empty {
+  opacity: 0;
+}
+
+.sharing-bar--start .sharing-bar__left--focus {
+  outline-color: transparent;
+}
+
+/* The animation itself is in sharing-bar.js (`playSharing`): the dots slide
+   from the bag to their container. */
+/* With prefers-reduced-motion the button shows the final drawing at once */
+.sharing-bar__play {
+  border-width: 1px 0 0;
+  border-color: var(--border-subtle);
+  border-radius: 0;
+}

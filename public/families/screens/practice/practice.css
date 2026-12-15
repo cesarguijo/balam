@@ -130,6 +130,14 @@
   margin: 0;
 }
 
+/* The story of a problem with a drawing: to read, not a title. The question
+   under the drawing is the one in bold (the hierarchy of ADR 0130). */
+.practice__prompt--story {
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  font-weight: var(--font-weight-regular);
+}
+
 /* Two arrows on the line (ADR 0067) */
 /* Sliding sideways draws; sliding up or down still scrolls the page */
 .jumps-answer__line {

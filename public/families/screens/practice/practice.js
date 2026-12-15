@@ -63,6 +63,10 @@ import { drawNumberLine, listenNumberLine } from './number-line-input.js';
 import { drawComplete, drawPracticeDone } from '../task/complete.js';
 import { notebook } from '../../../components/notebook/notebook.js';
 import { moneyBar } from '../../../components/money-bar/money-bar.js';
+import {
+  playSharing,
+  sharingBar,
+} from '../../../components/sharing-bar/sharing-bar.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
 import { drawMirror, listenMirror } from './mirror-input.js';
@@ -93,6 +97,10 @@ import {
   twoFractionsNumbers,
 } from '../../../progress/js/several-fractions.js';
 import { moneyNumbers } from '../../../progress/js/money.js';
+import {
+  sharingNumbers,
+  smallSharingNumbers,
+} from '../../../progress/js/sharing.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
 
 /**
@@ -1200,6 +1208,14 @@ function randomNumbers(type) {
   if (type === 'money') {
     return moneyNumbers(randomBetween);
   }
+  // Exercise 2.2 (ADR 0145): the first practice has a small problem, the second a large one
+  if (type === 'sharing') {
+    return sharingNumbers(randomBetween);
+  }
+  // The first practice tells it with dots, so the numbers are small
+  if (type === 'sharing-small') {
+    return smallSharingNumbers(randomBetween);
+  }
   if (type === 'two-term-fractions') {
     return twoTermNumbers(randomBetween);
   }
@@ -1461,6 +1477,7 @@ function drawFeedback(question, chosen, isRetry, name) {
       ${picked ? `<p>${t('practice.you-chose')} <strong>${picked}</strong></p>` : ''}
       <p>${why} ${comesBack}</p>
       ${!isRight && question.bar && question.barAt === 'feedback' ? moneyBar({ ...question.bar, focus: 'all', label: 'x' }) : ''}
+      ${!isRight && question.sharingBar && question.barAt === 'feedback' ? sharingBar({ ...question.sharingBar, focus: 'both' }) : ''}
       ${question.notebook && (isRight || !question.mustBeRight) ? notebook(t('practice.notebook-write'), question.notebook) : ''}
       ${illustration((isRight ? question.answeredIllustration : question.solutionIllustration) ?? '')}
       ${
@@ -1680,10 +1697,15 @@ export async function showPractice(app, params = new URLSearchParams()) {
               ? `<button class="icon-button icon-button--outline ripple practice__listen" type="button" aria-label="${t('practice.listen')}">${icon('volume')}</button>`
               : ''
           }
-          <h1 class="practice__prompt">${question.prompt}</h1>
+          <h1
+            class="practice__prompt${question.sharingBar?.dots ? ' practice__prompt--story' : ''}"
+          >
+            ${question.prompt}
+          </h1>
         </div>
         ${question.bar && (question.barAt ?? 'question') === 'question' ? moneyBar(question.bar) : ''}
-        ${question.hint && !isAnswered ? `<p class="practice__hint">${question.hint}</p>` : ''}
+        ${question.sharingBar && (question.barAt ?? 'question') === 'question' ? sharingBar({ ...question.sharingBar, start: !isAnswered }) : ''}
+        ${question.hint && !isAnswered && !question.sharingBar?.dots ? `<p class="practice__hint">${question.hint}</p>` : ''}
         ${drawAnswer(question, chosen)}
         ${
           isAnswered
@@ -1691,7 +1713,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
             : question.isExam
               ? ''
               : question.input === 'balance' ||
-                  question.input === 'balance-play'
+                  question.input === 'balance-play' ||
+                  question.sharingBar?.dots
                 ? // The balance needs the room: a quieter way out
                   `<button class="practice__skip practice__skip--quiet" type="button">${t('practice.skip')}</button>`
                 : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
@@ -1708,6 +1731,15 @@ export async function showPractice(app, params = new URLSearchParams()) {
         ?.scrollIntoView({ block: 'nearest' });
     } else {
       window.scrollTo(0, 0);
+    }
+
+    // "Ver animación": the sharing plays only when the child asks, after
+    // reading the story. Each button plays the drawing of its own card.
+    for (const button of app.querySelectorAll('.sharing-bar__play')) {
+      button.addEventListener('click', () => {
+        const drawing = button.parentElement?.querySelector('.sharing-bar');
+        if (drawing) playSharing(/** @type {HTMLElement} */ (drawing));
+      });
     }
 
     // The voice only reads when asked; any redraw silences it

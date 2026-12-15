@@ -66,7 +66,13 @@ import {
   whichTermsOptions,
   wholeOptions,
 } from './several-fractions.js';
-import { THINGS, moneyEquations, moneyWords } from './money.js';
+import { BUYERS, THINGS, moneyEquations, moneyWords } from './money.js';
+import {
+  PEOPLE,
+  THINGS as SHARED_THINGS,
+  sharingCases,
+  sharingEquations,
+} from './sharing.js';
 import { keepTogether } from '../../js/utils.js';
 import { longDivision } from './long-division.js';
 
@@ -3680,6 +3686,151 @@ export function fillMoneyTemplate(template, numbers, caseIndex) {
     answer: choices[0],
     options: turnOptions(choices, n + numbers.c + caseIndex),
     bar,
+    barAt,
+  };
+}
+
+/**
+ * The two cases of a step (`which` is `over` or `short`) are written in the
+ * template over first. The child sees them in the order of the statement, so
+ * when the statement gives the short case first, the two swap places.
+ * @param {any[]} cases - The cases of the template.
+ * @param {number} caseIndex - Position of the case being asked.
+ * @param {boolean} shortFirst - The statement gives the short case first.
+ * @returns {any} The case to ask in that position.
+ */
+function sharingCaseInStatementOrder(cases, caseIndex, shortFirst) {
+  const one = cases[caseIndex];
+  if (!one.which || !shortFirst) return one;
+  const first = cases.findIndex((c) => c.step === one.step && c.which);
+  const other = caseIndex === first ? first + 1 : first;
+  return cases[other];
+}
+
+/**
+ * Fills a sharing problem template (exercise 2.2, ADR 0145): `a` each leaves
+ * `f` short, `b` each leaves `s` over. Each case is the same bag, written in
+ * two ways. New steps: `case` (one of the two cases, `which` says which) and
+ * `check` with two lines. `solve` is that of exercise 1.14 on the equation of
+ * the story (x on both sides).
+ * @param {any} template - The template to fill.
+ * @param {import('./sharing.js').SharingNumbers} numbers - The problem.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSharingTemplate(template, numbers, caseIndex) {
+  const { shortFirst } = numbers;
+  const { step, which, mustBeRight, barAt = 'question', ...texts } =
+    sharingCaseInStatementOrder(template.cases, caseIndex, shortFirst);
+  const { x, a, b, s, f, bag } = numbers;
+  const nbsp = '\u00a0';
+  const things = SHARED_THINGS[numbers.thing];
+  const people = PEOPLE[numbers.people];
+  const cases = sharingCases(numbers);
+  const equations = sharingEquations(numbers);
+  const words = {
+    name: BUYERS[numbers.giver],
+    things,
+    people,
+    a,
+    b,
+    s,
+    f,
+    bag,
+    result: x,
+    equation: equations.right,
+    over: cases.over.right,
+    short: cases.short.right,
+    // Why `solve` does what it does, tied to the story (ADR 0145)
+    join: `${a}x${nbsp}−${nbsp}${b}x`,
+    more: a - b,
+    sum: `${s}${nbsp}+${nbsp}${f}`,
+    total: s + f,
+    // `check` shows the two bags, one under the other
+    checkShort: `${a}${nbsp}×${nbsp}${x}${nbsp}−${nbsp}${f}`,
+    checkOver: `${b}${nbsp}×${nbsp}${x}${nbsp}+${nbsp}${s}`,
+    // Trying 2 children first: never the answer, since x is at least 3
+    trialOver: `${b}${nbsp}×${nbsp}2${nbsp}+${nbsp}${s}`,
+    trialShort: `${a}${nbsp}×${nbsp}2${nbsp}−${nbsp}${f}`,
+  };
+  // The statement gives the two cases in random order (`shortFirst`)
+  const caseShort = `Si da ${a} a cada uno, faltan ${f}.`;
+  const caseOver = `Si da ${b} a cada uno, sobran ${s}.`;
+  const story = `${words.name} va a repartir ${things} entre varios ${people}. ${
+    shortFirst ? `${caseShort} ${caseOver}` : `${caseOver} ${caseShort}`
+  }`;
+  const statement = `${story} ¿Cuántos ${people} hay?`;
+  const fill = (text) => fillBlanks(text, { ...words, statement, story });
+  // What the drawing shows at this step, and which part has the outline
+  const focus = {
+    count: which,
+    discover: 'both',
+    unknown: 'label',
+    case: which,
+    equation: 'both',
+  }[step] ?? 'none';
+  // Stages 1 and 2 show dots; from the unknown on, boxes with numbers
+  const dots = step === 'count' || step === 'discover';
+  // After the dots with the bag, the same boxes with dots on every screen:
+  // one drawing from the first screen to the last
+  const boxDots = !dots;
+  const bar = { x, a, b, s, f, shortFirst, focus, things, people, dots, boxDots };
+  if (step === 'solve') {
+    // x on both sides: 8x − 3 = 7x + 4, or 7x + 4 = 8x − 3 (exercise 1.14)
+    const filled = {
+      ...template,
+      cases: template.cases.map((one, i) =>
+        i === caseIndex
+          ? Object.fromEntries(
+              Object.entries(one).map(([key, value]) => [
+                key,
+                typeof value === 'string' ? fill(value) : value,
+              ]),
+            )
+          : one,
+      ),
+    };
+    const equation = shortFirst
+      ? { a, b: -f, c: b, d: s }
+      : { a: b, b: s, c: a, d: -f };
+    return {
+      ...fillTranspositionTwoTemplate(filled, equation, caseIndex),
+      sharingBar: bar,
+      barAt,
+    };
+  }
+  const bagText = (n) => `${n}${nbsp}${things}`;
+  const choices = {
+    unknown: [
+      `La cantidad de ${people}`,
+      `La cantidad de ${things}`,
+      `Los ${things} que recibe cada uno`,
+      `Los ${things} que sobran`,
+    ],
+    count: which === 'over' ? [s, f, b].map(String) : [f, s, a].map(String),
+    discover: [x, s, f].map(String),
+    case: [which === 'over' ? cases.over : cases.short].flatMap(
+      ({ right, wrong }) => [right, ...wrong],
+    ),
+    equation: [equations.right, ...equations.wrong],
+    answer: [
+      `${x}${nbsp}${people}`,
+      bagText(bag),
+      `${x}${nbsp}${things}`,
+    ],
+    check: [bag, a * x + f, b * x - s].map(String),
+  }[step];
+  return {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+    answer: choices[0],
+    options: turnOptions(choices, a + b + caseIndex),
+    sharingBar: bar,
     barAt,
   };
 }
@@ -7446,6 +7597,9 @@ const FILLERS = {
   'several-fractions-mixed': fillSeveralFractionsTemplate,
   // Exercise 2.1 (ADR 0144): from the words of a problem to its equation
   money: fillMoneyTemplate,
+  // Exercise 2.2 (ADR 0145): two ways to share, one bag
+  sharing: fillSharingTemplate,
+  'sharing-small': fillSharingTemplate,
   convert: fillConvertTemplate,
   crossing: fillCrossingTemplate,
   flip: fillFlipTemplate,
