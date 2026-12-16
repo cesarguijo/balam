@@ -244,3 +244,373 @@ export function canDropOn(fixed, crossing) {
     (point) => point.x === crossing.x && point.y === crossing.y,
   );
 }
+
+/**
+ * Whether the dragged point P solves the goal of a practice question.
+ * - `midpoint`: P is the middle of AB.
+ * - `bisector`: PA = PB and P is away from AB. The only point of AB with
+ *   PA = PB is the midpoint, so it is enough to leave that one out.
+ * @param {'midpoint' | 'bisector'} goal - What the question asks.
+ * @param {{ x: number, y: number }} a - Point A.
+ * @param {{ x: number, y: number }} b - Point B.
+ * @param {{ x: number, y: number }} p - Where the pupil left P.
+ * @returns {boolean} True if it is solved.
+ */
+export function boardGoalMet(goal, a, b, p) {
+  const isMiddle = 2 * p.x === a.x + b.x && 2 * p.y === a.y + b.y;
+  if (goal === 'midpoint') return isMiddle;
+  return isCongruent(p, a, p, b) && !isMiddle;
+}
+
+/** Letters of the two ends; P is always the point that moves. */
+const END_NAMES = [
+  ['A', 'B'],
+  ['C', 'D'],
+  ['E', 'F'],
+  ['R', 'S'],
+];
+
+/**
+ * Numbers of a midpoint question, in squares of the grid. AB is horizontal or
+ * vertical and measures 4 or 6, so its midpoint is on a crossing. P starts
+ * in line with A, two squares away: neither goal is solved yet. Everything
+ * stays between 1 and 7, the crossings of a 320 px phone.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * @returns {{ a: { x: number, y: number }, b: { x: number, y: number },
+ *   start: { x: number, y: number }, ends: string[], half: number }} The
+ *   board, and `half`: AM in the question with no board, never the 3 of the
+ *   task.
+ */
+export function moveNumbers(randomBetween) {
+  const length = 2 * randomBetween(2, 3);
+  const from = randomBetween(1, 7 - length);
+  const across = randomBetween(3, 5);
+  const side = randomBetween(0, 1) === 0 ? -2 : 2;
+  const isVertical = randomBetween(0, 1) === 1;
+  const at = (x, y) => (isVertical ? { x: y, y: x } : { x, y });
+  return {
+    a: at(from, across),
+    b: at(from + length, across),
+    start: at(from, across + side),
+    ends: END_NAMES[randomBetween(0, END_NAMES.length - 1)],
+    half: randomBetween(4, 9),
+  };
+}
+
+/** Lowercase names of lines, as the book writes them: ℓ, m, n… */
+const LINE_NAMES = ['ℓ', 'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w'];
+
+/**
+ * The name of a new line: the first one that no line has.
+ * @param {(string | undefined)[]} names - Names of the lines on the board.
+ * @returns {string} e.g. `'m'` when there is already a line ℓ.
+ */
+export function nextLineName(names) {
+  return LINE_NAMES.find((name) => !names.includes(name)) ?? '';
+}
+
+/**
+ * Where to write the name of a line: near one of the edges it reaches, a bit
+ * in from the arrow and above the line (to its right if it is upright). Near
+ * a corner that spot may be cut by the edge: then it goes further in, or
+ * under the line.
+ * @param {{ x: number, y: number }} start - One end of the line, in px.
+ * @param {{ x: number, y: number }} end - The end the name goes by.
+ * @param {number} distance - How far from the line and from the edges, in px.
+ * @param {{ width: number, height: number }} board - Size of the board, in px.
+ * @returns {{ x: number, y: number }} The middle of the name.
+ */
+export function lineNameSpot(start, end, distance, board) {
+  const length = Math.hypot(start.x - end.x, start.y - end.y);
+  // One step along the line, back from the end
+  const along = {
+    x: (start.x - end.x) / length,
+    y: (start.y - end.y) / length,
+  };
+  // One step across it: of the two sides, the upper one (or the right one)
+  let across = { x: -along.y, y: along.x };
+  if (across.y > 0 || (across.y === 0 && across.x < 0)) {
+    across = { x: -across.x, y: -across.y };
+  }
+  const fits = ({ x, y }) =>
+    Math.min(x, y, board.width - x, board.height - y) >= distance;
+  // Best places first: above the line, near the arrow. «steps» starts at 2:
+  // on a slant, one step each way would put the name on the very edge
+  const spots = [1, -1].flatMap((side) =>
+    [2, 3, 4].map((steps) => ({
+      x: end.x + (steps * along.x + side * across.x) * distance,
+      y: end.y + (steps * along.y + side * across.y) * distance,
+    })),
+  );
+  return spots.find(fits) ?? spots[0];
+}
+
+/**
+ * Whether the line through P and Q is the line through A and B: both P and Q
+ * are on it.
+ * @param {{ x: number, y: number }} a - One point of the line.
+ * @param {{ x: number, y: number }} b - Another, not the same as `a`.
+ * @param {{ x: number, y: number }} p - One point of the other line.
+ * @param {{ x: number, y: number }} q - Another, not the same as `p`.
+ * @returns {boolean}
+ */
+export function isSameLine(a, b, p, q) {
+  return isOnLine(a, b, p) && isOnLine(a, b, q);
+}
+
+/**
+ * Whether P is on line AB: AP goes in the same direction as AB (the cross
+ * product of the two is 0).
+ * @param {{ x: number, y: number }} a
+ * @param {{ x: number, y: number }} b
+ * @param {{ x: number, y: number }} p
+ * @returns {boolean}
+ */
+function isOnLine(a, b, p) {
+  return (b.x - a.x) * (p.y - a.y) === (b.y - a.y) * (p.x - a.x);
+}
+
+/** Steps between points of a line, in squares: flat, upright and slanted. */
+const LINE_STEPS = [
+  [2, 0],
+  [0, 2],
+  [2, 2],
+  [2, -2],
+  [2, 1],
+  [1, 2],
+];
+
+/** Letters of four points. */
+const POINT_NAMES = [
+  ['A', 'B', 'C', 'D'],
+  ['M', 'N', 'P', 'Q'],
+  ['R', 'S', 'T', 'U'],
+];
+
+/**
+ * Numbers of a question about lines (class 70), in squares of the grid: three
+ * points on a line, which is not always flat, and one clearly off it.
+ * Everything stays between 1 and 7, the crossings of a 320 px phone.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * @returns {{ on: { x: number, y: number }[], off: { x: number, y: number },
+ *   names: string[] }} The points of the line in order, the one off it and
+ *   the four letters.
+ */
+export function lineNumbers(randomBetween) {
+  const [dx, dy] = LINE_STEPS[randomBetween(0, LINE_STEPS.length - 1)];
+  // The first point leaves room for two more steps
+  const x = randomBetween(1, 7 - 2 * dx);
+  const y = randomBetween(1 + Math.max(0, -2 * dy), 7 - Math.max(0, 2 * dy));
+  const on = [0, 1, 2].map((i) => ({ x: x + i * dx, y: y + i * dy }));
+  const far = [];
+  for (let px = 1; px <= 7; px += 1) {
+    for (let py = 1; py <= 7; py += 1) {
+      // Distance to the line, in squares: 1.5 or more is clearly off
+      const distance =
+        Math.abs(dx * (py - y) - dy * (px - x)) / Math.hypot(dx, dy);
+      if (distance >= 1.5) far.push({ x: px, y: py });
+    }
+  }
+  return {
+    on,
+    off: far[randomBetween(0, far.length - 1)],
+    names: POINT_NAMES[randomBetween(0, POINT_NAMES.length - 1)],
+  };
+}
+
+/**
+ * The point to tap next when the board shows how to draw between two points.
+ * @template {{ name: string }} P
+ * @param {P[]} guide - The two points to join.
+ * @param {{ name: string } | undefined} chosen - The point already tapped.
+ * @returns {P} The first one, or the other one once it is chosen.
+ */
+export function guideTarget([first, second], chosen) {
+  return chosen?.name === first.name ? second : first;
+}
+
+/** The ruler goes from 0 to this number: the longest segment at 320 px. */
+const RULER_SQUARES = 6;
+
+/**
+ * The number of the ruler next to a point. The ruler is measured in squares
+ * of the grid, so it is the distance from its 0 divided by one square.
+ * @param {{ x: number, y: number, vertical?: boolean }} ruler - Where its 0
+ *   is, in px, and whether it is turned to count downwards.
+ * @param {{ x: number, y: number }} point - The point to read, in px.
+ * @param {number} gap - Distance between grid lines, in px.
+ * @returns {number | undefined} e.g. `4`; nothing if the point is not on its
+ *   edge.
+ */
+export function rulerNumberAt(ruler, point, gap) {
+  const along = ruler.vertical ? 'y' : 'x';
+  const across = ruler.vertical ? 'x' : 'y';
+  if (point[across] !== ruler[across]) return undefined;
+  const number = (point[along] - ruler[along]) / gap;
+  return number >= 0 && number <= RULER_SQUARES ? number : undefined;
+}
+
+/**
+ * The ruler turned around its 0: from horizontal to vertical and back.
+ * @param {{ x: number, y: number, vertical?: boolean }} ruler - Where its 0
+ *   is, in px.
+ * @returns {{ x: number, y: number, vertical: boolean }} A new ruler with the
+ *   same 0.
+ */
+export function turnRuler(ruler) {
+  return { ...ruler, vertical: !ruler.vertical };
+}
+
+/**
+ * Whether a finger takes hold of the ruler. Its body hangs two squares from
+ * the edge (below, or to the left when turned). The half square next to the
+ * edge is left free: a tap there puts a point on the crossing the ruler marks.
+ * @param {{ x: number, y: number, vertical?: boolean }} ruler - Where its 0
+ *   is, in px.
+ * @param {{ x: number, y: number }} finger - Where the finger touched.
+ * @param {number} gap - Distance between grid lines, in px.
+ * @returns {boolean}
+ */
+export function rulerGrabbedAt(ruler, finger, gap) {
+  const along = ruler.vertical ? finger.y - ruler.y : finger.x - ruler.x;
+  const depth = ruler.vertical ? ruler.x - finger.x : finger.y - ruler.y;
+  const margin = gap / 2;
+  return (
+    along >= -margin &&
+    along <= RULER_SQUARES * gap + margin &&
+    depth >= margin &&
+    depth <= 2 * gap
+  );
+}
+
+/**
+ * The end of a segment that is not A, if one of its two ends is A.
+ * @param {{ x: number, y: number }} a - Point A.
+ * @param {{ x: number, y: number }} p - One end of the segment drawn.
+ * @param {{ x: number, y: number }} q - The other end.
+ * @returns {{ x: number, y: number } | undefined}
+ */
+function otherEnd(a, p, q) {
+  if (p.x === a.x && p.y === a.y) return q;
+  if (q.x === a.x && q.y === a.y) return p;
+  return undefined;
+}
+
+/**
+ * Whether the segment drawn is AB with the length asked (ADR 0150). Any B at
+ * that distance is right, also on a slant: a 3 × 4 segment measures 5.
+ * @param {{ x: number, y: number }} a - Point A, in squares.
+ * @param {number} length - The length asked, in squares.
+ * @param {{ x: number, y: number }} p - One end of the segment drawn.
+ * @param {{ x: number, y: number }} q - The other end.
+ * @returns {boolean}
+ */
+export function segmentGoalMet(a, length, p, q) {
+  const b = otherEnd(a, p, q);
+  return Boolean(b) && lengthInSquares(a, b, 1) === length;
+}
+
+/**
+ * Whether the segment from A is one square short or long: the mistake of
+ * counting the marks of the ruler instead of the spaces.
+ * @param {{ x: number, y: number }} a - Point A, in squares.
+ * @param {number} length - The length asked, in squares.
+ * @param {{ x: number, y: number }} p - One end of the segment drawn.
+ * @param {{ x: number, y: number }} q - The other end.
+ * @returns {boolean}
+ */
+export function segmentOffByOne(a, length, p, q) {
+  const b = otherEnd(a, p, q);
+  return Boolean(b) && Math.abs(lengthInSquares(a, b, 1) - length) === 1;
+}
+
+/**
+ * Moves the ruler's 0 if the finger could hardly reach the ruler there: turned,
+ * its body hangs to the left, so not on the first column; flat, it hangs
+ * below, so not on the last row.
+ * @param {{ x: number, y: number, vertical?: boolean }} ruler - Where its 0
+ *   is, on a crossing.
+ * @param {number} gap - Distance between grid lines.
+ * @param {{ width: number, height: number }} board - Size of the board.
+ * @returns {{ x: number, y: number, vertical?: boolean }} A new ruler.
+ */
+export function keepRulerGrabbable(ruler, gap, board) {
+  if (ruler.vertical) return { ...ruler, x: Math.max(ruler.x, 2 * gap) };
+  const last = lastCrossing(board.height, gap);
+  return { ...ruler, y: Math.min(ruler.y, last - gap) };
+}
+
+/**
+ * Numbers of the questions that measure with the ruler (class 71), in squares
+ * of the grid. Everything stays between 1 and 7, the crossings of a 320 px
+ * phone, and where the ruler can be grabbed.
+ * - `place`: only move the ruler until its 0 is on A.
+ * - `guided`: the ruler's 0 is already on A; B goes to its right.
+ * - `lineUp`: the ruler starts away from A, turned the other way.
+ * - `broken`: a segment already drawn, with A on `from` instead of 0.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ */
+export function segmentNumbers(randomBetween) {
+  const names = () => END_NAMES[randomBetween(0, END_NAMES.length - 1)];
+
+  // Away from the first column, so the ruler has to move both ways
+  const placeA = { x: randomBetween(2, 3), y: randomBetween(1, 6) };
+
+  const guidedLength = randomBetween(2, 6);
+  const guidedA = {
+    x: randomBetween(1, 7 - guidedLength),
+    y: randomBetween(1, 6),
+  };
+
+  const length = randomBetween(2, 6);
+  const isUpright = randomBetween(0, 1) === 1;
+  // Upright: A never on the first column, where a turned ruler cannot go
+  const a = isUpright
+    ? { x: randomBetween(2, 7), y: randomBetween(1, 7 - length) }
+    : { x: randomBetween(1, 7 - length), y: randomBetween(1, 6) };
+  // The ruler waits on the far half of the board, away from A
+  const parked = isUpright
+    ? { x: 1, y: a.y >= 4 ? 2 : 5 }
+    : { x: a.x >= 4 ? 2 : 5, y: 1 };
+
+  // A from 2, so «the number under B» and «one too many» are never the same
+  const from = randomBetween(2, 4);
+  const brokenLength = randomBetween(2, 6 - from);
+  const isTurned = randomBetween(0, 1) === 1;
+  const line = randomBetween(2, 6);
+  const at = (number) =>
+    isTurned ? { x: line, y: 1 + number } : { x: 1 + number, y: line };
+
+  return {
+    place: {
+      a: placeA,
+      ruler: { x: 1, y: placeA.y >= 4 ? 2 : 5, vertical: false },
+      ends: names(),
+    },
+    guided: {
+      a: guidedA,
+      length: guidedLength,
+      ruler: { ...guidedA, vertical: false },
+      ends: names(),
+    },
+    lineUp: {
+      a,
+      length,
+      isUpright,
+      ruler: { ...parked, vertical: !isUpright },
+      ends: names(),
+    },
+    broken: {
+      a: at(from),
+      b: at(from + brokenLength),
+      from,
+      length: brokenLength,
+      ruler: { ...at(0), vertical: isTurned },
+      ends: names(),
+    },
+    review: { a: at(from), b: at(from + brokenLength), ends: names() },
+  };
+}

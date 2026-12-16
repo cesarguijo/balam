@@ -249,6 +249,9 @@ await createUser('family-18', 'familia18');
 await db.doc('families/family-18').set({
   username: 'familia18',
   children: [
+    { id: 'practice-u4-1', name: 'Iris', grade: 7, groupId: '7-1' },
+    { id: 'practice-u4-2-1', name: 'Bruno', grade: 7, groupId: '7-1' },
+    { id: 'practice-u4-2-3', name: 'Nora', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-19', name: 'Lucía', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-20', name: 'Diego', grade: 7, groupId: '7-1' },
@@ -777,6 +780,39 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 67,
     reviewedUpTo: 'g7-c066',
+    wrongExercises: [],
+  },
+  {
+    // To try the practice of point, line and plane (class 70): the review of
+    // unit 3 is done
+    childId: 'practice-u4-1',
+    name: 'Iris',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 70,
+    reviewedUpTo: 'g7-c069',
+    wrongExercises: [],
+  },
+  {
+    // To try the ruler practice (class 71, segments): the practice of class
+    // 70 is done
+    childId: 'practice-u4-2-1',
+    name: 'Bruno',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 71,
+    reviewedUpTo: 'g7-c070',
+    wrongExercises: [],
+  },
+  {
+    // To try the midpoint practice on the geometry board (class 72): the
+    // whole of class 71 (segments and rays) is already reviewed
+    childId: 'practice-u4-2-3',
+    name: 'Nora',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 72,
+    reviewedUpTo: 'g7-c071-e2',
     wrongExercises: [],
   },
   {

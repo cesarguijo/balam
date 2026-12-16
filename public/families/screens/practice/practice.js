@@ -43,9 +43,15 @@ import {
   startPractice,
   isRightAnswer,
   wrongChoice,
+  isMissedByOne,
 } from '../../../progress/js/practice.js';
 import { examNumbers, reviewScore } from '../../../progress/js/review-exam.js';
 import { getSavedProgress } from '../../../js/progress.js';
+import {
+  lineNumbers,
+  moveNumbers,
+  segmentNumbers,
+} from '../../../progress/js/geometry.js';
 import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import {
   canMarkDone,
@@ -72,6 +78,7 @@ import {
   playChase,
 } from '../../../components/chase-bar/chase-bar.js';
 import { compareBar } from '../../../components/compare-bar/compare-bar.js';
+import { drawBoard, listenBoard, showBoardFigure } from './board-input.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
 import { drawMirror, listenMirror } from './mirror-input.js';
@@ -807,6 +814,9 @@ function simplifyNumbers() {
  */
 function randomNumbers(type) {
   if (type === 'exam') return examNumbers(randomBetween);
+  if (type === 'midpoint') return moveNumbers(randomBetween);
+  if (type === 'lines') return lineNumbers(randomBetween);
+  if (type === 'segment-length') return segmentNumbers(randomBetween);
   if (type === 'division') {
     return { divisor: randomBetween(2, 6), quotient: randomBetween(3, 9) };
   }
@@ -1391,6 +1401,7 @@ function drawAnswer(question, chosen) {
   if (question.input === 'balance-play') {
     return drawBalancePlay(question, chosen);
   }
+  if (question.input === 'board') return drawBoard(question, chosen);
   if (question.input === 'boxes') return drawBoxes(question, chosen);
   if (question.input === 'flip') return drawFlip(question, chosen);
   if (question.input === 'transpose') return drawTranspose(question, chosen);
@@ -1468,6 +1479,7 @@ function drawFeedback(question, chosen, isRetry, name) {
   turn += 1;
   // Changing parts has a hint for each kind of mistake
   let hint = question.ifWrong || (question.solution ?? '');
+  if (isMissedByOne(question, chosen)) hint = question.ifOffByOne;
   if (question.flip) {
     hint = t(
       `practice.flip-wrong-${flipMistake(question.flip, String(chosen))}`,
@@ -1737,6 +1749,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
         ${question.chaseBar && (question.barAt ?? 'question') === 'question' ? chaseBar(question.chaseBar) : ''}
         ${question.comparisonBar && (question.barAt ?? 'question') === 'question' ? compareBar(question.comparisonBar) : ''}
         ${question.hint && !isAnswered && !question.sharingBar?.dots ? `<p class="practice__hint">${question.hint}</p>` : ''}
+        ${question.boardFigure ? '<div class="practice__board"></div>' : ''}
         ${drawAnswer(question, chosen)}
         ${
           isAnswered
@@ -1839,6 +1852,11 @@ export async function showPractice(app, params = new URLSearchParams()) {
     if (!isAnswered && question.input === 'balance-play') {
       listenBalancePlay(app, question, check);
     }
+    // Also once answered: the board shows where P was left
+    if (question.input === 'board') {
+      listenBoard(app, question, chosen, check);
+    }
+    if (question.boardFigure) showBoardFigure(app, question);
     if (!isAnswered && question.input === 'boxes') {
       listenBoxes(app, question, check);
     }

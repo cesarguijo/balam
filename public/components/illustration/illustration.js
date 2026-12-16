@@ -1631,11 +1631,57 @@ export function balanceSteps({ times, ones }) {
  * Each illustration named in the lesson files and how to draw it.
  * The minutes match the worked example text.
  */
+/**
+ * Segment AC with its midpoint M, as in the book: a tick on each half and the
+ * length of AM. Nothing about MC or AC, which the child works out.
+ * @param {string} half - Length of AM, e.g. `'5 cm'`.
+ * @returns {string} SVG.
+ */
+function midpointFigure(half) {
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment"
+      viewBox="0 0 240 70"
+      role="img"
+      aria-label="AM = ${half}"
+    >
+      <path d="M20 40H220M70 32v16M170 32v16" />
+      <circle cx="20" cy="40" r="4" />
+      <circle cx="120" cy="40" r="4" />
+      <circle cx="220" cy="40" r="4" />
+      <text x="20" y="64">A</text>
+      <text x="120" y="64">M</text>
+      <text x="220" y="64">C</text>
+      <text x="70" y="20">${half}</text>
+    </svg>
+  `;
+}
+
+/**
+ * A plane, drawn as a parallelogram with its letter inside, as in the book.
+ * @returns {string} SVG.
+ */
+function planeFigure() {
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment"
+      viewBox="0 0 240 120"
+      role="img"
+      aria-label="Un paralelogramo con la letra P"
+    >
+      <path d="M60 20H220L180 100H20Z" />
+      <text x="175" y="46">P</text>
+    </svg>
+  `;
+}
+
 const drawings = {
   balance: (data) => balanceDrawing(data),
   'balance-steps': (data) => balanceSteps(data),
   notebook: ({ title, lines }) => notebook(title, lines),
   'clocks-before-after': () => clockRow([-20, 0, 15]),
+  midpoint: (data) => midpointFigure(data.half),
+  plane: () => planeFigure(),
   'dot-array': (data) => dotArray(data),
   'reference-bars': (data) => referenceBars(data),
   'seat-tables': (data) => seatTables(data),

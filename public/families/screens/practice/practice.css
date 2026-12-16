@@ -986,3 +986,8 @@
   width: 100%;
   margin-block: var(--space-16) var(--space-8);
 }
+
+/* Geometry board of a question (class 72): centered on wider screens */
+.practice__board balam-board {
+  margin-inline: auto;
+}

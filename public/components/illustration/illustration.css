@@ -1103,3 +1103,19 @@
     animation: none;
   }
 }
+
+/* Segment AC with its midpoint (class 72) */
+.illustration--segment path {
+  stroke: var(--text-primary);
+  stroke-width: 2;
+}
+
+.illustration--segment :is(circle, text) {
+  fill: var(--text-primary);
+}
+
+.illustration--segment text {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  text-anchor: middle;
+}

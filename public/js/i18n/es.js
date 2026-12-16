@@ -781,14 +781,18 @@ export const messages = {
   'board.label':
     'Pizarra de geometría. Toca la cuadrícula para poner un punto.',
   'board.undo': 'Deshacer',
+  'board.turn-ruler': 'Girar regla',
+  'board.label-figure': 'Figura en la cuadrícula.',
   'board.tools': 'Herramienta',
   'board.tool-point': 'Punto',
   'board.tool-line': 'Recta',
   'board.tool-segment': 'Segmento',
   'board.tool-ray': 'Semirrecta',
   'board.tool-move': 'Mover',
+  'board.tool-ruler': 'Regla',
+  'board.label-ruler': 'Pizarra de geometría. Desliza la regla hasta su lugar.',
   'board.label-move':
-    'Pizarra de geometría. Arrastra el punto P y mira cuánto miden PA y PB.',
+    'Pizarra de geometría. Arrastra el punto P y mira cuánto mide cada segmento.',
   'board.congruent': '{a} y {b} son congruentes',
   'board.label-line':
     'Pizarra de geometría. Toca dos puntos para trazar la recta que pasa por ellos.',
@@ -797,6 +801,10 @@ export const messages = {
   'board.length': '{name} = {squares} cuadritos',
   'board.length-one': '{name} = 1 cuadrito',
   'board.length-not-whole': '{name} no mide un número exacto de cuadritos',
+  // With a ruler, each square counts as 1 cm, as in the book (ADR 0150)
+  'board.length-cm': '{name} = {squares}\u00a0cm',
+  'board.length-not-whole-cm': '{name} no mide un número exacto de cm',
+  'board.unit-cm': 'cm',
   'board.label-ray':
     'Pizarra de geometría. Toca dos puntos: la semirrecta empieza en el primero y pasa por el segundo.',
 
@@ -978,6 +986,7 @@ export const messages = {
   'task.hand-in': 'Llévela a clase para que el profesor la revise.',
   'task.no-exercises':
     'Esta clase no tiene ejercicios. Copien en el cuaderno el ejemplo del libro, página',
+  'task.only-practice-title': 'Sin tarea en el cuaderno',
   'task.only-practice':
     'Esta clase es solo práctica en el celular. No lleva tarea para el cuaderno.',
   'task.not-done': 'Falta hacer esta tarea',

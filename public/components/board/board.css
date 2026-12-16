@@ -27,6 +27,7 @@ balam-board {
 }
 
 /* Tool buttons above the board, side by side, as wide as the board */
+.board__turn,
 .board__undo {
   margin-block-start: var(--space-8);
 }
@@ -121,6 +122,33 @@ balam-board {
   stroke: var(--board-grid-line);
 }
 
+/* Ruler (ADR 0150): solid, so the grid under it does not mix with its marks */
+.board__ruler {
+  cursor: grab;
+}
+
+.board__ruler-body {
+  fill: var(--surface-secondary);
+  stroke: var(--text-secondary);
+}
+
+.board__ruler-mark {
+  stroke: var(--text-primary);
+}
+
+/* Lighter than the cm marks, so those still stand out */
+.board__ruler-millimetre {
+  stroke: var(--text-secondary);
+}
+
+.board__ruler-number {
+  fill: var(--text-primary);
+  font-size: var(--font-size-body);
+  text-anchor: middle;
+  /* `y` is the middle of the number, so it turns without moving */
+  dominant-baseline: central;
+}
+
 .board__line {
   stroke: var(--board-line);
   stroke-width: var(--board-line-width);
@@ -151,4 +179,43 @@ balam-board {
   fill: var(--board-point);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
+}
+
+/* The lowercase letter of a line is placed by its middle */
+.board__letter--line {
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+/* «Tap here»: a ring around the next point to tap, as big as a finger */
+.board__guide {
+  r: calc(var(--board-touch-size) / 2);
+  fill: none;
+  stroke: var(--board-point);
+  stroke-width: var(--board-line-width);
+}
+
+.board__guide[hidden] {
+  display: none;
+}
+
+/* Still ring for who asked the phone for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  .board__guide {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: board-guide var(--button-loader-duration) ease-out infinite;
+  }
+}
+
+@keyframes board-guide {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(1.2);
+    opacity: 0;
+  }
 }

@@ -14,6 +14,7 @@ const code = `import '../../../components/board/board.js';
 <balam-board tools="point line"></balam-board>
 <balam-board tools="point line segment ray"></balam-board>
 <balam-board tools="point segment move"></balam-board>
+<balam-board tools="point segment" ruler></balam-board>
 // A and B are the first two points; P is the point the pupil drags:
 // board.points = [{ name: 'A', x: 64, y: 128 }, { name: 'B', x: 160, y: 128 }];
 // board.movable = { name: 'P', x: 96, y: 64 };`;
@@ -62,6 +63,12 @@ export function showBoard(app) {
           is the bisector. P never lands on A or B
         </h3>
       </div>
+      <div class="playground__sample" id="ruler-sample">
+        <h3>
+          Class 71, ruler: slide it until the 0 is on A. Tap next to its edge
+          to put a point
+        </h3>
+      </div>
       ${drawCode(code)}
     </section>
   `;
@@ -84,4 +91,9 @@ export function showBoard(app) {
   ];
   moveBoard.movable = { name: 'P', x: 96, y: 64 };
   app.querySelector('#move-sample').append(moveBoard);
+  const rulerBoard = document.createElement('balam-board');
+  rulerBoard.setAttribute('tools', 'point segment');
+  rulerBoard.setAttribute('ruler', '');
+  rulerBoard.points = [{ name: 'A', x: 64, y: 96 }];
+  app.querySelector('#ruler-sample').append(rulerBoard);
 }

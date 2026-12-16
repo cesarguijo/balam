@@ -52,6 +52,9 @@ must not take the working memory the content needs).
 - **Made for a finger:** points snap to the nearest grid crossing; every
   point is touched in a circle of at least 48 px; touching an existing point
   picks it instead of adding another one on top.
+- **Lines have a lowercase name** (ℓ, m, n…), written by one of the arrows,
+  because the book calls a line both «recta AB» and «recta ℓ». Segments and
+  rays are named by their points only.
 - **Names come from the app:** a new point takes the next free capital
   letter (A, B, C…), as the book names them. The pupil does not type.
 - **A line reaches the edges of the board** with an arrow at each end, because
@@ -86,6 +89,21 @@ must not take the working memory the content needs).
   número exacto», as in class 71. The midpoint of AB lands on a crossing only
   if both differences (A to B) are even, so the class template must choose
   A and B that way (`midpoint` says it with `onCrossing`).
+- **Two taps anywhere:** with Line, Segment or Ray, a tap on an empty place
+  puts the point there. Tapping the grid and seeing nothing happen confused
+  the first person who tried it.
+- **Class 70 practice** (template `lines`, the class has no book exercises):
+  draw line AB; «how long is it?» (it cannot be measured); pick another name
+  of the line (three points on it, one off); name a plane drawn as a
+  parallelogram. The lines are flat, upright or slanted, so a line does not
+  always look the same. The errors they aim at are in
+  `docs/investigacion.md`.
+- **Class 72 practice** (template `midpoint`, exercise 3): drag P to the
+  midpoint of AB; drag P away from AB until PA and PB are congruent (the
+  bisector); then, with no board, AM is given and AC is asked. AB is drawn.
+  The pupil presses «Comprobar», so lifting the finger does not answer.
+  Positions are written in squares, between 1 and 7, the crossings of a
+  320 px phone. Any point that meets the goal is right (`boardGoalMet`).
 - **Practices use templates** (ADR 0022): the letters and
   the positions of the points change on every try. No timer.
 - **The plane is not drawn by the pupil** in class 70: it is shown as a

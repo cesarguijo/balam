@@ -6,11 +6,16 @@ import {
   lengthInSquares,
   lineAcrossBoard,
   midpoint,
+  lineNameSpot,
   nextLetter,
+  nextLineName,
   pointNear,
+  rulerGrabbedAt,
+  rulerNumberAt,
   rayAcrossBoard,
   snapToGrid,
   tapForPair,
+  turnRuler,
   undoLast,
 } from '../../public/progress/js/geometry.js';
 
@@ -331,5 +336,105 @@ describe('canDropOn', () => {
     ];
     assert.equal(canDropOn(fixed, { x: 64, y: 96 }), false);
     assert.equal(canDropOn(fixed, { x: 192, y: 96 }), false);
+  });
+});
+
+describe('line names', () => {
+  test('the first line is ℓ, then m', () => {
+    assert.equal(nextLineName([]), 'ℓ');
+    assert.equal(nextLineName(['ℓ']), 'm');
+  });
+
+  test('the name is in from the end and above the line', () => {
+    const spot = lineNameSpot({ x: 0, y: 50 }, { x: 100, y: 50 }, 10, board);
+    assert.deepEqual(spot, { x: 80, y: 40 });
+  });
+
+  test('an upright line has its name to the right', () => {
+    const spot = lineNameSpot({ x: 50, y: 0 }, { x: 50, y: 100 }, 10, board);
+    assert.deepEqual(spot, { x: 60, y: 80 });
+  });
+
+  test('the name never leaves the board, whatever the line', () => {
+    const phone = { width: 272, height: 272 };
+    const crossings = [];
+    for (let x = 32; x <= 224; x += 32) {
+      for (let y = 32; y <= 224; y += 32) crossings.push({ x, y });
+    }
+    for (const a of crossings) {
+      for (const b of crossings) {
+        if (a === b) continue;
+        const { start, end } = lineAcrossBoard(a, b, phone);
+        const { x, y } = lineNameSpot(start, end, 12, phone);
+        assert.ok(Math.min(x, y, 272 - x, 272 - y) >= 12, `${x}, ${y}`);
+      }
+    }
+  });
+});
+
+describe('rulerNumberAt', () => {
+  test('a point 4 squares to the right of the 0 is on number 4', () => {
+    const ruler = { x: 32, y: 64 };
+    assert.equal(rulerNumberAt(ruler, { x: 160, y: 64 }, 32), 4);
+  });
+
+  test('a point below the edge of the ruler has no number', () => {
+    const ruler = { x: 32, y: 64 };
+    assert.equal(rulerNumberAt(ruler, { x: 160, y: 96 }, 32), undefined);
+  });
+
+  test('a point before the 0 or past the 6 has no number', () => {
+    const ruler = { x: 64, y: 64 };
+    assert.equal(rulerNumberAt(ruler, { x: 32, y: 64 }, 32), undefined);
+    assert.equal(rulerNumberAt(ruler, { x: 288, y: 64 }, 32), undefined);
+  });
+
+  test('a turned ruler counts downwards', () => {
+    const ruler = { x: 64, y: 32, vertical: true };
+    assert.equal(rulerNumberAt(ruler, { x: 64, y: 128 }, 32), 3);
+    assert.equal(rulerNumberAt(ruler, { x: 96, y: 128 }, 32), undefined);
+  });
+});
+
+describe('turnRuler', () => {
+  test('turns a horizontal ruler downwards, with the 0 in place', () => {
+    assert.deepEqual(turnRuler({ x: 64, y: 96 }), {
+      x: 64,
+      y: 96,
+      vertical: true,
+    });
+  });
+
+  test('turning twice leaves it horizontal again', () => {
+    assert.deepEqual(turnRuler(turnRuler({ x: 64, y: 96 })), {
+      x: 64,
+      y: 96,
+      vertical: false,
+    });
+  });
+});
+
+describe('rulerGrabbedAt', () => {
+  const ruler = { x: 64, y: 64 };
+
+  test('a finger on the body of the ruler grabs it', () => {
+    assert.equal(rulerGrabbedAt(ruler, { x: 128, y: 100 }, 32), true);
+  });
+
+  test('a finger next to the edge does not: there it puts a point', () => {
+    assert.equal(rulerGrabbedAt(ruler, { x: 128, y: 74 }, 32), false);
+  });
+
+  test('a finger above, below or past the ends does not', () => {
+    assert.equal(rulerGrabbedAt(ruler, { x: 128, y: 40 }, 32), false);
+    assert.equal(rulerGrabbedAt(ruler, { x: 128, y: 140 }, 32), false);
+    assert.equal(rulerGrabbedAt(ruler, { x: 30, y: 100 }, 32), false);
+    assert.equal(rulerGrabbedAt(ruler, { x: 290, y: 100 }, 32), false);
+  });
+
+  test('a turned ruler has its body to the left of the edge', () => {
+    const turned = { x: 128, y: 32, vertical: true };
+    assert.equal(rulerGrabbedAt(turned, { x: 90, y: 100 }, 32), true);
+    assert.equal(rulerGrabbedAt(turned, { x: 160, y: 100 }, 32), false);
   });
 });

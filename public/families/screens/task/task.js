@@ -367,11 +367,6 @@ export async function showTask(app, params = new URLSearchParams()) {
       return;
     }
 
-    showMessage(
-      introPractice
-        ? t('task.only-practice')
-        : `${t('task.no-exercises')} ${bookPage}.`,
-    );
     const markButton = canMark
       ? drawMarkDone(
           true,
@@ -382,10 +377,30 @@ export async function showTask(app, params = new URLSearchParams()) {
     const againButton = introPractice
       ? `<button class="flat-button flat-button--secondary task__again">${t('task.practice-again')}</button>`
       : '';
-    app.insertAdjacentHTML(
-      'beforeend',
-      `<main class="task">${markButton}${againButton}</main>`,
-    );
+    if (introPractice) {
+      // The same end as every class: full bar, «Práctica terminada», a card
+      app.innerHTML = /* HTML */ `
+        ${lessonTop({
+          close: pathRoute,
+          value: 1,
+          max: 1,
+          done: true,
+          status: t('task.practice-done'),
+          end: `<span class="lesson-top__end">${icon('circle-check')}</span>`,
+        })}
+        <main class="task">
+          ${drawCard(t('task.only-practice-title'), t('task.only-practice'))}
+          ${markButton}${againButton}
+        </main>
+      `;
+      window.scrollTo(0, 0);
+    } else {
+      showMessage(`${t('task.no-exercises')} ${bookPage}.`);
+      app.insertAdjacentHTML(
+        'beforeend',
+        `<main class="task">${markButton}</main>`,
+      );
+    }
     app.querySelector('.task__again')?.addEventListener('click', () => {
       location.hash = practiceRoute;
     });

@@ -1,6 +1,12 @@
 // The practice of a class: questions made from templates (ADR 0022) or written
 // in the lesson file (ADR 0051).
 
+import {
+  boardGoalMet,
+  isSameLine,
+  segmentGoalMet,
+  segmentOffByOne,
+} from './geometry.js';
 import { examValues } from './review-exam.js';
 import {
   asAddition,
@@ -753,7 +759,34 @@ import { longDivision } from './long-division.js';
  * @property {{ kind: 'box' | 'unit' | 'pile', letter: 'first' | 'second' | 'third' | 'fourth', other?: 'first' | 'second' | 'third' | 'fourth', drawn?: boolean, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate} Template */
+/**
+ * Exercise about the midpoint (class 72): drag P to the middle of AB, then to
+ * another point with PA = PB, then use the midpoint with no board.
+ * @typedef {object} MidpointTemplate
+ * @property {'midpoint'} type
+ * @property {{ step: 'middle' | 'bisector' | 'length', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Segments measured with the ruler (class 71, ADR 0150): put the 0 on A, draw AB with the 0
+ * already on A, line the ruler up first, read a ruler that does not start on
+ * A, and a review of class 70.
+ * @typedef {object} SegmentLengthTemplate
+ * @property {'segment-length'} type
+ * @property {{ step: 'place' | 'guided' | 'line-up' | 'broken' | 'review', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifOffByOne?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {{ name: string, x: number, y: number }} NamedPoint */
+
+/**
+ * Point, line and plane (class 70): draw a line, see it has no length, name
+ * it and name a plane.
+ * @typedef {object} LinesTemplate
+ * @property {'lines'} type
+ * @property {{ step: 'draw' | 'length' | 'name' | 'plane', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | LinesTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -785,7 +818,7 @@ import { longDivision } from './long-division.js';
  *   number of the point on a number line, e.g. -1.5.
  * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
  *   "25"]. Missing when `input` is used.
- * @property {'number-line' | 'jumps' | 'balance-play' | 'boxes' | 'flip' | 'invert' | 'transpose' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
+ * @property {'number-line' | 'jumps' | 'balance-play' | 'board' | 'boxes' | 'flip' | 'invert' | 'transpose' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
  *   (ADR 0064), or on paper (ADR 0065).
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
@@ -807,6 +840,13 @@ import { longDivision } from './long-division.js';
  *   right`; with `leftKind: 'x'` it has only x's, `times x = right`. The answer
  *   is `'left,right'`, the pieces on each pan when done; any pans that meet the
  *   goal are right.
+ * @property {{ goal: 'midpoint' | 'bisector' | 'line' | 'segment' | 'place', length?: number, ruler?: { x: number, y: number, vertical?: boolean }, a: { x: number, y: number }, b?: { x: number, y: number }, start?: { x: number, y: number }, ends?: string[], points?: NamedPoint[] }} [boardPlay] -
+ *   Geometry board the child answers on (`input: 'board'`), in squares of the
+ *   grid. Dragging P, the answer is `'x,y'`, where P was left. Drawing a line,
+ *   it is `'x1,y1,x2,y2'`, two points of the last line. Anything that meets
+ *   the goal is right.
+ * @property {{ points: NamedPoint[], line?: number[], segment?: number[], ruler?: { x: number, y: number, vertical?: boolean } }} [boardFigure] - A board
+ *   only to look at: its points and the two the line goes through.
  * @property {boolean} [mustBeRight] - True if the next question depends on it: it
  *   stays until it is right, and a mistake shows `ifWrong`.
  * @property {string} [ifWrong] - A hint that does not give the answer.
@@ -1484,9 +1524,37 @@ export function balanceGoalMet(play, left, right) {
  * @returns {boolean} True if it is right.
  */
 export function isRightAnswer(question, chosen) {
+  if (question.boardPlay && chosen !== '') {
+    const { goal, a, b } = question.boardPlay;
+    const [x, y, x2, y2] = String(chosen).split(',').map(Number);
+    // Only the ruler is moved: its 0 has to be on A
+    if (goal === 'place') return x === a.x && y === a.y;
+    if (goal === 'line') {
+      return isSameLine(a, b, { x, y }, { x: x2, y: y2 });
+    }
+    if (goal === 'segment') {
+      const { length } = question.boardPlay;
+      return segmentGoalMet(a, length, { x, y }, { x: x2, y: y2 });
+    }
+    return boardGoalMet(goal, a, b, { x, y });
+  }
   if (!question.balancePlay || chosen === '') return chosen === question.answer;
   const [left, right] = String(chosen).split(',').map(Number);
   return balanceGoalMet(question.balancePlay, left, right);
+}
+
+/**
+ * Whether a segment drawn was one square short or long, so the screen can
+ * say to count spaces and not marks (`ifOffByOne`).
+ * @param {PracticeQuestion} question - The question answered.
+ * @param {string | number} chosen - The answer given.
+ * @returns {boolean}
+ */
+export function isMissedByOne(question, chosen) {
+  if (question.boardPlay?.goal !== 'segment' || chosen === '') return false;
+  const { a, length } = question.boardPlay;
+  const [x, y, x2, y2] = String(chosen).split(',').map(Number);
+  return segmentOffByOne(a, length, { x, y }, { x: x2, y: y2 });
 }
 
 /**
@@ -7961,6 +8029,9 @@ const FILLERS = {
   chain: fillChainTemplate,
   solution: fillSolutionTemplate,
   'balance-play': fillBalancePlayTemplate,
+  midpoint: fillMidpointTemplate,
+  'segment-length': fillSegmentLengthTemplate,
+  lines: fillLinesTemplate,
   'balance-share': fillBalanceShareTemplate,
   'add-both-sides': fillAddBothSidesTemplate,
   'subtract-both-sides': fillSubtractBothSidesTemplate,
@@ -8220,7 +8291,9 @@ function retryQuestion(
 export function answerPractice(practice, choice, nextNumbers) {
   const [first, ...rest] = practice;
   // An exam asks each question once, right or wrong (ADR 0129)
-  if (first.question.answer === choice || first.question.isExam) return rest;
+  if (isRightAnswer(first.question, choice) || first.question.isExam) {
+    return rest;
+  }
   // It stays first until the child corrects it
   if (first.isRetry || first.question.mustBeRight) return practice;
   const question = retryQuestion(first, nextNumbers);
@@ -8238,4 +8311,221 @@ export function answerPractice(practice, choice, nextNumbers) {
 export function firstRoundDone(practice, total) {
   const left = practice.filter((item) => !item.isRetry).length;
   return total - left;
+}
+
+/**
+ * Fills a midpoint template (class 72). The two board steps are solved by
+ * dragging P; the last one is a number: the whole is twice the half.
+ * @param {MidpointTemplate} template - The template to fill.
+ * @param {ReturnType<import('./geometry.js').moveNumbers>} numbers - The board and `half`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillMidpointTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { a, b, start, ends, half } = numbers;
+  // The question with no board: segment AC with midpoint M
+  const whole = `${2 * half} cm`;
+  const values = {
+    a: ends[0],
+    b: ends[1],
+    half: String(half),
+    whole: String(2 * half),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+  };
+  if (step === 'length') {
+    // Real mistakes: giving the half back, or adding 2 instead of doubling
+    const choices = [whole, `${half} cm`, `${half + 2} cm`];
+    return {
+      ...question,
+      answer: whole,
+      options: turnOptions(choices, half),
+      illustration: { name: 'midpoint', half: `${half} cm` },
+    };
+  }
+  const goal = step === 'middle' ? 'midpoint' : 'bisector';
+  // One right point, for the answer; `isRightAnswer` accepts the others
+  const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const answer =
+    goal === 'midpoint'
+      ? middle
+      : {
+          x: middle.x + (a.y === b.y ? 0 : 2),
+          y: middle.y + (a.y === b.y ? 2 : 0),
+        };
+  return {
+    ...question,
+    input: /** @type {const} */ ('board'),
+    boardPlay: { goal, a, b, start, ends },
+    answer: `${answer.x},${answer.y}`,
+  };
+}
+
+/**
+ * Fills a lines template (class 70). The first step is drawn on the board;
+ * the others pick an option while looking at a figure.
+ * @param {LinesTemplate} template - The template to fill.
+ * @param {ReturnType<import('./geometry.js').lineNumbers>} numbers
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillLinesTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const { on, off, names } = numbers;
+  const [a, b, c, d] = names;
+  const values = { a, b, c, d };
+  const fill = (text) => fillBlanks(text, values);
+  const named = (name, point) => ({ name, ...point });
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+  };
+  if (step === 'draw') {
+    return {
+      ...question,
+      input: /** @type {const} */ ('board'),
+      boardPlay: {
+        goal: /** @type {const} */ ('line'),
+        a: on[0],
+        b: on[1],
+        points: [named(a, on[0]), named(b, on[1]), named(c, off)],
+      },
+      answer: `${on[0].x},${on[0].y},${on[1].x},${on[1].y}`,
+    };
+  }
+  if (step === 'plane') {
+    const choices = ['El plano P', 'El punto P', 'La recta P'];
+    return {
+      ...question,
+      answer: choices[0],
+      options: turnOptions(choices, on[0].x + on[0].y),
+      illustration: { name: 'plane' },
+    };
+  }
+  // Real mistakes: the line ends where its points or the board end; one
+  // letter names a line; any point of the board can name it
+  const choices =
+    step === 'length'
+      ? [
+          'No se puede medir: no tiene fin',
+          `Lo que hay de ${a} a ${b}`,
+          'De un borde al otro de la pizarra',
+        ]
+      : [`recta ${c}${a}`, `recta ${a}`, `recta ${a}${d}`];
+  const points = [named(a, on[0]), named(b, on[1])];
+  if (step === 'name') points.push(named(c, on[2]), named(d, off));
+  return {
+    ...question,
+    answer: choices[0],
+    options: turnOptions(choices, on[0].x + on[1].y),
+    boardFigure: { points, line: [0, 1] },
+  };
+}
+
+/**
+ * Fills a segment-length template (class 71). Two steps are drawn on the
+ * board; the other two pick an option while looking at a figure.
+ * @param {SegmentLengthTemplate} template - The template to fill.
+ * @param {ReturnType<import('./geometry.js').segmentNumbers>} numbers
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSegmentLengthTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  const data = numbers[step === 'line-up' ? 'lineUp' : step];
+  const [a, b] = data.ends;
+  const { length, from } = data;
+  const values = {
+    a,
+    b,
+    n: String(length),
+    from: String(from),
+    to: String(from + length),
+  };
+  const fill = (text) => fillBlanks(text, values);
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifWrong: fill(texts.ifWrong),
+    ifOffByOne: fill(texts.ifOffByOne),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+  };
+  if (step === 'place') {
+    const { ruler } = data;
+    return {
+      ...question,
+      input: /** @type {const} */ ('board'),
+      boardPlay: {
+        goal: /** @type {const} */ ('place'),
+        a: data.a,
+        ruler,
+        points: [{ name: a, ...data.a }],
+      },
+      answer: `${data.a.x},${data.a.y},0`,
+    };
+  }
+  if (step === 'guided' || step === 'line-up') {
+    const { ruler } = data;
+    // One right end, for the answer; `isRightAnswer` accepts the others
+    const end = data.isUpright
+      ? { x: data.a.x, y: data.a.y + length }
+      : { x: data.a.x + length, y: data.a.y };
+    return {
+      ...question,
+      input: /** @type {const} */ ('board'),
+      boardPlay: {
+        goal: /** @type {const} */ ('segment'),
+        a: data.a,
+        b: end,
+        length,
+        ruler,
+        points: [{ name: a, ...data.a }],
+      },
+      answer: `${data.a.x},${data.a.y},${end.x},${end.y}`,
+    };
+  }
+  const points = [
+    { name: a, ...data.a },
+    { name: b, ...data.b },
+  ];
+  if (step === 'broken') {
+    // Real mistakes: reading the number under B, and counting the marks
+    const choices = [length, from + length, length + 1].map(
+      (squares) => `${squares}\u00a0cm`,
+    );
+    return {
+      ...question,
+      answer: choices[0],
+      options: turnOptions(choices, from + length),
+      boardFigure: { points, segment: [0, 1], ruler: data.ruler },
+    };
+  }
+  const choices = [
+    'No se puede medir: no tiene fin',
+    `Lo que hay de ${a} a ${b}`,
+    'De un borde al otro de la pizarra',
+  ];
+  return {
+    ...question,
+    answer: choices[0],
+    options: turnOptions(choices, data.a.x + data.b.y),
+    boardFigure: { points, line: [0, 1] },
+  };
 }

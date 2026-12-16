@@ -85,6 +85,17 @@ we start a new piece.
 
 Mark a piece with ✅ when it is done. The next piece is the first one without it.
 
+## Geometry board (unit 4, ADR 0149)
+
+In class order. A class is done when its tool **and** its practice are done.
+
+| Piece | Class | Board tool | Practice |
+| --- | --- | --- | --- |
+| ✅ B1 | 70 (point, line) | ✅ Point, Line | ✅ `lines`: draw, length, name, plane |
+| B2 | 71 (segment, ray) | ✅ Segment, Ray · ✅ Ruler | ✅ `segment-length`: draw with the ruler, broken ruler (ADR 0150) |
+| ✅ B3 | 72 (midpoint) | ✅ Move | ✅ `midpoint`: midpoint, bisector, length |
+| B4 | 73 (collinear points) | | |
+
 ## At the end of the project
 
 Not urgent. Do these only when the app is complete:

@@ -6,14 +6,20 @@
 import { t } from '../../js/i18n/es.js';
 import {
   canDropOn,
+  guideTarget,
   isCongruent,
+  keepRulerGrabbable,
   lengthInSquares,
   lineAcrossBoard,
+  lineNameSpot,
+  nextLineName,
   nextLetter,
   pointNear,
   rayAcrossBoard,
+  rulerGrabbedAt,
   snapToGrid,
   tapForPair,
+  turnRuler,
   undoLast,
 } from '../../progress/js/geometry.js';
 
@@ -26,13 +32,15 @@ const toolTexts = {
   segment: { button: 'board.tool-segment', label: 'board.label-segment' },
   ray: { button: 'board.tool-ray', label: 'board.label-ray' },
   move: { button: 'board.tool-move', label: 'board.label-move' },
+  ruler: { button: 'board.tool-ruler', label: 'board.label-ruler' },
 };
 
 /**
- * @typedef {'point' | 'line' | 'segment' | 'ray' | 'move'} Tool
+ * @typedef {'point' | 'line' | 'segment' | 'ray' | 'move' | 'ruler'} Tool
  * @typedef {{ name: string, x: number, y: number }} Point
- * @typedef {{ kind: 'line' | 'segment' | 'ray', points: [Point, Point] }} Figure
+ * @typedef {{ kind: 'line' | 'segment' | 'ray', points: [Point, Point], name?: string }} Figure
  *   What a tool of two taps draws. For a ray, the first point is where it starts.
+ *   Only lines have a lowercase `name`.
  */
 
 /** Counts the boards, so each group of buttons gets its own name. */
@@ -60,6 +68,15 @@ let boardCount = 0;
  *   they measure the same it puts a small tick on each. Dragging is not
  *   something Undo takes away.
  *
+ * - `ruler` (ADR 0150): shows a ruler from 0 to 6 cm: a square counts as 1 cm. The pupil
+ *   slides it with one finger and its 0 jumps from crossing to crossing.
+ *   Points come before the ruler. «Girar regla» turns it around its 0. Turned,
+ *   it stays off the first column; flat, off the last row: there it could
+ *   hardly be grabbed. While there is a ruler, the length is not written under
+ *   the board: the pupil reads it (`showsLength` writes it once checked).
+ *
+ * - `ruler` as a tool: nothing is drawn, the ruler is only slid into place.
+ *
  * With the `segment` tool, a line of text under the board gives the length of
  * the last segment in squares of the grid. With `move`, it gives PA and PB,
  * and says so when they are congruent.
@@ -73,6 +90,9 @@ let boardCount = 0;
  * - `movable`: the point the `move` tool drags, e.g.
  *   `{ name: 'P', x: 96, y: 64 }`. Needed with `move`; set it before the
  *   board is on the page.
+ * - `ruler`: where the ruler's 0 is, e.g. `{ x: 32, y: 160 }`, and
+ *   `vertical: true` if it counts downwards. Set it before the board is on
+ *   the page to choose where it starts.
  *
  * @example
  * <balam-board tools="point line"></balam-board>
@@ -96,20 +116,36 @@ export class BalamBoard extends HTMLElement {
   /** @type {Point | undefined} The point the Move tool drags (P). */
   movable = undefined;
 
+  /** True to only show the figure, e.g. once a question is answered. */
+  locked = false;
+
+  /** @type {Point[] | undefined} Two points to join: a ring pulses on the next one to tap. */
+  guide = undefined;
+
   /** True while a finger is dragging P. */
   dragging = false;
 
+  /** @type {{ x: number, y: number, vertical?: boolean } | undefined} */
+  ruler = undefined;
+
+  /** True to write the length despite the ruler: the drawing was checked. */
+  showsLength = false;
+
+  /** @type {{ x: number, y: number } | undefined} Where the finger holds the ruler, from its 0. */
+  rulerHold = undefined;
+
+  /** True if the last finger down was on the ruler: its tap puts nothing. */
+  onRuler = false;
+
   connectedCallback() {
     const tools = this.tools();
+    const label = () =>
+      t(this.locked ? 'board.label-figure' : toolTexts[this.tool].label);
     /** @type {Tool} The tool in use. */
     this.tool = tools[0];
     this.innerHTML = /* HTML */ `
       ${tools.length > 1 ? toolButtons(tools) : ''}
-      <svg
-        class="board"
-        role="img"
-        aria-label="${t(toolTexts[this.tool].label)}"
-      >
+      <svg class="board" role="img" aria-label="${label()}">
         <defs>
           <marker
             id="board-arrow"
@@ -123,26 +159,43 @@ export class BalamBoard extends HTMLElement {
           </marker>
         </defs>
         <g class="board__grid"></g>
+        <g class="board__ruler"></g>
         <circle class="board__chosen" hidden />
+        <circle class="board__guide" hidden />
         <g class="board__measures"></g>
         <g class="board__lines"></g>
         <g class="board__points"></g>
         <g class="board__mover"></g>
       </svg>
       ${
-        tools.includes('segment') || tools.includes('move')
+        // With a ruler, the pupil reads the length: the board does not say it
+        tools.includes('move') ||
+        (tools.includes('segment') &&
+          (!this.hasAttribute('ruler') || this.showsLength))
           ? `<p class="board__length ${
               tools.includes('move') ? 'board__length--measures' : ''
             }" aria-live="polite"></p>`
           : ''
       }
-      <button
+      ${
+        this.hasAttribute('ruler') && !this.locked
+          ? `<button class="button button--tertiary board__turn" type="button">
+        <span class="button__body">${t('board.turn-ruler')}</span>
+      </button>`
+          : ''
+      }
+      ${
+        // Nothing to undo: moving P is not undone and a figure is only looked at
+        this.locked || ['move', 'ruler'].includes(tools.join())
+          ? ''
+          : `<button
         class="button button--tertiary board__undo"
         type="button"
         disabled
       >
         <span class="button__body">${t('board.undo')}</span>
-      </button>
+      </button>`
+      }
     `;
     this.svg = this.querySelector('svg');
     // Sizes come from tokens.css, so the board and Figma agree
@@ -158,21 +211,40 @@ export class BalamBoard extends HTMLElement {
     const { width, height } = this.svg.getBoundingClientRect();
     this.size = { width, height };
     this.drawGrid();
+    if (this.hasAttribute('ruler')) this.drawRuler();
+    this.drawGuide();
+    // Figures the class starts with, e.g. segment AB of a question
+    this.lines.forEach((figure) => this.drawFigure(figure));
     this.points.forEach((point) => this.drawPoint(point));
     if (this.movable) {
       // A and B: the first two points. Copies, so nothing can move them
       this.fixed = this.points.slice(0, 2).map((point) => ({ ...point }));
       this.drawMovable();
     }
+    if (this.showsLength) this.showLength();
     this.svg.addEventListener('click', (event) => this.touch(event));
     this.svg.addEventListener('pointerdown', (event) => this.startDrag(event));
     this.svg.addEventListener('pointermove', (event) => this.drag(event));
     this.svg.addEventListener('pointerup', () => this.endDrag());
     this.svg.addEventListener('pointercancel', () => this.endDrag());
+    // Only on the ruler the page must not scroll. CSS `touch-action` does not
+    // work on shapes inside an SVG, so the scroll is stopped here
+    this.svg.addEventListener(
+      'touchstart',
+      (event) => {
+        if (this.isOnRuler(this.fingerAt(event.touches[0]))) {
+          event.preventDefault();
+        }
+      },
+      { passive: false },
+    );
     this.markTool();
-    this.querySelector('.board__undo').addEventListener('click', () =>
+    this.querySelector('.board__undo')?.addEventListener('click', () =>
       this.undo(),
     );
+    this.querySelector('.board__turn')?.addEventListener('click', () => {
+      this.moveRuler(turnRuler(this.ruler));
+    });
     // A tool button was pressed
     this.addEventListener('change', (event) => {
       const input = /** @type {HTMLInputElement} */ (event.target);
@@ -208,12 +280,15 @@ export class BalamBoard extends HTMLElement {
    * otherwise the page would scroll while the finger drags P.
    */
   markTool() {
-    this.svg.classList.toggle('board--moving', this.tool === 'move');
+    this.svg.classList.toggle(
+      'board--moving',
+      this.tool === 'move' && !this.locked,
+    );
   }
 
   /**
    * Where the finger touched, measured from the corner of the board.
-   * @param {MouseEvent} event - The tap or the drag.
+   * @param {MouseEvent | Touch} event - The tap, the drag or the finger.
    * @returns {{ x: number, y: number }} The position, in px.
    */
   fingerAt(event) {
@@ -252,13 +327,29 @@ export class BalamBoard extends HTMLElement {
    * @param {MouseEvent} event - The tap.
    */
   touch(event) {
-    // The Move tool works with drags, not taps
-    if (this.tool === 'move') return;
+    // The Move and Ruler tools work with drags, not taps
+    const onlyDrags = this.tool === 'move' || this.tool === 'ruler';
+    if (this.locked || this.onRuler || onlyDrags) return;
     const finger = this.fingerAt(event);
     const touched = pointNear(this.points, finger, this.touchRadius);
     if (this.tool === 'point') {
       if (!touched) this.addPoint(finger);
-    } else this.touchForPair(touched);
+    } else this.touchForPair(touched ?? this.pointFor(finger));
+  }
+
+  /**
+   * The point of a tap on an empty place with a tool of two taps: a new one,
+   * so two taps anywhere draw the figure.
+   * @param {{ x: number, y: number }} finger - Where the finger touched.
+   * @returns {Point} The new point, or the one already on that crossing (at
+   *   the edge of the board it may be farther than a touch circle).
+   */
+  pointFor(finger) {
+    const { x, y } = snapToGrid(finger, this.gap, this.size);
+    return (
+      this.points.find((point) => point.x === x && point.y === y) ??
+      this.addPoint(finger)
+    );
   }
 
   /**
@@ -274,6 +365,9 @@ export class BalamBoard extends HTMLElement {
       const figure = {
         kind: /** @type {Figure['kind']} */ (this.tool),
         points: pair,
+        ...(this.tool === 'line' && {
+          name: nextLineName(this.lines.map((line) => line.name)),
+        }),
       };
       this.lines.push(figure);
       this.history.push('line');
@@ -319,6 +413,7 @@ export class BalamBoard extends HTMLElement {
     text.textContent = lengthText(
       a.name + b.name,
       lengthInSquares(a, b, this.gap),
+      this.hasAttribute('ruler'),
     );
   }
 
@@ -353,30 +448,66 @@ export class BalamBoard extends HTMLElement {
   }
 
   /**
-   * Finger down on P with the Move tool: P is picked and shows its halo. P is
-   * checked first, so a finger near P and another point always gets P.
+   * Finger down. With the Move tool, on P: P is picked and shows its halo. P is
+   * checked first, so a finger near P and another point always gets P. On
+   * the ruler, away from any point: the ruler is picked.
    * @param {PointerEvent} event - The finger.
    */
   startDrag(event) {
-    if (this.tool !== 'move' || !this.movable) return;
     const finger = this.fingerAt(event);
-    if (!pointNear([this.movable], finger, this.touchRadius)) return;
-    this.dragging = true;
+    this.onRuler = false;
+    if (this.locked) return;
+    if (
+      this.tool === 'move' &&
+      this.movable &&
+      pointNear([this.movable], finger, this.touchRadius)
+    ) {
+      this.dragging = true;
+      this.chosen = this.movable;
+      this.markChosen();
+    } else if (this.isOnRuler(finger)) {
+      this.onRuler = true;
+      this.rulerHold = {
+        x: finger.x - this.ruler.x,
+        y: finger.y - this.ruler.y,
+      };
+    } else return;
     // The finger may leave the board: it keeps sending its moves here
     this.svg.setPointerCapture(event.pointerId);
-    this.chosen = this.movable;
-    this.markChosen();
   }
 
   /**
-   * Finger moving: P jumps to the nearest crossing, inside the board. A
-   * crossing taken by A or B is skipped: P stays on the last crossing that
-   * was free.
+   * Whether a finger there would slide the ruler. Points come first.
+   * @param {{ x: number, y: number }} finger - Where the finger is.
+   * @returns {boolean}
+   */
+  isOnRuler(finger) {
+    return (
+      this.hasAttribute('ruler') &&
+      !this.locked &&
+      !pointNear(this.points, finger, this.touchRadius) &&
+      rulerGrabbedAt(this.ruler, finger, this.gap)
+    );
+  }
+
+  /**
+   * Finger moving. The ruler's 0 jumps to the nearest crossing. P does the
+   * same, but a crossing taken by A or B is skipped: P stays on the last
+   * crossing that was free.
    * @param {PointerEvent} event - The finger.
    */
   drag(event) {
+    const finger = this.fingerAt(event);
+    if (this.rulerHold) {
+      const zero = {
+        x: finger.x - this.rulerHold.x,
+        y: finger.y - this.rulerHold.y,
+      };
+      const crossing = snapToGrid(zero, this.gap, this.size);
+      this.moveRuler({ ...this.ruler, ...crossing });
+    }
     if (!this.dragging) return;
-    const crossing = snapToGrid(this.fingerAt(event), this.gap, this.size);
+    const crossing = snapToGrid(finger, this.gap, this.size);
     if (!canDropOn(this.fixed, crossing)) return;
     if (crossing.x === this.movable.x && crossing.y === this.movable.y) return;
     Object.assign(this.movable, crossing);
@@ -386,12 +517,92 @@ export class BalamBoard extends HTMLElement {
 
   /**
    * Finger up, or the system took the finger away (a call, a swipe from the
-   * edge): P stays on its last free crossing, which is where it already is.
+   * edge): the ruler or P stay on their last crossing, where they already are.
    */
   endDrag() {
+    this.rulerHold = undefined;
+    // Every tap lifts the finger too: without a drag, the point chosen for a
+    // line must stay chosen
+    if (!this.dragging) return;
     this.dragging = false;
     this.chosen = undefined;
     this.markChosen();
+  }
+
+  /**
+   * Puts the ruler in its new place, never where it could hardly be grabbed.
+   * @param {{ x: number, y: number, vertical?: boolean }} ruler - Where its 0
+   *   would go.
+   */
+  moveRuler(ruler) {
+    this.ruler = keepRulerGrabbable(ruler, this.gap, this.size);
+    this.placeRuler();
+  }
+
+  /**
+   * The ruler, drawn once with its 0 at (0, 0): a strip two squares deep, a
+   * mark and a number on each crossing from 0 to 6. Moving it is only moving
+   * the whole group.
+   */
+  drawRuler() {
+    this.ruler ??= { x: this.gap, y: 5 * this.gap };
+    const layer = this.querySelector('.board__ruler');
+    const body = svgElement('rect', {
+      x: -this.gap / 2,
+      y: 0,
+      width: 7 * this.gap,
+      height: 2 * this.gap,
+    });
+    body.classList.add('board__ruler-body');
+    layer.append(body);
+    // Millimetres: ten spaces in each cm, no numbers, the fifth a bit longer
+    for (let millimetre = 0; millimetre <= 60; millimetre += 1) {
+      if (millimetre % 10 === 0) continue;
+      const x = (millimetre * this.gap) / 10;
+      const length = millimetre % 5 === 0 ? this.gap * 0.19 : this.gap / 8;
+      const mark = svgElement('line', { x1: x, y1: 0, x2: x, y2: length });
+      mark.classList.add('board__ruler-millimetre');
+      layer.append(mark);
+    }
+    for (let number = 0; number <= 6; number += 1) {
+      const x = number * this.gap;
+      const mark = svgElement('line', {
+        x1: x,
+        y1: 0,
+        x2: x,
+        y2: this.gap / 4,
+      });
+      mark.classList.add('board__ruler-mark');
+      const digit = svgElement('text', { x, y: this.gap * 0.6 });
+      digit.classList.add('board__ruler-number');
+      digit.textContent = String(number);
+      layer.append(mark, digit);
+    }
+    // The unit, under the first space, as printed on a real ruler
+    const unit = svgElement('text', { x: this.gap / 2, y: this.gap * 1.4 });
+    unit.classList.add('board__ruler-number');
+    unit.textContent = t('board.unit-cm');
+    layer.append(unit);
+    this.placeRuler();
+  }
+
+  /**
+   * Puts the ruler's 0 on its crossing, turned if it counts downwards. Each
+   * number turns back around its own centre, so it always reads upright.
+   */
+  placeRuler() {
+    const { x, y, vertical } = this.ruler;
+    this.querySelector('.board__ruler').setAttribute(
+      'transform',
+      `translate(${x} ${y}) rotate(${vertical ? 90 : 0})`,
+    );
+    for (const digit of this.querySelectorAll('.board__ruler-number')) {
+      const center = `${digit.getAttribute('x')} ${digit.getAttribute('y')}`;
+      digit.setAttribute(
+        'transform',
+        `rotate(${vertical ? -90 : 0} ${center})`,
+      );
+    }
   }
 
   /** Draws P, then PA and PB (with their ticks) and the text under the board. */
@@ -437,9 +648,14 @@ export class BalamBoard extends HTMLElement {
     return tick;
   }
 
-  /** The Undo button works only when there is something to take away. */
+  /**
+   * The Undo button works only when there is something to take away. It also
+   * tells the screen that the figures changed (`board-change`).
+   */
   enableUndo() {
     this.querySelector('.board__undo').disabled = this.history.length === 0;
+    this.drawGuide();
+    this.dispatchEvent(new CustomEvent('board-change'));
   }
 
   /**
@@ -455,12 +671,28 @@ export class BalamBoard extends HTMLElement {
     this.history.push('point');
     this.drawPoint(point);
     this.enableUndo();
+    return point;
+  }
+
+  /**
+   * The pulsing ring on the next point to tap. It goes away once something is
+   * drawn: the help is only for not knowing where to start.
+   */
+  drawGuide() {
+    const ring = this.querySelector('.board__guide');
+    const show = Boolean(this.guide) && this.lines.length === 0;
+    ring.toggleAttribute('hidden', !show);
+    if (!show) return;
+    const { x, y } = guideTarget(this.guide, this.chosen);
+    ring.setAttribute('cx', String(x));
+    ring.setAttribute('cy', String(y));
   }
 
   /** Shows a light circle behind the chosen point, or hides it. */
   markChosen() {
     const halo = this.querySelector('.board__chosen');
     halo.toggleAttribute('hidden', !this.chosen);
+    this.drawGuide();
     if (!this.chosen) return;
     halo.setAttribute('cx', String(this.chosen.x));
     halo.setAttribute('cy', String(this.chosen.y));
@@ -473,7 +705,7 @@ export class BalamBoard extends HTMLElement {
    * - ray: from the first point to the edge, an arrow only at that end.
    * @param {Figure} figure - What to draw.
    */
-  drawFigure({ kind, points: [a, b] }) {
+  drawFigure({ kind, points: [a, b], name }) {
     const arrow = 'url(#board-arrow)';
     /** @type {Record<Figure['kind'], { start: Point, end: Point }>} */
     const ends = {
@@ -492,6 +724,22 @@ export class BalamBoard extends HTMLElement {
     });
     line.classList.add('board__line');
     this.querySelector('.board__lines').append(line);
+    if (name) this.drawLineName(name, start, end);
+  }
+
+  /**
+   * The lowercase letter of a line, by one of its arrows.
+   * @param {string} name - e.g. `'ℓ'`.
+   * @param {{ x: number, y: number }} start - One end of the line.
+   * @param {{ x: number, y: number }} end - The end the letter goes by.
+   */
+  drawLineName(name, start, end) {
+    // As far as half a touch circle: clear of the arrow and of the line
+    const { x, y } = lineNameSpot(start, end, this.touchRadius / 2, this.size);
+    const letter = svgElement('text', { x, y });
+    letter.classList.add('board__letter', 'board__letter--line');
+    letter.textContent = name;
+    this.querySelector('.board__lines').append(letter);
   }
 
   /**
@@ -548,18 +796,20 @@ function toolButtons(tools) {
 }
 
 /**
- * The text for one length: «AB = 4 cuadritos». A length that is not a whole
- * number of squares says so, and never shows a decimal.
+ * The text for one length: «AB = 4 cuadritos», or «AB = 4 cm» next to a
+ * ruler, where a square counts as 1 cm. A length that is not a whole number
+ * says so, and never shows a decimal.
  * @param {string} name - The segment, e.g. `'AB'`.
  * @param {number} squares - Its length in squares.
+ * @param {boolean} [isCm] - True on a board with a ruler.
  * @returns {string} e.g. `'AB = 4 cuadritos'`.
  */
-function lengthText(name, squares) {
-  const key = !Number.isInteger(squares)
-    ? 'board.length-not-whole'
-    : squares === 1
-      ? 'board.length-one'
-      : 'board.length';
+function lengthText(name, squares, isCm = false) {
+  let key = squares === 1 ? 'board.length-one' : 'board.length';
+  if (isCm) key = 'board.length-cm';
+  if (!Number.isInteger(squares)) {
+    key = isCm ? 'board.length-not-whole-cm' : 'board.length-not-whole';
+  }
   return t(key).replace('{name}', name).replace('{squares}', String(squares));
 }
 
