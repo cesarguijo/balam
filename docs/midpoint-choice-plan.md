@@ -1,6 +1,6 @@
 # Plan: choose the midpoint and explain why (class 72, exercise 4)
 
-Proposed on 2026-12-16. Waiting for approval.
+Proposed on 2026-12-16. Approved on 2026-12-16.
 
 - Lesson: `public/js/lessons/grade-7/unit-4-lesson-2.js`, class `g7-c072`,
   exercise 4 (it has a notebook example but no practice yet).

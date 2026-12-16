@@ -253,6 +253,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u4-2-1', name: 'Bruno', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-2', name: 'Lía', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-3', name: 'Nora', grade: 7, groupId: '7-1' },
+    { id: 'practice-u4-2-4', name: 'Inés', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-19', name: 'Lucía', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-20', name: 'Diego', grade: 7, groupId: '7-1' },
@@ -825,6 +826,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 72,
     reviewedUpTo: 'g7-c071-e2',
+    wrongExercises: [],
+  },
+  {
+    // To try exercise 4 of class 72 (ADR 0154): exercise 3 is reviewed, so
+    // the practice opens on «which point is the midpoint, and why»
+    childId: 'practice-u4-2-4',
+    name: 'Inés',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 72,
+    reviewedUpTo: 'g7-c072-e3',
     wrongExercises: [],
   },
   {

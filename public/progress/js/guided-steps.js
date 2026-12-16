@@ -149,12 +149,15 @@ export function piecesLeft(number, times, labels) {
 
 /**
  * The steps on the screen at a level: level 3 asks only for the answer, the
- * last step (ADR 0151).
+ * last step (ADR 0151). An answer in more than one step, such as «which
+ * point and why», marks its steps with `isAnswer` (ADR 0154).
  * @template Step
  * @param {Step[]} steps - Every step of the problem.
  * @param {number} level - 1, 2 or 3.
  * @returns {Step[]} The steps to show.
  */
 export function stepsForLevel(steps, level) {
-  return level === 3 ? steps.slice(-1) : steps;
+  if (level !== 3) return steps;
+  const answer = steps.filter((step) => step?.isAnswer);
+  return answer.length ? answer : steps.slice(-1);
 }

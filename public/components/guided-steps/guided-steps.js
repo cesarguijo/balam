@@ -16,6 +16,11 @@
  * `figure` input: the screen puts a board there (`draw`) and the drawing becomes
  * the figure.
  *
+ * A problem with more points (exercise 4 of class 72, ADR 0154) gives its own
+ * `illustration` instead of the figure, and its steps bring their own tiles
+ * (`keys`) and line of boxes (`line`). Its `choice` input is a list of
+ * options, as in a practice question: tapping one checks it.
+ *
  * The screen gives `steps` (the filled `guidedSteps` of the question) and
  * `check(step, answer)`, which says how a step went: 'right' or the name of a
  * mistake. With `figure` (from `figureFromDrawing`) the segment is the pupil's
@@ -25,6 +30,8 @@
 
 import { t } from '../../js/i18n/es.js';
 import { icon } from '../../js/icons.js';
+import { answerOption } from '../answer-option/answer-option.js';
+import { illustration } from '../illustration/illustration.js';
 import {
   isDrag,
   numbersLeft,
@@ -152,6 +159,12 @@ export class GuidedSteps extends HTMLElement {
   /** What is written in each box of the `number` input. */
   values = {};
 
+  /** The key of the option tapped on a `choice` step, or null. */
+  choice = null;
+
+  /** The options of the `choice` input already tried, marked wrong. */
+  choiceMarks = {};
+
   /** The ✗ on each box since the last check, or null. */
   valueMarks = {};
 
@@ -249,8 +262,13 @@ export class GuidedSteps extends HTMLElement {
             ${t('steps.see-steps')}
           </button>`
         : '';
+    // A drawing of its own stays at every level: the problem is in it
+    let figure = isDrawing || isAnswerOnly ? '' : this.drawFigure();
+    if (this.steps.illustration) {
+      figure = `<div class="guided-steps__picture">${illustration(this.steps.illustration)}</div>`;
+    }
     this.innerHTML = /* HTML */ `
-      ${isDrawing || isAnswerOnly ? '' : this.drawFigure()} ${list} ${seeSteps}
+      ${figure} ${list} ${seeSteps}
       ${this.mistake ? this.drawMistake() : ''}
     `;
     if (isDrawing) {
@@ -351,8 +369,11 @@ export class GuidedSteps extends HTMLElement {
     const isAlone = tag === 'div';
     const title = this.level === 2 ? step.label : step.question;
     const isLast = index === this.steps.steps.length - 1;
+    // An option chosen is a sentence: it may break like any text
     const equations = (this.solved[index] ?? [])
-      .map((tiles) => this.drawEquation(tiles))
+      .map((tiles) =>
+        typeof tiles === 'string' ? tiles : this.drawEquation(tiles),
+      )
       .join(', ');
     const done = /* HTML */ `<span
       class="guided-steps__done"
@@ -406,16 +427,22 @@ export class GuidedSteps extends HTMLElement {
         ${step.input === 'label' ? this.drawNumbers(step) : ''}
         ${step.input === 'tiles' ? this.drawTiles(step) : ''}
         ${step.input === 'number' ? this.drawBoxes(step) : ''}
+        ${step.input === 'choice' ? this.drawChoices(step) : ''}
         <div class="guided-steps__actions">
-          <button
-            class="flat-button guided-steps__check"
-            type="button"
-            data-key="check"
-            data-action="check"
-            ${this.hasAnswer(step) ? '' : 'disabled'}
-          >
-            ${t('practice.check')}
-          </button>
+          ${
+            // An option is checked when tapped, as in any practice question
+            step.input === 'choice'
+              ? ''
+              : /* HTML */ `<button
+                  class="flat-button guided-steps__check"
+                  type="button"
+                  data-key="check"
+                  data-action="check"
+                  ${this.hasAnswer(step) ? '' : 'disabled'}
+                >
+                  ${t('practice.check')}
+                </button>`
+          }
           <button
             class="guided-steps__text-button"
             type="button"
@@ -548,7 +575,7 @@ export class GuidedSteps extends HTMLElement {
    * its place instead, so it is never seen twice.
    */
   drawTiles(step) {
-    const rows = (TILES[step.step] ?? []).map((row) =>
+    const rows = (step.keys ?? TILES[step.step] ?? []).map((row) =>
       row.map((tile) => this.tileValue(step, tile)),
     );
     // In the list, the line before is already written by its step
@@ -560,13 +587,16 @@ export class GuidedSteps extends HTMLElement {
       ? this.drawEquation(this.tiles, this.tileMarks)
       : `<span class="guided-steps__placeholder">${t('steps.tiles-how')}</span>`;
     const isGone = (tile) => step.moves && this.tiles.includes(tile);
+    // A sum of three parts needs «+» twice: a step with its own keys allows it
+    const isUsed = (tile) =>
+      this.tiles.includes(tile) && !(step.keys && tile === '+');
     const key = (tile) => /* HTML */ `
       <button
         class="drag-chip guided-steps__key${isGone(tile) ? ' guided-steps__key--gone' : ''}"
         type="button"
         data-key="tile-${tile}"
         data-tile="${tile}"
-        ${this.tiles.includes(tile) ? 'disabled' : ''}
+        ${isUsed(tile) ? 'disabled' : ''}
       >
         ${this.tileText(tile)}
       </button>
@@ -613,7 +643,8 @@ export class GuidedSteps extends HTMLElement {
    * in where each number goes, like in the notebook.
    */
   drawBoxes(step) {
-    const { equation, boxes, written, says, numbered } = BOXES[step.step];
+    const { equation, boxes, written, says, numbered, bare, said } =
+      lineOf(step);
     // In the list, a `written` line is already there from the step before
     // At level 3 it would give the method away
     const isRepeated =
@@ -626,7 +657,9 @@ export class GuidedSteps extends HTMLElement {
     const term = (tile) => {
       if (!boxes.includes(tile)) return this.tileText(tile);
       const mark = this.valueMarks[tile];
-      const said = mark ? `, ${t(`steps.mark-${mark}`)}` : '';
+      const heard = mark ? `, ${t(`steps.mark-${mark}`)}` : '';
+      const name =
+        said ?? `${t('steps.segment')} ${this.tileText(says ?? tile)}`;
       return /* HTML */ `<input
           class="guided-steps__box${mark ? ` guided-steps__box--${mark}` : ''}"
           type="text"
@@ -636,11 +669,12 @@ export class GuidedSteps extends HTMLElement {
           data-key="box-${tile}"
           data-box="${tile}"
           value="${this.values[tile] ?? ''}"
-          aria-label="${t('steps.segment')} ${this.steps.names[says ?? tile]}${said}"
+          aria-label="${name}${heard}"
         />${this.drawMark(mark)}`;
     };
+    // `bare`: the line with boxes says it all, nothing goes on top
     return /* HTML */ `
-      ${isRepeated ? '' : `<p class="guided-steps__solved">${this.drawEquation(before)}</p>`}
+      ${isRepeated || bare ? '' : `<p class="guided-steps__solved">${this.drawEquation(before)}</p>`}
       <p class="guided-steps__boxes">
         ${equation.map((tile) => `<span>${term(tile)}</span>`).join('')}
       </p>
@@ -675,6 +709,20 @@ export class GuidedSteps extends HTMLElement {
     );
     if (empty) empty.focus();
     else this.querySelector('[data-action="check"]').click();
+  }
+
+  /**
+   * The options of a `choice` step, as in a practice question. One already
+   * tried keeps its mark and can no longer be tapped.
+   */
+  drawChoices(step) {
+    const options = step.options
+      .map(({ key, text }, index) => {
+        const state = this.choiceMarks[key] ? 'wrong' : 'default';
+        return answerOption(text, state, 'ABCDEF'[index]);
+      })
+      .join('');
+    return `<div class="guided-steps__options">${options}</div>`;
   }
 
   /** The numbers still to place, to drag (or tap) onto the figure. */
@@ -714,7 +762,7 @@ export class GuidedSteps extends HTMLElement {
     }
     if (step.input === 'tiles') return this.tiles.length > 0;
     if (step.input === 'number') {
-      return BOXES[step.step].boxes.every((box) => this.values[box]);
+      return lineOf(step).boxes.every((box) => this.values[box]);
     }
     return false;
   }
@@ -818,7 +866,12 @@ export class GuidedSteps extends HTMLElement {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     const { number, place, tile, action } = button.dataset;
-    if (tile !== undefined) {
+    if (button.matches('.answer-option')) {
+      // The option has its text as value; the check reads its key
+      const { options } = this.steps.steps[this.current];
+      this.choice = options.find(({ text }) => text === button.value).key;
+      this.checkStep();
+    } else if (tile !== undefined) {
       // The attribute is text: a number goes back to being a number
       const isNumber = /^\d+$/.test(tile);
       this.setTiles([...this.tiles, isNumber ? Number(tile) : tile]);
@@ -852,7 +905,8 @@ export class GuidedSteps extends HTMLElement {
   answerOf(step) {
     if (step.input === 'tiles') return this.tiles;
     if (step.input === 'label') return this.labels;
-    const { boxes } = BOXES[step.step];
+    if (step.input === 'choice') return this.choice;
+    const { boxes } = lineOf(step);
     return Object.fromEntries(
       boxes.map((box) => [box, Number(this.values[box])]),
     );
@@ -896,8 +950,9 @@ export class GuidedSteps extends HTMLElement {
     const marks = this.marks(step.step, answer);
     if (step.input === 'tiles') this.tileMarks = marks;
     else if (step.input === 'number') this.valueMarks = marks;
-    else this.placeMarks = marks;
+    else if (step.input === 'label') this.placeMarks = marks;
     if (result !== 'right') {
+      if (step.input === 'choice') this.choiceMarks[answer] = 'wrong';
       tries.wrongTries += 1;
       // The text of that mistake says why; a mistake with no text, just «not yet»
       this.mistake = step.ifMistake[result] ?? t('steps.wrong');
@@ -910,8 +965,13 @@ export class GuidedSteps extends HTMLElement {
     if (step.input === 'tiles') {
       this.solved[this.current] = [this.tiles];
       this.setTiles([]);
+    } else if (step.input === 'choice') {
+      // The option chosen stays, as a line of the notebook
+      const chosen = step.options.find(({ key }) => key === answer);
+      this.solved[this.current] = [chosen.text];
+      this.choiceMarks = {};
     } else if (step.input === 'number') {
-      const { equation } = BOXES[step.step];
+      const { equation } = lineOf(step);
       this.solved[this.current] = [
         equation.map((tile) => answer[tile] ?? tile),
       ];
@@ -945,6 +1005,17 @@ export class GuidedSteps extends HTMLElement {
 customElements.define('guided-steps', GuidedSteps);
 
 /**
+ * The line of boxes of a `number` step: its own, or the one of its name.
+ * @param {{ step: string, line?: object }} step
+ * @returns {{ equation: (string | number)[], boxes: string[],
+ *   written?: (string | number)[], numbered?: string[], says?: string,
+ *   bare?: boolean, said?: string }} The line.
+ */
+function lineOf(step) {
+  return step.line ?? BOXES[step.step];
+}
+
+/**
  * @typedef {object} GuidedStepsData
  * @property {string[]} points - Letters of the points, in order.
  * @property {Record<string, string>} names - Name of each segment by role.
@@ -956,5 +1027,10 @@ customElements.define('guided-steps', GuidedSteps);
  * @property {Record<string, number | null>} [labels] - The numbers already on
  *   the figure when it starts, for a step alone (ADR 0152).
  * @property {{ step: string, input: string, question: string, label: string,
- *   solution?: string, ifMistake: Record<string, string> }[]} steps - The filled steps.
+ *   solution?: string, ifMistake: Record<string, string>,
+ *   keys?: (string | number)[][], line?: object,
+ *   options?: { key: string, text: string }[], isAnswer?: boolean }[]} steps
+ *   The filled steps.
+ * @property {string | object} [illustration] - A drawing of its own instead
+ *   of the figure (ADR 0154).
  */

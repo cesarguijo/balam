@@ -58,6 +58,7 @@ import {
   segmentNumbers,
 } from '../../../progress/js/geometry.js';
 import { segmentStepsNumbers } from '../../../progress/js/segment-steps.js';
+import { choiceNumbers } from '../../../progress/js/midpoint-choice.js';
 import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import {
   canMarkDone,
@@ -775,6 +776,9 @@ function simplifyNumbers() {
 /** The numbers of the last guided-steps problem, so the next one differs. */
 let lastSegmentSteps;
 
+/** The numbers of the last midpoint-choice question, to change sides. */
+let lastChoice;
+
 /**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
  * - segment-steps: FH from 5 to 15, GH smaller, never the last problem's.
@@ -829,6 +833,11 @@ function randomNumbers(type) {
     // Never the same numbers twice in a row (ADR 0151)
     lastSegmentSteps = segmentStepsNumbers(randomBetween, lastSegmentSteps);
     return lastSegmentSteps;
+  }
+  if (type === 'midpoint-choice') {
+    // The part with no number changes side on each try (ADR 0154)
+    lastChoice = choiceNumbers(randomBetween, lastChoice);
+    return lastChoice;
   }
   if (type === 'exam') return examNumbers(randomBetween);
   if (type === 'midpoint') return moveNumbers(randomBetween);

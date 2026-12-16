@@ -1645,8 +1645,9 @@ function segmentPartsFigure({
   whole,
   known,
   isMidpoint = false,
+  ...more
 }) {
-  if (places) return segmentPointsFigure(places);
+  if (places) return segmentPointsFigure({ places, whole, ...more });
   const [a, b, c] = points;
   const middle = 220 - (200 * known) / whole;
   // The midpoint: its length on both halves, with the same tick mark, and the
@@ -1679,33 +1680,100 @@ function segmentPartsFigure({
   `;
 }
 
+/** Where the segment with several points is drawn, and its braces. */
+const SEGMENT = { line: 50, above: 42, below: 84, row: 34, curl: 5 };
+
 /**
- * A segment with several points, each at its real distance from the first.
- * @param {[string, number][]} places - Letter and distance of each point, in
- *   order; the first and last are the ends.
+ * A curly brace from x1 to x2, as the book draws a length. `base` is the
+ * side next to the segment; the tip points away from it.
+ * @param {number} x1 - Where it starts.
+ * @param {number} x2 - Where it ends.
+ * @param {number} base - Height of its two ends.
+ * @param {1 | -1} way - 1 points down, -1 points up.
+ * @returns {string} SVG path.
+ */
+function brace(x1, x2, base, way) {
+  // A short part gets small curls, so the brace still fits
+  const curl = Math.min(SEGMENT.curl, (x2 - x1) / 4);
+  const middle = (x1 + x2) / 2;
+  const down = way * curl;
+  return `<path class="illustration__brace" d="M${x1} ${base}q0 ${down} ${curl} ${down}H${middle - curl}q${curl} 0 ${curl} ${down}q0 ${-down} ${curl} ${-down}H${x2 - curl}q${curl} 0 ${curl} ${-down}" />`;
+}
+
+/**
+ * A segment with several points, each at its real distance from the first,
+ * as in the book: a brace with its length over each part. Under the
+ * segment go other segments (a side, or the two halves) and then the whole.
+ * @param {object} data
+ * @param {[string, number][]} data.places - Letter and distance of each
+ *   point, in order; the first and last are the ends.
+ * @param {number} [data.hidden] - The part with «?» instead of its length.
+ * @param {boolean} [data.whole] - True to put the whole under it.
+ * @param {[number, number][]} [data.braces] - Other segments under it, by
+ *   the places of their ends.
+ * @param {number} [data.halved] - The place of the midpoint: both halves get
+ *   the same tick mark, and their length under them.
  * @returns {string} SVG.
  */
-function segmentPointsFigure(places) {
-  const length = places.at(-1)[1];
-  const marks = places.map(([name, at]) => {
-    const x = 20 + (200 * at) / length;
-    return `<circle cx="${x}" cy="40" r="4" /><text x="${x}" y="64">${name}</text>`;
+function segmentPointsFigure({ places, hidden, whole, braces = [], halved }) {
+  const last = places.length - 1;
+  const xOf = (place) => 20 + (200 * places[place][1]) / places[last][1];
+  const name = ([from, to]) => places[from][0] + places[to][0];
+  const size = ([from, to]) => places[to][1] - places[from][1];
+  const parts = places.slice(1).map((_, index) => [index, index + 1]);
+  const halves =
+    halved === undefined
+      ? []
+      : [
+          [0, halved],
+          [halved, last],
+        ];
+  // Under the segment, by rows: the halves or other segments, then the whole
+  const rows = [[...halves, ...braces], whole ? [[0, last]] : []].filter(
+    (row) => row.length,
+  );
+  const said = (segment, text) => `${name(segment)} = ${text}`;
+  const drawn = [];
+  const labels = [];
+  parts.forEach((part, index) => {
+    const text = index === hidden ? '?' : size(part);
+    const [x1, x2] = part.map(xOf);
+    drawn.push(
+      brace(x1, x2, SEGMENT.above, -1),
+      `<text x="${(x1 + x2) / 2}" y="24">${text}</text>`,
+    );
+    labels.push(said(part, text));
   });
-  // The length of each part, over it
-  const lengths = places.slice(1).map(([, at], index) => {
-    const before = places[index][1];
-    const x = 20 + (100 * (before + at)) / length;
-    return `<text x="${x}" y="22">${at - before}</text>`;
+  rows.forEach((row, index) => {
+    const base = SEGMENT.below + index * SEGMENT.row;
+    for (const segment of row) {
+      const [x1, x2] = segment.map(xOf);
+      drawn.push(
+        brace(x1, x2, base, 1),
+        `<text x="${(x1 + x2) / 2}" y="${base + 26}">${size(segment)}</text>`,
+      );
+      labels.push(said(segment, size(segment)));
+    }
   });
+  // The same tick mark in the middle of each half: they measure the same
+  const ticks = halves.map((half) => {
+    const x = (xOf(half[0]) + xOf(half[1])) / 2;
+    return `<path class="illustration__tick" d="M${x} ${SEGMENT.line - 7}v14" />`;
+  });
+  const points = places.map((_, place) => {
+    const x = xOf(place);
+    return `<circle cx="${x}" cy="${SEGMENT.line}" r="4" /><text x="${x}" y="${SEGMENT.line + 24}">${places[place][0]}</text>`;
+  });
+  const height = SEGMENT.below + rows.length * SEGMENT.row;
   return /* HTML */ `
     <svg
       class="illustration illustration--segment"
-      viewBox="0 0 240 72"
+      viewBox="0 0 240 ${height}"
       role="img"
-      aria-label="${places.map(([name, at]) => `${name} en ${at}`).join(', ')}"
+      aria-label="${labels.join(', ')}"
     >
-      <path d="M20 40H220" />
-      ${marks.join('')} ${lengths.join('')}
+      <path d="M20 ${SEGMENT.line}H220" />
+      ${ticks.join('')} ${points.join('')} ${drawn.join('')}
     </svg>
   `;
 }

@@ -1110,6 +1110,12 @@
   stroke-width: 2;
 }
 
+/* A brace is only its line: filled, it would be a black blot */
+.illustration--segment .illustration__brace {
+  fill: none;
+  stroke-width: 1;
+}
+
 .illustration--segment :is(circle, text) {
   fill: var(--text-primary);
 }

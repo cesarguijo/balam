@@ -213,6 +213,13 @@ test('levels 1 and 2 show every step; level 3 only the answer', () => {
   assert.deepEqual(stepsForLevel(steps, 3), ['answer']);
 });
 
+test('stepsForLevel: an answer in two steps keeps both at level 3', () => {
+  const point = { step: 'point', isAnswer: true };
+  const reason = { step: 'reason', isAnswer: true };
+  const steps = [point, { step: 'half' }, { step: 'side' }, reason];
+  assert.deepEqual(stepsForLevel(steps, 3), [point, reason]);
+});
+
 test('writeLabel: the number stays on the other place', () => {
   const labels = { known: 4, unknown: null };
   assert.deepEqual(writeLabel(labels, 'unknown', 4), { known: 4, unknown: 4 });

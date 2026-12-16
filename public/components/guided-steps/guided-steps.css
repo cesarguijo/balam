@@ -357,6 +357,18 @@ guided-steps {
   cursor: default;
 }
 
+/* The options of a `choice` step, one under the other as in a practice */
+.guided-steps__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* A drawing of the problem's own, e.g. a segment with five points */
+.guided-steps__picture {
+  margin-block-end: var(--space-16);
+}
+
 /* A key for each tile; on a narrow phone they go on two rows */
 .guided-steps__keys {
   display: flex;

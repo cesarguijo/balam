@@ -462,12 +462,150 @@ export const CLASSES = [
               ['D', 10],
               ['E', 12],
             ],
+            // AB has no number, as QR in the book: the short way never needs it
+            hidden: 0,
+            whole: true,
           },
           lines: [
             'La mitad de AE: 12\u00a0÷\u00a02\u00a0=\u00a06',
-            'AB\u00a0=\u00a06',
-            'BE\u00a0=\u00a012\u00a0−\u00a06\u00a0=\u00a06',
+            'BE\u00a0=\u00a01\u00a0+\u00a03\u00a0+\u00a02\u00a0=\u00a06',
+            'AB\u00a0=\u00a012\u00a0−\u00a06\u00a0=\u00a06',
             'B es el punto medio: está sobre AE y AB\u00a0=\u00a0BE.',
+          ],
+        },
+        skill: 'Elegir el punto medio y explicar por qué',
+        // Always the same three steps (ADR 0154): half of the whole, the side
+        // with all its numbers, then the other side
+        practiceTemplate: {
+          type: 'midpoint-choice',
+          steps: {
+            point: {
+              question: '¿Cuál punto es el punto medio de\u00a0{whole}?',
+              label: 'El punto medio',
+              solution: '{point}',
+              ifMistake: {
+                counted:
+                  '{segment}\u00a0=\u00a0{length}, pero la mitad de {whole} es {half}.',
+                hidden:
+                  'Para medir hasta {letter} hace falta {hiddenPart}, que no tiene número. Suma desde el otro extremo las partes que sí tienen número.',
+              },
+            },
+            half: {
+              question: '¿Cuánto mide cada mitad de\u00a0{whole}?',
+              label: 'La mitad',
+              boxLabel: 'La mitad de {whole}',
+              solution: '{whole}\u00a0÷\u00a02\u00a0=\u00a0{half}',
+              ifMistake: {
+                whole:
+                  '{total} es todo {whole}. Cada mitad es {whole}\u00a0÷\u00a02.',
+                'shown-sum':
+                  'Usa {whole}\u00a0=\u00a0{total}. Los números de las partes no son todo: {hiddenPart} no tiene número.',
+              },
+            },
+            'side-sum': {
+              question: '¿Qué partes forman {side}? Escribe {side} como una suma.',
+              label: 'Las partes de\u00a0{side}',
+              solution: '{side}\u00a0=\u00a0{sideSum}',
+              ifMistake: {
+                'one-part': '{side} tiene {count} partes: {sideParts}.',
+              },
+            },
+            side: {
+              question: '¿Cuánto mide {side}? Suma sus partes.',
+              label: '{side}',
+              solution: '{side}\u00a0=\u00a0{sideNumbers}\u00a0=\u00a0{half}',
+              ifMistake: {
+                'one-part':
+                  '{side} tiene {count} partes: {sideParts}. Suma todas.',
+              },
+            },
+            other: {
+              question: '¿Cuánto mide {other}? Es lo que queda de {whole}.',
+              label: '{other}',
+              solution:
+                '{other}\u00a0=\u00a0{total}\u00a0−\u00a0{half}\u00a0=\u00a0{half}',
+              ifMistake: {
+                'shown-only':
+                  '{other} también tiene a {hiddenPart}, que no tiene número. Réstale {side} a todo {whole}.',
+                whole: '{total} es todo {whole}. A {whole} réstale {side}.',
+              },
+            },
+            reason: {
+              question: '¿Por qué {point} es el punto medio?',
+              label: 'Por qué',
+              solution: 'Está sobre {whole} y {other}\u00a0=\u00a0{side}.',
+              options: {
+                both: 'Está sobre {whole} y {other}\u00a0=\u00a0{side}',
+                on: 'Está sobre {whole}',
+                eye: 'Se ve en medio',
+              },
+              ifMistake: {
+                on: 'Estar sobre {whole} no basta: las dos mitades deben medir igual.',
+                eye: 'A simple vista no se sabe: un punto puede estar a 1 de la mitad. Mira las medidas.',
+              },
+            },
+          },
+          cases: [
+            // Each step alone first (ADR 0152)
+            {
+              steps: ['half'],
+              prompt: 'En la figura, {whole}\u00a0=\u00a0{total}.',
+              ifRight:
+                '¡Correcto! {whole}\u00a0÷\u00a02\u00a0=\u00a0{half}: cada mitad mide {half}.',
+              solution: '{whole}\u00a0÷\u00a02\u00a0=\u00a0{half}',
+            },
+            {
+              steps: ['side-sum', 'side'],
+              prompt: 'En la figura, {whole}\u00a0=\u00a0{total}.',
+              ifRight:
+                '¡Correcto! {side}\u00a0=\u00a0{sideNumbers}\u00a0=\u00a0{half}: es la mitad de {whole}.',
+              solution: '{side}\u00a0=\u00a0{sideNumbers}\u00a0=\u00a0{half}',
+            },
+            {
+              steps: ['other'],
+              prompt:
+                'En la figura, {whole}\u00a0=\u00a0{total} y {side}\u00a0=\u00a0{half}.',
+              ifRight:
+                '¡Correcto! {other}\u00a0=\u00a0{total}\u00a0−\u00a0{half}\u00a0=\u00a0{half}. No hizo falta saber cuánto mide {hiddenPart}.',
+              solution:
+                '{other}\u00a0=\u00a0{total}\u00a0−\u00a0{half}\u00a0=\u00a0{half}',
+            },
+            {
+              step: 'check',
+              mustBeRight: true,
+              prompt: '¿Es {checked} el punto medio de\u00a0{whole}?',
+              ifWrong:
+                'Revisa dos cosas: ¿{checked} está sobre {whole}? ¿{checkedLeft} y {checkedRight} miden igual?',
+              options: [
+                'Sí: está sobre {whole} y {checkedLeft}\u00a0=\u00a0{checkedRight}',
+                'Sí: está sobre {whole}',
+                'No: {checkedLeft} y {checkedRight} no miden igual',
+              ],
+              kinds: {
+                yes: {
+                  ifRight:
+                    '¡Correcto! {checked} está sobre {whole} <b>y</b> {checkedLeft}\u00a0=\u00a0{checkedRight}\u00a0=\u00a0{half}.',
+                  solution:
+                    '{checked} está sobre {whole} y {checkedLeft}\u00a0=\u00a0{checkedRight}. Cumple las dos cosas: <b>sí</b> es el punto medio.',
+                },
+                uneven: {
+                  ifRight:
+                    '¡Correcto! {checked} está sobre {whole}, pero {checkedLeft} mide {left} y {checkedRight} mide {right}: <b>no</b> es punto medio.',
+                  solution:
+                    '{checkedLeft} mide {left} y {checkedRight} mide {right}. No miden igual: <b>no</b> es punto medio.',
+                },
+              },
+            },
+            // Last, the whole problem, as in the homework
+            {
+              steps: ['point', 'half', 'side', 'other', 'reason'],
+              prompt:
+                'Si {whole}\u00a0=\u00a0{total}, ¿cuál punto es el punto medio de\u00a0{whole}? Explique por qué.',
+              ifRight:
+                '¡Correcto! {point} es el punto medio: está sobre {whole} y {other}\u00a0=\u00a0{side}\u00a0=\u00a0{half}.',
+              solution:
+                '{point} es el punto medio: {other}\u00a0=\u00a0{side}\u00a0=\u00a0{half}.',
+            },
           ],
         },
       },

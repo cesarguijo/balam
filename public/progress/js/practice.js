@@ -8,6 +8,11 @@ import {
   segmentOffByOne,
 } from './geometry.js';
 import { checkDrawing, givenLabels } from './segment-steps.js';
+import {
+  checkedKind,
+  choiceSegments,
+  pointMistake,
+} from './midpoint-choice.js';
 import { examValues } from './review-exam.js';
 import {
   asAddition,
@@ -769,6 +774,16 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * Choose the midpoint and say why (class 72, exercise 4, ADR 0154). `steps`
+ * has the texts of each step by its name; each case is one screen, with the
+ * steps it asks for, or the «is it the midpoint?» question.
+ * @typedef {object} MidpointChoiceTemplate
+ * @property {'midpoint-choice'} type
+ * @property {Record<string, { question: string, label: string, solution: string, boxLabel?: string, options?: Record<string, string>, ifMistake: Record<string, string> }>} steps
+ * @property {({ steps: string[], prompt: string, ifRight: string, solution: string } | { step: 'check', mustBeRight: boolean, prompt: string, ifWrong: string, options: string[], kinds: Record<'yes' | 'uneven', { ifRight: string, solution: string }> })[]} cases
+ */
+
+/**
  * Segments measured with the ruler (class 71, ADR 0150): put the 0 on A, draw AB with the 0
  * already on A, line the ruler up first, read a ruler that does not start on
  * A, and a review of class 70.
@@ -806,7 +821,7 @@ import { longDivision } from './long-division.js';
  * @property {{ step: 'draw' | 'length' | 'name' | 'plane', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | LinesTemplate | SegmentStepsTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | LinesTemplate | SegmentStepsTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -8077,6 +8092,8 @@ const FILLERS = {
   solution: fillSolutionTemplate,
   'balance-play': fillBalancePlayTemplate,
   midpoint: fillMidpointTemplate,
+  // Exercise 4 of class 72 (ADR 0154): which point, and why
+  'midpoint-choice': fillMidpointChoiceTemplate,
   'segment-length': fillSegmentLengthTemplate,
   // Exercise 2.2 of class 71 (ADR 0151): solved in guided steps
   'segment-steps': fillSegmentStepsTemplate,
@@ -8511,6 +8528,202 @@ export function fillMidpointTemplate(template, numbers, caseIndex) {
     input: /** @type {const} */ ('board'),
     boardPlay: { goal, a, b, start, ends },
     answer: `${answer.x},${answer.y}`,
+  };
+}
+
+/** How many parts a side has, in words. */
+const PART_COUNTS = { 2: 'dos', 3: 'tres' };
+
+/**
+ * Fills a midpoint-choice template (class 72, exercise 4): a segment with
+ * five points and one part with no number. Every screen has the same figure;
+ * the steps are solved with <guided-steps>, and «is it the midpoint?» with
+ * options.
+ * @param {MidpointChoiceTemplate} template - The template to fill.
+ * @param {import('./midpoint-choice.js').ChoiceNumbers} numbers - From
+ *   `choiceNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillMidpointChoiceTemplate(template, numbers, caseIndex) {
+  const { letters, at, middle, hidden, checked } = numbers;
+  const segments = choiceSegments(numbers);
+  const { whole, half, side, other, lengths } = segments;
+  const plus = '\u00a0+\u00a0';
+  const checkedLeft = letters[0] + letters[checked];
+  const checkedRight = letters[checked] + letters[4];
+  const values = {
+    whole,
+    total: String(lengths[whole]),
+    half: String(half),
+    point: segments.point,
+    side: side.name,
+    other: other.name,
+    hiddenPart: segments.hiddenPart,
+    sideSum: side.parts.join(plus),
+    sideNumbers: side.parts.map((part) => lengths[part]).join(plus),
+    sideParts: `${side.parts.slice(0, -1).join(', ')} y ${side.parts.at(-1)}`,
+    count: PART_COUNTS[side.parts.length],
+    checked: letters[checked],
+    checkedLeft,
+    checkedRight,
+    left: String(at[checked]),
+    right: String(at[4] - at[checked]),
+  };
+  const fill = (text, more = {}) =>
+    /** @type {string} */ (fillBlanks(text, { ...values, ...more }));
+  // The same figure on every screen, to scale: the eye alone cannot decide
+  const figure = {
+    name: 'segment-parts',
+    places: letters.map((letter, place) => [letter, at[place]]),
+    hidden,
+    whole: true,
+  };
+  // When right: the same tick mark on both halves, and their length
+  const halved = { ...figure, halved: middle };
+  const one = template.cases[caseIndex];
+  if ('step' in one) {
+    const kind = checkedKind(numbers);
+    const options = one.options.map((option) => fill(option));
+    return {
+      prompt: fill(one.prompt),
+      ifWrong: fill(one.ifWrong),
+      ifRight: fill(one.kinds[kind].ifRight),
+      solution: fill(one.kinds[kind].solution),
+      mustBeRight: one.mustBeRight,
+      stepHelp: true,
+      // Without a new figure, the third try is a sure guess
+      changesOnMistake: true,
+      answer: options[kind === 'yes' ? 0 : 2],
+      options,
+      illustration: {
+        ...figure,
+        braces: [
+          [0, checked],
+          [checked, 4],
+        ],
+      },
+      answeredIllustration: kind === 'yes' ? halved : undefined,
+    };
+  }
+  const ends = (name) => [letters.indexOf(name[0]), letters.indexOf(name[1])];
+  const steps = one.steps.map((name) =>
+    choiceStep(name, template.steps[name], segments, numbers, fill),
+  );
+  // Step 3 alone: the side found in step 2 is already on the figure
+  const isOtherAlone = one.steps.join() === 'other';
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    solution: fill(one.solution),
+    answer: 'right',
+    input: 'steps',
+    answeredIllustration: halved,
+    guidedSteps: {
+      points: letters,
+      names: {},
+      numbers: lengths,
+      illustration: isOtherAlone
+        ? { ...figure, braces: [ends(side.name)] }
+        : figure,
+      problem: numbers,
+      // The screens with one step, or the two of step 2, are not saved
+      isWhole: one.steps.length > 2,
+      steps,
+    },
+  };
+}
+
+/**
+ * One step of a midpoint-choice problem, ready for <guided-steps>.
+ * @param {string} name - point, half, side-sum, side, other or reason.
+ * @param {MidpointChoiceTemplate['steps'][string]} texts - Its texts.
+ * @param {ReturnType<typeof choiceSegments>} segments
+ * @param {import('./midpoint-choice.js').ChoiceNumbers} numbers
+ * @param {(text: string, more?: object) => string} fill - Fills the blanks.
+ * @returns {GuidedStep & object} The step.
+ */
+function choiceStep(name, texts, segments, numbers, fill) {
+  const { whole, side, other } = segments;
+  const { letters, at } = numbers;
+  const step = {
+    step: name,
+    question: fill(texts.question),
+    label: fill(texts.label),
+    solution: fill(texts.solution),
+    ifMistake: Object.fromEntries(
+      Object.entries(texts.ifMistake).map(([kind, text]) => [kind, fill(text)]),
+    ),
+  };
+  const box = { boxes: ['result'], bare: true };
+  if (name === 'point') {
+    const inner = letters.slice(1, 4);
+    // Each wrong point has its own why: what it measures, or the «?» on the way
+    const ifMistake = {};
+    for (const letter of inner) {
+      if (letter === segments.point) continue;
+      const mistake = pointMistake(letter, numbers);
+      const more =
+        mistake.kind === 'counted'
+          ? { segment: mistake.segment, length: String(mistake.length) }
+          : { letter };
+      ifMistake[letter] = fill(texts.ifMistake[mistake.kind], more);
+    }
+    return {
+      ...step,
+      input: 'choice',
+      isAnswer: true,
+      options: inner.map((letter) => ({ key: letter, text: letter })),
+      ifMistake,
+    };
+  }
+  if (name === 'half') {
+    return {
+      ...step,
+      input: 'number',
+      line: {
+        ...box,
+        equation: [whole, '÷', 2, '=', 'result'],
+        said: fill(texts.boxLabel),
+      },
+    };
+  }
+  if (name === 'side-sum') {
+    return {
+      ...step,
+      input: 'tiles',
+      keys: [[side.name, ...side.parts], ['+', '=']],
+    };
+  }
+  if (name === 'side') {
+    return {
+      ...step,
+      input: 'number',
+      line: { ...box, equation: [side.name, '=', 'result'], says: side.name },
+    };
+  }
+  if (name === 'other') {
+    return {
+      ...step,
+      input: 'number',
+      line: {
+        boxes: ['result'],
+        written: [other.name, '=', whole, '−', side.name],
+        equation: [other.name, '=', 'result'],
+        says: other.name,
+      },
+    };
+  }
+  // The reason: the right one is not always in the same place
+  const options = Object.entries(texts.options).map(([key, text]) => ({
+    key,
+    text: fill(text),
+  }));
+  return {
+    ...step,
+    input: 'choice',
+    isAnswer: true,
+    options: turnOptions(options, at[1] + at[2]),
   };
 }
 

@@ -167,3 +167,46 @@ describe('illustration long-division', () => {
     assert.equal(html.match(/long-division__cell--point/g)?.length, 2);
   });
 });
+
+describe('segment with several points (class 72, exercise 4)', () => {
+  const places = [
+    ['B', 0],
+    ['C', 1],
+    ['D', 6],
+    ['E', 7],
+    ['F', 12],
+  ];
+  const draw = (data) => illustration({ name: 'segment-parts', places, ...data });
+  const count = (svg, text) => svg.split(text).length - 1;
+
+  test('each part has a brace with its length over it', () => {
+    const svg = draw({});
+    assert.equal(count(svg, 'illustration__brace'), 4);
+    assert.match(svg, /aria-label="BC = 1, CD = 5, DE = 1, EF = 5"/);
+  });
+
+  test('the part with no number has «?»', () => {
+    const svg = draw({ hidden: 1 });
+    assert.match(svg, />\?</);
+    assert.match(svg, /CD = \?/);
+    // Only EF shows its 5: CD has «?»
+    assert.equal(count(svg, '>5<'), 1);
+  });
+
+  test('the whole has a brace under it, with its length', () => {
+    const svg = draw({ hidden: 1, whole: true });
+    assert.equal(count(svg, 'illustration__brace'), 5);
+    assert.match(svg, /BF = 12"/);
+  });
+
+  test('other segments under it: a side, or the two halves', () => {
+    const svg = draw({ braces: [[2, 4]] });
+    assert.match(svg, /DF = 6/);
+  });
+
+  test('the midpoint: the same tick mark on both halves and their number', () => {
+    const svg = draw({ halved: 2 });
+    assert.equal(count(svg, 'illustration__tick'), 2);
+    assert.match(svg, /BD = 6, DF = 6/);
+  });
+});

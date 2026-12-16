@@ -1,6 +1,6 @@
 /**
  * @file Questions solved step by step with <guided-steps> (ADR 0151):
- * exercise 2.2 of class 71 and the midpoint of class 72.
+ * exercise 2.2 of class 71 and exercises 3 and 4 of class 72.
  */
 
 import {
@@ -25,6 +25,14 @@ import {
   substitutionMarks,
   totalMarks,
 } from '../../../progress/js/midpoint-steps.js';
+import {
+  checkHalf,
+  checkOther,
+  checkPoint,
+  checkReason,
+  checkSide,
+  checkSideSum,
+} from '../../../progress/js/midpoint-choice.js';
 import '../../../components/guided-steps/guided-steps.js';
 import { drawBoard, listenBoard } from './board-input.js';
 
@@ -75,9 +83,19 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     // The box gives an object, and this check takes the number in it
     answer: ({ result }) => checkAnswer(result, numbers),
   };
+  // Exercise 4 of class 72: its own steps, checked with its numbers
+  const { problem } = question.guidedSteps;
+  const choiceChecks = problem && {
+    point: (letter) => checkPoint(letter, problem),
+    half: ({ result }) => checkHalf(result, problem),
+    'side-sum': (tiles) => checkSideSum(tiles, problem),
+    side: ({ result }) => checkSide(result, problem),
+    other: ({ result }) => checkOther(result, problem),
+    reason: (reason) => checkReason(reason),
+  };
   const steps = document.createElement('guided-steps');
   steps.steps = question.guidedSteps;
-  steps.check = (step, answer) => checks[step](answer);
+  steps.check = (step, answer) => (choiceChecks ?? checks)[step](answer);
   // What to mark after checking: the places of the figure, the tiles
   // or the boxes
   const marks = {
@@ -90,10 +108,15 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     total: ({ result }) => totalMarks(result, numbers),
     answer: ({ result }) => answerMarks(result, numbers),
   };
-  steps.marks = (step, answer) => (step in marks ? marks[step](answer) : {});
+  // Exercise 4 marks only its boxes: a wrong number gets its ✗
+  steps.marks = (step, answer) => {
+    if (problem) return answer?.result === undefined ? {} : { result: 'wrong' };
+    return step in marks ? marks[step](answer) : {};
+  };
   steps.draw = (slot, send) => drawFigureStep(slot, question, send);
   // A step alone has no level and is not saved (ADR 0152)
-  const isWhole = question.guidedSteps.steps.length > 1;
+  const isWhole =
+    question.guidedSteps.isWhole ?? question.guidedSteps.steps.length > 1;
   if (isWhole) steps.level = guide.level;
   steps.addEventListener('steps-done', (event) => {
     if (isWhole) guide.save(/** @type {CustomEvent} */ (event).detail);
