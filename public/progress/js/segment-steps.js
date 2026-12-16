@@ -32,24 +32,30 @@ export function givenLabels(step, numbers) {
  *   each segment joins two points, by their index.
  * @param {string[]} letters - The letters in order along the segment, e.g.
  *   ['P', 'Q', 'R']: first and last are the ends, the middle one is on it.
- * @returns {'right' | 'no-segment' | 'slanted' | 'point-off' | 'unnamed' |
- *   'letters-swapped'} How the drawing went.
+ * @param {{ half?: number }} [options] - `half` (class 72): the length of each
+ *   half, one square for each cm. The point must be halfway.
+ * @returns {'right' | 'no-segment' | 'slanted' | 'wrong-length' | 'point-off' |
+ *   'not-middle' | 'unnamed' | 'letters-swapped'} How the drawing went.
  */
-export function checkDrawing(drawing, letters) {
+export function checkDrawing(drawing, letters, { half } = {}) {
   const [ends] = drawing.segments;
   if (ends === undefined) return 'no-segment';
   const [a, b] = ends.map((index) => drawing.points[index]);
   if (a.y !== b.y) return 'slanted';
   const left = Math.min(a.x, b.x);
   const right = Math.max(a.x, b.x);
+  const isMidpoint = half !== undefined;
+  if (isMidpoint && right - left !== 2 * half) return 'wrong-length';
   // On the segment: same row, strictly between its ends
   const middle = drawing.points.find(
     (one) => one.y === a.y && one.x > left && one.x < right,
   );
   if (middle === undefined) return 'point-off';
+  if (isMidpoint && middle.x !== (left + right) / 2) return 'not-middle';
   if ([a, b, middle].some((one) => one.name === null)) return 'unnamed';
   const [first, inside, last] = letters;
-  const endsRight = [a.name, b.name].sort().join() === [first, last].sort().join();
+  const endsRight =
+    [a.name, b.name].sort().join() === [first, last].sort().join();
   return endsRight && middle.name === inside ? 'right' : 'letters-swapped';
 }
 
@@ -57,27 +63,30 @@ export function checkDrawing(drawing, letters) {
  * The drawing is made in three small steps (ADR 0151): the segment, then the
  * point on it, then the letters. This says which one the pupil is on.
  * @param {Drawing} drawing - As in `checkDrawing`.
+ * @param {{ half?: number }} [options] - As in `checkDrawing`.
  * @returns {'segment' | 'point' | 'letters'} The step.
  */
-export function figureStage(drawing) {
-  if (['no-segment', 'slanted'].includes(checkDrawing(drawing, []))) {
+export function figureStage(drawing, options) {
+  const result = checkDrawing(drawing, [], options);
+  if (['no-segment', 'slanted', 'wrong-length'].includes(result))
     return 'segment';
-  }
   if (isTooShort(drawing)) return 'segment';
-  return checkDrawing(drawing, []) === 'point-off' ? 'point' : 'letters';
+  return ['point-off', 'not-middle'].includes(result) ? 'point' : 'letters';
 }
 
 /**
  * What to say while drawing, before the letters.
  * @param {Drawing} drawing - As in `checkDrawing`.
- * @returns {'slanted' | 'short' | 'point-off' | null} The mistake, or null if
- *   there is nothing wrong yet.
+ * @param {{ half?: number }} [options] - As in `checkDrawing`.
+ * @returns {'slanted' | 'wrong-length' | 'short' | 'point-off' | 'not-middle' | null}
+ *   The mistake, or null if there is nothing wrong yet.
  */
-export function stageMistake(drawing) {
-  const result = checkDrawing(drawing, []);
+export function stageMistake(drawing, options) {
+  const result = checkDrawing(drawing, [], options);
   if (result === 'no-segment') return null;
-  if (result === 'slanted') return 'slanted';
+  if (result === 'slanted' || result === 'wrong-length') return result;
   if (isTooShort(drawing)) return 'short';
+  if (result === 'not-middle') return result;
   // Only the two ends: the pupil has not put the point yet
   const hasPoint = drawing.points.length > 2;
   return result === 'point-off' && hasPoint ? 'point-off' : null;
@@ -125,9 +134,7 @@ export function letterMarks(drawing, letters) {
   const [a, b] = ends.map((index) => drawing.points[index]);
   const middle = drawing.points.findIndex(
     (one) =>
-      one.y === a.y &&
-      one.x > Math.min(a.x, b.x) &&
-      one.x < Math.max(a.x, b.x),
+      one.y === a.y && one.x > Math.min(a.x, b.x) && one.x < Math.max(a.x, b.x),
   );
   if (middle !== -1) {
     marks[middle] = drawing.points[middle].name === inside ? 'right' : 'wrong';
@@ -166,6 +173,8 @@ const MIN_SHARE = 0.3;
  * the point is, except next to an end, where it moves in.
  * @param {Drawing} drawing - One that `checkDrawing` found 'right'.
  * @param {string[]} letters - As in `checkDrawing`.
+ * @param {('unknown' | 'known')[]} [parts] - The two parts when the first
+ *   letter is on the left. In exercise 2.2 the unknown one touches it.
  * @returns {Figure} The figure.
  * @typedef {object} Figure
  * @property {string[]} points - The letters, from left to right.
@@ -173,7 +182,11 @@ const MIN_SHARE = 0.3;
  * @property {number} middle - Where the middle point goes: 0 is the left end,
  *   1 the right one.
  */
-export function figureFromDrawing(drawing, letters) {
+export function figureFromDrawing(
+  drawing,
+  letters,
+  parts = ['unknown', 'known'],
+) {
   const [first, inside] = letters;
   // The three points of the figure, from left to right
   const [left, middle, right] = drawing.points
@@ -182,8 +195,8 @@ export function figureFromDrawing(drawing, letters) {
   const share = (middle.x - left.x) / (right.x - left.x);
   return {
     points: [left.name, inside, right.name],
-    // FG is the part that touches the first letter
-    parts: left.name === first ? ['unknown', 'known'] : ['known', 'unknown'],
+    // Drawn the other way round, the parts trade places
+    parts: left.name === first ? [...parts] : [...parts].reverse(),
     middle: Math.min(Math.max(share, MIN_SHARE), 1 - MIN_SHARE),
   };
 }
@@ -221,7 +234,11 @@ export function checkLabels(labels, numbers) {
  */
 export function labelMarks(labels, numbers) {
   // FG is what we look for: no number goes on it
-  const expected = { whole: numbers.whole, known: numbers.known, unknown: null };
+  const expected = {
+    whole: numbers.whole,
+    known: numbers.known,
+    unknown: null,
+  };
   const marks = {};
   for (const [place, number] of Object.entries(labels)) {
     if (number === null) marks[place] = null;

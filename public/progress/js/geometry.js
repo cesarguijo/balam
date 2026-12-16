@@ -233,6 +233,36 @@ export function midpoint(a, b, gap) {
   return { x, y, onCrossing: x % gap === 0 && y % gap === 0 };
 }
 
+/** Corners where a letter can go. The first is the one of the book. */
+const LABEL_SIDES = [
+  { x: 1, y: -1 },
+  { x: -1, y: -1 },
+  { x: 1, y: 1 },
+  { x: -1, y: 1 },
+];
+
+/**
+ * The corner of a point where its letter is farthest from the lines that leave
+ * it, so no line crosses it out.
+ * @param {{ x: number, y: number }} point - The point with the letter.
+ * @param {{ x: number, y: number }[]} ends - Where its lines go.
+ * @returns {{ x: number, y: number }} e.g. `{ x: 1, y: -1 }`, up and right.
+ */
+export function labelSide(point, ends) {
+  // Angle between a corner and the closest line: the bigger, the clearer
+  const room = (side) =>
+    Math.min(
+      ...ends.map((end) => {
+        const line = Math.atan2(end.y - point.y, end.x - point.x);
+        const turn = Math.abs(Math.atan2(side.y, side.x) - line);
+        return Math.min(turn, 2 * Math.PI - turn);
+      }),
+    );
+  return LABEL_SIDES.reduce((best, side) =>
+    room(side) > room(best) + 0.001 ? side : best,
+  );
+}
+
 /**
  * Whether the dragged point may be dropped on a crossing. It may not land on
  * a fixed point: PA or PB would be 0, which teaches nothing.
@@ -279,9 +309,12 @@ const END_NAMES = [
  * @param {(from: number, to: number) => number} randomBetween - A random
  *   whole number, both ends included.
  * @returns {{ a: { x: number, y: number }, b: { x: number, y: number },
- *   start: { x: number, y: number }, ends: string[], half: number }} The
- *   board, and `half`: AM in the question with no board, never the 3 of the
- *   task.
+ *   start: { x: number, y: number }, ends: string[], half: number,
+ *   check: { kind: 'yes' | 'off' | 'uneven', m: { x: number, y: number } },
+ *   drawn: number }}
+ *   The board; `half`: AM in the question with no board, never the 3 of the
+ *   task; `check`: where M is in «is M the midpoint?»; and `drawn`: AM in the
+ *   whole problem, small because it is drawn with one square for each cm.
  */
 export function moveNumbers(randomBetween) {
   const length = 2 * randomBetween(2, 3);
@@ -290,12 +323,24 @@ export function moveNumbers(randomBetween) {
   const side = randomBetween(0, 1) === 0 ? -2 : 2;
   const isVertical = randomBetween(0, 1) === 1;
   const at = (x, y) => (isVertical ? { x: y, y: x } : { x, y });
+  // Is M the midpoint? Yes, equidistant but off AB, or on AB but not halfway
+  const kind = /** @type {const} */ (['yes', 'off', 'uneven'])[
+    randomBetween(0, 2)
+  ];
+  let part = length / 2;
+  if (kind === 'uneven') {
+    part = randomBetween(1, length - 2);
+    if (part >= length / 2) part += 1;
+  }
+  const away = kind === 'off' ? side : 0;
   return {
     a: at(from, across),
     b: at(from + length, across),
+    check: { kind, m: at(from + part, across + away) },
     start: at(from, across + side),
     ends: END_NAMES[randomBetween(0, END_NAMES.length - 1)],
     half: randomBetween(4, 9),
+    drawn: randomBetween(2, 3),
   };
 }
 

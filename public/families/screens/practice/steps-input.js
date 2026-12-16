@@ -1,6 +1,6 @@
 /**
  * @file Questions solved step by step with <guided-steps> (ADR 0151):
- * exercise 2.2 of class 71.
+ * exercise 2.2 of class 71 and the midpoint of class 72.
  */
 
 import {
@@ -17,6 +17,14 @@ import {
   relationMarks,
   valueMarks,
 } from '../../../progress/js/segment-steps.js';
+import {
+  checkHalves,
+  checkSubstitution,
+  checkTotal,
+  halvesMarks,
+  substitutionMarks,
+  totalMarks,
+} from '../../../progress/js/midpoint-steps.js';
 import '../../../components/guided-steps/guided-steps.js';
 import { drawBoard, listenBoard } from './board-input.js';
 
@@ -52,13 +60,18 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   }
   const { numbers } = question.guidedSteps;
   // The check of each step, by its name in the template
-  const { points } = question.guidedSteps;
+  const { points, isHalved } = question.guidedSteps;
+  // Only the midpoint is drawn to measure
+  const half = isHalved ? numbers.known : undefined;
   const checks = {
-    draw: (answer) => checkDrawing(JSON.parse(answer), points),
+    draw: (answer) => checkDrawing(JSON.parse(answer), points, { half }),
     labels: (answer) => checkLabels(answer, numbers),
     relation: (answer) => checkRelation(answer),
+    halves: (answer) => checkHalves(answer, numbers),
     values: (answer) => checkValues(answer, numbers),
+    substitute: (answer) => checkSubstitution(answer, numbers),
     isolate: (answer) => checkIsolated(answer, numbers),
+    total: ({ result }) => checkTotal(result, numbers),
     // The box gives an object, and this check takes the number in it
     answer: ({ result }) => checkAnswer(result, numbers),
   };
@@ -70,8 +83,11 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   const marks = {
     labels: (answer) => labelMarks(answer, numbers),
     relation: (answer) => relationMarks(answer),
+    halves: (answer) => halvesMarks(answer, numbers),
     values: (answer) => valueMarks(answer, numbers),
+    substitute: (answer) => substitutionMarks(answer, numbers),
     isolate: (answer) => isolatedMarks(answer, numbers),
+    total: ({ result }) => totalMarks(result, numbers),
     answer: ({ result }) => answerMarks(result, numbers),
   };
   steps.marks = (step, answer) => (step in marks ? marks[step](answer) : {});
@@ -95,10 +111,11 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
  * @param {(answer: string) => string} send - Gives the drawing to the steps.
  */
 function drawFigureStep(slot, question, send) {
-  const { points, steps } = question.guidedSteps;
+  const { points, steps, isHalved, numbers } = question.guidedSteps;
+  const half = isHalved ? numbers.known : undefined;
   const { ifMistake } = steps[0];
   const drawing = /** @type {PracticeQuestion} */ ({
-    boardPlay: { goal: 'figure', letters: points },
+    boardPlay: { goal: 'figure', letters: points, half },
     ifMistake,
   });
   slot.innerHTML = drawBoard(drawing, '');

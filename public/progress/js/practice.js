@@ -765,7 +765,7 @@ import { longDivision } from './long-division.js';
  * another point with PA = PB, then use the midpoint with no board.
  * @typedef {object} MidpointTemplate
  * @property {'midpoint'} type
- * @property {{ step: 'middle' | 'bisector' | 'length', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ * @property {{ step: 'middle' | 'bisector' | 'check' | 'data' | 'relation' | 'substitute' | 'total', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
 /**
@@ -862,6 +862,8 @@ import { longDivision } from './long-division.js';
  *   right`; with `leftKind: 'x'` it has only x's, `times x = right`. The answer
  *   is `'left,right'`, the pieces on each pan when done; any pans that meet the
  *   goal are right.
+ * @property {boolean} [stepHelp] - True if it offers «No sé» and the solved
+ *   step, and shows a right answer in a card by the figure.
  * @property {{ goal: 'midpoint' | 'bisector' | 'line' | 'segment' | 'place' | 'figure', length?: number, ruler?: { x: number, y: number, vertical?: boolean }, a?: { x: number, y: number }, b?: { x: number, y: number }, start?: { x: number, y: number }, ends?: string[], points?: NamedPoint[], letters?: string[] }} [boardPlay] -
  *   Geometry board the child answers on (`input: 'board'`), in squares of the
  *   grid. Dragging P, the answer is `'x,y'`, where P was left. Drawing a line,
@@ -870,8 +872,12 @@ import { longDivision } from './long-division.js';
  *   JSON (see `drawingFromBoard`). Anything that meets the goal is right.
  * @property {Record<string, string>} [ifMistake] - With `goal: 'figure'`, the
  *   hint for each mistake `checkDrawing` finds.
- * @property {{ points: NamedPoint[], line?: number[], segment?: number[], ruler?: { x: number, y: number, vertical?: boolean } }} [boardFigure] - A board
- *   only to look at: its points and the two the line goes through.
+ * @property {{ points: NamedPoint[], line?: number[], segment?: number[], ruler?: { x: number, y: number, vertical?: boolean }, moving?: NamedPoint }} [boardFigure] - A board
+ *   only to look at: its points and the two the line goes through. `moving` is
+ *   a third point joined to the first two, with a mark on each part if both
+ *   measure the same.
+ * @property {boolean} [changesOnMistake] - True if trying again brings new
+ *   numbers, so the answer is not found by elimination.
  * @property {boolean} [mustBeRight] - True if the next question depends on it: it
  *   stays until it is right, and a mistake shows `ifWrong`.
  * @property {string} [ifWrong] - A hint that does not give the answer.
@@ -8323,6 +8329,19 @@ function retryQuestion(
 }
 
 /**
+ * The same case again after a mistake. A question with `changesOnMistake`
+ * comes with new numbers; any other stays as it was.
+ * @param {PracticeItem[]} practice - The practice now, first question first.
+ * @param {NextNumbers} nextNumbers
+ * @returns {PracticeItem[]} A practice with the question to try now.
+ */
+export function tryAgain(practice, nextNumbers) {
+  const [first, ...rest] = practice;
+  if (!first.question.changesOnMistake) return practice;
+  return [{ ...first, question: retryQuestion(first, nextNumbers) }, ...rest];
+}
+
+/**
  * Moves the practice on after the child answers the first question.
  * Returns a new practice; the one it receives does not change.
  * @param {PracticeItem[]} practice - The practice now, first question first.
@@ -8365,15 +8384,18 @@ export function firstRoundDone(practice, total) {
  * @returns {PracticeQuestion} The question.
  */
 export function fillMidpointTemplate(template, numbers, caseIndex) {
-  const { step, mustBeRight, ...texts } = template.cases[caseIndex];
-  const { a, b, start, ends, half } = numbers;
-  // The question with no board: segment AC with midpoint M
-  const whole = `${2 * half} cm`;
+  const { step, mustBeRight, kinds, ...texts } = template.cases[caseIndex];
+  const { a, b, start, ends, check } = numbers;
+  // The whole problem is drawn on the grid, so its half is small
+  const half = step === 'whole' ? numbers.drawn : numbers.half;
   const values = {
     a: ends[0],
     b: ends[1],
     half: String(half),
     whole: String(2 * half),
+    // The two parts of AB in «is M the midpoint?», in squares
+    left: check && String(Math.abs(check.m.x - a.x + check.m.y - a.y)),
+    right: check && String(Math.abs(b.x - check.m.x + b.y - check.m.y)),
   };
   const fill = (text) => fillBlanks(text, values);
   const question = {
@@ -8385,14 +8407,91 @@ export function fillMidpointTemplate(template, numbers, caseIndex) {
     solution: /** @type {string} */ (fill(texts.solution)),
     mustBeRight,
   };
-  if (step === 'length') {
-    // Real mistakes: giving the half back, or adding 2 instead of doubling
-    const choices = [whole, `${half} cm`, `${half + 2} cm`];
+  if (step === 'check') {
+    const options = [
+      'Sí',
+      'No: no está sobre el segmento',
+      'No: las partes no miden igual',
+    ];
+    const right = ['yes', 'off', 'uneven'].indexOf(check.kind);
     return {
       ...question,
-      answer: whole,
-      options: turnOptions(choices, half),
-      illustration: { name: 'midpoint', half: `${half} cm` },
+      ifRight: /** @type {string} */ (fill(kinds[check.kind].ifRight)),
+      solution: /** @type {string} */ (fill(kinds[check.kind].solution)),
+      stepHelp: true,
+      // Three options: without a new figure, the third try is a sure guess
+      changesOnMistake: true,
+      answer: options[right],
+      options,
+      boardFigure: {
+        points: [
+          { name: ends[0], ...a },
+          { name: ends[1], ...b },
+        ],
+        segment: [0, 1],
+        moving: { name: 'M', ...check.m },
+      },
+    };
+  }
+  if (['data', 'relation', 'substitute', 'total', 'whole'].includes(step)) {
+    const [first, last] = ends;
+    // One text for each mistake, by its name
+    const fillMistakes = (mistakes) =>
+      Object.fromEntries(
+        Object.entries(mistakes).map(([kind, text]) => [kind, fill(text)]),
+      );
+    // One piece for each half: a piece that moves leaves its place
+    const inputs = {
+      data: { step: 'halves', input: 'label', times: 2 },
+      relation: { step: 'relation', input: 'tiles', moves: true },
+      substitute: { step: 'substitute', input: 'number' },
+      total: { step: 'total', input: 'number' },
+    };
+    const toStep = (one) => ({
+      ...inputs[one.step],
+      question: fill(one.question),
+      label: fill(one.label),
+      solution: fill(one.solution),
+      ifMistake: fillMistakes(one.ifMistake),
+    });
+    // The whole problem: the drawing, then every step alone, one after another
+    const isWhole = step === 'whole';
+    const steps = isWhole
+      ? [
+          {
+            step: 'draw',
+            input: 'figure',
+            ...texts.draw,
+            ifMistake: fillMistakes(texts.draw.ifMistake),
+          },
+          ...template.cases.filter((one) => one.step in inputs).map(toStep),
+        ]
+      : [toStep(template.cases[caseIndex])];
+    return {
+      prompt: question.prompt,
+      ifRight: question.ifRight,
+      solution: question.solution,
+      answer: 'right',
+      input: 'steps',
+      guidedSteps: {
+        points: [first, 'M', last],
+        names: {
+          known: `${first}M`,
+          unknown: `M${last}`,
+          whole: first + last,
+        },
+        numbers: { known: half, unknown: half, whole: 2 * half },
+        parts: ['known', 'unknown'],
+        // Tick marks: M is the midpoint, so both halves measure the same
+        isHalved: true,
+        asked: 'whole',
+        // After the data, a step alone starts with it on the figure
+        ...(!isWhole &&
+          step !== 'data' && {
+            labels: { known: half, unknown: half, whole: null },
+          }),
+        steps,
+      },
     };
   }
   const goal = step === 'middle' ? 'midpoint' : 'bisector';
@@ -8407,6 +8506,8 @@ export function fillMidpointTemplate(template, numbers, caseIndex) {
         };
   return {
     ...question,
+    // «No sé», the solved step, a purple panel and a green card (ADR 0153)
+    stepHelp: true,
     input: /** @type {const} */ ('board'),
     boardPlay: { goal, a, b, start, ends },
     answer: `${answer.x},${answer.y}`,

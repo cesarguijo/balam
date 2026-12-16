@@ -134,6 +134,23 @@ guided-steps {
   border-block-start: 2px solid var(--text-primary);
 }
 
+/* The tick mark of equal parts, at the middle of each half */
+.guided-steps__tick {
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: 2px;
+  block-size: var(--space-8);
+  background-color: var(--text-primary);
+}
+
+.guided-steps__tick--start {
+  inset-inline-start: calc(var(--space-4) + (100% - var(--space-8)) * 0.25);
+}
+
+.guided-steps__tick--end {
+  inset-inline-start: calc(var(--space-4) + (100% - var(--space-8)) * 0.75);
+}
+
 .guided-steps__point {
   display: flex;
   flex-direction: column;
@@ -166,7 +183,9 @@ guided-steps {
   flex-direction: column;
   gap: var(--space-12);
   margin: 0;
-  padding-inline-start: var(--space-24);
+  padding: 0;
+  /* Each card writes its number, so the list takes the full width */
+  list-style: none;
 }
 
 .guided-steps__question {
@@ -179,25 +198,53 @@ guided-steps {
 /* A finished step is a short card: name on the left, its result on the right.
    If both do not fit, the whole equation goes to the next line */
 .guided-steps__list .guided-steps__step--done {
-  /* Holds the floated result inside, and keeps the step number */
-  display: flow-root list-item;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
   padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-12);
   background-color: var(--surface-raised);
 }
 
-.guided-steps__list .guided-steps__step--done::marker {
-  color: var(--text-secondary);
+.guided-steps__list .guided-steps__step--done p {
+  margin: 0;
 }
 
-.guided-steps__list .guided-steps__step--done > * {
-  display: inline-flex;
-  vertical-align: middle;
+.guided-steps__list .guided-steps__step--done .guided-steps__question {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
 }
 
 .guided-steps__list .guided-steps__step--done .guided-steps__solved {
-  float: right;
-  margin: 0;
+  margin-inline-start: auto;
+}
+
+.guided-steps__list .guided-steps__done {
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--space-24);
+  block-size: var(--space-24);
+  border-radius: var(--radius-full);
+  background-color: var(--alert-success-background);
+}
+
+.guided-steps__list .guided-steps__done .icon {
+  inline-size: var(--space-16);
+  block-size: var(--space-16);
+}
+
+/* The last step gave the result: it stands out */
+.guided-steps__list .guided-steps__step--result {
+  border: 2px solid var(--feedback-correct);
+}
+
+.guided-steps__list .guided-steps__step--result .guided-steps__done {
+  background-color: var(--feedback-correct);
+  color: var(--surface-raised);
 }
 
 /* The current step is a card: it is clear where to work */
@@ -337,6 +384,11 @@ guided-steps {
   cursor: default;
 }
 
+/* Moved to the equation: its place stays empty, so the others do not shift */
+.guided-steps__key.guided-steps__key--gone {
+  visibility: hidden;
+}
+
 /* A solved equation stays under its step, like in the notebook */
 .guided-steps__solved {
   margin: var(--space-4) 0 0;
@@ -445,6 +497,7 @@ guided-steps {
 
 /* Icons are brown by default: these take the color of what they mark */
 .guided-steps__mark .icon,
+.guided-steps__done .icon,
 .guided-steps__verdict .icon {
   color: inherit;
 }

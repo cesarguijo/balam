@@ -1632,32 +1632,6 @@ export function balanceSteps({ times, ones }) {
  * The minutes match the worked example text.
  */
 /**
- * Segment AC with its midpoint M, as in the book: a tick on each half and the
- * length of AM. Nothing about MC or AC, which the child works out.
- * @param {string} half - Length of AM, e.g. `'5 cm'`.
- * @returns {string} SVG.
- */
-function midpointFigure(half) {
-  return /* HTML */ `
-    <svg
-      class="illustration illustration--segment"
-      viewBox="0 0 240 70"
-      role="img"
-      aria-label="AM = ${half}"
-    >
-      <path d="M20 40H220M70 32v16M170 32v16" />
-      <circle cx="20" cy="40" r="4" />
-      <circle cx="120" cy="40" r="4" />
-      <circle cx="220" cy="40" r="4" />
-      <text x="20" y="64">A</text>
-      <text x="120" y="64">M</text>
-      <text x="220" y="64">C</text>
-      <text x="70" y="20">${half}</text>
-    </svg>
-  `;
-}
-
-/**
  * A segment with a point on it, as the notebook draws the data: the whole
  * below, the known part above and «?» on the part to find. The middle point
  * goes where the lengths say.
@@ -1665,25 +1639,73 @@ function midpointFigure(half) {
  *   three letters in order; `known` is the right part.
  * @returns {string} SVG.
  */
-function segmentPartsFigure({ points: [a, b, c], whole, known }) {
+function segmentPartsFigure({
+  places,
+  points,
+  whole,
+  known,
+  isMidpoint = false,
+}) {
+  if (places) return segmentPointsFigure(places);
+  const [a, b, c] = points;
   const middle = 220 - (200 * known) / whole;
+  // The midpoint: its length on both halves, with the same tick mark, and the
+  // whole is what we look for
+  const left = isMidpoint ? known : '?';
+  const total = isMidpoint ? '?' : whole;
+  const ticks = isMidpoint ? 'M70 32v16M170 32v16' : '';
   return /* HTML */ `
     <svg
       class="illustration illustration--segment"
       viewBox="0 0 240 110"
       role="img"
-      aria-label="${a}${c} = ${whole}, ${b}${c} = ${known}"
+      aria-label="${
+        isMidpoint
+          ? `${a}${b} = ${known}, ${b}${c} = ${known}, ${a}${c} = ?`
+          : `${a}${c} = ${whole}, ${b}${c} = ${known}`
+      }"
     >
-      <path d="M20 40H220M20 72v16M220 72v16M20 80H220" />
+      <path d="M20 40H220M20 72v16M220 72v16M20 80H220${ticks}" />
       <circle cx="20" cy="40" r="4" />
       <circle cx="${middle}" cy="40" r="4" />
       <circle cx="220" cy="40" r="4" />
-      <text x="${(20 + middle) / 2}" y="22">?</text>
+      <text x="${(20 + middle) / 2}" y="22">${left}</text>
       <text x="${(middle + 220) / 2}" y="22">${known}</text>
       <text x="20" y="64">${a}</text>
       <text x="${middle}" y="64">${b}</text>
       <text x="220" y="64">${c}</text>
-      <text x="120" y="104">${whole}</text>
+      <text x="120" y="104">${total}</text>
+    </svg>
+  `;
+}
+
+/**
+ * A segment with several points, each at its real distance from the first.
+ * @param {[string, number][]} places - Letter and distance of each point, in
+ *   order; the first and last are the ends.
+ * @returns {string} SVG.
+ */
+function segmentPointsFigure(places) {
+  const length = places.at(-1)[1];
+  const marks = places.map(([name, at]) => {
+    const x = 20 + (200 * at) / length;
+    return `<circle cx="${x}" cy="40" r="4" /><text x="${x}" y="64">${name}</text>`;
+  });
+  // The length of each part, over it
+  const lengths = places.slice(1).map(([, at], index) => {
+    const before = places[index][1];
+    const x = 20 + (100 * (before + at)) / length;
+    return `<text x="${x}" y="22">${at - before}</text>`;
+  });
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment"
+      viewBox="0 0 240 72"
+      role="img"
+      aria-label="${places.map(([name, at]) => `${name} en ${at}`).join(', ')}"
+    >
+      <path d="M20 40H220" />
+      ${marks.join('')} ${lengths.join('')}
     </svg>
   `;
 }
@@ -1711,7 +1733,6 @@ const drawings = {
   'balance-steps': (data) => balanceSteps(data),
   notebook: ({ title, lines }) => notebook(title, lines),
   'clocks-before-after': () => clockRow([-20, 0, 15]),
-  midpoint: (data) => midpointFigure(data.half),
   plane: () => planeFigure(),
   'segment-parts': (data) => segmentPartsFigure(data),
   'dot-array': (data) => dotArray(data),

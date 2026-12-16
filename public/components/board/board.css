@@ -214,6 +214,11 @@ balam-board {
   font-weight: var(--font-weight-bold);
 }
 
+/* A letter to the left of its point ends there */
+.board__letter--left {
+  text-anchor: end;
+}
+
 /* The lowercase letter of a line is placed by its middle */
 .board__letter--line {
   dominant-baseline: central;

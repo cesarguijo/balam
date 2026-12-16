@@ -40,6 +40,7 @@ import { currentLevel } from '../../../progress/js/guided-steps.js';
 import {
   DECIMAL_FRACTIONS,
   answerPractice,
+  tryAgain,
   firstRoundDone,
   hasPractice,
   practiceParts,
@@ -83,6 +84,7 @@ import {
   playChase,
 } from '../../../components/chase-bar/chase-bar.js';
 import { compareBar } from '../../../components/compare-bar/compare-bar.js';
+import { solutionOpen } from '../../../progress/js/guided-steps.js';
 import { drawBoard, listenBoard, showBoardFigure } from './board-input.js';
 import { drawSteps, listenSteps } from './steps-input.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
@@ -1404,16 +1406,17 @@ function drawOptions(question, chosen) {
 }
 
 /**
- * Once the figure is drawn right, what it shows, in a card under the board.
+ * Once the board is solved, what it shows, in a card under the board.
  * @param {PracticeQuestion} question - The question on screen.
  * @param {string | number} chosen - The answer, or empty before answering.
  * @returns {string} HTML, or '' while it is not right.
  */
 function drawFigureDone(question, chosen) {
-  if (question.boardPlay?.goal !== 'figure') return '';
+  const hasCard = question.boardPlay?.goal === 'figure' || question.stepHelp;
+  if (!hasCard) return '';
   if (!chosen || !isRightAnswer(question, chosen)) return '';
   const result = (question.ifRight ?? '').replace(/^¡Correcto!\s*/, '');
-  return `<p class="practice__done">${icon('circle-check')} ${result}</p>`;
+  return `<p class="practice__done">${icon('circle-check')} <span>${result}</span></p>`;
 }
 
 /**
@@ -1475,6 +1478,7 @@ function drawAnswer(question, chosen) {
   const answered =
     chosen !== '' && !mustRepeat && question.answeredIllustration;
   return /* HTML */ `
+    ${drawFigureDone(question, chosen)}
     ${illustration(
       answered ||
         // Moved blocks stay moved after an answer (ADR 0117)
@@ -1503,9 +1507,10 @@ let turn = randomBetween(0, 59);
  * @param {string | number} chosen - The answer given.
  * @param {boolean} isRetry - True on a question that came back.
  * @param {string} name - The student's name.
+ * @param {boolean} canSee - True if the solved step may be opened.
  * @returns {string} HTML of the panel.
  */
-function drawFeedback(question, chosen, isRetry, name) {
+function drawFeedback(question, chosen, isRetry, name, canSee) {
   const isRight = isRightAnswer(question, chosen);
   // The same question again, right now
   const canTryAgain = !isRight && (isRetry || Boolean(question.mustBeRight));
@@ -1531,10 +1536,13 @@ function drawFeedback(question, chosen, isRetry, name) {
     const mistake = invertMistake(question.invert.divisor, String(chosen));
     hint = t(`practice.invert-wrong-${mistake}`);
   }
+  if (chosen === 'dont-know') hint = t('steps.dont-know-help');
   // A right step or drawing already says its result in its card, by the figure
   const isInCard =
     isRight &&
-    (question.input === 'steps' || question.boardPlay?.goal === 'figure');
+    (question.input === 'steps' ||
+      question.boardPlay?.goal === 'figure' ||
+      question.stepHelp);
   // The title already says it is right
   let why = isRight
     ? (question.ifRight ?? '').replace(/^¡Correcto!\s*/, '')
@@ -1544,10 +1552,20 @@ function drawFeedback(question, chosen, isRetry, name) {
     isRight || isLast ? '' : `${name} ${t('practice.comes-back')}`;
 
   const picked = wrongChoice(question, chosen);
+  const solved =
+    !isRight && canSee
+      ? /* HTML */ `<button
+            class="flat-button flat-button--secondary practice__see-solution"
+            type="button"
+          >
+            ${t('steps.see-solution')}
+          </button>
+          <p class="practice__solution" hidden>${question.solution}</p>`
+      : '';
 
   return /* HTML */ `
     <div
-      class="practice__feedback practice__feedback--${isRight ? 'right' : 'wrong'}"
+      class="practice__feedback practice__feedback--${isRight ? 'right' : 'wrong'}${question.stepHelp ? ' practice__feedback--step' : ''}"
     >
       <div>
         <p class="practice__verdict">
@@ -1557,7 +1575,7 @@ function drawFeedback(question, chosen, isRetry, name) {
         <p class="practice__balam">${balam}</p>
       </div>
       ${picked ? `<p>${t('practice.you-chose')} <strong>${picked}</strong></p>` : ''}
-      ${why || comesBack ? `<p>${why} ${comesBack}</p>` : ''}
+      ${why || comesBack ? `<p>${why} ${comesBack}</p>` : ''} ${solved}
       ${!isRight && question.bar && question.barAt === 'feedback' ? moneyBar({ ...question.bar, focus: 'all', label: 'x' }) : ''}
       ${!isRight && question.sharingBar && question.barAt === 'feedback' ? sharingBar({ ...question.sharingBar, focus: 'both' }) : ''}
       ${!isRight && question.chaseBar && question.barAt === 'feedback' ? chaseBar({ ...question.chaseBar, focus: 'both' }) : ''}
@@ -1617,6 +1635,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
   let missed = null;
   /** The classes to review after an exam, once each. */
   const toReview = new Map();
+  /** Tries on the question on screen, to open its solved step. */
+  let tries = { question: null, wrong: 0, gaveUp: false };
   let examMistakes = 0;
 
   /**
@@ -1795,8 +1815,19 @@ export async function showPractice(app, params = new URLSearchParams()) {
         ${question.boardFigure ? '<div class="practice__board"></div>' : ''}
         ${drawAnswer(question, chosen)}
         ${
+          question.stepHelp && !isAnswered
+            ? `<button class="practice__skip--quiet practice__dont-know" type="button">${t('steps.dont-know')}</button>`
+            : ''
+        }
+        ${
           isAnswered
-            ? drawFeedback(question, chosen, Boolean(isRetry), child.name)
+            ? drawFeedback(
+                question,
+                chosen,
+                Boolean(isRetry),
+                child.name,
+                solutionOpen(tries.wrong, tries.gaveUp),
+              )
             : question.isExam
               ? ''
               : question.input === 'balance' ||
@@ -1853,7 +1884,12 @@ export async function showPractice(app, params = new URLSearchParams()) {
     /** Checks an answer and shows its feedback. */
     function check(choice) {
       const isRight = isRightAnswer(question, choice);
-      playSound(isRight ? 'right' : 'notYet');
+      if (tries.question !== question) {
+        tries = { question, wrong: 0, gaveUp: false };
+      }
+      if (choice === 'dont-know') tries.gaveUp = true;
+      else if (!isRight) tries.wrong += 1;
+      if (choice !== 'dont-know') playSound(isRight ? 'right' : 'notYet');
       if (!isRight && question.review) {
         examMistakes += 1;
         toReview.set(question.review.classId, question.review.name);
@@ -1867,6 +1903,16 @@ export async function showPractice(app, params = new URLSearchParams()) {
       drawQuestion(choice);
     }
 
+    app
+      .querySelector('.practice__dont-know')
+      ?.addEventListener('click', () => check('dont-know'));
+    app
+      .querySelector('.practice__see-solution')
+      ?.addEventListener('click', ({ currentTarget }) => {
+        const button = /** @type {HTMLElement} */ (currentTarget);
+        button.hidden = true;
+        app.querySelector('.practice__solution').removeAttribute('hidden');
+      });
     app.querySelectorAll('.answer-option:not([disabled])').forEach((button) => {
       if (!(button instanceof HTMLButtonElement)) return;
       button.addEventListener('click', () => check(button.value));
@@ -1899,7 +1945,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     if (question.input === 'board') {
       listenBoard(app, question, chosen, check);
     }
-    if (question.boardFigure) showBoardFigure(app, question);
+    if (question.boardFigure) {
+      showBoardFigure(app, question, isRightAnswer(question, chosen));
+    }
     // Also once answered: the figure and the equations stay
     if (question.input === 'steps') {
       const id = exerciseId(classId, number);
@@ -1925,9 +1973,13 @@ export async function showPractice(app, params = new URLSearchParams()) {
       .querySelector('.practice__skip')
       ?.addEventListener('click', openExercise);
     // The same question again, clean
-    app
-      .querySelector('.practice__try-again')
-      ?.addEventListener('click', () => drawQuestion());
+    app.querySelector('.practice__try-again')?.addEventListener('click', () => {
+      practice = tryAgain(practice, randomNumbers);
+      // Still the same step: its mistakes go on counting, and only once
+      if (missed === question) missed = practice[0].question;
+      tries.question = practice[0].question;
+      drawQuestion();
+    });
     app.querySelector('.practice__next')?.addEventListener('click', () => {
       practice = answerPractice(practice, chosen, randomNumbers);
       if (practice.length === 0) {

@@ -65,14 +65,24 @@ export function listenBoard(app, question, chosen, onCheck) {
 
 /**
  * Puts on the screen a board only to look at: points and a line, or a segment
- * with a ruler.
+ * with a ruler, or with a third point M.
  * @param {HTMLElement} app - Container of the screen.
  * @param {PracticeQuestion} question - With `boardFigure`.
+ * @param {boolean} isSolved - True once answered right: the parts that M makes
+ *   on the segment show their number.
  */
-export function showBoardFigure(app, question) {
-  const { points, line, segment, ruler } = question.boardFigure;
+export function showBoardFigure(app, question, isSolved) {
+  const { points, line, segment, ruler, moving } = question.boardFigure;
   const kind = segment ? 'segment' : 'line';
-  const { board, inPixels } = newBoard(app, kind);
+  const { board, inPixels } = newBoard(app, moving ? 'move' : kind);
+  if (moving) {
+    board.movable = inPixels(moving);
+    // A part off the segment is slanted: it may not be a whole number
+    const [a, b] = points;
+    const isOn =
+      (a.x === b.x && moving.x === a.x) || (a.y === b.y && moving.y === a.y);
+    if (isSolved && isOn) board.setAttribute('numbers', '');
+  }
   if (ruler) addRuler(board, ruler, inPixels);
   board.points = points.map(inPixels);
   board.lines = [
@@ -88,10 +98,13 @@ export function showBoardFigure(app, question) {
 
 /** Drag P and check (class 72). */
 function listenDrag(app, question, chosen, onCheck) {
-  const { a, b, start, ends } = question.boardPlay;
+  const { goal, a, b, start, ends } = question.boardPlay;
   const { board, gap, inPixels } = newBoard(app, 'move');
+  // Nothing is measured until the answer is right
+  board.setAttribute('goal', goal);
   let left = start;
-  if (chosen !== '') {
+  // «No sé» is an answer with no place: P stays where it started
+  if (chosen !== '' && chosen !== 'dont-know') {
     const [x, y] = String(chosen).split(',').map(Number);
     left = { x, y };
   }
@@ -222,6 +235,7 @@ function listenFigure(app, question, chosen, onCheck) {
  * point, letters.
  */
 function followSteps(app, question, board, gap) {
+  const { half } = question.boardPlay;
   const check = app.querySelector('.practice__check');
   const step = app.querySelector('.practice__step');
   const mistake = app.querySelector('.practice__step-mistake');
@@ -250,8 +264,9 @@ function followSteps(app, question, board, gap) {
         );
       }
       const drawing = read();
-      mistake.textContent = question.ifMistake[stageMistake(drawing)] ?? '';
-      const next = figureStage(drawing);
+      mistake.textContent =
+        question.ifMistake[stageMistake(drawing, { half })] ?? '';
+      const next = figureStage(drawing, { half });
       // Undo may take the segment away while looking for the point
       if (next !== stage) {
         if (next !== 'segment') board.forgetHistory();

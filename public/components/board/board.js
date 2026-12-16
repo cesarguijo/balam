@@ -8,6 +8,8 @@ import {
   canDropOn,
   guideTarget,
   isCongruent,
+  labelSide,
+  boardGoalMet,
   keepRulerGrabbable,
   letterSpots,
   lengthInSquares,
@@ -103,6 +105,11 @@ let boardCount = 0;
  * - `ruler`: where the ruler's 0 is, e.g. `{ x: 32, y: 160 }`, and
  *   `vertical: true` if it counts downwards. Set it before the board is on
  *   the page to choose where it starts.
+ * - `goal`: with `move`, `midpoint` or `bisector`. No lengths under the
+ *   board. Once locked with P solving it, PA and PB show their tick and, on
+ *   the midpoint, their number. An attribute.
+ * - `numbers`: with `move`, writes the length of PA and PB. Only when both are
+ *   whole numbers of squares. An attribute.
  * - `letters`: the names the pupil gives the points (ADR 0151), e.g.
  *   `['P', 'Q', 'R']`. Points are then born without a name, and each letter
  *   is a chip under the board, dragged onto its point (or tapped, then the
@@ -170,8 +177,11 @@ export class BalamBoard extends HTMLElement {
 
   connectedCallback() {
     const tools = this.tools();
-    const label = () =>
-      t(this.locked ? 'board.label-figure' : toolTexts[this.tool].label);
+    const label = () => {
+      if (this.locked) return t('board.label-figure');
+      if (this.hasAttribute('goal')) return t('board.label-place');
+      return t(toolTexts[this.tool].label);
+    };
     /** @type {Tool} The tool in use. */
     this.tool = tools[0];
     this.innerHTML = /* HTML */ `
@@ -205,7 +215,9 @@ export class BalamBoard extends HTMLElement {
       ${
         // With a ruler, the pupil reads the length: the board does not say it.
         // With letters, the points have no name to say it with
-        tools.includes('move') ||
+        (tools.includes('move') &&
+          !this.locked &&
+          !this.hasAttribute('goal')) ||
         (tools.includes('segment') &&
           !this.letters &&
           (!this.hasAttribute('ruler') || this.showsLength))
@@ -745,8 +757,16 @@ export class BalamBoard extends HTMLElement {
   drawMovable() {
     this.querySelector('.board__mover').replaceChildren();
     this.drawPoint(this.movable, '.board__mover');
+    this.keepLettersClear();
     const layer = this.querySelector('.board__measures');
     layer.replaceChildren();
+    const goal = /** @type {'midpoint' | 'bisector' | null} */ (
+      this.getAttribute('goal')
+    );
+    const solved =
+      goal !== null &&
+      this.locked &&
+      boardGoalMet(goal, ...this.fixed, this.movable);
     for (const end of this.fixed) {
       const segment = svgElement('line', {
         x1: this.movable.x,
@@ -756,9 +776,59 @@ export class BalamBoard extends HTMLElement {
       });
       segment.classList.add('board__line');
       layer.append(segment);
-      if (this.isBalanced()) layer.append(this.tick(this.movable, end));
+      // With a goal, the marks would give the answer away before checking
+      if (goal ? solved : this.isBalanced()) {
+        layer.append(this.tick(this.movable, end));
+      }
+      // Halves of AB are whole numbers of squares; PA off AB may not be
+      if (this.hasAttribute('numbers') || (goal === 'midpoint' && solved)) {
+        layer.append(this.halfNumber(end));
+      }
     }
     this.showLength();
+  }
+
+  /** Writes P, A and B in a corner where no line crosses them. */
+  keepLettersClear() {
+    const [a, b] = this.fixed;
+    const [letterA, letterB] = this.querySelectorAll(
+      '.board__points .board__letter',
+    );
+    const letterP = this.querySelector('.board__mover .board__letter');
+    this.moveLetter(letterP, this.movable, [a, b]);
+    this.moveLetter(letterA, a, [b, this.movable]);
+    this.moveLetter(letterB, b, [a, this.movable]);
+  }
+
+  /**
+   * @param {Element} letter - The text of a point.
+   * @param {Point} point - Its point.
+   * @param {Point[]} ends - Where the lines of the point go.
+   */
+  moveLetter(letter, point, ends) {
+    const side = labelSide(point, ends);
+    letter.setAttribute('dx', String(side.x * this.pointRadius));
+    // Text hangs above its y: under the point it needs a whole line more
+    const down = side.y > 0 ? 3 : -1;
+    letter.setAttribute('dy', String(down * this.pointRadius));
+    letter.classList.toggle('board__letter--left', side.x < 0);
+  }
+
+  /**
+   * The length of one half, in squares, next to its middle: under a flat
+   * segment or left of an upright one, away from P's letter.
+   * @param {Point} end - A or B.
+   * @returns {SVGElement} The number.
+   */
+  halfNumber(end) {
+    const isFlat = end.y === this.movable.y;
+    const number = svgElement('text', {
+      x: (this.movable.x + end.x) / 2 - (isFlat ? 0 : this.gap / 2),
+      y: (this.movable.y + end.y) / 2 + (isFlat ? this.gap / 2 : 0),
+    });
+    number.classList.add('board__letter', 'board__letter--line');
+    number.textContent = String(lengthInSquares(this.movable, end, this.gap));
+    return number;
   }
 
   /**

@@ -1104,7 +1104,7 @@
   }
 }
 
-/* Segment AC with its midpoint (class 72) */
+/* Segments and the plane (classes 70 to 72) */
 .illustration--segment path {
   stroke: var(--text-primary);
   stroke-width: 2;

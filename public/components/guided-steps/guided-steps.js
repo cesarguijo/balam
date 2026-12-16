@@ -28,10 +28,12 @@ import { icon } from '../../js/icons.js';
 import {
   isDrag,
   numbersLeft,
+  piecesLeft,
   placeLabel,
   solutionOpen,
   stepResult,
   stepsForLevel,
+  writeLabel,
 } from '../../progress/js/guided-steps.js';
 import { figureFromDrawing } from '../../progress/js/segment-steps.js';
 
@@ -64,6 +66,20 @@ const BOXES = {
     equation: ['unknown', '+', 'known', '=', 'whole'],
     boxes: ['known', 'whole'],
   },
+  // The midpoint: AC = □ + □, under the relation of the step before
+  substitute: {
+    written: ['whole', '=', 'known', '+', 'unknown'],
+    equation: ['whole', '=', 'known', '+', 'unknown'],
+    boxes: ['known', 'unknown'],
+  },
+  // The midpoint's result, under the sum with its numbers: AC = 4 + 4
+  total: {
+    written: ['whole', '=', 'known', '+', 'unknown'],
+    numbered: ['known', 'unknown'],
+    equation: ['whole', '=', 'result'],
+    boxes: ['result'],
+    says: 'whole',
+  },
   answer: {
     written: ['unknown', '=', 'whole', '−', 'known'],
     equation: ['unknown', '=', 'result'],
@@ -71,6 +87,14 @@ const BOXES = {
     says: 'unknown',
   },
 };
+
+/** The same tick mark on each half of a segment cut at its midpoint. */
+const HALF_TICKS = ['start', 'end']
+  .map(
+    (half) =>
+      `<span class="guided-steps__tick guided-steps__tick--${half}" aria-hidden="true"></span>`,
+  )
+  .join('');
 
 export class GuidedSteps extends HTMLElement {
   /** @type {GuidedStepsData | undefined} */
@@ -254,7 +278,7 @@ export class GuidedSteps extends HTMLElement {
   drawFigure() {
     const { names } = this.steps;
     const points = this.figure?.points ?? this.steps.points;
-    const [left, right] = this.figure?.parts ?? PLACES;
+    const [left, right] = this.figure?.parts ?? this.steps.parts ?? PLACES;
     const isLabeling = this.steps.steps[this.current]?.input === 'label';
     const brace = (place) => {
       const number = this.labels[place];
@@ -264,19 +288,28 @@ export class GuidedSteps extends HTMLElement {
       const said = mark ? `, ${t(`steps.mark-${mark}`)}` : '';
       // Once the data are on the figure, «?» shows what is to be found. Not
       // before: it would say where no number goes
-      const isAsked = !isLabeling && place === 'unknown' && number === null;
+      const asked = this.steps.asked ?? 'unknown';
+      const isAsked = !isLabeling && place === asked && number === null;
+      // Once solved, the result takes the place of the «?»
+      const found = place === asked ? this.foundLength() : null;
       return /* HTML */ `
         <button
           class="guided-steps__brace guided-steps__brace--${place}"
           type="button"
           data-key="place-${place}"
           data-place="${place}"
-          aria-label="${name}: ${value}${said}"
+          aria-label="${name}: ${found === null ? value : found}${said}"
           ${isLabeling ? '' : 'disabled'}
         >
           <span
-            class="guided-steps__slot${isAsked ? ' guided-steps__slot--asked' : ''}"
-            >${isAsked ? '?' : this.drawPlaced(place)}</span
+            class="guided-steps__slot${isAsked && found === null ? ' guided-steps__slot--asked' : ''}"
+            >${
+              found === null
+                ? isAsked
+                  ? '?'
+                  : this.drawPlaced(place)
+                : `<span class="drag-chip guided-steps__chip">${found}${this.drawMark('right')}</span>`
+            }</span
           >
         </button>
       `;
@@ -290,10 +323,24 @@ export class GuidedSteps extends HTMLElement {
         ${brace(left)} ${brace(right)}
         <div class="guided-steps__segment">
           ${points.map((point) => `<span class="guided-steps__point">${point}</span>`).join('')}
+          ${this.steps.isHalved ? HALF_TICKS : ''}
         </div>
         ${brace('whole')}
       </div>
     `;
+  }
+
+  /**
+   * The length the problem asked for, once its result step is right; before
+   * that, null.
+   */
+  foundLength() {
+    const { steps, numbers, asked } = this.steps;
+    const isSolved =
+      this.current === steps.length &&
+      ['total', 'answer'].includes(steps.at(-1).step);
+    if (!isSolved) return null;
+    return asked === 'whole' ? numbers.whole : numbers.whole - numbers.known;
   }
 
   /**
@@ -303,6 +350,7 @@ export class GuidedSteps extends HTMLElement {
   drawDone(step, index, tag) {
     const isAlone = tag === 'div';
     const title = this.level === 2 ? step.label : step.question;
+    const isLast = index === this.steps.steps.length - 1;
     const equations = (this.solved[index] ?? [])
       .map((tiles) => this.drawEquation(tiles))
       .join(', ');
@@ -311,14 +359,17 @@ export class GuidedSteps extends HTMLElement {
       role="img"
       aria-label="${t('steps.done')}"
     >
-      ${icon(isAlone ? 'circle-check' : 'check')}
+      ${icon(isAlone ? 'circle-check' : 'checkmark')}
     </span>`;
+    const heading = isAlone
+      ? `${done} ${title}`
+      : `${done} <span>${index + 1}. ${step.label}</span>`;
     return /* HTML */ `
-      <${tag} class="guided-steps__step guided-steps__step--done">
-        <p class="guided-steps__question">
-          ${isAlone ? `${done} ${title}` : `${step.label} ${done}`}
-        </p>
-        ${equations ? `<p class="guided-steps__solved">${equations}</p>` : ''}
+      <${tag}
+        class="guided-steps__step guided-steps__step--done${!isAlone && isLast ? ' guided-steps__step--result' : ''}"
+      >
+        <p class="guided-steps__question">${heading}</p>
+        ${equations ? `<p class="guided-steps__solved"><span>${equations}</span></p>` : ''}
       </${tag}>
     `;
   }
@@ -330,10 +381,11 @@ export class GuidedSteps extends HTMLElement {
   drawStep(step, index, tag = 'li') {
     const title = this.level === 2 ? step.label : step.question;
     if (index < this.current) return this.drawDone(step, index, tag);
+    const numbered = tag === 'li' ? `${index + 1}. ${title}` : title;
     if (index > this.current) {
       return /* HTML */ `
         <${tag} class="guided-steps__step">
-          <p class="guided-steps__question">${title}</p>
+          <p class="guided-steps__question">${numbered}</p>
         </${tag}>
       `;
     }
@@ -341,7 +393,7 @@ export class GuidedSteps extends HTMLElement {
     if (step.input === 'figure') {
       return /* HTML */ `
         <${tag} class="guided-steps__step guided-steps__step--current">
-          <p class="guided-steps__question">${title}</p>
+          <p class="guided-steps__question">${numbered}</p>
           <div class="guided-steps__draw"></div>
         </${tag}>
       `;
@@ -350,8 +402,8 @@ export class GuidedSteps extends HTMLElement {
     const canSee = !this.mistake && this.canSeeSolution();
     return /* HTML */ `
       <${tag} class="guided-steps__step guided-steps__step--current">
-        <p class="guided-steps__question">${title}</p>
-        ${step.input === 'label' ? this.drawNumbers() : ''}
+        <p class="guided-steps__question">${numbered}</p>
+        ${step.input === 'label' ? this.drawNumbers(step) : ''}
         ${step.input === 'tiles' ? this.drawTiles(step) : ''}
         ${step.input === 'number' ? this.drawBoxes(step) : ''}
         <div class="guided-steps__actions">
@@ -492,7 +544,8 @@ export class GuidedSteps extends HTMLElement {
   /**
    * The equation being written, like the screen of a calculator, with ⌫ to
    * erase the last tile; below it, a key for each tile. A tile used once is
-   * greyed out: each one goes once in the equation.
+   * greyed out: each one goes once in the equation. With `moves`, it leaves
+   * its place instead, so it is never seen twice.
    */
   drawTiles(step) {
     const rows = (TILES[step.step] ?? []).map((row) =>
@@ -506,9 +559,10 @@ export class GuidedSteps extends HTMLElement {
     const written = this.tiles.length
       ? this.drawEquation(this.tiles, this.tileMarks)
       : `<span class="guided-steps__placeholder">${t('steps.tiles-how')}</span>`;
+    const isGone = (tile) => step.moves && this.tiles.includes(tile);
     const key = (tile) => /* HTML */ `
       <button
-        class="drag-chip guided-steps__key"
+        class="drag-chip guided-steps__key${isGone(tile) ? ' guided-steps__key--gone' : ''}"
         type="button"
         data-key="tile-${tile}"
         data-tile="${tile}"
@@ -559,13 +613,15 @@ export class GuidedSteps extends HTMLElement {
    * in where each number goes, like in the notebook.
    */
   drawBoxes(step) {
-    const { equation, boxes, written, says } = BOXES[step.step];
+    const { equation, boxes, written, says, numbered } = BOXES[step.step];
     // In the list, a `written` line is already there from the step before
     // At level 3 it would give the method away
     const isRepeated =
       written && (this.steps.steps.length > 1 || this.level === 3);
     const before = (written ?? equation).map((tile) =>
-      this.tileValue(step, tile),
+      numbered?.includes(tile)
+        ? this.steps.numbers[tile]
+        : this.tileValue(step, tile),
     );
     const term = (tile) => {
       if (!boxes.includes(tile)) return this.tileText(tile);
@@ -622,8 +678,12 @@ export class GuidedSteps extends HTMLElement {
   }
 
   /** The numbers still to place, to drag (or tap) onto the figure. */
-  drawNumbers() {
+  drawNumbers(step) {
     const { whole, known } = this.steps.numbers;
+    // A number that goes on two places has two pieces
+    const left = step.times
+      ? piecesLeft(known, step.times, this.labels)
+      : numbersLeft([whole, known], this.labels);
     const chip = (number) => /* HTML */ `
       <button
         class="drag-chip guided-steps__chip"
@@ -642,7 +702,7 @@ export class GuidedSteps extends HTMLElement {
         role="group"
         aria-label="${t('steps.numbers')}"
       >
-        ${numbersLeft([whole, known], this.labels).map(chip).join('')}
+        ${left.map(chip).join('')}
       </div>
     `;
   }
@@ -694,10 +754,12 @@ export class GuidedSteps extends HTMLElement {
     const { number, from } = this.drag.chip.dataset;
     if (brace) {
       const place = brace.dataset.place;
-      this.setLabels(placeLabel(this.labels, place, Number(number)));
+      // Dragged from another place: it leaves that one
+      const labels = from ? writeLabel(this.labels, from, null) : this.labels;
+      this.setLabels(this.put(labels, place, Number(number)));
     } else if (from) {
       // Dragged out of the figure: it goes back to the row
-      this.setLabels(placeLabel(this.labels, from, null));
+      this.setLabels(writeLabel(this.labels, from, null));
     }
     this.chosen = null;
     this.drag = undefined;
@@ -709,6 +771,12 @@ export class GuidedSteps extends HTMLElement {
   cancelDrag() {
     this.drag = undefined;
     this.render();
+  }
+
+  /** The labels with a number on a place, as the current step allows. */
+  put(labels, place, number) {
+    const { times } = this.steps.steps[this.current];
+    return (times ? writeLabel : placeLabel)(labels, place, number);
   }
 
   /**
@@ -760,7 +828,7 @@ export class GuidedSteps extends HTMLElement {
       const tapped = Number(number);
       this.chosen = this.chosen === tapped ? null : tapped;
     } else if (place !== undefined) {
-      this.setLabels(placeLabel(this.labels, place, this.chosen));
+      this.setLabels(this.put(this.labels, place, this.chosen));
       this.chosen = null;
     } else if (action === 'see-steps') {
       this.start(2);
@@ -804,7 +872,15 @@ export class GuidedSteps extends HTMLElement {
       tries.wrongTries += 1;
       return result;
     }
-    this.figure = figureFromDrawing(JSON.parse(answer), this.steps.points);
+    // The midpoint's drawing says what it means: EM = MF
+    if (this.steps.isHalved) {
+      this.solved[this.current] = [['known', '=', 'unknown']];
+    }
+    this.figure = figureFromDrawing(
+      JSON.parse(answer),
+      this.steps.points,
+      this.steps.parts,
+    );
     this.current += 1;
     this.render();
     return result;
@@ -844,10 +920,15 @@ export class GuidedSteps extends HTMLElement {
     } else {
       // The data: what each segment measures
       const { whole, known } = this.steps.numbers;
-      this.solved[this.current] = [
-        ['whole', '=', whole],
-        ['known', '=', known],
-      ];
+      this.solved[this.current] = step.times
+        ? [
+            ['known', '=', known],
+            ['unknown', '=', known],
+          ]
+        : [
+            ['whole', '=', whole],
+            ['known', '=', known],
+          ];
     }
     this.current += 1;
     if (this.current === this.steps.steps.length) {
@@ -868,6 +949,10 @@ customElements.define('guided-steps', GuidedSteps);
  * @property {string[]} points - Letters of the points, in order.
  * @property {Record<string, string>} names - Name of each segment by role.
  * @property {{ whole: number, known: number }} numbers - The lengths given.
+ * @property {string[]} [parts] - The roles of the two parts, left to right.
+ * @property {boolean} [isHalved] - True to put a tick mark on each half.
+ * @property {string} [asked] - The role with «?» on the figure; `unknown` if
+ *   not given.
  * @property {Record<string, number | null>} [labels] - The numbers already on
  *   the figure when it starts, for a step alone (ADR 0152).
  * @property {{ step: string, input: string, question: string, label: string,

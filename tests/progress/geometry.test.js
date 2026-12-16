@@ -6,6 +6,7 @@ import {
   lengthInSquares,
   lineAcrossBoard,
   midpoint,
+  labelSide,
   lineNameSpot,
   nextLetter,
   nextLineName,
@@ -484,5 +485,30 @@ describe('letterSpots', () => {
   test('goes below a point too close to the top', () => {
     const [spot] = letterSpots([{ x: 32, y: 16 }], 32, board);
     assert.deepEqual(spot, { x: 32, y: 48 });
+  });
+});
+
+describe('labelSide', () => {
+  const p = { x: 3, y: 3 };
+  test('up and to the right when no line goes there, as in the book', () => {
+    const ends = [
+      { x: 1, y: 3 },
+      { x: 5, y: 3 },
+    ];
+    assert.deepEqual(labelSide(p, ends), { x: 1, y: -1 });
+  });
+  test('moves to the left when both lines go to the right', () => {
+    const ends = [
+      { x: 5, y: 1 },
+      { x: 5, y: 5 },
+    ];
+    assert.deepEqual(labelSide(p, ends), { x: -1, y: -1 });
+  });
+  test('goes under when both lines go up', () => {
+    const ends = [
+      { x: 1, y: 1 },
+      { x: 5, y: 1 },
+    ];
+    assert.deepEqual(labelSide(p, ends), { x: 1, y: 1 });
   });
 });

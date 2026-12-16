@@ -252,7 +252,10 @@ export const CLASSES = [
                 'El punto {middle} está en el segmento {whole}. Si {whole}\u00a0=\u00a0{wholeLength} y {known}\u00a0=\u00a0{knownLength}, ¿cuál es la longitud del segmento {unknown}?',
               ifRight: '¡Correcto! {unknown}\u00a0=\u00a0{unknownLength}.',
               solution: '{unknown}\u00a0=\u00a0{unknownLength}.',
-              draw: { question: 'Dibuja la figura.', label: 'Figura' },
+              draw: {
+                question: 'Dibuja la figura. Cada cuadrito es 1\u00a0cm.',
+                label: 'Figura',
+              },
             },
           ],
         },
@@ -280,6 +283,23 @@ export const CLASSES = [
         },
         keyIdea:
           'El punto medio parte el segmento en dos segmentos congruentes (que miden lo mismo).',
+        // Shown under the homework as a guide: other letters and numbers
+        notebookExample: {
+          statement:
+            'M es el punto medio de DF. Si DM\u00a0=\u00a04\u00a0cm, ¿cuánto mide\u00a0DF?',
+          segment: {
+            points: ['D', 'M', 'F'],
+            whole: 8,
+            known: 4,
+            isMidpoint: true,
+          },
+          lines: [
+            'MF\u00a0=\u00a0DM\u00a0=\u00a04',
+            'DF\u00a0=\u00a0DM\u00a0+\u00a0MF',
+            'DF\u00a0=\u00a04\u00a0+\u00a04',
+            'DF\u00a0=\u00a08\u00a0cm',
+          ],
+        },
         // The idea of the class: midpoint, bisector, then the calculation
         practiceTemplate: {
           type: 'midpoint',
@@ -293,7 +313,7 @@ export const CLASSES = [
               ifRight:
                 '¡Correcto! P está sobre {a}{b} y lo parte en dos segmentos congruentes: es el punto medio.',
               solution:
-                'El punto medio de {a}{b} está sobre el segmento, a la misma distancia de {a} que de {b}.',
+                'Cuenta los cuadritos de {a} a {b} y toma la mitad. Pon P ahí, sobre {a}{b}: queda a la misma distancia de {a} que de {b}.',
             },
             {
               step: 'bisector',
@@ -303,19 +323,123 @@ export const CLASSES = [
               ifWrong:
                 'P{a} y P{b} deben medir lo mismo, y P no puede estar sobre {a}{b}.',
               ifRight:
-                '¡Correcto! P{a} y P{b} miden lo mismo. Todos los puntos así forman la recta que cruza {a}{b} por su punto medio: el <b>bisector</b>.',
+                '¡Correcto! P{a} y P{b} miden igual, pero P <b>no</b> es punto medio: no está sobre {a}{b}. Los puntos así forman el <b>bisector</b>.',
               solution:
-                'Sube o baja (o mueve a un lado) desde el punto medio de {a}{b}: ahí P{a} y P{b} siguen midiendo lo mismo.',
+                'Empieza en el punto medio de {a}{b} y sal del segmento en línea recta, sin irte hacia {a} ni hacia {b}: P{a} y P{b} siguen midiendo lo mismo.',
             },
             {
-              step: 'length',
+              step: 'check',
+              mustBeRight: true,
+              prompt: '¿Es M el punto medio de {a}{b}?',
+              hint: 'Las rayitas iguales dicen que dos partes miden lo mismo.',
+              ifWrong:
+                'Revisa dos cosas: ¿M está sobre {a}{b}? ¿M{a} y M{b} miden igual? Cuenta los cuadritos.',
+              kinds: {
+                yes: {
+                  ifRight:
+                    '¡Correcto! M está sobre {a}{b} <b>y</b> M{a} y M{b} miden igual: M es el punto medio.',
+                  solution:
+                    'M está sobre {a}{b}. M{a} y M{b} miden igual. Cumple las dos cosas: <b>sí</b> es el punto medio.',
+                },
+                off: {
+                  ifRight:
+                    '¡Correcto! M{a} y M{b} miden igual, pero M <b>no</b> está sobre {a}{b}: no es punto medio.',
+                  solution:
+                    'M{a} y M{b} miden igual, pero M no está sobre {a}{b}. Falta una cosa: <b>no</b> es punto medio.',
+                },
+                uneven: {
+                  ifRight:
+                    '¡Correcto! M está sobre {a}{b}, pero M{a} mide {left} y M{b} mide {right}: <b>no</b> es punto medio.',
+                  solution:
+                    'Cuenta los cuadritos: M{a} mide {left} y M{b} mide {right}. No miden igual: <b>no</b> es punto medio.',
+                },
+              },
+            },
+            // A step alone (ADR 0152): the data on the figure
+            {
+              step: 'data',
               prompt:
-                'M es el punto medio de AC y AM\u00a0=\u00a0{half}\u00a0cm.',
-              ask: '¿Cuánto mide AC?',
-              ifRight:
-                '¡Correcto! MC también mide {half}\u00a0cm, así que AC\u00a0=\u00a0{half}\u00a0+\u00a0{half}\u00a0=\u00a0{whole}\u00a0cm.',
+                'M es el punto medio de {a}{b} y {a}M\u00a0=\u00a0{half}\u00a0cm.',
+              question: 'Pon en la figura todo lo que sabes.',
+              label: 'Los datos',
+              ifRight: '¡Correcto! {a}M y M{b} miden {half}\u00a0cm.',
               solution:
-                'M es el punto medio: MC\u00a0=\u00a0AM\u00a0=\u00a0{half}\u00a0cm. Entonces AC\u00a0=\u00a0{half}\u00a0+\u00a0{half}\u00a0=\u00a0{whole}\u00a0cm.',
+                'El punto medio parte {a}{b} en dos mitades iguales. Si {a}M mide {half}\u00a0cm, M{b} también: el {half} va en las <b>dos</b> mitades.',
+              ifMistake: {
+                'one-half':
+                  'Revisa las dos mitades. M es el punto medio: {a}M y M{b} miden lo mismo.',
+                'whole-misplaced':
+                  '{a}{b} es todo el segmento, de {a} a {b}. Todavía no sabes cuánto mide.',
+              },
+            },
+            // A step alone (ADR 0152): the data is on the figure, build the sum
+            {
+              step: 'relation',
+              prompt:
+                'M es el punto medio de {a}{b} y {a}M\u00a0=\u00a0{half}\u00a0cm.',
+              question: '¿Qué relación hay entre las tres longitudes?',
+              label: 'Relación',
+              ifRight:
+                '¡Correcto! {a}{b} es la suma de sus dos partes: {a}M y M{b}.',
+              solution: '{a}{b}\u00a0=\u00a0{a}M\u00a0+\u00a0M{b}',
+              ifMistake: {
+                'whole-as-part':
+                  '{a}{b} contiene a los otros dos: es el segmento completo.',
+              },
+            },
+            {
+              step: 'substitute',
+              prompt:
+                'M es el punto medio de {a}{b} y {a}M\u00a0=\u00a0{half}\u00a0cm.',
+              question: 'Cambia cada parte por su longitud.',
+              label: 'Sustituir',
+              solution: '{a}{b}\u00a0=\u00a0{half}\u00a0+\u00a0{half}',
+              ifRight:
+                '¡Correcto! {a}{b}\u00a0=\u00a0{half}\u00a0+\u00a0{half}: las dos mitades miden lo mismo.',
+              ifMistake: {
+                'whole-as-part':
+                  '{whole} no va en una casilla: es todo {a}{b}. En cada casilla va lo que mide una mitad.',
+                'not-equal':
+                  '{a}M y M{b} miden lo mismo. Mira el número de cada mitad en la figura.',
+              },
+            },
+            {
+              step: 'total',
+              prompt:
+                'M es el punto medio de {a}{b} y {a}M\u00a0=\u00a0{half}\u00a0cm.',
+              question: '¿Cuánto mide {a}{b}?',
+              label: 'Respuesta',
+              solution: '{a}{b}\u00a0=\u00a0{whole}',
+              ifRight:
+                '¡Correcto! {a}{b}\u00a0=\u00a0{half}\u00a0+\u00a0{half}\u00a0=\u00a0{whole}\u00a0cm.',
+              ifMistake: {
+                half: '{half} es solo una mitad. {a}{b} tiene las dos: {half}\u00a0+\u00a0{half}.',
+                'added-two':
+                  'Son dos mitades, pero no se suma 2: se suma la otra mitad, {half}\u00a0+\u00a0{half}.',
+              },
+            },
+            // Last, the whole problem from scratch, the drawing included
+            {
+              step: 'whole',
+              prompt:
+                'M es el punto medio de {a}{b}. Si {a}M\u00a0=\u00a0{half}\u00a0cm, ¿cuánto mide\u00a0{a}{b}?',
+              ifRight: '¡Correcto! {a}{b}\u00a0=\u00a0{whole}\u00a0cm.',
+              solution: '{a}{b}\u00a0=\u00a0{whole}\u00a0cm.',
+              draw: {
+                question: 'Dibuja la figura.',
+                label: 'Figura',
+                ifMistake: {
+                  slanted: 'Traza el segmento acostado, sin inclinarlo.',
+                  short: 'Hazlo más largo: en medio debe caber un punto.',
+                  'wrong-length':
+                    'Cada cuadrito es 1\u00a0cm: {a}M mide {half}\u00a0cm y M{b}, lo mismo. Cuenta los cuadritos.',
+                  'point-off': 'El punto medio está sobre el segmento.',
+                  'not-middle':
+                    'Está sobre el segmento, pero las partes no miden igual. Cuenta los cuadritos.',
+                  'letters-swapped':
+                    'M va en el punto de en medio; {a} y {b}, en los extremos.',
+                },
+              },
             },
           ],
         },
@@ -327,6 +451,25 @@ export const CLASSES = [
         prompt:
           'Si PT = 10, identifique cuál de los siguientes puntos es el punto medio del segmento PT. Explique por qué.',
         items: [],
+        notebookExample: {
+          statement:
+            'Si AE\u00a0=\u00a012, ¿cuál punto es el punto medio de\u00a0AE? Explique por qué.',
+          segment: {
+            places: [
+              ['A', 0],
+              ['B', 6],
+              ['C', 7],
+              ['D', 10],
+              ['E', 12],
+            ],
+          },
+          lines: [
+            'La mitad de AE: 12\u00a0÷\u00a02\u00a0=\u00a06',
+            'AB\u00a0=\u00a06',
+            'BE\u00a0=\u00a012\u00a0−\u00a06\u00a0=\u00a06',
+            'B es el punto medio: está sobre AE y AB\u00a0=\u00a0BE.',
+          ],
+        },
       },
     ],
   },

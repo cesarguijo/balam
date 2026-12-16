@@ -6,7 +6,9 @@ import {
   isDrag,
   nextLevel,
   numbersLeft,
+  piecesLeft,
   placeLabel,
+  writeLabel,
   solutionOpen,
   solvedAlone,
   stepResult,
@@ -209,4 +211,16 @@ test('levels 1 and 2 show every step; level 3 only the answer', () => {
   assert.deepEqual(stepsForLevel(steps, 1), steps);
   assert.deepEqual(stepsForLevel(steps, 2), steps);
   assert.deepEqual(stepsForLevel(steps, 3), ['answer']);
+});
+
+test('writeLabel: the number stays on the other place', () => {
+  const labels = { known: 4, unknown: null };
+  assert.deepEqual(writeLabel(labels, 'unknown', 4), { known: 4, unknown: 4 });
+  assert.equal(labels.unknown, null);
+});
+
+test('piecesLeft: a placed piece leaves the row', () => {
+  assert.deepEqual(piecesLeft(6, 2, { known: null, unknown: null }), [6, 6]);
+  assert.deepEqual(piecesLeft(6, 2, { known: 6, unknown: null }), [6]);
+  assert.deepEqual(piecesLeft(6, 2, { known: 6, whole: 6 }), []);
 });

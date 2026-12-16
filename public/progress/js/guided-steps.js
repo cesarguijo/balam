@@ -123,6 +123,31 @@ export function numbersLeft(numbers, labels) {
 }
 
 /**
+ * Writes a number on a place and leaves it wherever else it is, for a length
+ * that two segments share. With no number, the place is emptied.
+ * @param {Record<string, number | null>} labels - The number on each place.
+ * @param {string} place - The place tapped.
+ * @param {number | null} number - The number chosen, or null if none.
+ * @returns {Record<string, number | null>} New labels; the ones given stay.
+ */
+export function writeLabel(labels, place, number) {
+  return { ...labels, [place]: number };
+}
+
+/**
+ * The pieces still in the row of a number that has several, one for each
+ * segment that measures it.
+ * @param {number} number - The length.
+ * @param {number} times - How many pieces there are.
+ * @param {Record<string, number | null>} labels - The number on each place.
+ * @returns {number[]} One for each piece on no place.
+ */
+export function piecesLeft(number, times, labels) {
+  const placed = Object.values(labels).filter((one) => one === number).length;
+  return Array(Math.max(times - placed, 0)).fill(number);
+}
+
+/**
  * The steps on the screen at a level: level 3 asks only for the answer, the
  * last step (ADR 0151).
  * @template Step

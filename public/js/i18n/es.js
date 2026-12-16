@@ -817,6 +817,8 @@ export const messages = {
   'board.label-ruler': 'Pizarra de geometría. Desliza la regla hasta su lugar.',
   'board.label-move':
     'Pizarra de geometría. Arrastra el punto P y mira cuánto mide cada segmento.',
+  'board.label-place':
+    'Pizarra de geometría. Arrastra el punto P hasta su lugar.',
   'board.congruent': '{a} y {b} son congruentes',
   'board.label-line':
     'Pizarra de geometría. Toca dos puntos para trazar la recta que pasa por ellos.',

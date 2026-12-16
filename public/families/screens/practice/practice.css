@@ -354,6 +354,16 @@
   --_background: var(--cream-100);
 }
 
+/* Steps with help: a correction is purple (ADR 0153) */
+.practice__feedback--wrong.practice__feedback--step {
+  --_accent: var(--feedback-to-correct);
+  --_background: var(--feedback-to-correct-surface);
+}
+
+.practice__feedback--wrong.practice__feedback--step .practice__verdict {
+  color: var(--feedback-to-correct);
+}
+
 .practice__verdict {
   display: flex;
   align-items: center;
