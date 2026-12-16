@@ -95,6 +95,167 @@ export const CLASSES = [
         prompt:
           'El punto G está en el segmento FH, tal como se muestra en la figura. Si FH = 9 y GH = 2, ¿cuál es la longitud del segmento FG?',
         items: [],
+        workedExample: {
+          text: 'El punto K está en el segmento JL. Si JL\u00a0=\u00a014 y KL\u00a0=\u00a06, ¿cuál es la longitud del segmento JK? Las dos partes forman el todo: JK\u00a0+\u00a0KL\u00a0=\u00a0JL. Entonces JK\u00a0=\u00a014\u00a0−\u00a06\u00a0=\u00a0<b>8</b>.',
+        },
+        // Another segment than the homework's, with its figure
+        notebookExample: {
+          statement:
+            'El punto K está en el segmento JL. Si JL\u00a0=\u00a014 y KL\u00a0=\u00a06, ¿cuál es la longitud del segmento JK?',
+          segment: { points: ['J', 'K', 'L'], whole: 14, known: 6 },
+          lines: [
+            'JK\u00a0+\u00a0KL\u00a0=\u00a0JL',
+            'JK\u00a0+\u00a06\u00a0=\u00a014',
+            'JK\u00a0=\u00a014\u00a0−\u00a06',
+            'JK\u00a0=\u00a08',
+          ],
+        },
+        keyIdea:
+          'Las dos partes de un segmento, juntas, miden lo mismo que el segmento completo.',
+        // Guided steps with help that fades (ADR 0151). {whole} is FH,
+        // {known} is GH and {unknown} is FG, with the letters drawn.
+        practiceTemplate: {
+          type: 'segment-steps',
+          // The five steps of the whole problem (ADR 0151). Each one is
+          // practiced alone (ADR 0152); the whole problem comes later.
+          steps: [
+            {
+              step: 'labels',
+              input: 'label',
+              question: 'Pon en la figura los datos que conoces.',
+              label: 'Datos',
+              solution:
+                '{wholeLength} va en {whole} y {knownLength} va en {known}.',
+              ifMistake: {
+                'whole-misplaced':
+                  '{wholeLength} es todo {whole}, de {first} a {last}.',
+                'known-misplaced':
+                  '{knownLength} es {known}, de {middle} a {last}.',
+                missing: 'Falta un número: ponlo en el segmento que mide.',
+              },
+            },
+            {
+              step: 'relation',
+              input: 'tiles',
+              question: '¿Qué relación hay entre las tres longitudes?',
+              label: 'Relación',
+              solution: '{unknown}\u00a0+\u00a0{known}\u00a0=\u00a0{whole}',
+              ifMistake: {
+                'whole-as-part':
+                  '{whole} contiene a los otros dos: es el segmento completo.',
+              },
+            },
+            {
+              step: 'values',
+              input: 'number',
+              question: 'Cambia las longitudes que ya conoces.',
+              label: 'Sustituir',
+              solution:
+                '{unknown}\u00a0+\u00a0{knownLength}\u00a0=\u00a0{wholeLength}',
+              ifMistake: {
+                swapped:
+                  'Revisa en la figura cuánto mide {whole} y cuánto mide {known}.',
+              },
+            },
+            {
+              step: 'isolate',
+              input: 'tiles',
+              question: 'Deja {unknown} sola en un lado.',
+              label: 'Despejar',
+              solution:
+                '{unknown}\u00a0=\u00a0{wholeLength}\u00a0−\u00a0{knownLength}',
+              ifMistake: {
+                'kept-plus': 'El {knownLength} sumaba: pasa restando.',
+              },
+            },
+            {
+              step: 'answer',
+              input: 'number',
+              question: '¿Cuánto mide {unknown}? Comprueba con la figura.',
+              label: 'Respuesta',
+              solution: '{unknown}\u00a0=\u00a0{unknownLength}',
+              ifMistake: {
+                'too-long':
+                  '{unknown} es parte de {whole}: no puede pasar de {wholeLength}.',
+              },
+            },
+          ],
+          cases: [
+            // First only the figure (ADR 0151): drawing it is a skill of its own
+            {
+              step: 'draw',
+              prompt:
+                'Dibuja el segmento {whole} con el punto {middle} sobre él, entre {first} y {last}.',
+              ifRight:
+                '¡Correcto! {middle} está sobre {whole}, entre {first} y {last}.',
+              solution:
+                'Traza un segmento horizontal y pon un punto sobre él. Arrastra {first} y {last} a los extremos y {middle} al punto de en medio.',
+              ifMistake: {
+                slanted: 'Dibuja el segmento en horizontal.',
+                short: 'Hazlo más largo: en medio debe caber un punto.',
+                'point-off':
+                  'El punto va sobre el segmento, entre sus extremos.',
+                'letters-swapped':
+                  'Revisa las letras marcadas: {middle} va entre {first} y {last}.',
+              },
+            },
+            // Each step alone, one question each (ADR 0152): the data on top,
+            // without the final question, the figure with what the steps before give
+            {
+              step: 'labels',
+              prompt:
+                'El punto {middle} está en el segmento {whole}. Además, {whole}\u00a0=\u00a0{wholeLength} y {known}\u00a0=\u00a0{knownLength}.',
+              ifRight:
+                '¡Correcto! {whole}\u00a0=\u00a0{wholeLength} y {known}\u00a0=\u00a0{knownLength}.',
+              solution:
+                '{wholeLength} va en {whole}, de {first} a {last}, y {knownLength} va en {known}, de {middle} a {last}.',
+            },
+            {
+              step: 'relation',
+              prompt:
+                'El punto {middle} está en el segmento {whole}. Además, {whole}\u00a0=\u00a0{wholeLength} y {known}\u00a0=\u00a0{knownLength}.',
+              ifRight:
+                '¡Correcto! {unknown}\u00a0+\u00a0{known}\u00a0=\u00a0{whole}.',
+              solution:
+                'Las dos partes, {unknown} y {known}, forman {whole}: {unknown}\u00a0+\u00a0{known}\u00a0=\u00a0{whole}.',
+            },
+            {
+              step: 'values',
+              prompt:
+                'El punto {middle} está en el segmento {whole}. Además, {whole}\u00a0=\u00a0{wholeLength} y {known}\u00a0=\u00a0{knownLength}.',
+              ifRight:
+                '¡Correcto! {unknown}\u00a0+\u00a0{knownLength}\u00a0=\u00a0{wholeLength}.',
+              solution:
+                '{knownLength} va en lugar de {known} y {wholeLength} en lugar de {whole}: {unknown}\u00a0+\u00a0{knownLength}\u00a0=\u00a0{wholeLength}.',
+            },
+            {
+              step: 'isolate',
+              prompt:
+                'El punto {middle} está en el segmento {whole}. Además, {whole}\u00a0=\u00a0{wholeLength} y {known}\u00a0=\u00a0{knownLength}.',
+              ifRight:
+                '¡Correcto! {unknown}\u00a0=\u00a0{wholeLength}\u00a0−\u00a0{knownLength}.',
+              solution:
+                'El {knownLength} estaba sumando, así que pasa restando: {unknown}\u00a0=\u00a0{wholeLength}\u00a0−\u00a0{knownLength}.',
+            },
+            {
+              step: 'answer',
+              prompt:
+                'El punto {middle} está en el segmento {whole}. Además, {whole}\u00a0=\u00a0{wholeLength} y {known}\u00a0=\u00a0{knownLength}.',
+              ifRight: '¡Correcto! {unknown}\u00a0=\u00a0{unknownLength}.',
+              solution:
+                'A {whole} se le quita la parte {known} y queda {unknown}: {unknown}\u00a0=\u00a0{wholeLength}\u00a0−\u00a0{knownLength}, o sea, {unknown}\u00a0=\u00a0{unknownLength}.',
+            },
+            // Last, the whole problem from scratch, the drawing included
+            {
+              step: 'whole',
+              prompt:
+                'El punto {middle} está en el segmento {whole}. Si {whole}\u00a0=\u00a0{wholeLength} y {known}\u00a0=\u00a0{knownLength}, ¿cuál es la longitud del segmento {unknown}?',
+              ifRight: '¡Correcto! {unknown}\u00a0=\u00a0{unknownLength}.',
+              solution: '{unknown}\u00a0=\u00a0{unknownLength}.',
+              draw: { question: 'Dibuja la figura.', label: 'Figura' },
+            },
+          ],
+        },
       },
     ],
   },

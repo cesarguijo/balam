@@ -33,7 +33,10 @@ import {
   saveMistake,
   saveStep,
   saveTopicsToReview,
+  getGuidedTries,
+  saveGuidedTry,
 } from '../../js/saved-steps.js';
+import { currentLevel } from '../../../progress/js/guided-steps.js';
 import {
   DECIMAL_FRACTIONS,
   answerPractice,
@@ -44,6 +47,7 @@ import {
   isRightAnswer,
   wrongChoice,
   isMissedByOne,
+  figureHint,
 } from '../../../progress/js/practice.js';
 import { examNumbers, reviewScore } from '../../../progress/js/review-exam.js';
 import { getSavedProgress } from '../../../js/progress.js';
@@ -52,6 +56,7 @@ import {
   moveNumbers,
   segmentNumbers,
 } from '../../../progress/js/geometry.js';
+import { segmentStepsNumbers } from '../../../progress/js/segment-steps.js';
 import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import {
   canMarkDone,
@@ -79,6 +84,7 @@ import {
 } from '../../../components/chase-bar/chase-bar.js';
 import { compareBar } from '../../../components/compare-bar/compare-bar.js';
 import { drawBoard, listenBoard, showBoardFigure } from './board-input.js';
+import { drawSteps, listenSteps } from './steps-input.js';
 import { drawBoxes, listenBoxes } from './boxes-input.js';
 import { drawJumps, listenJumps } from './jumps-input.js';
 import { drawMirror, listenMirror } from './mirror-input.js';
@@ -764,8 +770,12 @@ function simplifyNumbers() {
   };
 }
 
+/** The numbers of the last guided-steps problem, so the next one differs. */
+let lastSegmentSteps;
+
 /**
  * Picks the numbers of a question. Random, so a retry does not repeat them.
+ * - segment-steps: FH from 5 to 15, GH smaller, never the last problem's.
  * - division: from the times tables, e.g. 3 and 4 for 12 ÷ 3.
  * - compare: two different sizes, e.g. 5 and 15 for -5 ___ +15, and whether to
  *   swap the sides: +5 ___ -15.
@@ -813,6 +823,11 @@ function simplifyNumbers() {
  * @returns {import('../../../progress/js/practice.js').Numbers}
  */
 function randomNumbers(type) {
+  if (type === 'segment-steps') {
+    // Never the same numbers twice in a row (ADR 0151)
+    lastSegmentSteps = segmentStepsNumbers(randomBetween, lastSegmentSteps);
+    return lastSegmentSteps;
+  }
   if (type === 'exam') return examNumbers(randomBetween);
   if (type === 'midpoint') return moveNumbers(randomBetween);
   if (type === 'lines') return lineNumbers(randomBetween);
@@ -1389,6 +1404,19 @@ function drawOptions(question, chosen) {
 }
 
 /**
+ * Once the figure is drawn right, what it shows, in a card under the board.
+ * @param {PracticeQuestion} question - The question on screen.
+ * @param {string | number} chosen - The answer, or empty before answering.
+ * @returns {string} HTML, or '' while it is not right.
+ */
+function drawFigureDone(question, chosen) {
+  if (question.boardPlay?.goal !== 'figure') return '';
+  if (!chosen || !isRightAnswer(question, chosen)) return '';
+  const result = (question.ifRight ?? '').replace(/^¡Correcto!\s*/, '');
+  return `<p class="practice__done">${icon('circle-check')} ${result}</p>`;
+}
+
+/**
  * Draws where the child answers: the number line, the paper or the options.
  * @param {PracticeQuestion} question - The question on screen.
  * @param {string | number} chosen - The answer, or empty before answering.
@@ -1401,7 +1429,15 @@ function drawAnswer(question, chosen) {
   if (question.input === 'balance-play') {
     return drawBalancePlay(question, chosen);
   }
-  if (question.input === 'board') return drawBoard(question, chosen);
+  if (question.input === 'board') {
+    const board = drawBoard(question, chosen);
+    // Drawing a figure: all of it in one card, like the steps
+    if (question.boardPlay.goal === 'figure' && chosen === '') {
+      return `<div class="practice__draw-card">${board}</div>`;
+    }
+    return `${board}${drawFigureDone(question, chosen)}`;
+  }
+  if (question.input === 'steps') return drawSteps();
   if (question.input === 'boxes') return drawBoxes(question, chosen);
   if (question.input === 'flip') return drawFlip(question, chosen);
   if (question.input === 'transpose') return drawTranspose(question, chosen);
@@ -1480,6 +1516,8 @@ function drawFeedback(question, chosen, isRetry, name) {
   // Changing parts has a hint for each kind of mistake
   let hint = question.ifWrong || (question.solution ?? '');
   if (isMissedByOne(question, chosen)) hint = question.ifOffByOne;
+  if (question.boardPlay?.goal === 'figure')
+    hint = figureHint(question, chosen);
   if (question.flip) {
     hint = t(
       `practice.flip-wrong-${flipMistake(question.flip, String(chosen))}`,
@@ -1493,10 +1531,15 @@ function drawFeedback(question, chosen, isRetry, name) {
     const mistake = invertMistake(question.invert.divisor, String(chosen));
     hint = t(`practice.invert-wrong-${mistake}`);
   }
+  // A right step or drawing already says its result in its card, by the figure
+  const isInCard =
+    isRight &&
+    (question.input === 'steps' || question.boardPlay?.goal === 'figure');
   // The title already says it is right
-  const why = isRight
+  let why = isRight
     ? (question.ifRight ?? '').replace(/^¡Correcto!\s*/, '')
     : hint;
+  if (isInCard) why = '';
   const comesBack =
     isRight || isLast ? '' : `${name} ${t('practice.comes-back')}`;
 
@@ -1514,7 +1557,7 @@ function drawFeedback(question, chosen, isRetry, name) {
         <p class="practice__balam">${balam}</p>
       </div>
       ${picked ? `<p>${t('practice.you-chose')} <strong>${picked}</strong></p>` : ''}
-      <p>${why} ${comesBack}</p>
+      ${why || comesBack ? `<p>${why} ${comesBack}</p>` : ''}
       ${!isRight && question.bar && question.barAt === 'feedback' ? moneyBar({ ...question.bar, focus: 'all', label: 'x' }) : ''}
       ${!isRight && question.sharingBar && question.barAt === 'feedback' ? sharingBar({ ...question.sharingBar, focus: 'both' }) : ''}
       ${!isRight && question.chaseBar && question.barAt === 'feedback' ? chaseBar({ ...question.chaseBar, focus: 'both' }) : ''}
@@ -1857,6 +1900,14 @@ export async function showPractice(app, params = new URLSearchParams()) {
       listenBoard(app, question, chosen, check);
     }
     if (question.boardFigure) showBoardFigure(app, question);
+    // Also once answered: the figure and the equations stay
+    if (question.input === 'steps') {
+      const id = exerciseId(classId, number);
+      listenSteps(app, question, check, isAnswered, {
+        level: currentLevel(getGuidedTries(childId, id)),
+        save: (attempt) => saveGuidedTry(childId, id, attempt),
+      });
+    }
     if (!isAnswered && question.input === 'boxes') {
       listenBoxes(app, question, check);
     }

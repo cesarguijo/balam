@@ -130,6 +130,17 @@
   margin: 0;
 }
 
+/* What to do now while drawing a figure, and what went wrong (ADR 0151) */
+.practice__step,
+.practice__step-mistake {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.practice__step-mistake {
+  font-weight: var(--font-weight-bold);
+}
+
 /* The story of a problem with a drawing: to read, not a title. The question
    under the drawing is the one in bold (the hierarchy of ADR 0130). */
 .practice__prompt--story {
@@ -990,4 +1001,35 @@
 /* Geometry board of a question (class 72): centered on wider screens */
 .practice__board balam-board {
   margin-inline: auto;
+}
+
+/* A figure drawn right: its result in a green card under the board */
+.practice__done {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 2px solid var(--feedback-correct);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.practice__done .icon {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--feedback-correct);
+}
+
+/* Drawing a figure: what to do, the board and the button, in one card */
+.practice__draw-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-8);
+  border: 2px solid var(--selection-indicator);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
 }

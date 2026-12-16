@@ -151,8 +151,9 @@ export function pointNear(points, touch, radius) {
 export function tapForPair(chosen, touched) {
   if (!touched) return { chosen, pair: undefined };
   if (!chosen) return { chosen: touched, pair: undefined };
-  // The same point twice is not a pair: it needs two different points
-  if (touched.name === chosen.name)
+  // The same point twice is not a pair: it needs two different points. The
+  // place tells them apart: a point may still have no name (ADR 0151)
+  if (touched.x === chosen.x && touched.y === chosen.y)
     return { chosen: undefined, pair: undefined };
   return { chosen: undefined, pair: [chosen, touched] };
 }
@@ -613,4 +614,34 @@ export function segmentNumbers(randomBetween) {
     },
     review: { a: at(from), b: at(from + brokenLength), ends: names() },
   };
+}
+
+/**
+ * Where the box for each point's letter goes: right above it. Boxes of points
+ * close together move apart sideways, so they never overlap, and stay inside
+ * the board.
+ * @param {{ x: number, y: number }[]} points - The points, in px.
+ * @param {number} size - Side of a box, in px.
+ * @param {{ width: number, height: number }} board - Size of the board, in px.
+ * @returns {{ x: number, y: number }[]} The center of each box, by point.
+ */
+export function letterSpots(points, size, board) {
+  const step = size + 4;
+  const spots = points.map(({ x, y }) => ({
+    x,
+    // Below, if there is no room above
+    y: y - size < size / 2 ? y + size : y - size,
+  }));
+  const fromLeft = [...spots].sort((a, b) => a.x - b.x);
+  // Left to right, each one clear of the one before
+  fromLeft.forEach((spot, i) => {
+    if (i > 0) spot.x = Math.max(spot.x, fromLeft[i - 1].x + step);
+  });
+  // Right to left, back inside the board
+  let limit = board.width - size / 2;
+  for (const spot of [...fromLeft].reverse()) {
+    spot.x = Math.min(spot.x, limit);
+    limit = spot.x - step;
+  }
+  return spots;
 }

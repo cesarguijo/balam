@@ -818,10 +818,18 @@
     }
   },
   "feedback": {
+    "to-correct-surface": {
+      "$type": "color",
+      "$value": "{purple.50}",
+      "$description": "Background of the panel and field of a wrong answer",
+      "$extensions": {
+        "mode": {}
+      }
+    },
     "to-correct": {
       "$type": "color",
-      "$value": "{pink.600}",
-      "$description": "Error border, icon and message. Never red. Contrast 5.8:1 on white",
+      "$value": "{purple.700}",
+      "$description": "Error border, icon and message. Never red. Contrast 6.7:1 on cream",
       "$extensions": {
         "mode": {}
       }
@@ -2187,7 +2195,7 @@
         "value": 12,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Length of the tick that marks two congruent segments",
       "$extensions": {
         "mode": {}
       }
@@ -2198,7 +2206,7 @@
         "value": 32,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Side of one grid square of the geometry board. 8 squares fit in 320 px",
       "$extensions": {
         "mode": {}
       }
@@ -2209,7 +2217,7 @@
         "value": 48,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Diameter of the circle a finger touches to pick a point",
       "$extensions": {
         "mode": {}
       }
@@ -2220,7 +2228,7 @@
         "value": 6,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Radius of a drawn point",
       "$extensions": {
         "mode": {}
       }
@@ -2231,7 +2239,7 @@
         "value": 2,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Thickness of a line on the geometry board",
       "$extensions": {
         "mode": {}
       }
@@ -2242,7 +2250,7 @@
         "value": 12,
         "unit": "px"
       },
-      "$description": "",
+      "$description": "Length of the arrow at each end of a line: a line has no beginning and no end",
       "$extensions": {
         "mode": {}
       }
@@ -2250,7 +2258,7 @@
     "grid-line": {
       "$type": "color",
       "$value": "{gray.200}",
-      "$description": "",
+      "$description": "Lines of the grid: light, so the figures stand out",
       "$extensions": {
         "mode": {}
       }
@@ -2258,7 +2266,7 @@
     "point": {
       "$type": "color",
       "$value": "{blue.800}",
-      "$description": "",
+      "$description": "Fill of a point and color of its letter",
       "$extensions": {
         "mode": {}
       }
@@ -2266,7 +2274,7 @@
     "line": {
       "$type": "color",
       "$value": "{blue.800}",
-      "$description": "",
+      "$description": "A line drawn through two points and its arrows: the same color as the points, because both are the figure",
       "$extensions": {
         "mode": {}
       }

@@ -10,6 +10,7 @@ import {
   nextLetter,
   nextLineName,
   pointNear,
+  letterSpots,
   rulerGrabbedAt,
   rulerNumberAt,
   rayAcrossBoard,
@@ -436,5 +437,52 @@ describe('rulerGrabbedAt', () => {
     const turned = { x: 128, y: 32, vertical: true };
     assert.equal(rulerGrabbedAt(turned, { x: 90, y: 100 }, 32), true);
     assert.equal(rulerGrabbedAt(turned, { x: 160, y: 100 }, 32), false);
+  });
+});
+
+test('tapForPair: two points without a name are still two points', () => {
+  // Points waiting for their letter (ADR 0151): only the place tells them apart
+  const a = { name: null, x: 64, y: 64 };
+  const b = { name: null, x: 224, y: 64 };
+  assert.deepEqual(tapForPair(a, b), { chosen: undefined, pair: [a, b] });
+});
+
+describe('letterSpots', () => {
+  const board = { width: 256, height: 128 };
+  const at = (...xs) => xs.map((x) => ({ x, y: 64 }));
+  const xs = (spots) => spots.map((spot) => spot.x);
+
+  test('puts each box right above its point', () => {
+    assert.deepEqual(letterSpots(at(32, 128), 32, board), [
+      { x: 32, y: 32 },
+      { x: 128, y: 32 },
+    ]);
+  });
+
+  test('moves apart boxes that would overlap', () => {
+    assert.deepEqual(
+      xs(letterSpots(at(64, 96, 128), 32, board)),
+      [64, 100, 136],
+    );
+  });
+
+  test('keeps them inside the board at the right edge', () => {
+    assert.deepEqual(
+      xs(letterSpots(at(160, 192, 224), 32, board)),
+      [160, 196, 232],
+    );
+    assert.deepEqual(
+      xs(letterSpots(at(192, 224, 240), 32, board)),
+      [168, 204, 240],
+    );
+  });
+
+  test('answers in the order of the points, not from left to right', () => {
+    assert.deepEqual(xs(letterSpots(at(128, 32), 32, board)), [128, 32]);
+  });
+
+  test('goes below a point too close to the top', () => {
+    const [spot] = letterSpots([{ x: 32, y: 16 }], 32, board);
+    assert.deepEqual(spot, { x: 32, y: 48 });
   });
 });

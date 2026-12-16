@@ -264,6 +264,13 @@ const icons = {
     <path d="M18 6l-12 12" />
     <path d="M6 6l12 12" />
   `,
+  // Erase the last piece, like the key of a phone keyboard
+  backspace: /* HTML */ `
+    <path
+      d="M20 6a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-11l-5 -5a1.5 1.5 0 0 1 0 -2l5 -5z"
+    />
+    <path d="M12 10l4 4m0 -4l-4 4" />
+  `,
   volume: html`
     <path d="M15 8a5 5 0 0 1 0 8" />
     <path d="M17.7 5a9 9 0 0 1 0 14" />

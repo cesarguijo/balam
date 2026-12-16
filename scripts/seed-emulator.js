@@ -251,6 +251,7 @@ await db.doc('families/family-18').set({
   children: [
     { id: 'practice-u4-1', name: 'Iris', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-1', name: 'Bruno', grade: 7, groupId: '7-1' },
+    { id: 'practice-u4-2-2', name: 'Lía', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-3', name: 'Nora', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-19', name: 'Lucía', grade: 7, groupId: '7-1' },
@@ -802,6 +803,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 71,
     reviewedUpTo: 'g7-c070',
+    wrongExercises: [],
+  },
+  {
+    // To try exercise 2.2 of class 71 (ADR 0152): exercise 1 is reviewed,
+    // so the practice opens on drawing the figure, then each step alone
+    childId: 'practice-u4-2-2',
+    name: 'Lía',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 71,
+    reviewedUpTo: 'g7-c071-e1',
     wrongExercises: [],
   },
   {

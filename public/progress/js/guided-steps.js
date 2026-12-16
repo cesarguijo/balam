@@ -4,13 +4,11 @@
  * How a pupil finished one step, to know how much help they needed.
  * @param {object} step
  * @param {number} step.attempts - Answers sent, counting the right one.
- * @param {number} step.hints - Hints the pupil opened.
  * @param {boolean} step.shown - Whether the solved step was shown.
- * @returns {'alone' | 'fixed' | 'hinted' | 'shown'} How the step ended.
+ * @returns {'alone' | 'fixed' | 'shown'} How the step ended.
  */
 export function stepResult(step) {
   if (step.shown) return 'shown';
-  if (step.hints > 0) return 'hinted';
   if (step.attempts > 1) return 'fixed';
   return 'alone';
 }
@@ -19,7 +17,7 @@ export function stepResult(step) {
  * Whether a problem counts as solved with no help: fixing one's own slip
  * after the feedback is part of the skill, so 'fixed' counts too.
  * @param {string[]} results - What stepResult gave for each step.
- * @returns {boolean} True when no step needed a hint or the solution.
+ * @returns {boolean} True when no step needed the solution.
  */
 export function solvedAlone(results) {
   return results.every((result) => result === 'alone' || result === 'fixed');
@@ -53,14 +51,15 @@ export function goalReached(tries) {
 }
 
 /**
- * How many hints the pupil can open on a step. Help is earned by trying:
- * each try (a wrong answer or «No sé») opens one more. The third hint is
- * the solved step, so there is nothing after it.
- * @param {number} wrongTries - Wrong answers and «No sé» on this step.
- * @returns {number} Hints the pupil can open, from 0 to 3.
+ * Whether the pupil can see the solved step. It is earned by trying: after
+ * the first mistake they correct it with the feedback; the second mistake, or
+ * «No sé», opens the solution.
+ * @param {number} mistakes - Wrong answers on this step.
+ * @param {boolean} gaveUp - Whether the pupil tapped «No sé».
+ * @returns {boolean} True when the solved step can be opened.
  */
-export function hintsOpen(wrongTries) {
-  return Math.min(wrongTries, 3);
+export function solutionOpen(mistakes, gaveUp) {
+  return gaveUp || mistakes >= 2;
 }
 
 /**
@@ -73,4 +72,64 @@ export function currentLevel(tries) {
   if (tries.length === 0) return 1;
   const last = tries.at(-1);
   return nextLevel(last.level, last.results);
+}
+
+/**
+ * Puts a number on a place of the figure, like writing it over a brace in the
+ * notebook. A number goes in one place only: if it was on another place, it
+ * moves. With no number, the place is emptied. Letters work the same, e.g.
+ * the name of a point on the board.
+ * @template {number | string} T
+ * @param {Record<string, T | null>} labels - The number on each place,
+ *   or null if it has none.
+ * @param {string} place - The place tapped.
+ * @param {T | null} number - The number chosen, or null if none.
+ * @returns {Record<string, T | null>} New labels; the ones given stay.
+ */
+export function placeLabel(labels, place, number) {
+  const placed = { ...labels };
+  for (const key of Object.keys(placed)) {
+    if (number !== null && placed[key] === number) placed[key] = null;
+  }
+  placed[place] = number;
+  return placed;
+}
+
+/** Pixels a finger may move and still count as a tap: fingers shake. */
+const TAP_MOVE = 8;
+
+/**
+ * Whether a finger on a number is dragging it or only tapping it.
+ * @param {number} dx - Pixels moved across since it touched.
+ * @param {number} dy - Pixels moved down since it touched.
+ * @returns {boolean} True when it moved farther than a tap.
+ */
+export function isDrag(dx, dy) {
+  return Math.hypot(dx, dy) > TAP_MOVE;
+}
+
+/**
+ * The numbers still to put on the figure: a number placed moves there, so it
+ * leaves the row below.
+ * Letters work the same.
+ * @template {number | string} T
+ * @param {T[]} numbers - Every number of the problem, in order.
+ * @param {Record<string, T | null>} labels - The number on each place.
+ * @returns {T[]} The ones on no place, in the same order.
+ */
+export function numbersLeft(numbers, labels) {
+  const placed = Object.values(labels);
+  return numbers.filter((number) => !placed.includes(number));
+}
+
+/**
+ * The steps on the screen at a level: level 3 asks only for the answer, the
+ * last step (ADR 0151).
+ * @template Step
+ * @param {Step[]} steps - Every step of the problem.
+ * @param {number} level - 1, 2 or 3.
+ * @returns {Step[]} The steps to show.
+ */
+export function stepsForLevel(steps, level) {
+  return level === 3 ? steps.slice(-1) : steps;
 }

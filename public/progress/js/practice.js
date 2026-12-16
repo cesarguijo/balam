@@ -7,6 +7,7 @@ import {
   segmentGoalMet,
   segmentOffByOne,
 } from './geometry.js';
+import { checkDrawing, givenLabels } from './segment-steps.js';
 import { examValues } from './review-exam.js';
 import {
   asAddition,
@@ -776,6 +777,25 @@ import { longDivision } from './long-division.js';
  * @property {{ step: 'place' | 'guided' | 'line-up' | 'broken' | 'review', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifOffByOne?: string, ifRight: string, solution: string }[]} cases
  */
 
+/**
+ * A problem solved in guided steps (ADR 0151). Each step has its question,
+ * the label that stays when the question fades, three hints from the idea to
+ * the solved step, and the text for its known mistake. A case with
+ * `step: 'draw'` only draws the figure on the board, with a hint for each
+ * mistake of `checkDrawing`; any other case practices that one step alone
+ * (ADR 0152).
+ * @typedef {object} SegmentStepsTemplate
+ * @property {'segment-steps'} type
+ * @property {GuidedStep[]} steps - Every step of the whole problem, in order.
+ * @property {(SegmentStepCase | SegmentDrawCase)[]} cases
+ * @typedef {{ step: GuidedStep['step'], prompt: string, ifRight: string, solution: string }} SegmentStepCase
+ * @typedef {{ step: 'draw', prompt: string, ifRight: string, solution: string, ifMistake: Record<string, string> }} SegmentDrawCase
+ */
+
+/**
+ * @typedef {{ step: 'labels' | 'relation' | 'values' | 'isolate' | 'answer', input: 'label' | 'tiles' | 'number', question: string, label: string, solution?: string, ifMistake: Record<string, string> }} GuidedStep
+ */
+
 /** @typedef {{ name: string, x: number, y: number }} NamedPoint */
 
 /**
@@ -786,7 +806,7 @@ import { longDivision } from './long-division.js';
  * @property {{ step: 'draw' | 'length' | 'name' | 'plane', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | LinesTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | LinesTemplate | SegmentStepsTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -818,8 +838,10 @@ import { longDivision } from './long-division.js';
  *   number of the point on a number line, e.g. -1.5.
  * @property {string[]} [options] - What the child can choose, e.g. ["+25", "-25",
  *   "25"]. Missing when `input` is used.
- * @property {'number-line' | 'jumps' | 'balance-play' | 'board' | 'boxes' | 'flip' | 'invert' | 'transpose' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers'} [input] - Answered by moving a point
- *   (ADR 0064), or on paper (ADR 0065).
+ * @property {'number-line' | 'jumps' | 'balance-play' | 'board' | 'boxes' | 'flip' | 'invert' | 'transpose' | 'place-ruler' | 'draw-line' | 'place-marks' | 'place-numbers' | 'steps'} [input] - Answered by moving a point
+ *   (ADR 0064), or on paper (ADR 0065), or in guided steps (ADR 0151).
+ * @property {{ points: string[], names: { whole: string, known: string, unknown: string }, numbers: { whole: number, known: number }, labels: ReturnType<typeof givenLabels>, steps: GuidedStep[] }} [guidedSteps] -
+ *   For `input: 'steps'`. `labels` are the numbers already on the figure.
  * @property {{ prompt?: string, ifRight?: string, solution?: string }} [plainPaper] -
  *   Texts for a notebook without squares.
  * @property {boolean} [hasSquares] - True if the child's notebook has squares.
@@ -840,11 +862,14 @@ import { longDivision } from './long-division.js';
  *   right`; with `leftKind: 'x'` it has only x's, `times x = right`. The answer
  *   is `'left,right'`, the pieces on each pan when done; any pans that meet the
  *   goal are right.
- * @property {{ goal: 'midpoint' | 'bisector' | 'line' | 'segment' | 'place', length?: number, ruler?: { x: number, y: number, vertical?: boolean }, a: { x: number, y: number }, b?: { x: number, y: number }, start?: { x: number, y: number }, ends?: string[], points?: NamedPoint[] }} [boardPlay] -
+ * @property {{ goal: 'midpoint' | 'bisector' | 'line' | 'segment' | 'place' | 'figure', length?: number, ruler?: { x: number, y: number, vertical?: boolean }, a?: { x: number, y: number }, b?: { x: number, y: number }, start?: { x: number, y: number }, ends?: string[], points?: NamedPoint[], letters?: string[] }} [boardPlay] -
  *   Geometry board the child answers on (`input: 'board'`), in squares of the
  *   grid. Dragging P, the answer is `'x,y'`, where P was left. Drawing a line,
- *   it is `'x1,y1,x2,y2'`, two points of the last line. Anything that meets
- *   the goal is right.
+ *   it is `'x1,y1,x2,y2'`, two points of the last line. Drawing a figure and
+ *   naming its points with `letters` (ADR 0151), it is the whole drawing as
+ *   JSON (see `drawingFromBoard`). Anything that meets the goal is right.
+ * @property {Record<string, string>} [ifMistake] - With `goal: 'figure'`, the
+ *   hint for each mistake `checkDrawing` finds.
  * @property {{ points: NamedPoint[], line?: number[], segment?: number[], ruler?: { x: number, y: number, vertical?: boolean } }} [boardFigure] - A board
  *   only to look at: its points and the two the line goes through.
  * @property {boolean} [mustBeRight] - True if the next question depends on it: it
@@ -1524,6 +1549,10 @@ export function balanceGoalMet(play, left, right) {
  * @returns {boolean} True if it is right.
  */
 export function isRightAnswer(question, chosen) {
+  if (question.boardPlay?.goal === 'figure' && chosen !== '') {
+    const { letters } = question.boardPlay;
+    return checkDrawing(JSON.parse(String(chosen)), letters) === 'right';
+  }
   if (question.boardPlay && chosen !== '') {
     const { goal, a, b } = question.boardPlay;
     const [x, y, x2, y2] = String(chosen).split(',').map(Number);
@@ -1541,6 +1570,18 @@ export function isRightAnswer(question, chosen) {
   if (!question.balancePlay || chosen === '') return chosen === question.answer;
   const [left, right] = String(chosen).split(',').map(Number);
   return balanceGoalMet(question.balancePlay, left, right);
+}
+
+/**
+ * The hint for a figure drawn on the board (ADR 0151): the text of the
+ * mistake `checkDrawing` finds, e.g. «Dibuja el segmento en horizontal».
+ * @param {PracticeQuestion} question - With `boardPlay.goal: 'figure'`.
+ * @param {string | number} chosen - The drawing, as JSON.
+ * @returns {string} The hint.
+ */
+export function figureHint(question, chosen) {
+  const drawing = JSON.parse(String(chosen));
+  return question.ifMistake[checkDrawing(drawing, question.boardPlay.letters)];
 }
 
 /**
@@ -8031,6 +8072,8 @@ const FILLERS = {
   'balance-play': fillBalancePlayTemplate,
   midpoint: fillMidpointTemplate,
   'segment-length': fillSegmentLengthTemplate,
+  // Exercise 2.2 of class 71 (ADR 0151): solved in guided steps
+  'segment-steps': fillSegmentStepsTemplate,
   lines: fillLinesTemplate,
   'balance-share': fillBalanceShareTemplate,
   'add-both-sides': fillAddBothSidesTemplate,
@@ -8433,6 +8476,88 @@ export function fillLinesTemplate(template, numbers, caseIndex) {
     answer: choices[0],
     options: turnOptions(choices, on[0].x + on[1].y),
     boardFigure: { points, line: [0, 1] },
+  };
+}
+
+/**
+ * Fills a guided-steps template for exercise 2.2 of class 71 (ADR 0151): the
+ * middle point is on the segment from the first to the last. Each case is the
+ * drawing or one step alone (ADR 0152). Segments go by
+ * their role: `whole` (FH), `known` (GH) and `unknown` (FG).
+ * @param {SegmentStepsTemplate} template - The template to fill.
+ * @param {import('./segment-steps.js').SegmentStepsNumbers} numbers
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillSegmentStepsTemplate(template, numbers, caseIndex) {
+  const chosenCase = template.cases[caseIndex];
+  const [first, middle, last] = numbers.points;
+  const names = {
+    whole: first + last,
+    known: middle + last,
+    unknown: first + middle,
+  };
+  const values = {
+    ...names,
+    first,
+    middle,
+    last,
+    wholeLength: numbers.whole,
+    knownLength: numbers.known,
+    unknownLength: numbers.whole - numbers.known,
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  // One text for each mistake, by its name
+  const fillMistakes = (texts) =>
+    Object.fromEntries(
+      Object.entries(texts).map(([kind, text]) => [kind, fill(text)]),
+    );
+  const question = {
+    prompt: fill(chosenCase.prompt),
+    ifRight: fill(chosenCase.ifRight),
+    solution: fill(chosenCase.solution),
+    answer: 'right',
+  };
+  if (chosenCase.step === 'draw') {
+    // Only the figure: drawn on the board, its points named with the letters
+    return {
+      ...question,
+      mustBeRight: true,
+      input: /** @type {const} */ ('board'),
+      boardPlay: { goal: 'figure', letters: numbers.points },
+      ifMistake: fillMistakes(chosenCase.ifMistake),
+    };
+  }
+  // The whole problem (ADR 0152): drawing is its first step, with the same
+  // mistakes as the drawing alone, and no hints
+  const isWhole = chosenCase.step === 'whole';
+  const draw = isWhole && {
+    step: 'draw',
+    input: 'figure',
+    ...chosenCase.draw,
+    ifMistake: template.cases.find((one) => one.step === 'draw').ifMistake,
+  };
+  // One step alone: the figure already has what the steps before give
+  const steps = isWhole
+    ? [draw, ...template.steps]
+    : [template.steps.find((one) => one.step === chosenCase.step)];
+  const lengths = { whole: numbers.whole, known: numbers.known };
+  return {
+    ...question,
+    input: 'steps',
+    guidedSteps: {
+      points: numbers.points,
+      names,
+      numbers: lengths,
+      labels: givenLabels(chosenCase.step, lengths),
+      steps: steps.map((step) => ({
+        ...step,
+        question: fill(step.question),
+        label: fill(step.label),
+        ...(step.solution && { solution: fill(step.solution) }),
+        ifMistake: fillMistakes(step.ifMistake),
+      })),
+    },
   };
 }
 

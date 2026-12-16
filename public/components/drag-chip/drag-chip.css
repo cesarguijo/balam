@@ -1,0 +1,35 @@
+/* A piece the pupil drags (or taps, then taps its place): the numbers of
+   <guided-steps> and the letters of <balam-board> (ADR 0151). Style-only:
+   use it on a <button>, mixed with the class of its component. */
+.drag-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--size-control);
+  min-block-size: var(--size-control);
+  border: 2px solid var(--action-default-secondary-border);
+  border-radius: var(--radius-12);
+  background-color: var(--action-default-secondary-background);
+  color: var(--action-default-secondary-text);
+  font: inherit;
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  /* The finger can drag it: the page does not scroll from a chip */
+  touch-action: none;
+}
+
+/* While dragged it does not catch the finger, so the place below is found */
+.drag-chip--dragging {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: 0 var(--space-4) var(--space-8) var(--border-subtle);
+}
+
+/* Tapped: it waits for a tap on its place */
+.drag-chip[aria-pressed='true'] {
+  border-color: var(--selection-indicator);
+  background-color: var(--selection-indicator);
+  color: var(--text-on-selection);
+}

@@ -1,11 +1,19 @@
 /**
  * @file Questions with the geometry board (ADR 0149): drag P (class 72), draw
  * a line or only look at a figure (class 70), draw a segment with the ruler
- * (class 71).
+ * (class 71), draw a figure and name its points (class 71, ADR 0151).
  */
 
 import { t } from '../../../js/i18n/es.js';
 import { nextLetter } from '../../../progress/js/geometry.js';
+import {
+  checkDrawing,
+  drawingFromBoard,
+  figureStage,
+  letterMarks,
+  pointsToKeep,
+  stageMistake,
+} from '../../../progress/js/segment-steps.js';
 import '../../../components/board/board.js';
 
 /** @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion */
@@ -20,10 +28,14 @@ import '../../../components/board/board.js';
  */
 export function drawBoard(question, chosen) {
   // Drawing: nothing to check until something is drawn
-  const draws = ['line', 'segment'].includes(question.boardPlay.goal);
+  const draws = ['line', 'segment', 'figure'].includes(question.boardPlay.goal);
   const waits = draws ? 'disabled' : '';
+  // A figure is drawn in small steps: each says what to do now (ADR 0151)
+  const steps = question.boardPlay.goal === 'figure' && chosen === '';
   return /* HTML */ `
+    ${steps ? '<p class="practice__step" aria-live="polite"></p>' : ''}
     <div class="practice__board"></div>
+    ${steps ? '<p class="practice__step-mistake" role="status"></p>' : ''}
     ${
       chosen === ''
         ? `<button class="flat-button practice__check" type="button" ${waits}>${t('practice.check')}</button>`
@@ -46,6 +58,8 @@ export function listenBoard(app, question, chosen, onCheck) {
     listenPlace(app, question, chosen, onCheck);
   } else if (goal === 'line' || goal === 'segment') {
     listenDraw(app, question, chosen, onCheck);
+  } else if (goal === 'figure') {
+    listenFigure(app, question, chosen, onCheck);
   } else listenDrag(app, question, chosen, onCheck);
 }
 
@@ -168,6 +182,93 @@ function listenDraw(app, question, chosen, onCheck) {
 }
 
 /**
+ * Draw a segment, put a point on it and name the three points by dragging
+ * their letters (ADR 0151). Three small steps, one tool each. The answer is
+ * the whole drawing, as JSON. Once answered, the board shows it; with the
+ * letters in the wrong places, it rings those points.
+ */
+function listenFigure(app, question, chosen, onCheck) {
+  const { letters } = question.boardPlay;
+  const { board, gap, inPixels } = newBoard(app, 'segment');
+  board.setAttribute('wide', '');
+  board.letters = letters;
+  if (chosen !== '') {
+    const drawing = JSON.parse(String(chosen));
+    const swapped = checkDrawing(drawing, letters) === 'letters-swapped';
+    const marks = swapped ? letterMarks(drawing, letters) : {};
+    board.points = drawing.points.map((point, index) => ({
+      ...inPixels(point),
+      mark: marks[index],
+    }));
+    board.lines = drawing.segments.map((ends) => ({
+      kind: 'segment',
+      points: ends.map((index) => board.points[index]),
+    }));
+    board.locked = true;
+    app.querySelector('.practice__board').append(board);
+    return;
+  }
+  app.querySelector('.practice__board').append(board);
+  followSteps(app, question, board, gap);
+
+  app.querySelector('.practice__check').addEventListener('click', () => {
+    const drawing = drawingFromBoard(board.points, board.lines, gap);
+    onCheck(JSON.stringify(drawing));
+  });
+}
+
+/**
+ * Moves the board from one step to the next as the pupil draws: segment,
+ * point, letters.
+ */
+function followSteps(app, question, board, gap) {
+  const check = app.querySelector('.practice__check');
+  const step = app.querySelector('.practice__step');
+  const mistake = app.querySelector('.practice__step-mistake');
+  const read = () => drawingFromBoard(board.points, board.lines, gap);
+  let stage = 'segment';
+
+  const show = () => {
+    const isNaming = stage === 'letters';
+    step.textContent = t(
+      isNaming ? 'board.letters-how' : `board.step-${stage}`,
+    );
+    board.querySelector('.board__how').hidden = true;
+    board.querySelector('.board__letters').hidden = !isNaming;
+    board.querySelector('.board__undo').hidden = isNaming;
+    // The boxes for the letters appear
+    if (isNaming) board.redraw();
+  };
+
+  board.addEventListener('board-change', () => {
+    if (stage !== 'letters') {
+      const added = stage === 'segment' ? 'line' : 'point';
+      if (board.history.at(-1) === added) {
+        board.keepPoints(
+          pointsToKeep(read(), stage),
+          stage === 'segment' ? ['point', 'point', 'line'] : ['point'],
+        );
+      }
+      const drawing = read();
+      mistake.textContent = question.ifMistake[stageMistake(drawing)] ?? '';
+      const next = figureStage(drawing);
+      // Undo may take the segment away while looking for the point
+      if (next !== stage) {
+        if (next !== 'segment') board.forgetHistory();
+        board.changeTool(next === 'segment' ? 'segment' : 'point');
+        board.namingOnly = next === 'letters';
+        stage = next;
+        show();
+      }
+    }
+    // Nothing to check until every point of the figure has its letter
+    const named = read().points.every(({ name }) => name !== null);
+    check.toggleAttribute('disabled', !(stage === 'letters' && named));
+  });
+  show();
+}
+
+/**
  * Shows the ruler of a question, with its 0 where the question says.
  * @param {BalamBoard} board - Not on the screen yet.
  * @param {{ x: number, y: number, vertical?: boolean }} ruler - In squares.
@@ -182,7 +283,7 @@ function addRuler(board, ruler, inPixels) {
 /**
  * A board with one tool, not on the screen yet, so its points can be set.
  * @param {HTMLElement} app - Where the size of a square is read.
- * @param {'line' | 'segment' | 'move' | 'ruler'} tool
+ * @param {string} tool - One tool, e.g. `'line'`, or several: `'point segment'`.
  * @returns {{ board: BalamBoard, gap: number,
  *   inPixels: (point: { name: string, x: number, y: number }) =>
  *     { name: string, x: number, y: number } }} `inPixels` turns squares of

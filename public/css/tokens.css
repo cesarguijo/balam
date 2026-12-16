@@ -47,10 +47,10 @@
   --icon-spin-duration: 1000ms; /** One full turn of an icon that spins while loading */
   --size-control: 52px; /** Minimum height of tappable controls: buttons, fields, rows */
   --size-chip: 40px; /** Height of the child chips */
-  --size-avatar-small: 26px; /** Diameter of the child avatar */
-  --size-avatar-large: 46px; /** Diameter of the group avatar in lists */
   --size-reading-width: 600px; /** Maximum width of text to read, such as notice cards. About 65 characters */
   --size-primary-pane-width: 320px; /** Width of the primary pane on desktop: the list beside the secondary pane */
+  --size-avatar-small: 26px; /** Diameter of the child avatar */
+  --size-avatar-large: 46px; /** Diameter of the group avatar in lists */
   --size-icon: 24px; /** Size of line icons */
   --font-weight-regular: 400; /** Regular weight for body text */
   --font-weight-bold: 700; /** Bold weight for titles, labels and buttons */
@@ -68,11 +68,11 @@
   --button-chamfer: 8px; /** Size of the cut corners */
   --button-ring: 3px; /** Width of the button ring */
   --button-lip-height: 4px; /** Height of the solid shadow; the button sinks this much when pressed */
-  --button-padding-inline: 28px; /** Side padding between the ends and the label */
   --button-loader-step-height: 6px; /** Height of each step in the pyramid loader */
   --button-loader-step-width: 8px; /** Width each step grows in the pyramid loader */
   --button-loader-gap: 3px; /** Gap between steps in the pyramid loader */
   --button-loader-duration: 1200ms; /** One full cycle of the pyramid */
+  --button-padding-inline: 28px; /** Side padding between the ends and the label */
   --button-facet-width: 7px; /** Width of the side facets */
   --control-switch-track-width: 44px; /** Width of the switch track */
   --class-marker-size: 48px; /** Width and height of the class marker stone */
@@ -86,12 +86,12 @@
   --path-row-connector-rail: 2px; /** Width of each side rail of the ladder */
   --path-row-connector-step: 8px; /** Distance from one rung to the next */
   --path-row-connector-rung: 2px; /** Thickness of each rung */
+  --board-tick-size: 12px; /** Length of the tick that marks two congruent segments */
   --board-grid-gap: 32px; /** Side of one grid square of the geometry board. 8 squares fit in 320 px */
   --board-touch-size: 48px; /** Diameter of the circle a finger touches to pick a point */
   --board-point-radius: 6px; /** Radius of a drawn point */
   --board-line-width: 2px; /** Thickness of a line on the geometry board */
   --board-arrow-size: 12px; /** Length of the arrow at each end of a line: a line has no beginning and no end */
-  --board-tick-size: 12px; /** Length of the tick that marks two congruent segments */
   --space-4: 4px; /** Base spacing step · 4 px */
   --space-8: 8px; /** Spacing step · 8 px */
   --space-12: 12px; /** Spacing step · 12 px */
@@ -214,18 +214,21 @@
   --spacing-row: var(--space-12); /** Vertical padding inside a list row */
   --spacing-text-icon: var(--space-12); /** Gap between an icon and its text */
   --margin-screen: var(--space-24); /** Side margin of every screen */
+  --feedback-to-correct-surface: var(
+    --purple-50
+  ); /** Background of the panel and field of a wrong answer */
   --feedback-to-correct: var(
-    --pink-600
-  ); /** Error border, icon and message. Never red. Contrast 5.8:1 on white */
+    --purple-700
+  ); /** Error border, icon and message. Never red. Contrast 6.7:1 on cream */
   --feedback-correct: var(
     --green-600
   ); /** Correct answer border, icon and message. Contrast 5.6:1 on white */
-  --alert-error-background: var(
-    --pink-50
-  ); /** Server error message background */
   --alert-offline-background: var(--blue-100);
   --alert-offline-text: var(--blue-800);
   --alert-success-background: var(--green-50); /** Success message background */
+  --alert-error-background: var(
+    --pink-50
+  ); /** Server error message background */
   --field-border: var(
     --gray-600
   ); /** Field border at rest, 1 px. Contrast 3.7:1 */
@@ -241,6 +244,12 @@
   --avatar-all-text: var(
     --white
   ); /** Icon of "All my groups". Contrast 11.3:1 */
+  --avatar-user-background: var(
+    --amber-500
+  ); /** Avatar of the signed-in parent */
+  --avatar-user-text: var(
+    --blue-800
+  ); /** Letter of the parent avatar. Contrast 4.6:1 on amber */
   --avatar-variant-1-background: var(
     --blue-100
   ); /** Avatar color 1 of 10; the 11th starts over at 1 */
@@ -283,12 +292,6 @@
   --avatar-variant-10-text: var(
     --pink-900
   ); /** Letter of avatar 10. Contrast 5.2:1 */
-  --avatar-user-background: var(
-    --amber-500
-  ); /** Avatar of the signed-in parent */
-  --avatar-user-text: var(
-    --blue-800
-  ); /** Letter of the parent avatar. Contrast 4.6:1 on amber */
   --illustration-ground: var(
     --sand-100
   ); /** Ground and clouds in illustrations */

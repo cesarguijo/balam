@@ -11,6 +11,7 @@ import { updateMistakes } from './learn.js';
 const MISTAKES_KEY = 'families-mistakes';
 const REVIEW_KEY = 'families-to-review';
 const EXAMS_KEY = 'families-exams';
+const GUIDED_KEY = 'families-guided';
 
 const KEYS = {
   practiced: 'families-practiced',
@@ -139,6 +140,33 @@ export function saveExamResult(childId, examId, result) {
   );
 }
 
+/**
+ * Gives every try of a child on a whole guided problem (ADR 0151).
+ * @param {string} childId - The child's id, e.g. 'ana-123'.
+ * @param {string} id - From `exerciseId`, e.g. 'g7-c071-e2'.
+ * @returns {GuidedTry[]} The oldest first.
+ */
+export function getGuidedTries(childId, id) {
+  return readSaved(GUIDED_KEY)[childId]?.[id] ?? [];
+}
+
+/**
+ * Saves a finished whole problem: it sets the level of the next one.
+ * @param {string} childId - The child's id, e.g. 'ana-123'.
+ * @param {string} id - From `exerciseId`, e.g. 'g7-c071-e2'.
+ * @param {GuidedTry} attempt - The level used and how each step went.
+ */
+export function saveGuidedTry(childId, id, attempt) {
+  const saved = readSaved(GUIDED_KEY);
+  const tries = [...getGuidedTries(childId, id), attempt];
+  localStorage.setItem(
+    GUIDED_KEY,
+    JSON.stringify({ ...saved, [childId]: { ...saved[childId], [id]: tries } }),
+  );
+}
+
+/** @typedef {{ level: number, results: string[] }} GuidedTry */
+
 /** Erases everything, on logout. */
 export function clearSteps() {
   for (const key of [
@@ -146,6 +174,7 @@ export function clearSteps() {
     MISTAKES_KEY,
     REVIEW_KEY,
     EXAMS_KEY,
+    GUIDED_KEY,
   ]) {
     localStorage.removeItem(key);
   }

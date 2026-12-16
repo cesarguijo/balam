@@ -9,6 +9,7 @@ import {
   guideTarget,
   isCongruent,
   keepRulerGrabbable,
+  letterSpots,
   lengthInSquares,
   lineAcrossBoard,
   lineNameSpot,
@@ -22,6 +23,11 @@ import {
   turnRuler,
   undoLast,
 } from '../../progress/js/geometry.js';
+import {
+  isDrag,
+  numbersLeft,
+  placeLabel,
+} from '../../progress/js/guided-steps.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
@@ -37,7 +43,10 @@ const toolTexts = {
 
 /**
  * @typedef {'point' | 'line' | 'segment' | 'ray' | 'move' | 'ruler'} Tool
- * @typedef {{ name: string, x: number, y: number }} Point
+ * @typedef {{ name: string | null, x: number, y: number,
+ *   mark?: 'right' | 'wrong' }} Point
+ *   A point without a name waits for its letter (`letters`). A `wrong` mark
+ *   rings it, once checked.
  * @typedef {{ kind: 'line' | 'segment' | 'ray', points: [Point, Point], name?: string }} Figure
  *   What a tool of two taps draws. For a ray, the first point is where it starts.
  *   Only lines have a lowercase `name`.
@@ -57,10 +66,11 @@ let boardCount = 0;
  * - `ray`: tapping two points draws a ray: it starts at the first, passes
  *   through the second and goes to the edge, with one arrow at that end.
  *
- * Attribute:
+ * Attributes:
  * - `tools`: the tools the class uses, e.g. `"point line"` (default
  *   `"point"`). With two or more, one button for each sits above the board;
  *   the first one starts selected.
+ * - `wide`: a small, wide board, for a figure that lies flat (ADR 0151).
  *
  * - `move` (class 72): the pupil drags the point `movable` (P). A and B, the
  *   first two `points`, stay where they are. P jumps from crossing to
@@ -93,6 +103,12 @@ let boardCount = 0;
  * - `ruler`: where the ruler's 0 is, e.g. `{ x: 32, y: 160 }`, and
  *   `vertical: true` if it counts downwards. Set it before the board is on
  *   the page to choose where it starts.
+ * - `letters`: the names the pupil gives the points (ADR 0151), e.g.
+ *   `['P', 'Q', 'R']`. Points are then born without a name, and each letter
+ *   is a chip under the board, dragged onto its point (or tapped, then the
+ *   point tapped), like the numbers of <guided-steps>. A letter goes on one
+ *   point only: dropped on another, it moves. Set it before the board is on
+ *   the page.
  *
  * @example
  * <balam-board tools="point line"></balam-board>
@@ -137,6 +153,21 @@ export class BalamBoard extends HTMLElement {
   /** True if the last finger down was on the ruler: its tap puts nothing. */
   onRuler = false;
 
+  /** @type {string[] | undefined} Letters to drag onto the points. */
+  letters = undefined;
+
+  /** @type {string | null} The letter tapped, waiting for a tap on a point. */
+  chosenLetter = null;
+
+  /** @type {{ chip: HTMLElement, x: number, y: number, moving: boolean } | undefined} */
+  letterDrag = undefined;
+
+  /** True once the figure is drawn: a tap only names a point. */
+  namingOnly = false;
+
+  /** True right after a letter is dropped: the click that follows is no tap. */
+  dropped = false;
+
   connectedCallback() {
     const tools = this.tools();
     const label = () =>
@@ -145,7 +176,11 @@ export class BalamBoard extends HTMLElement {
     this.tool = tools[0];
     this.innerHTML = /* HTML */ `
       ${tools.length > 1 ? toolButtons(tools) : ''}
-      <svg class="board" role="img" aria-label="${label()}">
+      <svg
+        class="board ${this.hasAttribute('wide') ? 'board--wide' : ''}"
+        role="img"
+        aria-label="${label()}"
+      >
         <defs>
           <marker
             id="board-arrow"
@@ -168,13 +203,25 @@ export class BalamBoard extends HTMLElement {
         <g class="board__mover"></g>
       </svg>
       ${
-        // With a ruler, the pupil reads the length: the board does not say it
+        // With a ruler, the pupil reads the length: the board does not say it.
+        // With letters, the points have no name to say it with
         tools.includes('move') ||
         (tools.includes('segment') &&
+          !this.letters &&
           (!this.hasAttribute('ruler') || this.showsLength))
           ? `<p class="board__length ${
               tools.includes('move') ? 'board__length--measures' : ''
             }" aria-live="polite"></p>`
+          : ''
+      }
+      ${
+        this.letters && !this.locked
+          ? /* HTML */ `<p class="board__how">${t('board.letters-how')}</p>
+              <div
+                class="board__letters"
+                role="group"
+                aria-label="${t('board.letters')}"
+              ></div>`
           : ''
       }
       ${
@@ -242,6 +289,7 @@ export class BalamBoard extends HTMLElement {
     this.querySelector('.board__undo')?.addEventListener('click', () =>
       this.undo(),
     );
+    this.listenLetters();
     this.querySelector('.board__turn')?.addEventListener('click', () => {
       this.moveRuler(turnRuler(this.ruler));
     });
@@ -332,6 +380,15 @@ export class BalamBoard extends HTMLElement {
     if (this.locked || this.onRuler || onlyDrags) return;
     const finger = this.fingerAt(event);
     const touched = pointNear(this.points, finger, this.touchRadius);
+    // A letter was tapped: a tap on a point names it
+    if (this.chosenLetter) {
+      const named = this.pointToName(finger);
+      if (named) {
+        this.nameAt(this.points.indexOf(named), this.chosenLetter);
+        return;
+      }
+    }
+    if (this.namingOnly) return;
     if (this.tool === 'point') {
       if (!touched) this.addPoint(finger);
     } else this.touchForPair(touched ?? this.pointFor(finger));
@@ -382,12 +439,91 @@ export class BalamBoard extends HTMLElement {
     Object.assign(this, undoLast(this));
     this.chosen = undefined;
     this.markChosen();
+    this.redraw();
+    // The letter of a point taken away goes back under the board
+    this.drawLetters();
+    this.enableUndo();
+    this.showLength();
+  }
+
+  /**
+   * Keeps only the last figure and the points given, e.g. when a new try takes
+   * the place of the one before. Undo then knows only about the new one.
+   * @param {number[]} indexes - The points that stay, by their place.
+   * @param {('point' | 'line')[]} history - What Undo may take away now.
+   */
+  keepPoints(indexes, history) {
+    this.points = indexes.map((index) => this.points[index]);
+    this.lines = this.lines.slice(-1);
+    this.history = history;
+    this.redraw();
+  }
+
+  /** What was drawn so far stays: Undo only takes away what comes next. */
+  forgetHistory() {
+    this.history = [];
+    this.querySelector('.board__undo').disabled = true;
+  }
+
+  /** Draws again every point and line, e.g. after one was taken away. */
+  redraw() {
     this.querySelector('.board__points').replaceChildren();
     this.querySelector('.board__lines').replaceChildren();
     this.points.forEach((point) => this.drawPoint(point));
     this.lines.forEach((figure) => this.drawFigure(figure));
-    this.enableUndo();
-    this.showLength();
+    this.spots().forEach((spot, i) => this.drawSpot(spot, this.points[i]));
+  }
+
+  /** Where the boxes for the letters are, while the pupil names the points. */
+  spots() {
+    if (!this.letters || this.locked || !this.namingOnly) return [];
+    return letterSpots(this.points, this.gap, this.size);
+  }
+
+  /**
+   * The box where the letter of a point goes, empty while it has none. A box
+   * moved aside stays joined to its point by a dashed line.
+   * @param {{ x: number, y: number }} spot - Center of the box.
+   * @param {Point} point - The point it names.
+   */
+  drawSpot({ x, y }, point) {
+    const half = this.gap / 2;
+    const layer = this.querySelector('.board__points');
+    if (x !== point.x) {
+      const link = svgElement('line', {
+        x1: point.x,
+        y1: point.y,
+        x2: x,
+        y2: y < point.y ? y + half : y - half,
+      });
+      link.classList.add('board__link');
+      layer.append(link);
+    }
+    const box = svgElement('rect', {
+      x: x - half,
+      y: y - half,
+      width: this.gap,
+      height: this.gap,
+    });
+    box.classList.add('board__spot');
+    const letter = svgElement('text', { x, y });
+    letter.classList.add('board__letter', 'board__letter--spot');
+    letter.textContent = point.name ?? '';
+    layer.append(box, letter);
+  }
+
+  /**
+   * The point a letter would go to: the one of the box under the finger, or
+   * else the point touched.
+   * @param {{ x: number, y: number }} finger - Where the finger is.
+   * @returns {Point | undefined}
+   */
+  pointToName(finger) {
+    const spots = this.spots();
+    const spot = pointNear(spots, finger, this.touchRadius);
+    return spot
+      ? this.points[spots.indexOf(spot)]
+      : pointNear(this.points, finger, this.touchRadius);
   }
 
   /**
@@ -664,7 +800,10 @@ export class BalamBoard extends HTMLElement {
    */
   addPoint(finger) {
     const point = {
-      name: nextLetter(this.points.map((one) => one.name)),
+      // With letters to drag, the pupil names it
+      name: this.letters
+        ? null
+        : nextLetter(this.points.map((one) => one.name)),
       ...snapToGrid(finger, this.gap, this.size),
     };
     this.points.push(point);
@@ -743,11 +882,17 @@ export class BalamBoard extends HTMLElement {
   }
 
   /**
-   * A dot and its letter, up and to the right, as in the book.
-   * @param {{ name: string, x: number, y: number }} point - The point.
+   * A dot and its letter, up and to the right, as in the book. A point with
+   * a wrong letter gets a ring: the feedback says to check the marked ones.
+   * @param {Point} point - The point.
    * @param {string} [layer] - Where to draw it.
    */
-  drawPoint({ name, x, y }, layer = '.board__points') {
+  drawPoint({ name, x, y, mark }, layer = '.board__points') {
+    if (mark === 'wrong') {
+      const ring = svgElement('circle', { cx: x, cy: y });
+      ring.classList.add('board__ring');
+      this.querySelector(layer).append(ring);
+    }
     const dot = svgElement('circle', { cx: x, cy: y });
     dot.classList.add('board__point');
     const letter = svgElement('text', {
@@ -757,8 +902,122 @@ export class BalamBoard extends HTMLElement {
       dy: -this.pointRadius,
     });
     letter.classList.add('board__letter');
-    letter.textContent = name;
+    // While naming, the letter shows in its box instead
+    letter.textContent = this.namingOnly && this.letters ? '' : (name ?? '');
     this.querySelector(layer).append(dot, letter);
+  }
+
+  /**
+   * The letters, as chips under the board. One already on a point is greyed
+   * and stays: nothing jumps, and it can still be moved.
+   */
+  drawLetters() {
+    const row = this.querySelector('.board__letters');
+    if (!row) return;
+    const left = numbersLeft(this.letters, this.names());
+    const used = this.letters.filter((letter) => !left.includes(letter));
+    const chip = (letter) => /* HTML */ `
+      <button
+        class="drag-chip board__letter-chip${used.includes(letter) ? ' board__letter-chip--used' : ''}"
+        type="button"
+        data-letter="${letter}"
+        aria-pressed="${this.chosenLetter === letter}"
+      >
+        ${letter}
+      </button>
+    `;
+    row.innerHTML = this.letters.map(chip).join('');
+  }
+
+  /**
+   * The name of each point, by its index, e.g. `{ 0: 'P', 1: null }`.
+   * @returns {Record<string, string | null>}
+   */
+  names() {
+    return Object.fromEntries(this.points.map((point, i) => [i, point.name]));
+  }
+
+  /**
+   * Gives a point a letter. If another point had it, that one loses it.
+   * @param {number} index - The point, by its place in `points`.
+   * @param {string} letter - e.g. `'Q'`.
+   */
+  nameAt(index, letter) {
+    const names = placeLabel(this.names(), String(index), letter);
+    this.points.forEach((point, i) => {
+      point.name = names[i];
+    });
+    this.chosenLetter = null;
+    this.redraw();
+    this.drawLetters();
+    this.dispatchEvent(new CustomEvent('board-change'));
+  }
+
+  /** The chips of the letters: a drag, or a tap and then a tap on a point. */
+  listenLetters() {
+    const row = this.querySelector('.board__letters');
+    if (!row) return;
+    this.drawLetters();
+    row.addEventListener('pointerdown', (event) => {
+      const chip = /** @type {HTMLElement} */ (event.target).closest(
+        '[data-letter]',
+      );
+      if (!chip) return;
+      // Every move goes to the chip, even when the finger leaves it
+      chip.setPointerCapture(event.pointerId);
+      this.letterDrag = {
+        chip,
+        x: event.clientX,
+        y: event.clientY,
+        moving: false,
+      };
+    });
+    row.addEventListener('pointermove', (event) => {
+      const drag = this.letterDrag;
+      if (!drag) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!drag.moving && !isDrag(dx, dy)) return;
+      drag.moving = true;
+      drag.chip.classList.add('drag-chip--dragging');
+      drag.chip.style.translate = `${dx}px ${dy}px`;
+      // The point it would fall on, marked as when it is chosen
+      this.chosen = this.pointToName(this.fingerAt(event));
+      this.markChosen();
+    });
+    row.addEventListener('pointerup', (event) => {
+      const drag = this.letterDrag;
+      this.letterDrag = undefined;
+      if (!drag?.moving) return;
+      this.dropped = true;
+      this.chosen = undefined;
+      this.markChosen();
+      const point = this.pointToName(this.fingerAt(event));
+      // Off every point the chip goes back to the row
+      if (point)
+        this.nameAt(this.points.indexOf(point), drag.chip.dataset.letter);
+      else this.drawLetters();
+    });
+    row.addEventListener('pointercancel', () => {
+      this.letterDrag = undefined;
+      this.chosen = undefined;
+      this.markChosen();
+      this.drawLetters();
+    });
+    row.addEventListener('click', (event) => {
+      // A drop also ends in a click on the chip: it is not a tap
+      if (this.dropped) {
+        this.dropped = false;
+        return;
+      }
+      const chip = /** @type {HTMLElement} */ (event.target).closest(
+        '[data-letter]',
+      );
+      if (!chip) return;
+      const { letter } = chip.dataset;
+      this.chosenLetter = this.chosenLetter === letter ? null : letter;
+      this.drawLetters();
+    });
   }
 }
 

@@ -1,0 +1,131 @@
+/**
+ * @file Questions solved step by step with <guided-steps> (ADR 0151):
+ * exercise 2.2 of class 71.
+ */
+
+import {
+  answerMarks,
+  checkAnswer,
+  checkDrawing,
+  checkIsolated,
+  checkLabels,
+  checkRelation,
+  checkValues,
+  isolatedMarks,
+  labelMarks,
+  letterMarks,
+  relationMarks,
+  valueMarks,
+} from '../../../progress/js/segment-steps.js';
+import '../../../components/guided-steps/guided-steps.js';
+import { drawBoard, listenBoard } from './board-input.js';
+
+/** @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion */
+
+/**
+ * Draws the place of the steps. The component has its own buttons.
+ * @returns {string} HTML.
+ */
+export function drawSteps() {
+  return '<div class="practice__steps"></div>';
+}
+
+/** The steps finished, by question: once answered, the pupil's work stays. */
+const finished = new WeakMap();
+
+/**
+ * Puts the steps on the screen. When the last step is right, the question is
+ * answered; then the same steps go back on the screen, all done.
+ * @param {HTMLElement} app - Container of the screen.
+ * @param {PracticeQuestion} question - With `guidedSteps`.
+ * @param {(choice: string) => void} onCheck - Gets the answer.
+ * @param {boolean} isAnswered - Whether the question is already answered.
+ * @param {{ level: number, save: (attempt: {level: number, results: string[]}) => void }} guide
+ *   The help of the whole problem, and where its try is saved.
+ */
+export function listenSteps(app, question, onCheck, isAnswered, guide) {
+  const place = app.querySelector('.practice__steps');
+  if (isAnswered) {
+    const done = finished.get(question);
+    if (done) place.append(done);
+    return;
+  }
+  const { numbers } = question.guidedSteps;
+  // The check of each step, by its name in the template
+  const { points } = question.guidedSteps;
+  const checks = {
+    draw: (answer) => checkDrawing(JSON.parse(answer), points),
+    labels: (answer) => checkLabels(answer, numbers),
+    relation: (answer) => checkRelation(answer),
+    values: (answer) => checkValues(answer, numbers),
+    isolate: (answer) => checkIsolated(answer, numbers),
+    // The box gives an object, and this check takes the number in it
+    answer: ({ result }) => checkAnswer(result, numbers),
+  };
+  const steps = document.createElement('guided-steps');
+  steps.steps = question.guidedSteps;
+  steps.check = (step, answer) => checks[step](answer);
+  // What to mark after checking: the places of the figure, the tiles
+  // or the boxes
+  const marks = {
+    labels: (answer) => labelMarks(answer, numbers),
+    relation: (answer) => relationMarks(answer),
+    values: (answer) => valueMarks(answer, numbers),
+    isolate: (answer) => isolatedMarks(answer, numbers),
+    answer: ({ result }) => answerMarks(result, numbers),
+  };
+  steps.marks = (step, answer) => (step in marks ? marks[step](answer) : {});
+  steps.draw = (slot, send) => drawFigureStep(slot, question, send);
+  // A step alone has no level and is not saved (ADR 0152)
+  const isWhole = question.guidedSteps.steps.length > 1;
+  if (isWhole) steps.level = guide.level;
+  steps.addEventListener('steps-done', (event) => {
+    if (isWhole) guide.save(/** @type {CustomEvent} */ (event).detail);
+    finished.set(question, steps);
+    onCheck(question.answer);
+  });
+  place.append(steps);
+}
+
+/**
+ * The first step of the whole problem: the same board as the drawing alone. A
+ * wrong drawing stays on it, with why under it.
+ * @param {HTMLElement} slot - Where the board goes, inside its step.
+ * @param {PracticeQuestion} question - With `guidedSteps`.
+ * @param {(answer: string) => string} send - Gives the drawing to the steps.
+ */
+function drawFigureStep(slot, question, send) {
+  const { points, steps } = question.guidedSteps;
+  const { ifMistake } = steps[0];
+  const drawing = /** @type {PracticeQuestion} */ ({
+    boardPlay: { goal: 'figure', letters: points },
+    ifMistake,
+  });
+  slot.innerHTML = drawBoard(drawing, '');
+  listenBoard(slot, drawing, '', (answer) => {
+    const result = send(answer);
+    if (result === 'right') return;
+    const why = slot.querySelector('.practice__step-mistake');
+    why.textContent = ifMistake[result] ?? '';
+    if (result === 'letters-swapped') markLetters(slot, answer, points, why);
+  });
+}
+
+/** Rings the points with a wrong letter until the pupil moves one. */
+function markLetters(slot, answer, letters, why) {
+  const board =
+    /** @type {import('../../../components/board/board.js').BalamBoard} */ (
+      slot.querySelector('balam-board')
+    );
+  const marks = letterMarks(JSON.parse(answer), letters);
+  board.points.forEach((point, index) => {
+    point.mark = marks[index];
+  });
+  board.redraw();
+  const clear = () => {
+    for (const point of board.points) delete point.mark;
+    board.redraw();
+    why.textContent = '';
+  };
+  board.addEventListener('board-change', clear, { once: true });
+}

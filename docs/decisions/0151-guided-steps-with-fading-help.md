@@ -1,7 +1,8 @@
 # 0151. Guided steps: solve line by line, with help that fades
 
 - **Date:** 2026-12-16
-- **Status:** accepted
+- **Status:** accepted; the order of the practice is changed by ADR 0152
+  (each step alone first, the whole problem last)
 
 ## Context
 
@@ -27,8 +28,10 @@ problems of unit 3), not only this one.
 
 - **One reusable custom element**, `<guided-steps>` (ADR 0005), with pure
   logic in `public/progress/js/guided-steps.js` and its tests. The exercise
-  describes its steps as data in a practice template of type `steps`; the
-  numbers come from `randomNumbers` (ADR 0022), never fixed.
+  describes its steps as data in a practice template, one type per kind of
+  problem (`segment-steps` for 2.2), whose questions have `input: 'steps'`; the
+  numbers come from `randomNumbers` (ADR 0022), never fixed, and never the
+  same as the problem before.
 - **The solution grows like the notebook:** each finished step stays on the
   screen, one line under the other, with its number (ADR 0135). Only the
   current step can be changed. Feedback goes right under the step it talks
@@ -41,8 +44,16 @@ problems of unit 3), not only this one.
     that needs them, YAGNI):
     - `label`: tap a number, then the brace on the figure where it goes;
     - `tiles`: build the relation by tapping tiles (`FG` `GH` `FH` `+` `=`);
-      any correct order is right (`FH = FG + GH` too);
-    - `number`: one number with the numeric keyboard;
+      any correct order is right (`FH = FG + GH` too). The equation shows as
+      text in a row, like a calculator screen, with ⌫ to erase the last tile:
+      five 48 px buttons would not fit in 320 px without breaking the
+      expression. Each tile goes once, so a used key is greyed out. There
+      are no empty boxes: their count would give away the shape of the
+      answer. After checking, only the wrong tile is marked (ADR 0130), and
+      the solved equation stays under its step;
+    - `number`: the numeric keyboard, typing in a box inside the equation.
+      Step 3 shows the relation and, under it, the same one with a box for
+      each length (`FG + □ = □`); only a wrong box is marked;
   - **error feedback** for the known mistakes (a pure function recognizes
     them): the sum `9 + 2` says that FG is a part of FH and cannot be longer
     than 9; the whole as a part (`FG + FH = GH`) says which segment contains
@@ -63,7 +74,8 @@ problems of unit 3), not only this one.
   | 3     | Only the problem and the answer; «Ver los pasos» opens 2   |
 
   A problem solved with no help moves up one level; a solved step shown
-  (bottom-out) moves down one level. A new pupil starts at level 1.
+  (bottom-out) moves down one level. A new pupil starts at level 1. Opening
+  «Ver los pasos» starts over at level 2, and the try counts as level 2.
 - **What counts as help** (pure function `stepResult`): each step ends as
   `alone` (right on the first try), `fixed` (right after the error feedback,
   no hint), `hinted` (used hints 1–2) or `shown` (saw the solved step). A
@@ -87,6 +99,43 @@ problems of unit 3), not only this one.
 | 4 | Deja FG sola en un lado.                                | tiles  | `9 + 2` → «el 2 sumaba: pasa restando».           |
 | 5 | ¿Cuánto mide FG? Comprueba con la figura.               | number | 11 → «FG es parte de FH: no puede pasar de 9».    |
 
+### The pupil draws the figure (added 2026-12-16)
+
+The pupil must learn to draw the figure, not only to read it. Drawing on the
+board and naming points is a new skill on its own, so it is practiced alone
+first (part-task practice, van Merriënboer's 4C/ID), then as the first step of
+the whole problem:
+
+1. **Drawing practice:** only the figure. On a small, wide board (ADR 0149)
+   with the Point and Segment tools, the pupil draws the segment with a point
+   on it and names each point by dragging its letter onto it (the same
+   gesture as the numbers). The check (pure) asks for a horizontal segment,
+   so the figure fits a phone and the lengths fit beside it, with the middle
+   point on it, between its ends. Known mistakes: slanted → «Dibuja el
+   segmento en horizontal»; point off the segment or at an end → «El punto
+   va sobre el segmento, entre sus extremos»; letters swapped → mark them.
+   Built as the first case of the `segment-steps` template (`step: 'draw'`):
+   `<balam-board wide>` with a `letters` property; the answer is the drawing
+   as JSON, checked by `checkDrawing`, and each mistake has its hint in the
+   template (`ifMistake`). The chip shape is shared with the numbers
+   (`drag-chip`, a style-only block mixed with each component's class).
+   **Three small steps, one tool each** (added 2026-12-16): the two tool
+   buttons made the pupil remember a mode, and one sentence asked for two
+   things. Now the board asks first for the segment, then for the point, then
+   for the letters, and moves on by itself (`figureStage`). A mistake is said
+   right under the board (`stageMistake`); the next try replaces the one
+   before (`pointsToKeep`), and Undo only takes away what was drawn in the
+   current step. A segment of one square does not pass: no point fits in it.
+2. **Guided steps:** step 0 is «Dibuja la figura» with the same input, so
+   the table below gains one step at the start.
+
+The numbers go on the pupil's own drawing as **dimension lines**
+(acotaciones), not braces: the two parts above the segment, the whole below,
+as in a technical drawing. Their place comes from the drawing (pure function).
+The figure keeps the order of the letters and the place of the point; only a
+point next to an end moves in, to 30 % of the figure, so each length can still
+be tapped at 320 px (`figureFromDrawing`).
+
 ## Alternatives considered
 
 - **Free typing of equations:** most like the notebook, but the keyboard
@@ -101,7 +150,7 @@ problems of unit 3), not only this one.
 
 ## Consequences
 
-- A new practice type, `steps`, next to the others; the old ones stay.
+- A new input, `steps`, next to the others; the old ones stay.
 - Each new problem type writes its steps and its known mistakes as data and
   pure checks; the component does not change.
 - Practices take longer than one answer; the goal rule keeps them short for

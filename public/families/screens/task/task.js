@@ -52,8 +52,9 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
  * only one of them, and the title says so. An operation is drawn with its V,
  * as in the practice (ADR 0096).
  * @param {any} example - Lines of the notebook, a list of them per case,
- *   `{ vee: { tokens, steps } }`, `{ columns: { rows, result } }` or
- *   `{ table: { headers, rows } }`.
+ *   `{ vee: { tokens, steps } }`, `{ columns: { rows, result } }`,
+ *   `{ table: { headers, rows } }` or `{ statement, segment, lines }`, the problem with its
+ *   figure and the lines that solve it.
  * @param {boolean} [ways] - The lists are two ways of solving the same
  *   equation, not different cases.
  * @returns {string} HTML.
@@ -61,6 +62,14 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
 function exampleNotebook(example, ways = false) {
   if ('table' in example) {
     return notebookTable(t('task.notebook-example'), example.table);
+  }
+  if ('segment' in example) {
+    const figure = illustration({ name: 'segment-parts', ...example.segment });
+    return notebook(t('task.notebook-example'), [
+      `<span class="notebook__statement">${example.statement}</span>`,
+      figure,
+      ...example.lines,
+    ]);
   }
   if ('vee' in example || 'columns' in example) {
     // A drawing instead of written lines

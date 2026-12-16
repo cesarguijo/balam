@@ -1,0 +1,476 @@
+/* <guided-steps> (ADR 0151): the figure on top, then the numbered steps,
+   one under the other like in the notebook. */
+guided-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-inline-size: var(--size-reading-width);
+  color: var(--text-body);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* Segment figure: two parts on top, the line with its points, the whole
+   below. Columns of the same width, so the figure does not give the answer,
+   unless it is the pupil's own drawing (--_columns and --_middle). */
+.guided-steps__figure {
+  display: grid;
+  grid-template-columns: var(--_columns, 1fr 1fr);
+  column-gap: var(--space-4);
+  padding-inline: var(--space-16);
+}
+
+.guided-steps__brace--known {
+  margin-bottom: var(--space-8);
+}
+
+.guided-steps__brace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: var(--size-control);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.guided-steps__brace:disabled {
+  cursor: default;
+}
+
+/* The brace itself: its ends point at the segment it measures */
+.guided-steps__brace::after {
+  content: '';
+  align-self: stretch;
+  block-size: var(--space-8);
+  border: 2px solid var(--text-primary);
+  border-block-end: none;
+}
+
+.guided-steps__brace--whole {
+  grid-column: 1 / -1;
+  flex-direction: column-reverse;
+}
+
+.guided-steps__brace--whole::after {
+  border-block-start: none;
+  border-block-end: 2px solid var(--text-primary);
+}
+
+/* Where the number goes: a dashed box while empty, like a blank to fill */
+.guided-steps__slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--size-control);
+  min-block-size: var(--size-control);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+/* After checking: ✓ or ✗ inside each number, right after it, with a border
+   of the same color. The icon says it too, not only the color. */
+.guided-steps__slot:has(.guided-steps__mark) .guided-steps__chip {
+  border-color: var(--_mark);
+}
+
+.guided-steps__slot:has(.guided-steps__mark--right) {
+  --_mark: var(--feedback-correct);
+}
+
+.guided-steps__slot:has(.guided-steps__mark--wrong) {
+  --_mark: var(--feedback-to-correct);
+}
+
+.guided-steps__chip:has(.guided-steps__mark) {
+  gap: var(--space-4);
+  padding-inline: var(--space-8);
+}
+
+.guided-steps__mark {
+  display: inline-flex;
+  color: var(--_mark);
+}
+
+.guided-steps__mark--right {
+  --_mark: var(--feedback-correct);
+}
+
+.guided-steps__mark--wrong {
+  --_mark: var(--feedback-to-correct);
+}
+
+.guided-steps__slot:empty,
+.guided-steps__slot--asked {
+  border: 2px dashed var(--field-border);
+}
+
+.guided-steps__brace:focus-visible .guided-steps__slot {
+  outline: 2px solid var(--focus-ring);
+}
+
+/* The segment: a line with a point at each end and one where the parts meet */
+.guided-steps__segment {
+  position: relative;
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  margin-inline: calc(-1 * var(--space-4));
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The line, from the center of the first point to the center of the last */
+.guided-steps__segment::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--space-4) - 1px);
+  inset-inline: var(--space-4);
+  border-block-start: 2px solid var(--text-primary);
+}
+
+.guided-steps__point {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: var(--space-8);
+}
+
+/* The middle point, under the space between the two braces. The segment is one
+   point wider than the columns, and the space between them is --space-4. */
+.guided-steps__point:nth-child(2) {
+  position: absolute;
+  inset-inline-start: calc(
+    var(--_middle, 0.5) * (100% - var(--space-8) - var(--space-4)) +
+      var(--space-4) / 2
+  );
+}
+
+.guided-steps__point::before {
+  content: '';
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  margin-block-end: var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--text-primary);
+}
+
+/* The steps: numbered, the current one marked at its side */
+.guided-steps__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding-inline-start: var(--space-24);
+}
+
+.guided-steps__question {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+/* A finished step is a short card: name on the left, its result on the right.
+   If both do not fit, the whole equation goes to the next line */
+.guided-steps__list .guided-steps__step--done {
+  /* Holds the floated result inside, and keeps the step number */
+  display: flow-root list-item;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+}
+
+.guided-steps__list .guided-steps__step--done::marker {
+  color: var(--text-secondary);
+}
+
+.guided-steps__list .guided-steps__step--done > * {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.guided-steps__list .guided-steps__step--done .guided-steps__solved {
+  float: right;
+  margin: 0;
+}
+
+/* The current step is a card: it is clear where to work */
+.guided-steps__step--current {
+  padding: var(--space-12);
+  border: 2px solid var(--selection-indicator);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+}
+
+.guided-steps__step--current .guided-steps__question {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.guided-steps__done {
+  display: inline-flex;
+  color: var(--feedback-correct);
+}
+
+.guided-steps__how {
+  margin: var(--space-8) 0;
+}
+
+/* The numbers to put on the figure */
+.guided-steps__chips {
+  display: flex;
+  gap: var(--space-8);
+  /* Its place stays when every number is on the figure: nothing jumps */
+  min-block-size: var(--size-control);
+}
+
+/* The brace where the number would fall if dropped now */
+.guided-steps__brace--over .guided-steps__slot {
+  outline: 2px solid var(--selection-indicator);
+}
+
+.guided-steps__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-block-start: var(--space-12);
+}
+
+.guided-steps__text-button {
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-12);
+  border: none;
+  background: none;
+  color: var(--action-default-tertiary-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+/* The equation being written, like the screen of a calculator */
+.guided-steps__display {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block-start: var(--space-12);
+  padding-inline-start: var(--space-12);
+  border: 2px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background-color: var(--surface-primary);
+}
+
+.guided-steps__equation {
+  flex: 1;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.guided-steps__placeholder {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: normal;
+}
+
+/* Nowhere to break: the equation stays on one line */
+.guided-steps__math {
+  white-space: nowrap;
+}
+
+/* Only the wrong tile is marked (ADR 0130): color and underline,
+   so it does not depend on the color alone */
+.guided-steps__term--wrong {
+  color: var(--feedback-to-correct);
+  text-decoration: underline 3px;
+  text-underline-offset: var(--space-4);
+}
+
+.guided-steps__erase {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--size-control);
+  min-block-size: var(--size-control);
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.guided-steps__erase:disabled {
+  color: var(--action-disabled-text);
+  cursor: default;
+}
+
+/* A key for each tile; on a narrow phone they go on two rows */
+.guided-steps__keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-block-start: var(--space-12);
+}
+
+.guided-steps__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.guided-steps__key {
+  padding-inline: var(--space-12);
+  touch-action: manipulation;
+}
+
+/* Already in the equation: greyed out, it goes once */
+.guided-steps__key:disabled {
+  border-color: var(--action-disabled-border);
+  background-color: var(--action-disabled-background);
+  color: var(--action-disabled-text);
+  cursor: default;
+}
+
+/* A solved equation stays under its step, like in the notebook */
+.guided-steps__solved {
+  margin: var(--space-4) 0 0;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Feedback and the solved step, right under the step they talk about */
+.guided-steps__feedback p {
+  margin: var(--space-8) 0 0;
+}
+
+.guided-steps__solution {
+  padding-inline-start: var(--space-8);
+  border-inline-start: 2px solid var(--border-subtle);
+}
+
+/* The equation with a box where each number goes. It never breaks */
+.guided-steps__boxes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block: var(--space-8) 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.guided-steps__boxes > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.guided-steps__box {
+  inline-size: var(--size-control);
+  block-size: var(--size-control);
+  border: 2px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background-color: var(--surface-primary);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+.guided-steps__box:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+
+.guided-steps__box--wrong {
+  border-color: var(--feedback-to-correct);
+}
+
+.guided-steps__display--wrong {
+  border: 3px solid var(--feedback-to-correct);
+  background-color: var(--feedback-to-correct-surface);
+}
+
+/* A wrong answer: a panel that stays at the bottom of the screen */
+.guided-steps__panel {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-inline: calc(-1 * var(--margin-screen));
+  padding: var(--space-16) var(--margin-screen);
+  border-block-start: 2px solid var(--feedback-to-correct);
+  background-color: var(--feedback-to-correct-surface);
+}
+
+.guided-steps__panel p {
+  margin: 0;
+}
+
+.guided-steps__verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--feedback-to-correct);
+  font-size: var(--font-size-label-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.guided-steps__panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.guided-steps__panel-actions > button {
+  flex: 1;
+}
+
+.guided-steps__panel .guided-steps__panel-solution {
+  border: 2px solid var(--feedback-to-correct);
+  background-color: var(--surface-raised);
+  color: var(--feedback-to-correct);
+}
+
+.guided-steps__panel .guided-steps__retry {
+  background-color: var(--feedback-to-correct);
+  color: var(--surface-raised);
+}
+
+/* Icons are brown by default: these take the color of what they mark */
+.guided-steps__mark .icon,
+.guided-steps__verdict .icon {
+  color: inherit;
+}
+
+/* A step alone, finished: a green card with its result inside */
+div.guided-steps__step--done {
+  padding: var(--space-12);
+  border: 2px solid var(--feedback-correct);
+  border-radius: var(--radius-12);
+  background-color: var(--surface-raised);
+}
+
+div.guided-steps__step--done .guided-steps__question {
+  align-items: flex-start;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+div.guided-steps__step--done .guided-steps__solved {
+  margin-block-start: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-12);
+  background-color: var(--alert-success-background);
+}
+
+div.guided-steps__step--done .icon {
+  flex: none;
+  color: inherit;
+}

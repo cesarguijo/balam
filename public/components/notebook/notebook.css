@@ -18,6 +18,13 @@
   white-space: nowrap;
 }
 
+/* The problem of an example is prose: it wraps. Its expressions have hard
+   spaces, so they stay whole */
+.notebook__statement {
+  display: block;
+  white-space: normal;
+}
+
 /* A line too long for a small phone, e.g. 100(…) = 100(…) */
 .notebook__long {
   font-size: var(--font-size-label);

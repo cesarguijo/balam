@@ -112,6 +112,39 @@ balam-board {
   cursor: crosshair;
 }
 
+/* A figure that lies flat (ADR 0151): half as high, 272 × 136 px on a 320 px
+   phone, so the question and the letters fit on the screen with it */
+.board--wide {
+  aspect-ratio: 2;
+}
+
+.board__how {
+  margin: var(--space-8) 0;
+  color: var(--text-primary);
+}
+
+/* The letters to drag onto the points. Its place stays when every letter is
+   on a point: nothing jumps */
+.board__letters {
+  display: flex;
+  gap: var(--space-8);
+  min-block-size: var(--size-control);
+  margin-top: var(--space-12);
+}
+
+.board__letters[hidden],
+.board__undo[hidden] {
+  display: none;
+}
+
+/* A point with a wrong letter, once checked: a shape, not only a color */
+.board__ring {
+  r: calc(var(--board-touch-size) / 3);
+  fill: none;
+  stroke: var(--feedback-to-correct);
+  stroke-width: 2px;
+}
+
 /* Only with the Move tool: the finger drags P, the page must not scroll */
 .board--moving {
   touch-action: none;
@@ -218,4 +251,30 @@ balam-board {
     transform: scale(1.2);
     opacity: 0;
   }
+}
+
+/* Where each letter goes: a dashed box above its point, like a blank */
+.board__spot {
+  fill: var(--surface-raised);
+  stroke: var(--field-border);
+  stroke-width: 2px;
+  stroke-dasharray: 4;
+}
+
+.board__link {
+  stroke: var(--field-border);
+  stroke-width: 2px;
+  stroke-dasharray: 4;
+}
+
+.board__letter--spot {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Already on a point: greyed, but it can still be moved */
+.board__letter-chip--used {
+  border-color: var(--action-disabled-border);
+  background-color: var(--action-disabled-background);
+  color: var(--action-disabled-text);
 }
