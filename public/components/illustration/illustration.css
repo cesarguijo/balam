@@ -1160,6 +1160,28 @@
   stroke: var(--blue-200);
 }
 
+/* The faint circle where the lines meet; a given or asked angle has its own
+   wider arc, in its color */
+.illustration--crossing .illustration__centre {
+  fill: none;
+  stroke: var(--blue-200);
+  stroke-width: 1;
+}
+
+.illustration--crossing .illustration__arc {
+  stroke: var(--blue-200);
+}
+
+.illustration--crossing .illustration__arc--given {
+  stroke: var(--blue-800);
+  stroke-width: 1.5;
+}
+
+.illustration--crossing .illustration__arc--asked {
+  stroke: var(--amber-700);
+  stroke-width: 1.5;
+}
+
 /* One color per meaning: blue is the angle that is given, amber the one asked */
 .illustration--angle .illustration__wedge {
   stroke: none;

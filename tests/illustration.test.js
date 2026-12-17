@@ -380,6 +380,22 @@ describe('crossing lines', () => {
     assert.doesNotMatch(html, /illustration__pill--asked/);
   });
 
+  test('a faint circle sits at the centre, and a toned angle has a bigger arc of its color', () => {
+    const html = crossingLines({
+      slants: [20, 100],
+      marks: [
+        [0, '80°', 'given'],
+        [1, 'y'],
+      ],
+    });
+    assert.equal(html.match(/illustration__centre/g).length, 1);
+    assert.equal(html.match(/illustration__arc--given/g).length, 1);
+    // The plain mark keeps the small arc; the toned one is wider than the circle
+    const radius = (text) => Number(/A(\d+) /.exec(text)[1]);
+    const arcs = html.match(/<path class="illustration__arc[^>]*>/g);
+    assert.ok(radius(arcs[0]) > radius(arcs[1]));
+  });
+
   test('a mark for a sector that does not exist is an error', () => {
     assert.throws(
       () => crossingLines({ slants: [20, 100], marks: [[4, 'x']] }),

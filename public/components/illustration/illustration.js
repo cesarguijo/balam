@@ -1856,10 +1856,11 @@ function polar(centre, radius, degrees) {
 }
 
 /** The arc that marks an angle: from the direction `from` to `from + size`. */
-function angleArc(centre, radius, from, size) {
+function angleArc(centre, radius, from, size, tone) {
   const start = polar(centre, radius, from);
   const end = polar(centre, radius, from + size);
-  return `<path class="illustration__arc" d="M${start.x} ${start.y} A${radius} ${radius} 0 0 0 ${end.x} ${end.y}" />`;
+  const toned = tone ? ` illustration__arc--${tone}` : '';
+  return `<path class="illustration__arc${toned}" d="M${start.x} ${start.y} A${radius} ${radius} 0 0 0 ${end.x} ${end.y}" />`;
 }
 
 /** The coloured slice behind an arc: `tone` says if the angle is given or asked. */
@@ -2010,7 +2011,14 @@ function rayDirections(slants) {
 }
 
 /** Drawing of crossing lines: the centre and how long each line is, each way. */
-const CROSSING = { centre: { x: 80, y: 60 }, half: 58, label: 40, arc: 16 };
+const CROSSING = {
+  centre: { x: 80, y: 60 },
+  half: 58,
+  label: 40,
+  arc: 16,
+  // The arc of a given or asked angle is wider than the faint circle
+  toneArc: 24,
+};
 
 /**
  * Two or three lines crossing at a point, with some of their angles marked.
@@ -2033,17 +2041,22 @@ export function crossingLines({ slants, marks = [] }) {
     ];
     return `<path class="illustration__line" d="M${a.x} ${a.y} L${b.x} ${b.y}" />`;
   });
+  // A faint circle at the centre, where all the angles meet
+  const circle = marks.length
+    ? `<circle class="illustration__centre" cx="${centre.x}" cy="${centre.y}" r="${CROSSING.arc}" />`
+    : '';
   const marked = marks.map(([sector, text, tone]) => {
     if (!Number.isInteger(sector) || !sizes[sector]) {
       throw new RangeError(`There is no angle ${sector} in ${slants}`);
     }
     const middle = sides[sector] + sizes[sector] / 2;
+    const radius = tone ? CROSSING.toneArc : CROSSING.arc;
     const wedge = tone
-      ? angleWedge(centre, CROSSING.arc, sides[sector], sizes[sector], tone)
+      ? angleWedge(centre, radius, sides[sector], sizes[sector], tone)
       : '';
     return (
       wedge +
-      angleArc(centre, CROSSING.arc, sides[sector], sizes[sector]) +
+      angleArc(centre, radius, sides[sector], sizes[sector], tone) +
       angleLabel(centre, CROSSING.label, middle, text, tone)
     );
   });
@@ -2054,7 +2067,7 @@ export function crossingLines({ slants, marks = [] }) {
       role="img"
       aria-label="${slants.length} rectas que se cruzan"
     >
-      ${lines.join('')} ${marked.join('')}
+      ${lines.join('')} ${circle} ${marked.join('')}
     </svg>
   `;
 }
