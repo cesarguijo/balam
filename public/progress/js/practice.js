@@ -8502,11 +8502,11 @@ export function fillAngleCrossingTemplate(template, numbers, caseIndex) {
       },
     };
   };
-  // The first angles are marked with their number, the asked one with its letter
+  // The given angles are marked with their number (blue), the asked one with its letter (amber)
   const marks = [
-    ...given.map((degrees, place) => [place, `${degrees}°`]),
+    ...given.map((degrees, place) => [place, `${degrees}°`, 'given']),
     // The opposite angle and the third one are the third sector; the one beside, the second
-    [one.task === 'beside' ? 1 : 2, letter],
+    [one.task === 'beside' ? 1 : 2, letter, 'asked'],
   ];
   return {
     prompt: fill(one.prompt),

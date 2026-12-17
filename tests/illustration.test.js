@@ -354,6 +354,20 @@ describe('crossing lines', () => {
     }
   });
 
+  test('a mark with a tone fills its angle: given is one color, asked another', () => {
+    const html = crossingLines({
+      slants: [20, 100],
+      marks: [
+        [0, '80°', 'given'],
+        [2, 'x', 'asked'],
+        [1, 'y'],
+      ],
+    });
+    assert.equal(html.match(/illustration__wedge--given/g).length, 1);
+    assert.equal(html.match(/illustration__wedge--asked/g).length, 1);
+    assert.equal(html.match(/illustration__wedge /g).length, 2);
+  });
+
   test('a mark for a sector that does not exist is an error', () => {
     assert.throws(
       () => crossingLines({ slants: [20, 100], marks: [[4, 'x']] }),
@@ -396,7 +410,12 @@ describe('angle pair figure', () => {
   });
 
   test('works with the illustration name angle-pair', () => {
-    const html = illustration({ name: 'angle-pair', given: 35, total: 90, label: '35°' });
+    const html = illustration({
+      name: 'angle-pair',
+      given: 35,
+      total: 90,
+      label: '35°',
+    });
     assert.match(html, /illustration--angle/);
   });
 });

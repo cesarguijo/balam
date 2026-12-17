@@ -1135,6 +1135,19 @@
   stroke-width: 1;
 }
 
+/* One color per meaning: blue is the angle that is given, amber the one asked */
+.illustration--angle .illustration__wedge {
+  stroke: none;
+}
+
+.illustration--angle .illustration__wedge--given {
+  fill: var(--blue-200);
+}
+
+.illustration--angle .illustration__wedge--asked {
+  fill: var(--amber-200);
+}
+
 .illustration--angle text {
   dominant-baseline: central;
 }

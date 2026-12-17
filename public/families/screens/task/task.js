@@ -335,6 +335,7 @@ export async function showTask(app, params = new URLSearchParams()) {
         { ...exercise, number: bookNumber(lessonOf(classId), exercise.number) },
         items.length > 0 ? items : undefined,
       )}
+      ${exercise.illustration ? `<p class="task__copy">${t('task.copy-figure')}</p>` : ''}
       ${'notebookExample' in exercise ? exampleNotebook(exercise.notebookExample, exercise.notebookExampleWays) : keyIdea(exercise.keyIdea)}
       ${mainButton}
       ${

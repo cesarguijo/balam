@@ -26,21 +26,21 @@ test('fillAngleCrossingTemplate: the figure marks the given angles and the one a
     name: 'crossing-lines',
     slants: [20, 75],
     marks: [
-      [0, '55°'],
-      [2, 'a'],
+      [0, '55°', 'given'],
+      [2, 'a', 'asked'],
     ],
   });
   assert.deepEqual(figure(1).marks, [
-    [0, '55°'],
-    [1, 'b'],
+    [0, '55°', 'given'],
+    [1, 'b', 'asked'],
   ]);
   assert.deepEqual(figure(2), {
     name: 'crossing-lines',
     slants: [20, 75, 135],
     marks: [
-      [0, '55°'],
-      [1, '60°'],
-      [2, 'c'],
+      [0, '55°', 'given'],
+      [1, '60°', 'given'],
+      [2, 'c', 'asked'],
     ],
   });
 });

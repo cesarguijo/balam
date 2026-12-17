@@ -1862,6 +1862,13 @@ function angleArc(centre, radius, from, size) {
   return `<path class="illustration__arc" d="M${start.x} ${start.y} A${radius} ${radius} 0 0 0 ${end.x} ${end.y}" />`;
 }
 
+/** The coloured slice behind an arc: `tone` says if the angle is given or asked. */
+function angleWedge(centre, radius, from, size, tone) {
+  const start = polar(centre, radius, from);
+  const end = polar(centre, radius, from + size);
+  return `<path class="illustration__wedge illustration__wedge--${tone}" d="M${centre.x} ${centre.y} L${start.x} ${start.y} A${radius} ${radius} 0 0 0 ${end.x} ${end.y} Z" />`;
+}
+
 /** The label of an angle, centred on its bisector. */
 function angleLabel(centre, radius, middle, text) {
   const { x, y } = polar(centre, radius, middle);
@@ -1999,9 +2006,10 @@ const CROSSING = { centre: { x: 80, y: 60 }, half: 58, label: 40, arc: 16 };
 
 /**
  * Two or three lines crossing at a point, with some of their angles marked.
- * @param {{ slants: number[], marks?: [number, string][] }} data - `marks` are
+ * @param {{ slants: number[], marks?: [number, string, ('given' | 'asked')?][] }} data - `marks` are
  *   a number of angle (as `crossingSectors` counts them) and what to write in
- *   it. Angles of 40° or more fit a number; smaller ones, a letter.
+ *   it. Angles of 40° or more fit a number; smaller ones, a letter. A third
+ *   value, `'given'` or `'asked'`, fills the angle with that color.
  * @returns {string} SVG.
  * @example
  * crossingLines({ slants: [20, 100], marks: [[0, '80°'], [2, 'x']] });
@@ -2017,12 +2025,16 @@ export function crossingLines({ slants, marks = [] }) {
     ];
     return `<path class="illustration__line" d="M${a.x} ${a.y} L${b.x} ${b.y}" />`;
   });
-  const marked = marks.map(([sector, text]) => {
+  const marked = marks.map(([sector, text, tone]) => {
     if (!Number.isInteger(sector) || !sizes[sector]) {
       throw new RangeError(`There is no angle ${sector} in ${slants}`);
     }
     const middle = sides[sector] + sizes[sector] / 2;
+    const wedge = tone
+      ? angleWedge(centre, CROSSING.arc, sides[sector], sizes[sector], tone)
+      : '';
     return (
+      wedge +
       angleArc(centre, CROSSING.arc, sides[sector], sizes[sector]) +
       angleLabel(centre, CROSSING.label, middle, text)
     );

@@ -1034,6 +1034,7 @@ export const messages = {
     'ya practicó. Ahora copie y resuelva este ejercicio en el cuaderno para presentarlo en clase.',
   'task.practice-done': 'Práctica lista',
   'task.to-present': 'Ejercicio a presentar',
+  'task.copy-figure': 'Copia la figura y resuélvela en tu cuaderno.',
   'task.practice-again': 'Practicar otra vez',
   'task.next': 'Siguiente ejercicio',
   'task.to-path': 'Volver al camino',

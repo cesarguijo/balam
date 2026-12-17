@@ -256,11 +256,11 @@ export const CLASSES = [
           name: 'crossing-lines',
           slants: [0, 35, 115],
           marks: [
-            [0, '35°'],
+            [0, '35°', 'given'],
             [1, 'a'],
             [2, 'b'],
             [3, 'c'],
-            [4, '80°'],
+            [4, '80°', 'given'],
             [5, 'd'],
           ],
         },
