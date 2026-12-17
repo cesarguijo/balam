@@ -126,6 +126,7 @@ export function showBoardFigure(app, question, isSolved, isAnswered) {
   if (segment) kind = 'segment';
   if (ray) kind = 'ray';
   const { board, inPixels } = newBoard(app, moving ? 'move' : kind);
+  const drawn = segment ?? ray ?? line;
   if (moving) {
     board.movable = inPixels(moving);
     // A part off the segment is slanted: it may not be a whole number
@@ -136,13 +137,16 @@ export function showBoardFigure(app, question, isSolved, isAnswered) {
   }
   if (ruler) addRuler(board, ruler, inPixels);
   board.points = points.map(inPixels);
-  board.lines = [
-    {
-      kind,
-      points: (segment ?? ray ?? line).map((index) => board.points[index]),
-      ...(kind === 'line' && { name: 'ℓ' }),
-    },
-  ];
+  // Only points (how many lines go through pairs of them): nothing is drawn
+  board.lines = drawn
+    ? [
+        {
+          kind,
+          points: drawn.map((index) => board.points[index]),
+          ...(kind === 'line' && { name: 'ℓ' }),
+        },
+      ]
+    : [];
   // A line ℓ across the segment, through crossings that show no point
   if (crossing) {
     board.lines.push({

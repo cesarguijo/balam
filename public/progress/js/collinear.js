@@ -147,10 +147,11 @@ const LAST = 7;
  *   three: { kind: 'yes' | 'almost', points: NamedPoint[], line: Line },
  *   find: { points: NamedPoint[], trio: string[], line: Line },
  *   pairs: NamedPoint[],
+ *   groups: GroupsNumbers,
  * }} `two`: the ends of a slanted line. `three`: `line` goes through two of
  *   the points; the third is on it (`yes`) or one crossing off (`almost`).
  *   `find`: six or seven points with one collinear `trio`.
- *   `pairs`: four points, no three collinear.
+ *   `pairs`: four points, no three collinear. `groups`: see `groupsNumbers`.
  */
 export function collinearNumbers(randomBetween) {
   return {
@@ -158,6 +159,7 @@ export function collinearNumbers(randomBetween) {
     three: threeNumbers(randomBetween),
     find: findNumbers(randomBetween),
     pairs: pairsNumbers(randomBetween),
+    groups: groupsNumbers(randomBetween),
   };
 }
 
@@ -298,6 +300,56 @@ export function pairsNumbers(randomBetween) {
     if (isFree(spot, places)) places.push(spot);
   }
   return places.map((place, index) => ({ name: 'ABCD'[index], ...place }));
+}
+
+/** The names of the two groups, as in the book's «a) y b)». */
+const GROUP_NAMES = [
+  ['P', 'Q', 'R'],
+  ['S', 'T', 'U'],
+];
+
+/**
+ * @typedef {object} GroupsNumbers
+ * @property {NamedPoint[]} points - Six points.
+ * @property {string[][]} trios - The names of each group, in alphabetical
+ *   order.
+ * @property {0 | 1} collinear - Which group is in line.
+ * @property {Line} line - Two crossings of the line through that group.
+ */
+
+/**
+ * Two groups of three points for «which group is in line?» (class 73,
+ * exercise 6). One group is collinear; in the other, no three points look
+ * aligned, and no point of one group lines up with two of the other.
+ * @param {RandomBetween} randomBetween
+ * @returns {GroupsNumbers}
+ */
+export function groupsNumbers(randomBetween) {
+  const aligned = alignedPlaces(UNEVEN, randomBetween);
+  let places = [...aligned];
+  let tries = 0;
+  while (places.length < 6) {
+    const spot = { x: randomBetween(1, LAST), y: randomBetween(1, LAST) };
+    if (isFree(spot, places)) places.push(spot);
+    tries += 1;
+    // No room left: start again with the group in line
+    if (tries === 60) {
+      places = [...aligned];
+      tries = 0;
+    }
+  }
+  const collinear = /** @type {0 | 1} */ (randomBetween(0, 1));
+  const names = [GROUP_NAMES[collinear], GROUP_NAMES[1 - collinear]];
+  const points = places.map((place, index) => ({
+    name: names[Math.floor(index / 3)][index % 3],
+    ...place,
+  }));
+  return {
+    points: points.sort((a, b) => a.name.localeCompare(b.name)),
+    trios: GROUP_NAMES,
+    collinear,
+    line: [aligned[0], aligned[1]],
+  };
 }
 
 function isInside({ x, y }) {

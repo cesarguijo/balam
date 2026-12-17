@@ -176,6 +176,39 @@ test('find: the three are not always flat nor evenly spaced', () => {
   assert.ok(trios.some(isUneven));
 });
 
+test('groups: one group of three is on a line, the other is not', () => {
+  for (const { groups } of allNumbers()) {
+    const { points, trios, collinear, line } = groups;
+    assert.equal(points.length, 6);
+    assert.ok(points.every(inside));
+    assert.ok(different(points));
+    assert.equal(new Set(points.map(({ name }) => name)).size, 6);
+    const [on, off] = [trios[collinear], trios[1 - collinear]].map((names) =>
+      names.map((name) => points.find((point) => point.name === name)),
+    );
+    assert.ok(isOnLine(on[0], on[1], on[2]));
+    assert.ok(!isOnLine(off[0], off[1], off[2]));
+    // The line that checks it goes through the group that is in line
+    assert.ok(on.every((point) => isOnLine(line[0], line[1], point)));
+  }
+});
+
+test('groups: no other three points are in line', () => {
+  for (const { groups } of allNumbers()) {
+    const { points, trios, collinear } = groups;
+    const right = trios[collinear];
+    // The trios are already in alphabetical order, as `right` is
+    for (const names of collinearTrios(points)) {
+      assert.deepEqual(names, [...right].sort(), `${names} are in line too`);
+    }
+  }
+});
+
+test('groups: the group in line is sometimes the first, sometimes the second', () => {
+  const which = new Set(allNumbers().map(({ groups }) => groups.collinear));
+  assert.deepEqual([...which].sort(), [0, 1]);
+});
+
 const [twoTemplate, findTemplate] = CLASSES[2].exercises.map(
   ({ practiceTemplate }) => practiceTemplate,
 );
@@ -188,6 +221,31 @@ const numbers = {
   },
   three: { kind: 'almost', points: [R, P, S], line: [P, R] },
   find: { points: [P, R, S, T], trio: ['P', 'R', 'T'], line: [P, R] },
+  groups: {
+    points: [
+      { name: 'P', x: 1, y: 1 },
+      { name: 'Q', x: 3, y: 3 },
+      { name: 'R', x: 6, y: 6 },
+      { name: 'S', x: 6, y: 1 },
+      { name: 'T', x: 2, y: 6 },
+      { name: 'U', x: 5, y: 4 },
+    ],
+    trios: [
+      ['P', 'Q', 'R'],
+      ['S', 'T', 'U'],
+    ],
+    collinear: 1,
+    line: [
+      { x: 6, y: 1 },
+      { x: 2, y: 6 },
+    ],
+  },
+  pairs: [
+    { name: 'A', x: 1, y: 1 },
+    { name: 'B', x: 5, y: 2 },
+    { name: 'C', x: 2, y: 6 },
+    { name: 'D', x: 6, y: 5 },
+  ],
 };
 
 test('two: one line, and new points after a mistake', () => {
@@ -203,6 +261,39 @@ test('three: «No» for a point left out, names in alphabetical order', () => {
   assert.equal(question.answer, 'No');
   assert.match(question.prompt, /P, R y.S/);
   assert.deepEqual(question.boardFigure.check, [P, R]);
+});
+
+test('pairs: 6 lines, one per pair; the 4 and the 12 are the traps', () => {
+  const question = fillCollinearTemplate(twoTemplate, numbers, 2);
+  assert.equal(question.answer, '6');
+  assert.deepEqual(question.options, ['4', '6', '12']);
+  assert.equal(question.mustBeRight, true);
+  assert.match(question.ifRight, /AB, AC, AD, BC, BD, CD/);
+  assert.match(question.ifWrong, /BA es la misma recta que AB/);
+  assert.match(question.prompt, /A, B, C y.D/);
+  assert.equal(question.changesOnMistake, true);
+  // Only the four points: no line is drawn for them
+  assert.equal(question.boardFigure.points.length, 4);
+  assert.equal(question.boardFigure.line, undefined);
+});
+
+test('groups: the answer is the group in line, as the options say it', () => {
+  const question = fillCollinearTemplate(twoTemplate, numbers, 3);
+  assert.deepEqual(question.options, ['P, Q y\u00a0R', 'S, T y\u00a0U']);
+  assert.equal(question.answer, 'S, T y\u00a0U');
+  assert.equal(question.mustBeRight, true);
+  assert.equal(question.changesOnMistake, true);
+  assert.match(question.ifRight, /S, T y.U/);
+  // The ruler to look with; the line is drawn only once answered
+  assert.equal(question.boardFigure.points.length, 6);
+  assert.deepEqual(question.boardFigure.check, numbers.groups.line);
+  assert.ok(isRightAnswer(question, 'S, T y\u00a0U'));
+  assert.ok(!isRightAnswer(question, 'P, Q y\u00a0R'));
+});
+
+test('pairs: the worked example counts 3 + 2 + 1', () => {
+  const { workedExample } = CLASSES[2].exercises[0];
+  assert.match(workedExample.text, /3\u00a0\+\u00a02\u00a0\+\u00a01\u00a0=\u00a06/);
 });
 
 test('find: any line through the three is right, and says why if not', () => {

@@ -796,7 +796,7 @@ import { longDivision } from './long-division.js';
  * line of three among many.
  * @typedef {object} CollinearTemplate
  * @property {'collinear'} type
- * @property {{ step: 'two' | 'three' | 'find', mustBeRight: boolean, prompt: string, ifRight?: string, solution?: string, ifWrong?: string, options?: string[], ifMistake?: Record<'two' | 'few', string>, kinds?: Record<'yes' | 'almost', { ifRight: string, solution: string }> }[]} cases
+ * @property {{ step: 'two' | 'three' | 'pairs' | 'groups' | 'find', mustBeRight: boolean, prompt: string, ifRight?: string, solution?: string, ifWrong?: string, options?: string[], ifMistake?: Record<'two' | 'few', string>, kinds?: Record<'yes' | 'almost', { ifRight: string, solution: string }> }[]} cases
  */
 
 /**
@@ -8742,11 +8742,18 @@ export function fillBisectorsTemplate(template, numbers, caseIndex) {
 export function fillCollinearTemplate(template, numbers, caseIndex) {
   const { step, mustBeRight, kinds, options, ifMistake, ...texts } =
     template.cases[caseIndex];
-  const { points } = numbers[step];
-  // «P, Q y R», whatever their order on the line
-  const names = points.map(({ name }) => name).sort();
-  const [first, second, third] = names;
-  const fill = (text) => fillBlanks(text, { a: first, b: second, c: third });
+  // `pairs` is the four points themselves; the others bring `points`
+  const points = step === 'pairs' ? numbers.pairs : numbers[step].points;
+  // «P, Q y R», whatever their order on the line. With two groups, the
+  // names are those of the group that is in line
+  const { trios, collinear } = numbers.groups;
+  const names =
+    step === 'groups'
+      ? trios[collinear]
+      : points.map(({ name }) => name).sort();
+  const [first, second, third, fourth] = names;
+  const fill = (text) =>
+    fillBlanks(text, { a: first, b: second, c: third, d: fourth });
   const question = {
     prompt: /** @type {string} */ (fill(texts.prompt)),
     ifWrong: fill(texts.ifWrong),
@@ -8763,6 +8770,31 @@ export function fillCollinearTemplate(template, numbers, caseIndex) {
       answer: options[0],
       options,
       boardFigure: { points, line: [0, 1] },
+    };
+  }
+  if (step === 'groups') {
+    const { line } = numbers.groups;
+    const options = trios.map((trio) => joinNames(trio));
+    return {
+      ...question,
+      ifRight: /** @type {string} */ (fill(texts.ifRight)),
+      solution: /** @type {string} */ (fill(texts.solution)),
+      answer: options[collinear],
+      options,
+      // The ruler to look with; the line is drawn once answered
+      boardFigure: { points, check: line },
+    };
+  }
+  if (step === 'pairs') {
+    return {
+      ...question,
+      ifRight: /** @type {string} */ (fill(texts.ifRight)),
+      solution: /** @type {string} */ (fill(texts.solution)),
+      // Six pairs, one line each: the middle option
+      answer: options[1],
+      options,
+      // Only the points: the lines are what the pupil counts
+      boardFigure: { points },
     };
   }
   if (step === 'three') {
@@ -8788,6 +8820,11 @@ export function fillCollinearTemplate(template, numbers, caseIndex) {
     boardPlay: { goal: /** @type {const} */ ('collinear'), points },
     answer: answerFromLines([numbers.find.line]),
   };
+}
+
+/** «P, Q y R»: three names for a sentence, with a hard space before the last. */
+function joinNames([first, second, third]) {
+  return `${first}, ${second} y\u00a0${third}`;
 }
 
 /** How many parts a side has, in words. */

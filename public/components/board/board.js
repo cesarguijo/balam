@@ -734,7 +734,11 @@ export class BalamBoard extends HTMLElement {
     layer.replaceChildren();
     this.showMainButton();
     // Tapping a point is something to take back, so Undo turns on here too
-    this.querySelector('.board__undo').disabled = !this.canUndo();
+    // With `look` there is no Undo button: nothing to turn on
+    this.querySelector('.board__undo')?.toggleAttribute(
+      'disabled',
+      !this.canUndo(),
+    );
     if (this.laid.length < 2) {
       // Lifted: the next one appears in its place, with no gliding
       layer.style.transform = '';

@@ -41,9 +41,11 @@ the classes taught.
 3. ✅ **Congruent segments.** Add to class 72: compare a segment with others that
    are moved or turned; count squares on the grid, not by eye. Done as the
    warm-up of exercise 3 (ADR 0161); no slanted ones: they cannot be counted.
-4. **Lines through 4 points.** Add to class 73: one line per pair of points;
+4. ✅ **Lines through 4 points.** Add to class 73: one line per pair of points;
    with no three in a line, 4 points give 6 lines (AB, AC, AD, BC, BD, CD).
-5. **Several groups.** In class 73, one screen with two groups of three.
+   Done as a step `pairs` of exercise 6 (ADR 0162).
+5. ✅ **Several groups.** In class 73, one screen with two groups of three.
+   Done as a step `groups` of exercise 6 (ADR 0163).
 
 Checked in the teacher's guide (`docs/teacher-guides/grade-7/unit-4-*.pdf`):
 

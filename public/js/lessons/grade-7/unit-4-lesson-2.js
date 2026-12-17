@@ -760,7 +760,7 @@ export const CLASSES = [
         ],
         skill: 'Reconocer puntos colineales',
         workedExample: {
-          text: 'Los puntos son <b>colineales</b> si una sola recta pasa por todos. Para saberlo, traza una recta por dos de ellos y mira si pasa por el tercero.',
+          text: 'Los puntos son <b>colineales</b> si una sola recta pasa por todos. Para saberlo, traza una recta por dos de ellos y mira si pasa por el tercero.<br>Por cada pareja de puntos pasa una recta. Con 4 puntos A, B, C y\u00a0D, sin tres en línea: desde A salen AB, AC y\u00a0AD (3); desde B, BC y\u00a0BD (2); desde C, CD (1). Total: 3\u00a0+\u00a02\u00a0+\u00a01\u00a0=\u00a06\u00a0rectas.',
         },
         // No notebook example: there is nothing to write out step by step, so
         // the homework screen shows the definition (keyIdea) instead
@@ -803,6 +803,32 @@ export const CLASSES = [
                     'La recta por dos de ellos no pasa por el otro: <b>no</b> son colineales.',
                 },
               },
+            },
+            // ADR 0162: one line per pair; BA is the same line as AB
+            {
+              step: 'pairs',
+              mustBeRight: true,
+              prompt:
+                '¿Cuántas rectas se pueden trazar por parejas de {a}, {b}, {c} y\u00a0{d}?',
+              options: ['4', '6', '12'],
+              ifWrong:
+                'Cada pareja da <b>una</b> recta, y BA es la misma recta que AB. Cuenta las parejas sin repetir: AB, AC, AD, BC, BD, CD.',
+              ifRight:
+                '¡Correcto! Son 6 parejas, y cada una da una recta: AB, AC, AD, BC, BD, CD.',
+              solution:
+                'Hay <b>6</b> rectas, una por pareja: AB, AC, AD, BC, BD, CD. BA es la misma recta que AB.',
+            },
+            // ADR 0163: two groups of three, as the book's «a) y b)»
+            {
+              step: 'groups',
+              mustBeRight: true,
+              prompt: '¿Cuáles tres puntos son colineales?',
+              ifWrong:
+                'Apoya la regla en dos puntos de un grupo y mira si pasa por el tercero.',
+              ifRight:
+                '¡Correcto! Una sola recta pasa por {a}, {b} y\u00a0{c}: son colineales.',
+              solution:
+                'Una sola recta pasa por <b>{a}, {b} y\u00a0{c}</b>. Por el otro grupo no pasa una sola recta.',
             },
           ],
         },
