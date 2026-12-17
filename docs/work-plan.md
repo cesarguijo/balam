@@ -93,7 +93,7 @@ In class order. A class is done when its tool **and** its practice are done.
 | --- | --- | --- | --- |
 | ✅ B1 | 70 (point, line) | ✅ Point, Line | ✅ `lines`: draw, length, name, plane |
 | B2 | 71 (segment, ray) | ✅ Segment, Ray · ✅ Ruler | ✅ `segment-length`: draw with the ruler, broken ruler (ADR 0150) |
-| ✅ B3 | 72 (midpoint) | ✅ Move | ✅ `midpoint`: midpoint, bisector, length |
+| ✅ B3 | 72 (midpoint) | ✅ Move | ✅ `midpoint`: midpoint, length · ✅ `midpoint-choice` (ex. 4) · ✅ `bisectors` (2.5, ADR 0155) |
 | B4 | 73 (collinear points) | | |
 
 ## At the end of the project

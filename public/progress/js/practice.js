@@ -3,10 +3,16 @@
 
 import {
   boardGoalMet,
+  isOnLine,
   isSameLine,
   segmentGoalMet,
   segmentOffByOne,
 } from './geometry.js';
+import {
+  answerFromLines,
+  bisectorMistake,
+  linesFromAnswer,
+} from './bisectors.js';
 import { checkDrawing, givenLabels } from './segment-steps.js';
 import {
   checkedKind,
@@ -766,11 +772,19 @@ import { longDivision } from './long-division.js';
  */
 
 /**
- * Exercise about the midpoint (class 72): drag P to the middle of AB, then to
- * another point with PA = PB, then use the midpoint with no board.
+ * Exercise about the midpoint (class 72): drag P to the middle of AB, then use
+ * the midpoint with no board.
  * @typedef {object} MidpointTemplate
  * @property {'midpoint'} type
- * @property {{ step: 'middle' | 'bisector' | 'check' | 'data' | 'relation' | 'substitute' | 'total', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ * @property {{ step: 'middle' | 'check' | 'data' | 'relation' | 'substitute' | 'total', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Bisectors of a segment (class 72, exercise 2.5, ADR 0155): draw one line
+ * through the midpoint, say if a slanted line ℓ is a bisector, then draw three.
+ * @typedef {object} BisectorsTemplate
+ * @property {'bisectors'} type
+ * @property {{ step: 'one' | 'which' | 'three', mustBeRight: boolean, prompt: string, ifRight?: string, solution?: string, ifWrong?: string, options?: string[], ifMistake?: Record<string, string>, kinds?: Record<'yes' | 'end' | 'beside', { ifRight: string, solution: string }> }[]} cases
  */
 
 /**
@@ -821,7 +835,7 @@ import { longDivision } from './long-division.js';
  * @property {{ step: 'draw' | 'length' | 'name' | 'plane', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | LinesTemplate | SegmentStepsTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | BisectorsTemplate | LinesTemplate | SegmentStepsTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -879,16 +893,20 @@ import { longDivision } from './long-division.js';
  *   goal are right.
  * @property {boolean} [stepHelp] - True if it offers «No sé» and the solved
  *   step, and shows a right answer in a card by the figure.
- * @property {{ goal: 'midpoint' | 'bisector' | 'line' | 'segment' | 'place' | 'figure', length?: number, ruler?: { x: number, y: number, vertical?: boolean }, a?: { x: number, y: number }, b?: { x: number, y: number }, start?: { x: number, y: number }, ends?: string[], points?: NamedPoint[], letters?: string[] }} [boardPlay] -
+ * @property {{ goal: 'midpoint' | 'bisector' | 'bisectors' | 'line' | 'segment' | 'place' | 'figure', needed?: number, length?: number, ruler?: { x: number, y: number, vertical?: boolean }, a?: { x: number, y: number }, b?: { x: number, y: number }, start?: { x: number, y: number }, ends?: string[], points?: NamedPoint[], letters?: string[] }} [boardPlay] -
  *   Geometry board the child answers on (`input: 'board'`), in squares of the
  *   grid. Dragging P, the answer is `'x,y'`, where P was left. Drawing a line,
- *   it is `'x1,y1,x2,y2'`, two points of the last line. Drawing a figure and
+ *   it is `'x1,y1,x2,y2'`, two points of the last line. Drawing bisectors
+ *   (`bisector`, `bisectors`), every line drawn, joined with `;`, and `needed`
+ *   is how many different ones. Drawing a figure and
  *   naming its points with `letters` (ADR 0151), it is the whole drawing as
  *   JSON (see `drawingFromBoard`). Anything that meets the goal is right.
  * @property {Record<string, string>} [ifMistake] - With `goal: 'figure'`, the
- *   hint for each mistake `checkDrawing` finds.
- * @property {{ points: NamedPoint[], line?: number[], segment?: number[], ruler?: { x: number, y: number, vertical?: boolean }, moving?: NamedPoint }} [boardFigure] - A board
- *   only to look at: its points and the two the line goes through. `moving` is
+ *   hint for each mistake `checkDrawing` finds; with bisectors, each one
+ *   `bisectorMistake` finds.
+ * @property {{ points: NamedPoint[], line?: number[], segment?: number[], ruler?: { x: number, y: number, vertical?: boolean }, moving?: NamedPoint, crossing?: { x: number, y: number }[] }} [boardFigure] - A board
+ *   only to look at: its points and the two the line goes through. `crossing`
+ *   is a line ℓ drawn through two crossings that show no point. `moving` is
  *   a third point joined to the first two, with a mark on each part if both
  *   measure the same.
  * @property {boolean} [changesOnMistake] - True if trying again brings new
@@ -1574,6 +1592,10 @@ export function isRightAnswer(question, chosen) {
     const { letters } = question.boardPlay;
     return checkDrawing(JSON.parse(String(chosen)), letters) === 'right';
   }
+  const bisectors = ['bisector', 'bisectors'];
+  if (bisectors.includes(question.boardPlay?.goal) && chosen !== '') {
+    return bisectorHint(question, chosen) === undefined;
+  }
   if (question.boardPlay && chosen !== '') {
     const { goal, a, b } = question.boardPlay;
     const [x, y, x2, y2] = String(chosen).split(',').map(Number);
@@ -1591,6 +1613,21 @@ export function isRightAnswer(question, chosen) {
   if (!question.balancePlay || chosen === '') return chosen === question.answer;
   const [left, right] = String(chosen).split(',').map(Number);
   return balanceGoalMet(question.balancePlay, left, right);
+}
+
+/**
+ * The hint for bisectors drawn on the board (ADR 0155): the text of the
+ * mistake `bisectorMistake` finds, or nothing if they are right.
+ * @param {PracticeQuestion} question - With `boardPlay.goal: 'bisector'` or
+ *   `'bisectors'`.
+ * @param {string | number} chosen - Every line drawn, see `answerFromLines`.
+ * @returns {string | undefined} The hint.
+ */
+export function bisectorHint(question, chosen) {
+  const { a, b, needed } = question.boardPlay;
+  const lines = linesFromAnswer(String(chosen));
+  const mistake = bisectorMistake(a, b, lines, needed);
+  return mistake === 'right' ? undefined : question.ifMistake[mistake];
 }
 
 /**
@@ -8094,6 +8131,8 @@ const FILLERS = {
   midpoint: fillMidpointTemplate,
   // Exercise 4 of class 72 (ADR 0154): which point, and why
   'midpoint-choice': fillMidpointChoiceTemplate,
+  // Exercise 2.5 of class 72 (ADR 0155): lines through the midpoint
+  bisectors: fillBisectorsTemplate,
   'segment-length': fillSegmentLengthTemplate,
   // Exercise 2.2 of class 71 (ADR 0151): solved in guided steps
   'segment-steps': fillSegmentStepsTemplate,
@@ -8511,23 +8550,79 @@ export function fillMidpointTemplate(template, numbers, caseIndex) {
       },
     };
   }
-  const goal = step === 'middle' ? 'midpoint' : 'bisector';
-  // One right point, for the answer; `isRightAnswer` accepts the others
+  // Drag P to the middle of AB
   const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  const answer =
-    goal === 'midpoint'
-      ? middle
-      : {
-          x: middle.x + (a.y === b.y ? 0 : 2),
-          y: middle.y + (a.y === b.y ? 2 : 0),
-        };
   return {
     ...question,
     // «No sé», the solved step, a purple panel and a green card (ADR 0153)
     stepHelp: true,
     input: /** @type {const} */ ('board'),
-    boardPlay: { goal, a, b, start, ends },
-    answer: `${answer.x},${answer.y}`,
+    boardPlay: { goal: /** @type {const} */ ('midpoint'), a, b, start, ends },
+    answer: `${middle.x},${middle.y}`,
+  };
+}
+
+/**
+ * Fills a bisectors template (class 72, exercise 2.5, ADR 0155). Drawing,
+ * any lines through the midpoint are right; «is ℓ a bisector?» brings
+ * another ℓ after a mistake, as there are only two options.
+ * @param {BisectorsTemplate} template - The template to fill.
+ * @param {ReturnType<import('./bisectors.js').bisectorNumbers>} numbers
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillBisectorsTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, kinds, options, ifMistake, ...texts } =
+    template.cases[caseIndex];
+  const { f, g, h, names, solved, check } = numbers;
+  const [first, middle, last] = names;
+  // The end ℓ goes through, in «is ℓ a bisector?»
+  const end = isOnLine(...check.line, f) ? first : last;
+  const fill = (text) =>
+    fillBlanks(text, { a: first, b: middle, c: last, end });
+  const points = [
+    { name: first, ...f },
+    { name: middle, ...g },
+    { name: last, ...h },
+  ];
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ifWrong: fill(texts.ifWrong),
+    mustBeRight,
+  };
+  if (step === 'which') {
+    const choices = options.map(fill);
+    const isYes = check.kind === 'yes';
+    return {
+      ...question,
+      ifRight: /** @type {string} */ (fill(kinds[check.kind].ifRight)),
+      solution: /** @type {string} */ (fill(kinds[check.kind].solution)),
+      stepHelp: true,
+      changesOnMistake: true,
+      answer: choices[isYes ? 0 : 1],
+      options: choices,
+      boardFigure: { points, segment: [0, 2], crossing: check.line },
+    };
+  }
+  const needed = step === 'three' ? 3 : 1;
+  return {
+    ...question,
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    ifMistake: Object.fromEntries(
+      Object.entries(ifMistake).map(([kind, text]) => [kind, fill(text)]),
+    ),
+    // «No sé», the solved step, a purple panel and a green card (ADR 0153)
+    stepHelp: true,
+    input: /** @type {const} */ ('board'),
+    boardPlay: {
+      goal: needed === 3 ? 'bisectors' : 'bisector',
+      a: f,
+      b: h,
+      points,
+      needed,
+    },
+    answer: answerFromLines(solved.slice(0, needed)),
   };
 }
 
@@ -8692,7 +8787,10 @@ function choiceStep(name, texts, segments, numbers, fill) {
     return {
       ...step,
       input: 'tiles',
-      keys: [[side.name, ...side.parts], ['+', '=']],
+      keys: [
+        [side.name, ...side.parts],
+        ['+', '='],
+      ],
     };
   }
   if (name === 'side') {

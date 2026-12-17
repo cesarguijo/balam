@@ -105,7 +105,7 @@ let boardCount = 0;
  * - `ruler`: where the ruler's 0 is, e.g. `{ x: 32, y: 160 }`, and
  *   `vertical: true` if it counts downwards. Set it before the board is on
  *   the page to choose where it starts.
- * - `goal`: with `move`, `midpoint` or `bisector`. No lengths under the
+ * - `goal`: with `move`, `midpoint`. No lengths under the
  *   board. Once locked with P solving it, PA and PB show their tick and, on
  *   the midpoint, their number. An attribute.
  * - `numbers`: with `move`, writes the length of PA and PB. Only when both are
@@ -760,7 +760,7 @@ export class BalamBoard extends HTMLElement {
     this.keepLettersClear();
     const layer = this.querySelector('.board__measures');
     layer.replaceChildren();
-    const goal = /** @type {'midpoint' | 'bisector' | null} */ (
+    const goal = /** @type {'midpoint' | null} */ (
       this.getAttribute('goal')
     );
     const solved =

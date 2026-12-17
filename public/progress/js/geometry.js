@@ -279,18 +279,16 @@ export function canDropOn(fixed, crossing) {
 /**
  * Whether the dragged point P solves the goal of a practice question.
  * - `midpoint`: P is the middle of AB.
- * - `bisector`: PA = PB and P is away from AB. The only point of AB with
- *   PA = PB is the midpoint, so it is enough to leave that one out.
- * @param {'midpoint' | 'bisector'} goal - What the question asks.
+ * The goal «PA = PB away from AB» was taken out (ADR 0155): in the book the
+ * bisector is any line through the midpoint, not those points.
+ * @param {'midpoint'} goal - What the question asks.
  * @param {{ x: number, y: number }} a - Point A.
  * @param {{ x: number, y: number }} b - Point B.
  * @param {{ x: number, y: number }} p - Where the pupil left P.
  * @returns {boolean} True if it is solved.
  */
 export function boardGoalMet(goal, a, b, p) {
-  const isMiddle = 2 * p.x === a.x + b.x && 2 * p.y === a.y + b.y;
-  if (goal === 'midpoint') return isMiddle;
-  return isCongruent(p, a, p, b) && !isMiddle;
+  return goal === 'midpoint' && 2 * p.x === a.x + b.x && 2 * p.y === a.y + b.y;
 }
 
 /** Letters of the two ends; P is always the point that moves. */
@@ -413,7 +411,7 @@ export function isSameLine(a, b, p, q) {
  * @param {{ x: number, y: number }} p
  * @returns {boolean}
  */
-function isOnLine(a, b, p) {
+export function isOnLine(a, b, p) {
   return (b.x - a.x) * (p.y - a.y) === (b.y - a.y) * (p.x - a.x);
 }
 

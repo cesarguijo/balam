@@ -32,7 +32,7 @@ must not take the working memory the content needs).
   | ------ | --------------------------------------- | ------------------------------ |
   | 70     | Point (tap), Line (tap two points)      | point, line, how to name them  |
   | 71     | Segment, Ray (length on the grid later) | segment, ray, length           |
-  | 72     | Move: drag P and see PA and PB          | midpoint, congruence, bisector |
+  | 72     | Move: drag P and see PA and PB          | midpoint, congruence, bisector (Line, ADR 0155) |
   | 73     | Shows when a point lies on a line       | collinear points               |
   | Unit 5 | Turn a ray                              | angles                         |
 
@@ -99,11 +99,12 @@ must not take the working memory the content needs).
   always look the same. The errors they aim at are in
   `docs/investigacion.md`.
 - **Class 72 practice** (template `midpoint`, exercise 3): drag P to the
-  midpoint of AB; drag P away from AB until PA and PB are congruent (the
-  bisector); then, with no board, AM is given and AC is asked. AB is drawn.
+  midpoint of AB; then, with no board, AM is given and AC is asked. AB is drawn.
   The pupil presses «Comprobar», so lifting the finger does not answer.
   Positions are written in squares, between 1 and 7, the crossings of a
   320 px phone. Any point that meets the goal is right (`boardGoalMet`).
+  The bisector is exercise 2.5, drawn with the Line tool: any line through
+  the midpoint (ADR 0155). The «PA = PB» step was taken out.
 - **Practices use templates** (ADR 0022): the letters and
   the positions of the points change on every try. No timer.
 - **The plane is not drawn by the pupil** in class 70: it is shown as a

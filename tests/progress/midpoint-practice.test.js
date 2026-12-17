@@ -21,13 +21,6 @@ test('midpoint goal: only the middle of AB', () => {
   assert.equal(boardGoalMet('midpoint', A, B, { x: 2, y: 4 }), false);
 });
 
-test('bisector goal: PA = PB, away from AB', () => {
-  assert.equal(boardGoalMet('bisector', A, B, { x: 3, y: 1 }), true);
-  assert.equal(boardGoalMet('bisector', A, B, { x: 3, y: 6 }), true);
-  assert.equal(boardGoalMet('bisector', A, B, { x: 3, y: 4 }), false);
-  assert.equal(boardGoalMet('bisector', A, B, { x: 2, y: 1 }), false);
-});
-
 /** Every combination the generator can give. */
 function allNumbers() {
   const results = [];
@@ -51,13 +44,14 @@ test('move numbers: they fit the board and P starts unsolved', () => {
     assert.ok(Number.isInteger((a.x + b.x) / 2));
     assert.ok(Number.isInteger((a.y + b.y) / 2));
     assert.equal(boardGoalMet('midpoint', a, b, start), false);
-    assert.equal(boardGoalMet('bisector', a, b, start), false);
     // Never the 3 of the task
     assert.notEqual(half, 3);
   }
 });
 
 const template = [CLASSES[1].exercises[0].practiceTemplate].flat()[0];
+/** Where a step is in the template, so the order may change. */
+const caseOf = (step) => template.cases.findIndex((one) => one.step === step);
 const numbers = {
   a: A,
   b: B,
@@ -66,26 +60,24 @@ const numbers = {
   half: 5,
 };
 
-test('bisector: any right point finishes the question', () => {
-  const question = fillMidpointTemplate(template, numbers, 1);
-  assert.equal(isRightAnswer(question, '3,6'), true);
-  const item = { question, exercise: {}, template, caseIndex: 1 };
+test('middle: the midpoint finishes the question', () => {
+  const question = fillMidpointTemplate(template, numbers, 0);
+  assert.equal(isRightAnswer(question, '3,4'), true);
+  const item = { question, exercise: {}, template, caseIndex: 0 };
   assert.deepEqual(
-    answerPractice([item], '3,6', () => numbers),
+    answerPractice([item], '3,4', () => numbers),
     [],
   );
+});
+
+test('no step asks for points with PA = PB off AB (ADR 0155)', () => {
+  assert.equal(caseOf('bisector'), -1);
 });
 
 test('middle: the step offers help and says its result by the figure', () => {
   const question = fillMidpointTemplate(template, numbers, 0);
   assert.equal(question.stepHelp, true);
   assert.equal(isRightAnswer(question, 'dont-know'), false);
-});
-
-test('bisector: same help, and the card says it is not the midpoint', () => {
-  const question = fillMidpointTemplate(template, numbers, 1);
-  assert.equal(question.stepHelp, true);
-  assert.match(question.ifRight, /P <b>no<\/b> es punto medio/);
 });
 
 test('check numbers: M is the middle, off AB, or cuts it unevenly', () => {
@@ -106,7 +98,11 @@ test('check numbers: M is the middle, off AB, or cuts it unevenly', () => {
 });
 
 const checkOf = (kind, m) =>
-  fillMidpointTemplate(template, { ...numbers, check: { kind, m } }, 2);
+  fillMidpointTemplate(
+    template,
+    { ...numbers, check: { kind, m } },
+    caseOf('check'),
+  );
 
 test('check: each figure has its right option and says why', () => {
   const yes = checkOf('yes', { x: 3, y: 4 });
@@ -123,7 +119,7 @@ test('check: each figure has its right option and says why', () => {
 
 test('check: after a mistake, trying again brings another figure', () => {
   const question = checkOf('yes', { x: 3, y: 4 });
-  const item = { question, exercise: {}, template, caseIndex: 2 };
+  const item = { question, exercise: {}, template, caseIndex: caseOf('check') };
   const next = { ...numbers, check: { kind: 'off', m: { x: 3, y: 2 } } };
   const [first] = tryAgain([item], () => next);
   assert.equal(first.question.answer, 'No: no está sobre el segmento');
@@ -140,7 +136,11 @@ test('other steps: trying again keeps the same question', () => {
 });
 
 test('data: a step alone where the half goes on both halves', () => {
-  const { guidedSteps, input } = fillMidpointTemplate(template, numbers, 3);
+  const { guidedSteps, input } = fillMidpointTemplate(
+    template,
+    numbers,
+    caseOf('data'),
+  );
   assert.equal(input, 'steps');
   assert.deepEqual(guidedSteps.points, ['A', 'M', 'B']);
   assert.deepEqual(guidedSteps.names, {
@@ -155,7 +155,11 @@ test('data: a step alone where the half goes on both halves', () => {
 });
 
 test('relation: the data is on both halves and the whole is asked', () => {
-  const { guidedSteps } = fillMidpointTemplate(template, numbers, 4);
+  const { guidedSteps } = fillMidpointTemplate(
+    template,
+    numbers,
+    caseOf('relation'),
+  );
   const { half } = numbers;
   assert.deepEqual(guidedSteps.labels, {
     known: half,
@@ -173,8 +177,16 @@ test('relation: the data is on both halves and the whole is asked', () => {
 });
 
 test('substitute: the same figure as the relation, with boxes to fill', () => {
-  const before = fillMidpointTemplate(template, numbers, 4).guidedSteps;
-  const { guidedSteps } = fillMidpointTemplate(template, numbers, 5);
+  const before = fillMidpointTemplate(
+    template,
+    numbers,
+    caseOf('relation'),
+  ).guidedSteps;
+  const { guidedSteps } = fillMidpointTemplate(
+    template,
+    numbers,
+    caseOf('substitute'),
+  );
   assert.deepEqual(guidedSteps.labels, before.labels);
   assert.equal(guidedSteps.asked, 'whole');
   const [step] = guidedSteps.steps;
@@ -186,7 +198,11 @@ test('substitute: the same figure as the relation, with boxes to fill', () => {
 });
 
 test('total: how long is the whole, with the sum written on top', () => {
-  const { guidedSteps } = fillMidpointTemplate(template, numbers, 6);
+  const { guidedSteps } = fillMidpointTemplate(
+    template,
+    numbers,
+    caseOf('total'),
+  );
   const { half } = numbers;
   assert.deepEqual(guidedSteps.labels, {
     known: half,
@@ -210,7 +226,7 @@ test('whole: the drawing and then the four steps, from scratch', () => {
   const { guidedSteps, input, prompt } = fillMidpointTemplate(
     template,
     numbers,
-    7,
+    caseOf('whole'),
   );
   assert.equal(input, 'steps');
   assert.match(prompt, /¿cuánto mide\sAB\?/);
@@ -228,7 +244,7 @@ test('whole: the half is 2 or 3, so the figure fits on the grid', () => {
   const { guidedSteps } = fillMidpointTemplate(
     template,
     { ...numbers, drawn: 2 },
-    7,
+    caseOf('whole'),
   );
   assert.deepEqual(guidedSteps.numbers, { known: 2, unknown: 2, whole: 4 });
 });

@@ -1,11 +1,16 @@
 /**
  * @file Questions with the geometry board (ADR 0149): drag P (class 72), draw
  * a line or only look at a figure (class 70), draw a segment with the ruler
- * (class 71), draw a figure and name its points (class 71, ADR 0151).
+ * (class 71), draw a figure and name its points (class 71, ADR 0151), draw
+ * bisectors (class 72, ADR 0155).
  */
 
 import { t } from '../../../js/i18n/es.js';
-import { nextLetter } from '../../../progress/js/geometry.js';
+import { nextLetter, nextLineName } from '../../../progress/js/geometry.js';
+import {
+  answerFromLines,
+  linesFromAnswer,
+} from '../../../progress/js/bisectors.js';
 import {
   checkDrawing,
   drawingFromBoard,
@@ -28,7 +33,9 @@ import '../../../components/board/board.js';
  */
 export function drawBoard(question, chosen) {
   // Drawing: nothing to check until something is drawn
-  const draws = ['line', 'segment', 'figure'].includes(question.boardPlay.goal);
+  const draws = ['line', 'segment', 'figure', 'bisector', 'bisectors'].includes(
+    question.boardPlay.goal,
+  );
   const waits = draws ? 'disabled' : '';
   // A figure is drawn in small steps: each says what to do now (ADR 0151)
   const steps = question.boardPlay.goal === 'figure' && chosen === '';
@@ -60,6 +67,8 @@ export function listenBoard(app, question, chosen, onCheck) {
     listenDraw(app, question, chosen, onCheck);
   } else if (goal === 'figure') {
     listenFigure(app, question, chosen, onCheck);
+  } else if (goal === 'bisector' || goal === 'bisectors') {
+    listenBisectors(app, question, chosen, onCheck);
   } else listenDrag(app, question, chosen, onCheck);
 }
 
@@ -72,7 +81,8 @@ export function listenBoard(app, question, chosen, onCheck) {
  *   on the segment show their number.
  */
 export function showBoardFigure(app, question, isSolved) {
-  const { points, line, segment, ruler, moving } = question.boardFigure;
+  const { points, line, segment, ruler, moving, crossing } =
+    question.boardFigure;
   const kind = segment ? 'segment' : 'line';
   const { board, inPixels } = newBoard(app, moving ? 'move' : kind);
   if (moving) {
@@ -92,6 +102,14 @@ export function showBoardFigure(app, question, isSolved) {
       ...(kind === 'line' && { name: 'ℓ' }),
     },
   ];
+  // A line ℓ across the segment, through crossings that show no point
+  if (crossing) {
+    board.lines.push({
+      kind: 'line',
+      points: crossing.map(inPixels),
+      name: 'ℓ',
+    });
+  }
   board.locked = true;
   app.querySelector('.practice__board').append(board);
 }
@@ -191,6 +209,43 @@ function listenDraw(app, question, chosen, onCheck) {
   check?.addEventListener('click', () => {
     const [a, b] = board.lines.at(-1).points;
     onCheck([a.x, a.y, b.x, b.y].map((value) => value / gap).join(','));
+  });
+}
+
+/**
+ * Draw lines through the midpoint of a segment (class 72, ADR 0155): one or
+ * three, `needed`. The segment and its three points are given; the answer is
+ * every line drawn. «No sé» shows the lines of the answer, as a solved step.
+ */
+function listenBisectors(app, question, chosen, onCheck) {
+  const { points, needed } = question.boardPlay;
+  const { board, gap, inPixels } = newBoard(app, 'line');
+  board.points = points.map(inPixels);
+  const [first, , last] = board.points;
+  const segment = { kind: 'segment', points: [first, last] };
+  board.lines = [segment];
+  if (chosen !== '') {
+    const answer = chosen === 'dont-know' ? question.answer : chosen;
+    const names = [];
+    for (const line of linesFromAnswer(String(answer))) {
+      const name = nextLineName(names);
+      names.push(name);
+      board.lines.push({ kind: 'line', points: line.map(inPixels), name });
+    }
+    board.locked = true;
+  }
+  const drawn = () => board.lines.filter(({ kind }) => kind === 'line');
+  const check = app.querySelector('.practice__check');
+  board.addEventListener('board-change', () => {
+    check?.toggleAttribute('disabled', drawn().length < needed);
+  });
+  app.querySelector('.practice__board').append(board);
+
+  check?.addEventListener('click', () => {
+    const lines = drawn().map(({ points: ends }) =>
+      ends.map(({ x, y }) => ({ x: x / gap, y: y / gap })),
+    );
+    onCheck(answerFromLines(lines));
   });
 }
 

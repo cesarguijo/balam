@@ -49,6 +49,7 @@ import {
   wrongChoice,
   isMissedByOne,
   figureHint,
+  bisectorHint,
 } from '../../../progress/js/practice.js';
 import { examNumbers, reviewScore } from '../../../progress/js/review-exam.js';
 import { getSavedProgress } from '../../../js/progress.js';
@@ -59,6 +60,7 @@ import {
 } from '../../../progress/js/geometry.js';
 import { segmentStepsNumbers } from '../../../progress/js/segment-steps.js';
 import { choiceNumbers } from '../../../progress/js/midpoint-choice.js';
+import { bisectorNumbers } from '../../../progress/js/bisectors.js';
 import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import {
   canMarkDone,
@@ -841,6 +843,7 @@ function randomNumbers(type) {
   }
   if (type === 'exam') return examNumbers(randomBetween);
   if (type === 'midpoint') return moveNumbers(randomBetween);
+  if (type === 'bisectors') return bisectorNumbers(randomBetween);
   if (type === 'lines') return lineNumbers(randomBetween);
   if (type === 'segment-length') return segmentNumbers(randomBetween);
   if (type === 'division') {
@@ -1532,6 +1535,8 @@ function drawFeedback(question, chosen, isRetry, name, canSee) {
   if (isMissedByOne(question, chosen)) hint = question.ifOffByOne;
   if (question.boardPlay?.goal === 'figure')
     hint = figureHint(question, chosen);
+  if (['bisector', 'bisectors'].includes(question.boardPlay?.goal))
+    hint = bisectorHint(question, chosen) ?? hint;
   if (question.flip) {
     hint = t(
       `practice.flip-wrong-${flipMistake(question.flip, String(chosen))}`,

@@ -254,6 +254,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u4-2-2', name: 'Lía', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-3', name: 'Nora', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-4', name: 'Inés', grade: 7, groupId: '7-1' },
+    { id: 'practice-u4-2-5', name: 'Olga', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-19', name: 'Lucía', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-20', name: 'Diego', grade: 7, groupId: '7-1' },
@@ -837,6 +838,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 72,
     reviewedUpTo: 'g7-c072-e3',
+    wrongExercises: [],
+  },
+  {
+    // To try exercise 2.5 (ADR 0155): exercises 3 and 4 of class 72 are
+    // reviewed, so the practice opens on the bisectors
+    childId: 'practice-u4-2-5',
+    name: 'Olga',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 72,
+    reviewedUpTo: 'g7-c072-e4',
     wrongExercises: [],
   },
   {

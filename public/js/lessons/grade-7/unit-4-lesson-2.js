@@ -300,7 +300,8 @@ export const CLASSES = [
             'DF\u00a0=\u00a08\u00a0cm',
           ],
         },
-        // The idea of the class: midpoint, bisector, then the calculation
+        // The idea of the class: the midpoint, then the calculation. The
+        // bisector is exercise 5 (ADR 0155)
         practiceTemplate: {
           type: 'midpoint',
           cases: [
@@ -314,18 +315,6 @@ export const CLASSES = [
                 '¡Correcto! P está sobre {a}{b} y lo parte en dos segmentos congruentes: es el punto medio.',
               solution:
                 'Cuenta los cuadritos de {a} a {b} y toma la mitad. Pon P ahí, sobre {a}{b}: queda a la misma distancia de {a} que de {b}.',
-            },
-            {
-              step: 'bisector',
-              mustBeRight: true,
-              prompt:
-                'Arrastra P a un lugar fuera de {a}{b} donde P{a} y P{b} sean congruentes.',
-              ifWrong:
-                'P{a} y P{b} deben medir lo mismo, y P no puede estar sobre {a}{b}.',
-              ifRight:
-                '¡Correcto! P{a} y P{b} miden igual, pero P <b>no</b> es punto medio: no está sobre {a}{b}. Los puntos así forman el <b>bisector</b>.',
-              solution:
-                'Empieza en el punto medio de {a}{b} y sal del segmento en línea recta, sin irte hacia {a} ni hacia {b}: P{a} y P{b} siguen midiendo lo mismo.',
             },
             {
               step: 'check',
@@ -503,7 +492,8 @@ export const CLASSES = [
               },
             },
             'side-sum': {
-              question: '¿Qué partes forman {side}? Escribe {side} como una suma.',
+              question:
+                '¿Qué partes forman {side}? Escribe {side} como una suma.',
               label: 'Las partes de\u00a0{side}',
               solution: '{side}\u00a0=\u00a0{sideSum}',
               ifMistake: {
@@ -609,6 +599,93 @@ export const CLASSES = [
           ],
         },
       },
+      // Figure in the book: Segment FH with midpoint G.
+      // In the guide it closes class 72 («Hasta aquí Clase 2»), ADR 0155
+      {
+        number: 5,
+        page: 94,
+        prompt:
+          'El punto G es el punto medio del segmento FH. Trace a lo sumo 3 bisectores del segmento FH.',
+        items: [],
+        // Example 2.9 of the book, with its letters: other letters than the task
+        notebookExample: [
+          'B es el punto medio de AC.',
+          'Recta ℓ: pasa por B.',
+          'Recta m: pasa por B, en otra dirección.',
+          'Recta n: pasa por B, en otra dirección más.',
+          'ℓ, m y n pasan por B: las tres son bisectores de AC.',
+        ],
+        skill: 'Trazar bisectores de un segmento',
+        // A bisector is any line through the midpoint (ADR 0155): one, then
+        // a slanted ℓ to judge, then three, as in the homework
+        practiceTemplate: {
+          type: 'bisectors',
+          cases: [
+            {
+              step: 'one',
+              mustBeRight: true,
+              prompt:
+                '{b} es el punto medio de {a}{c}. Traza una recta que pase por\u00a0{b}.',
+              ifRight:
+                '¡Correcto! La recta pasa por {b}, el punto medio: <b>biseca</b> a {a}{c}. Es un <b>bisector</b> de\u00a0{a}{c}.',
+              solution:
+                'Toca {b} y luego cualquier cruce que no esté sobre {a}{c}.',
+              ifMistake: {
+                misses:
+                  'Tu recta no pasa por {b}. Un bisector pasa por el punto medio: empieza tocando\u00a0{b}.',
+                'segment-line':
+                  'Esa recta contiene todo {a}{c}: lo cubre, no lo corta en {b}. Usa un cruce que no esté sobre\u00a0{a}{c}.',
+              },
+            },
+            {
+              step: 'which',
+              mustBeRight: true,
+              prompt: '¿Es la recta ℓ un bisector de\u00a0{a}{c}?',
+              options: ['Sí', 'No: no pasa por\u00a0{b}'],
+              ifWrong:
+                'Mira solo una cosa: ¿ℓ pasa justo por {b}, el punto medio? Inclinada o no, da igual.',
+              kinds: {
+                yes: {
+                  ifRight:
+                    '¡Correcto! ℓ pasa por {b}, el punto medio de {a}{c}: es un bisector, aunque esté inclinada.',
+                  solution:
+                    'ℓ pasa por {b}: <b>sí</b> es un bisector. No importa hacia dónde vaya.',
+                },
+                end: {
+                  ifRight:
+                    '¡Correcto! ℓ pasa por {end}, un extremo, y no por el punto medio {b}: no es bisector.',
+                  solution:
+                    'ℓ pasa por {end}, que es un extremo. Un bisector pasa por {b}: <b>no</b> lo es.',
+                },
+                beside: {
+                  ifRight:
+                    '¡Correcto! ℓ corta a {a}{c} cerca de {b}, pero no en {b}: no es bisector.',
+                  solution:
+                    'ℓ pasa al lado de {b}, no por {b}: <b>no</b> es un bisector.',
+                },
+              },
+            },
+            {
+              step: 'three',
+              mustBeRight: true,
+              prompt:
+                '{b} es el punto medio de {a}{c}. Traza 3 bisectores distintos de\u00a0{a}{c}.',
+              ifRight:
+                '¡Correcto! Las tres rectas pasan por {b}: las tres son bisectores de {a}{c}. Y podrías trazar muchas más.',
+              solution:
+                'Toca {b} y otro cruce: una recta. Repite dos veces con cruces en otras direcciones.',
+              ifMistake: {
+                misses:
+                  'Una recta no pasa por {b}. Cada bisector pasa por el punto medio: empieza cada recta en\u00a0{b}.',
+                'segment-line':
+                  'Una recta contiene todo {a}{c}: lo cubre, no lo corta en {b}. Usa cruces que no estén sobre\u00a0{a}{c}.',
+                repeated:
+                  'Dos rectas son la misma: pasan por los mismos puntos. Traza otra que vaya en otra dirección.',
+              },
+            },
+          ],
+        },
+      },
     ],
   },
   {
@@ -618,14 +695,6 @@ export const CLASSES = [
     objective: 'Definir puntos colineales.',
     bookPage: 94,
     exercises: [
-      // Figure in the book: Segment FH with midpoint G.
-      {
-        number: 5,
-        page: 94,
-        prompt:
-          'El punto G es el punto medio del segmento FH. Trace a lo sumo 3 bisectores del segmento FH.',
-        items: [],
-      },
       // Figure in the book: Two sets of three points: a) A, B, C; b) D, E, F.
       {
         number: 6,
