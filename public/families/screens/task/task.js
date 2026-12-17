@@ -9,6 +9,7 @@ import { drawAppBar } from '../../../components/app-bar/app-bar.js';
 import '../../../components/page-title/page-title.js';
 import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
 import { loader } from '../../../components/loader/loader.js';
+import { callout } from '../../../components/callout/callout.js';
 import { exerciseBlock } from '../../../components/exercise-block/exercise-block.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
@@ -92,6 +93,15 @@ function exampleNotebook(example, ways = false) {
       ? 'task.notebook-cases'
       : 'task.notebook-example';
   return notebook(t(key), example);
+}
+
+/**
+ * The definition to remember, for an exercise with no notebook example.
+ * @param {string} [text] - In Spanish, from the lesson catalog.
+ * @returns {string} HTML, or empty if the exercise has none.
+ */
+function keyIdea(text) {
+  return text ? callout(text, 'neutral', t('practice.key-idea')) : '';
 }
 
 /** @typedef {import('../../js/family-session.js').Child} Child */
@@ -307,7 +317,7 @@ export async function showTask(app, params = new URLSearchParams()) {
         { ...exercise, number: bookNumber(lessonOf(classId), exercise.number) },
         items.length > 0 ? items : undefined,
       )}
-      ${'notebookExample' in exercise ? exampleNotebook(exercise.notebookExample, exercise.notebookExampleWays) : ''}
+      ${'notebookExample' in exercise ? exampleNotebook(exercise.notebookExample, exercise.notebookExampleWays) : keyIdea(exercise.keyIdea)}
       ${mainButton}
       ${
         canPractice

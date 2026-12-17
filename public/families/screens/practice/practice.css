@@ -130,8 +130,8 @@
   margin: 0;
 }
 
-/* What to do now while drawing a figure, and what went wrong (ADR 0151) */
-.practice__step,
+/* What went wrong while drawing a figure (ADR 0151); what to do now is the
+   pill of the board (ADR 0159) */
 .practice__step-mistake {
   margin: 0;
   color: var(--text-primary);
@@ -139,6 +139,12 @@
 
 .practice__step-mistake {
   font-weight: var(--font-weight-bold);
+}
+
+/* The statement and its help are one block, with the listen button beside
+   both: no empty gap under the title */
+.practice__question .practice__hint {
+  margin-block-start: var(--space-8);
 }
 
 /* The story of a problem with a drawing: to read, not a title. The question

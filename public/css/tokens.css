@@ -101,6 +101,7 @@
   --radius-12: 12px; /** Corner radius of fields and cards */
   --radius-full: 9999px; /** Fully round corners: chips, avatars, toggles */
   --duration-fast: 80ms; /** Feedback for a tap: the button sinking */
+  --ruler-slide-duration: 400ms; /** The straightedge sliding and turning onto the two points the pupil tapped */
   --sharing-duration: 3000ms; /** The bag of a sharing problem emptying, one dot after another, into the containers */
   --text-primary: var(
     --blue-800

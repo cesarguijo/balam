@@ -22,6 +22,8 @@ const iconNames = {
  * @param {string} [letter] The option's letter, e.g. "A".
  * @param {string} [content] HTML to show instead of the text, e.g. the signs
  * with their words (ADR 0081). The text is still the value.
+ * @param {'segment'|'above'|'below'|''} [kind] The way of the board this
+ * option names: its letter takes that way's colour (ADR 0160).
  * @returns {string} HTML of the answer.
  * @example
  * answerOption('-25');
@@ -32,6 +34,7 @@ export function answerOption(
   state = 'default',
   letter = '',
   content = text,
+  kind = '',
 ) {
   const iconName = iconNames[state];
   const label = iconName
@@ -51,7 +54,7 @@ export function answerOption(
       ${label}
       ${disabled}
     >
-      ${letter ? `<span class="answer-option__letter">${letter}</span>` : ''}
+      ${letter ? `<span class="answer-option__letter${kind ? ` answer-option__letter--${kind}` : ''}">${letter}</span>` : ''}
       <span class="answer-option__text">${content}</span>
       ${iconName ? icon(iconName, { className: 'answer-option__icon' }) : ''}
     </button>

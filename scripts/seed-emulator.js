@@ -255,6 +255,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u4-2-3', name: 'Nora', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-4', name: 'Inés', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-5', name: 'Olga', grade: 7, groupId: '7-1' },
+    { id: 'practice-u4-2-6', name: 'Rosa', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-19', name: 'Lucía', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-20', name: 'Diego', grade: 7, groupId: '7-1' },
@@ -797,8 +798,9 @@ const progress = [
     wrongExercises: [],
   },
   {
-    // To try the ruler practice (class 71, segments): the practice of class
-    // 70 is done
+    // To try the practice of class 71, exercise 1: draw ray CD and name it
+    // (ADR 0158), the ruler (ADR 0150), the shortest way from one point to
+    // another, and the review. The practice of class 70 is done
     childId: 'practice-u4-2-1',
     name: 'Bruno',
     groupId: '7-1',
@@ -849,6 +851,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 72,
     reviewedUpTo: 'g7-c072-e4',
+    wrongExercises: [],
+  },
+  {
+    // To try class 73 (ADRs 0156 and 0157): class 72 is reviewed, so the practice opens
+    // on the collinear points
+    childId: 'practice-u4-2-6',
+    name: 'Rosa',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 73,
+    reviewedUpTo: 'g7-c072-e5',
     wrongExercises: [],
   },
   {

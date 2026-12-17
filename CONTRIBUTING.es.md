@@ -73,6 +73,21 @@ Los **ids** solo sirven para que JavaScript encuentre un elemento; nunca se usan
 
 Cada componente o pantalla nueva agrega su línea `@import` en `styles.css`. No envuelvas los archivos en `@layer`: `styles.css` ya la asigna.
 
+### Íconos: el color sale de `.icon`, no del texto
+
+Un ícono (`icon('nombre')`) usa `currentColor`, así que debería tomar el color
+del texto que lo rodea. Pero `public/components/text-field/text-field.css` tiene
+una regla suelta, `.icon { color: var(--icon-secondary) }`, que llega a **todos**
+los íconos de la app y los pinta de café. Si un ícono no toma el color de su
+botón o de su texto, es por eso.
+
+- Al poner un ícono en un componente nuevo, pon su color explícito con un
+  selector de dos clases (`.mi-componente .mi-icono { color: inherit; }`).
+- Revisa el color con el ícono ya en pantalla, no solo con el texto: el texto
+  puede salir bien y el ícono no (pasó con el tablero de la clase 73).
+- Arreglo de fondo pendiente: limitar esa regla a `.text-field .icon`; hay que
+  mirar antes las pantallas que hoy dependen de ese café.
+
 ### Variables
 
 - Se usan siempre las variables de `tokens.css` (`var(--action-primary-background)`), nunca colores escritos a mano.

@@ -199,7 +199,13 @@ test('which: a slanted ℓ, its option, and another ℓ after a mistake', () => 
   assert.equal(first.question.answer, end.answer);
 });
 
-test('homework: the guide example is the book example 2.9, other letters', () => {
+test('homework 2.5: the book figure FH with G, and a key idea', () => {
   const exercise = CLASSES[1].exercises.find(({ number }) => number === 5);
-  assert.ok(exercise.notebookExample.every((line) => !/[FGH]\b/.test(line)));
+  assert.deepEqual(exercise.illustration, {
+    name: 'segment-letters',
+    points: ['F', 'G', 'H'],
+  });
+  // A definition instead of a notebook example
+  assert.equal(exercise.notebookExample, undefined);
+  assert.match(exercise.keyIdea, /bisector/);
 });

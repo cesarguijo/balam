@@ -50,6 +50,8 @@ import {
   isMissedByOne,
   figureHint,
   bisectorHint,
+  collinearHint,
+  rayHint,
 } from '../../../progress/js/practice.js';
 import { examNumbers, reviewScore } from '../../../progress/js/review-exam.js';
 import { getSavedProgress } from '../../../js/progress.js';
@@ -61,6 +63,8 @@ import {
 import { segmentStepsNumbers } from '../../../progress/js/segment-steps.js';
 import { choiceNumbers } from '../../../progress/js/midpoint-choice.js';
 import { bisectorNumbers } from '../../../progress/js/bisectors.js';
+import { rayNumbers } from '../../../progress/js/rays.js';
+import { collinearNumbers } from '../../../progress/js/collinear.js';
 import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import {
   canMarkDone,
@@ -844,8 +848,12 @@ function randomNumbers(type) {
   if (type === 'exam') return examNumbers(randomBetween);
   if (type === 'midpoint') return moveNumbers(randomBetween);
   if (type === 'bisectors') return bisectorNumbers(randomBetween);
+  if (type === 'collinear') return collinearNumbers(randomBetween);
   if (type === 'lines') return lineNumbers(randomBetween);
-  if (type === 'segment-length') return segmentNumbers(randomBetween);
+  if (type === 'segment-length') {
+    // The ruler, and the rays and distance of the same class (ADR 0158)
+    return { ...segmentNumbers(randomBetween), ...rayNumbers(randomBetween) };
+  }
   if (type === 'division') {
     return { divisor: randomBetween(2, 6), quotient: randomBetween(3, 9) };
   }
@@ -1412,7 +1420,8 @@ function drawOptions(question, chosen) {
       }
       const words = question.optionWords?.[index];
       const content = words ? signsWithWords(String(option), words) : undefined;
-      return answerOption(option, state, 'ABCDEF'[index], content);
+      const kind = question.optionKinds?.[index];
+      return answerOption(option, state, 'ABCDEF'[index], content, kind);
     })
     .join('');
 }
@@ -1459,9 +1468,11 @@ function drawAnswer(question, chosen) {
   if (question.input === 'invert') return drawInvert(question, chosen);
   if (isOnPaper(question)) return drawPaper(question, chosen);
   // A story's question goes after the drawing, with the options (ADR 0080)
-  const ask = question.ask
-    ? `<h2 class="practice__prompt">${question.ask}</h2>`
-    : '';
+  // With the ways on a board, the question goes with the statement, on top
+  const ask =
+    question.ask && !question.boardFigure?.paths
+      ? `<h2 class="practice__prompt">${question.ask}</h2>`
+      : '';
   if (question.taps && chosen === '') {
     return /* HTML */ `
       ${drawRepeat(question)}
@@ -1537,6 +1548,10 @@ function drawFeedback(question, chosen, isRetry, name, canSee) {
     hint = figureHint(question, chosen);
   if (['bisector', 'bisectors'].includes(question.boardPlay?.goal))
     hint = bisectorHint(question, chosen) ?? hint;
+  if (question.boardPlay?.goal === 'collinear')
+    hint = collinearHint(question, chosen) ?? hint;
+  if (question.boardPlay?.goal === 'ray')
+    hint = rayHint(question, chosen) ?? hint;
   if (question.flip) {
     hint = t(
       `practice.flip-wrong-${flipMistake(question.flip, String(chosen))}`,
@@ -1818,14 +1833,14 @@ export async function showPractice(app, params = new URLSearchParams()) {
           <h1
             class="practice__prompt${question.sharingBar?.dots ? ' practice__prompt--story' : ''}"
           >
-            ${question.prompt}
+            ${question.prompt}${question.boardFigure?.paths && question.ask ? ` ${question.ask}` : ''}
           </h1>
+          ${question.hint && !isAnswered && !question.sharingBar?.dots ? `<p class="practice__hint">${question.hint}</p>` : ''}
         </div>
         ${question.bar && (question.barAt ?? 'question') === 'question' ? moneyBar(question.bar) : ''}
         ${question.sharingBar && (question.barAt ?? 'question') === 'question' ? sharingBar({ ...question.sharingBar, start: !isAnswered }) : ''}
         ${question.chaseBar && (question.barAt ?? 'question') === 'question' ? chaseBar(question.chaseBar) : ''}
         ${question.comparisonBar && (question.barAt ?? 'question') === 'question' ? compareBar(question.comparisonBar) : ''}
-        ${question.hint && !isAnswered && !question.sharingBar?.dots ? `<p class="practice__hint">${question.hint}</p>` : ''}
         ${question.boardFigure ? '<div class="practice__board"></div>' : ''}
         ${drawAnswer(question, chosen)}
         ${
@@ -1960,7 +1975,12 @@ export async function showPractice(app, params = new URLSearchParams()) {
       listenBoard(app, question, chosen, check);
     }
     if (question.boardFigure) {
-      showBoardFigure(app, question, isRightAnswer(question, chosen));
+      showBoardFigure(
+        app,
+        question,
+        isRightAnswer(question, chosen),
+        isAnswered,
+      );
     }
     // Also once answered: the figure and the equations stay
     if (question.input === 'steps') {

@@ -21,7 +21,7 @@ export const CLASSES = [
           text: 'Para trazar FG\u00a0=\u00a04\u00a0cm: pon el <b>0</b> de la regla en F y marca G donde está el 4. De un número al siguiente hay 1\u00a0cm. Las rayitas pequeñas son milímetros.',
         },
         notebookExample: [
-          'Marca F y pon ahí el 0 de la regla.',
+          '<span class="notebook__words">Marca F y pon ahí el 0 de la regla.</span>',
           'Marca G donde está el 4.',
           'Une F con G: FG\u00a0=\u00a04\u00a0cm',
         ],
@@ -30,6 +30,30 @@ export const CLASSES = [
         practiceTemplate: {
           type: 'segment-length',
           cases: [
+            // The book's example 2.1 (ADR 0158): a ray starts at a point
+            {
+              step: 'ray',
+              mustBeRight: true,
+              prompt: 'Traza el rayo {a}{b}.',
+              hint: 'Un rayo empieza en un punto y sigue sin fin hacia un solo lado.',
+              ifMistake: {
+                backwards:
+                  'Ese rayo empieza en {b}: es el rayo {b}{a}. El rayo {a}{b} empieza en {a}. Toca {a} primero y después {b}.',
+                other:
+                  'El rayo {a}{b} empieza en {a} y pasa por {b}. Toca {a} primero y después {b}.',
+              },
+              ifRight:
+                '¡Correcto! El rayo {a}{b} empieza en {a}, pasa por {b} y sigue sin fin.',
+              solution: 'Toca {a} primero, donde empieza, y después {b}.',
+            },
+            {
+              step: 'ray-name',
+              prompt: 'Mira este rayo.',
+              ask: '¿Cómo se llama?',
+              ifRight: '¡Correcto! Primero va el punto donde empieza: {a}.',
+              solution:
+                'Empieza en {a}, el extremo sin flecha. Primero se escribe el punto donde empieza: rayo\u00a0{a}{b}.',
+            },
             {
               step: 'place',
               mustBeRight: true,
@@ -75,6 +99,16 @@ export const CLASSES = [
                 '¡Correcto! De {from} a {to} hay {n}\u00a0cm: {to}\u00a0−\u00a0{from}\u00a0=\u00a0{n}.',
               solution:
                 '{a} está en {from} y {b} en {to}. Se cuentan los centímetros entre los dos: {to}\u00a0−\u00a0{from}\u00a0=\u00a0{n}\u00a0cm.',
+            },
+            // The book's example 2.3 (ADR 0158): distance
+            {
+              step: 'shortest',
+              prompt: 'Hay tres caminos de {a} a {b}.',
+              ask: '¿Cuál es el más corto?',
+              ifRight:
+                '¡Correcto! El camino más corto entre dos puntos es el segmento que los une. Su longitud es la distancia: {a}{b}\u00a0=\u00a0{n}\u00a0cm.',
+              solution:
+                'El segmento {a}{b} mide {n}\u00a0cm, menos que los otros dos caminos. Su longitud es la distancia de {a} a {b}.',
             },
             {
               step: 'review',
@@ -459,7 +493,7 @@ export const CLASSES = [
             'La mitad de AE: 12\u00a0÷\u00a02\u00a0=\u00a06',
             'BE\u00a0=\u00a01\u00a0+\u00a03\u00a0+\u00a02\u00a0=\u00a06',
             'AB\u00a0=\u00a012\u00a0−\u00a06\u00a0=\u00a06',
-            'B es el punto medio: está sobre AE y AB\u00a0=\u00a0BE.',
+            '<span class="notebook__words">B es el punto medio: está sobre\u00a0AE y AB\u00a0=\u00a0BE.</span>',
           ],
         },
         skill: 'Elegir el punto medio y explicar por qué',
@@ -607,14 +641,12 @@ export const CLASSES = [
         prompt:
           'El punto G es el punto medio del segmento FH. Trace a lo sumo 3 bisectores del segmento FH.',
         items: [],
-        // Example 2.9 of the book, with its letters: other letters than the task
-        notebookExample: [
-          'B es el punto medio de AC.',
-          'Recta ℓ: pasa por B.',
-          'Recta m: pasa por B, en otra dirección.',
-          'Recta n: pasa por B, en otra dirección más.',
-          'ℓ, m y n pasan por B: las tres son bisectores de AC.',
-        ],
+        // The figure of the book: segment FH with its midpoint G
+        illustration: { name: 'segment-letters', points: ['F', 'G', 'H'] },
+        // No notebook example: the homework screen shows the definition
+        // (keyIdea) instead, like exercises 6 and 7
+        keyIdea:
+          'Un bisector de un segmento es una recta que pasa por su punto medio. Hay muchos: cualquier recta por ese punto sirve.',
         skill: 'Trazar bisectores de un segmento',
         // A bisector is any line through the midpoint (ADR 0155): one, then
         // a slanted ℓ to judge, then three, as in the homework
@@ -702,6 +734,73 @@ export const CLASSES = [
         prompt:
           '¿En cuál de los siguientes casos los tres puntos presentados son colineales?',
         items: ['A, B y C', 'D, E y F'],
+        // Placed as in the book: only D, E and F are on one line
+        itemIllustrations: [
+          {
+            name: 'loose-points',
+            points: [
+              ['A', 80, 98],
+              ['B', 144, 90],
+              ['C', 161, 27],
+            ],
+          },
+          {
+            name: 'loose-points',
+            points: [
+              ['D', 89, 104],
+              ['E', 120, 62],
+              ['F', 151, 20],
+            ],
+          },
+        ],
+        skill: 'Reconocer puntos colineales',
+        workedExample: {
+          text: 'Los puntos son <b>colineales</b> si una sola recta pasa por todos. Para saberlo, traza una recta por dos de ellos y mira si pasa por el tercero.',
+        },
+        // No notebook example: there is nothing to write out step by step, so
+        // the homework screen shows the definition (keyIdea) instead
+        keyIdea:
+          'Por dos puntos pasa una sola recta. Tres o más puntos son colineales si están en una misma recta.',
+        // ADR 0156: one line through two points, then check three
+        practiceTemplate: {
+          type: 'collinear',
+          cases: [
+            {
+              step: 'two',
+              mustBeRight: true,
+              prompt: '¿Cuántas rectas pasan por {a} y\u00a0{b}?',
+              options: ['1', '2', 'Muchas'],
+              ifWrong:
+                'Por <b>un</b> punto pasan muchas rectas. Por dos puntos, una sola: la que ves.',
+              ifRight:
+                '¡Correcto! Solo una recta pasa por {a} y {b}. Por eso dos puntos siempre son colineales.',
+              solution:
+                'Por {a} y {b} pasa <b>1</b> sola recta. Otra recta distinta ya no toca los dos.',
+            },
+            {
+              step: 'three',
+              mustBeRight: true,
+              prompt: '¿Son colineales {a}, {b} y\u00a0{c}?',
+              options: ['Sí', 'No'],
+              ifWrong:
+                'Traza una recta por dos de ellos y mira si pasa por el tercero.',
+              kinds: {
+                yes: {
+                  ifRight:
+                    '¡Correcto! Una sola recta pasa por {a}, {b} y {c}: son colineales.',
+                  solution:
+                    'Una sola recta pasa por los tres: <b>sí</b> son colineales.',
+                },
+                almost: {
+                  ifRight:
+                    '¡Correcto! La recta por dos de ellos deja fuera al otro: no son colineales.',
+                  solution:
+                    'La recta por dos de ellos no pasa por el otro: <b>no</b> son colineales.',
+                },
+              },
+            },
+          ],
+        },
       },
       // Figure in the book: Seven scattered points A to G.
       {
@@ -710,6 +809,48 @@ export const CLASSES = [
         prompt:
           'Encuentre los tres puntos colineales y trace la recta que los contiene.',
         items: [],
+        // Placed as in the book (same scale in both ways, so the slant is the
+        // same): C, D and E are the three on one line. The highest point is
+        // low enough for its letter, which is drawn above it
+        illustration: {
+          name: 'loose-points',
+          points: [
+            ['A', 65, 76],
+            ['B', 100, 111],
+            ['C', 100, 42],
+            ['D', 135, 77],
+            ['E', 169, 111],
+            ['F', 156, 26],
+            ['G', 175, 49],
+          ],
+        },
+        skill: 'Encontrar puntos colineales',
+        workedExample: {
+          text: 'Busca tres puntos que parezcan seguir una misma recta. Traza la recta por dos de ellos: si pasa por el tercero, son <b>colineales</b>.',
+        },
+        // No notebook example: like exercise 6, the homework screen shows the
+        // key idea (keyIdea) instead
+        keyIdea:
+          'Para comprobar que tres puntos son colineales, traza la recta: el ojo solo puede engañar.',
+        practiceTemplate: {
+          type: 'collinear',
+          cases: [
+            {
+              step: 'find',
+              mustBeRight: true,
+              prompt:
+                'Toca 2 puntos para apoyar la regla. Si toca un tercero, toca «Trazar recta».',
+              ifRight:
+                '¡Correcto! Una sola recta pasa por los tres: son colineales.',
+              solution:
+                'Toca uno de los tres puntos colineales y luego otro: la regla toca también el tercero. Luego traza la recta.',
+              ifMistake: {
+                two: 'Tu recta pasa por 2 puntos, y dos siempre son colineales. Apoya la regla en otros 2 y mira si toca un tercero.',
+                few: 'Traza la recta de un punto a otro y mira si pasa por un tercero.',
+              },
+            },
+          ],
+        },
       },
     ],
   },

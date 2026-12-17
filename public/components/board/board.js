@@ -4,6 +4,7 @@
  */
 
 import { t } from '../../js/i18n/es.js';
+import { icon } from '../../js/icons.js';
 import {
   canDropOn,
   guideTarget,
@@ -18,6 +19,7 @@ import {
   nextLineName,
   nextLetter,
   pointNear,
+  pointToPull,
   rayAcrossBoard,
   rulerGrabbedAt,
   snapToGrid,
@@ -30,6 +32,11 @@ import {
   numbersLeft,
   placeLabel,
 } from '../../progress/js/guided-steps.js';
+import {
+  collinearAction,
+  pointsOnLine,
+  restRuler,
+} from '../../progress/js/collinear.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
@@ -41,10 +48,14 @@ const toolTexts = {
   ray: { button: 'board.tool-ray', label: 'board.label-ray' },
   move: { button: 'board.tool-move', label: 'board.label-move' },
   ruler: { button: 'board.tool-ruler', label: 'board.label-ruler' },
+  straightedge: {
+    button: 'board.tool-straightedge',
+    label: 'board.label-straightedge',
+  },
 };
 
 /**
- * @typedef {'point' | 'line' | 'segment' | 'ray' | 'move' | 'ruler'} Tool
+ * @typedef {'point' | 'line' | 'segment' | 'ray' | 'move' | 'ruler' | 'straightedge'} Tool
  * @typedef {{ name: string | null, x: number, y: number,
  *   mark?: 'right' | 'wrong' }} Point
  *   A point without a name waits for its letter (`letters`). A `wrong` mark
@@ -89,9 +100,20 @@ let boardCount = 0;
  *
  * - `ruler` as a tool: nothing is drawn, the ruler is only slid into place.
  *
+ * - `straightedge` (class 73, ADR 0157): a ruler with no numbers. Tap a point,
+ *   tap another: its edge lies along both, at any slant, from border to
+ *   border. Taps on empty crossings are ignored; the next tap on a point
+ *   starts over. Nothing says which points touch the edge: the pupil looks.
+ *   «Trazar recta» draws the line ℓ along the edge and lifts the ruler.
+ *   Never with the `ruler` attribute: one ruler measures, this one does not.
+ *
  * With the `segment` tool, a line of text under the board gives the length of
  * the last segment in squares of the grid. With `move`, it gives PA and PB,
  * and says so when they are congruent.
+ *
+ * With `collinear` (ADR 0156), once locked, the line of text says which of
+ * the points the board starts with the last line goes through, and with three
+ * points, which one is left out. Before, the pupil looks (ADR 0157).
  *
  * A button under the board takes away the last point or line drawn. The
  * points the board starts with stay.
@@ -110,6 +132,12 @@ let boardCount = 0;
  *   the midpoint, their number. An attribute.
  * - `numbers`: with `move`, writes the length of PA and PB. Only when both are
  *   whole numbers of squares. An attribute.
+ * - `collinear`: once locked, says which points the last line goes through.
+ * - `adjustable`: the points the pupil added can be dragged, and their lines
+ *   follow (class 72); what the pupil draws is maya blue.
+ *   An attribute.
+ * - `look`: with `straightedge`, the ruler is only to look: no «Trazar recta»
+ *   and no Undo. An attribute.
  * - `letters`: the names the pupil gives the points (ADR 0151), e.g.
  *   `['P', 'Q', 'R']`. Points are then born without a name, and each letter
  *   is a chip under the board, dragged onto its point (or tapped, then the
@@ -126,6 +154,13 @@ export class BalamBoard extends HTMLElement {
 
   /** @type {Figure[]} Lines, segments and rays; undo takes the last one. */
   lines = [];
+
+  /**
+   * Ways from one point to another, only to look at, with their length
+   * written at `labelAt` (class 71, ADR 0158).
+   * @type {{ kind?: 'segment' | 'above' | 'below', name?: string, points: { x: number, y: number }[], label: string, labelAt: { x: number, y: number } }[]}
+   */
+  paths = [];
 
   /**
    * What the pupil drew, in order, so Undo knows what was last.
@@ -160,6 +195,12 @@ export class BalamBoard extends HTMLElement {
   /** True if the last finger down was on the ruler: its tap puts nothing. */
   onRuler = false;
 
+  /** @type {Point[]} The points the straightedge rests on: none, one or two. */
+  resting = [];
+
+  /** @type {Point[]} Where the straightedge lies now: it stays until two new points move it. */
+  laid = [];
+
   /** @type {string[] | undefined} Letters to drag onto the points. */
   letters = undefined;
 
@@ -175,6 +216,15 @@ export class BalamBoard extends HTMLElement {
   /** True right after a letter is dropped: the click that follows is no tap. */
   dropped = false;
 
+  /** @type {Point | undefined} The point of a line the finger is dragging. */
+  pulling = undefined;
+
+  /** True once the dragged point reached another crossing. */
+  pullMoved = false;
+
+  /** True after a point was dragged: the click that follows is no tap. */
+  justPulled = false;
+
   connectedCallback() {
     const tools = this.tools();
     const label = () => {
@@ -182,10 +232,20 @@ export class BalamBoard extends HTMLElement {
       if (this.hasAttribute('goal')) return t('board.label-place');
       return t(toolTexts[this.tool].label);
     };
+    // Only the points of the question: a tap may add more
+    this.given = [...this.points];
     /** @type {Tool} The tool in use. */
     this.tool = tools[0];
     this.innerHTML = /* HTML */ `
       ${tools.length > 1 ? toolButtons(tools) : ''}
+      ${
+        // The straightedge computes its own pill; any other card gets its
+        // sentence from the screen (`say`, ADR 0159)
+        !this.locked &&
+        (tools.includes('straightedge') || this.hasAttribute('card'))
+          ? '<p class="board__status" aria-live="polite"></p>'
+          : ''
+      }
       <svg
         class="board ${this.hasAttribute('wide') ? 'board--wide' : ''}"
         role="img"
@@ -205,13 +265,21 @@ export class BalamBoard extends HTMLElement {
         </defs>
         <g class="board__grid"></g>
         <g class="board__ruler"></g>
+        <g class="board__straightedge"></g>
         <circle class="board__chosen" hidden />
         <circle class="board__guide" hidden />
         <g class="board__measures"></g>
         <g class="board__lines"></g>
+        <g class="board__rests"></g>
         <g class="board__points"></g>
         <g class="board__mover"></g>
       </svg>
+      ${this.legend()}
+      ${
+        this.hasAttribute('collinear') && this.locked
+          ? '<p class="board__length" aria-live="polite"></p>'
+          : ''
+      }
       ${
         // With a ruler, the pupil reads the length: the board does not say it.
         // With letters, the points have no name to say it with
@@ -227,8 +295,13 @@ export class BalamBoard extends HTMLElement {
           : ''
       }
       ${
+        // In a card the pill says it, so there is no text above the letters
         this.letters && !this.locked
-          ? /* HTML */ `<p class="board__how">${t('board.letters-how')}</p>
+          ? /* HTML */ `${
+                this.hasAttribute('card')
+                  ? ''
+                  : `<p class="board__how">${t('board.letters-how')}</p>`
+              }
               <div
                 class="board__letters"
                 role="group"
@@ -236,24 +309,14 @@ export class BalamBoard extends HTMLElement {
               ></div>`
           : ''
       }
-      ${
-        this.hasAttribute('ruler') && !this.locked
-          ? `<button class="button button--tertiary board__turn" type="button">
-        <span class="button__body">${t('board.turn-ruler')}</span>
-      </button>`
-          : ''
-      }
+      ${this.hasAttribute('ruler') && !this.locked ? this.turnButton() : ''}
       ${
         // Nothing to undo: moving P is not undone and a figure is only looked at
-        this.locked || ['move', 'ruler'].includes(tools.join())
+        this.locked ||
+        this.hasAttribute('look') ||
+        (['move', 'ruler'].includes(tools.join()) && !this.hasAttribute('card'))
           ? ''
-          : `<button
-        class="button button--tertiary board__undo"
-        type="button"
-        disabled
-      >
-        <span class="button__body">${t('board.undo')}</span>
-      </button>`
+          : this.actionButtons(tools)
       }
     `;
     this.svg = this.querySelector('svg');
@@ -273,8 +336,13 @@ export class BalamBoard extends HTMLElement {
     if (this.hasAttribute('ruler')) this.drawRuler();
     this.drawGuide();
     // Figures the class starts with, e.g. segment AB of a question
+    this.paths.forEach((path) => this.drawPath(path));
     this.lines.forEach((figure) => this.drawFigure(figure));
     this.points.forEach((point) => this.drawPoint(point));
+    // The straightedge board is a white card with its buttons inside (ADR 0157);
+    // a screen can ask for the card with the `card` attribute (ADR 0159)
+    if (this.querySelector('.board__status')) this.setAttribute('card', '');
+    this.showStatus();
     if (this.movable) {
       // A and B: the first two points. Copies, so nothing can move them
       this.fixed = this.points.slice(0, 2).map((point) => ({ ...point }));
@@ -284,14 +352,15 @@ export class BalamBoard extends HTMLElement {
     this.svg.addEventListener('click', (event) => this.touch(event));
     this.svg.addEventListener('pointerdown', (event) => this.startDrag(event));
     this.svg.addEventListener('pointermove', (event) => this.drag(event));
-    this.svg.addEventListener('pointerup', () => this.endDrag());
+    this.svg.addEventListener('pointerup', (event) => this.endDrag(event));
     this.svg.addEventListener('pointercancel', () => this.endDrag());
     // Only on the ruler the page must not scroll. CSS `touch-action` does not
     // work on shapes inside an SVG, so the scroll is stopped here
     this.svg.addEventListener(
       'touchstart',
       (event) => {
-        if (this.isOnRuler(this.fingerAt(event.touches[0]))) {
+        const finger = this.fingerAt(event.touches[0]);
+        if (this.isOnRuler(finger) || this.pointToPull(finger)) {
           event.preventDefault();
         }
       },
@@ -304,6 +373,16 @@ export class BalamBoard extends HTMLElement {
     this.listenLetters();
     this.querySelector('.board__turn')?.addEventListener('click', () => {
       this.moveRuler(turnRuler(this.ruler));
+    });
+    // One main button that changes (ADR 0159): it draws, then it checks
+    this.querySelector('.board__main')?.addEventListener('click', (event) => {
+      const { action } = /** @type {HTMLElement} */ (event.currentTarget)
+        .dataset;
+      if (action === 'check') {
+        this.dispatchEvent(new CustomEvent('board-check'));
+      } else {
+        this.drawAlongStraightedge();
+      }
     });
     // A tool button was pressed
     this.addEventListener('change', (event) => {
@@ -389,6 +468,11 @@ export class BalamBoard extends HTMLElement {
   touch(event) {
     // The Move and Ruler tools work with drags, not taps
     const onlyDrags = this.tool === 'move' || this.tool === 'ruler';
+    // The click that ends a drag of a point is not a tap
+    if (this.justPulled) {
+      this.justPulled = false;
+      return;
+    }
     if (this.locked || this.onRuler || onlyDrags) return;
     const finger = this.fingerAt(event);
     const touched = pointNear(this.points, finger, this.touchRadius);
@@ -401,7 +485,10 @@ export class BalamBoard extends HTMLElement {
       }
     }
     if (this.namingOnly) return;
-    if (this.tool === 'point') {
+    if (this.tool === 'straightedge') {
+      this.resting = restRuler(this.resting, touched);
+      this.placeStraightedge();
+    } else if (this.tool === 'point') {
       if (!touched) this.addPoint(finger);
     } else this.touchForPair(touched ?? this.pointFor(finger));
   }
@@ -430,6 +517,8 @@ export class BalamBoard extends HTMLElement {
     const { chosen, pair } = tapForPair(this.chosen, touched);
     this.chosen = chosen;
     this.markChosen();
+    // The screen may say what to tap next (the ray steps)
+    this.dispatchEvent(new CustomEvent('board-choose'));
     if (pair) {
       const figure = {
         kind: /** @type {Figure['kind']} */ (this.tool),
@@ -446,12 +535,280 @@ export class BalamBoard extends HTMLElement {
     }
   }
 
+  /**
+   * «Trazar recta»: the line ℓ along the edge of the straightedge. The ruler
+   * is lifted, as the hand lifts it once the pencil has drawn.
+   */
+  drawAlongStraightedge() {
+    const figure = {
+      kind: /** @type {const} */ ('line'),
+      points: /** @type {[Point, Point]} */ (this.laid),
+      name: nextLineName(this.lines.map((line) => line.name)),
+    };
+    this.lines.push(figure);
+    this.history.push('line');
+    this.drawFigure(figure);
+    this.resting = [];
+    this.laid = [];
+    this.placeStraightedge();
+    this.enableUndo();
+  }
+
+  /**
+   * The buttons under the board. With the straightedge (ADR 0157) they sit
+   * side by side, with their icon: Undo and «Trazar recta». The other boards
+   * only have Undo, as text.
+   * @param {Tool[]} tools - The tools of this board.
+   * @returns {string}
+   */
+  actionButtons(tools) {
+    if (this.hasAttribute('card') && !tools.includes('straightedge')) {
+      // Nothing to undo when placing the ruler or moving P: «Comprobar» alone,
+      // full width
+      const hasUndo = !['ruler', 'move'].includes(tools.join());
+      return this.actionsRow(
+        'board__check',
+        'practice.check',
+        undefined,
+        hasUndo,
+      );
+    }
+    if (!tools.includes('straightedge')) {
+      return `<button class="button button--tertiary board__undo" type="button" disabled>
+        <span class="button__body">${t('board.undo')}</span>
+      </button>`;
+    }
+    return this.actionsRow('board__main', 'board.draw-line', 'ruler-2');
+  }
+
+  /**
+   * The key of the ways: a short line in each one's style, and its name. Empty
+   * when the ways have no kind.
+   * @returns {string}
+   */
+  legend() {
+    // Above, segment, below: as they are on the grid
+    const order = ['above', 'segment', 'below'];
+    const byPlace = (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind);
+    const named = this.paths.filter(({ kind }) => kind).sort(byPlace);
+    if (!named.length) return '';
+    const item = ({ kind, name }) =>
+      `<li class="board__key board__key--${kind}">${name}</li>`;
+    return `<ul class="board__legend">${named.map(item).join('')}</ul>`;
+  }
+
+  /**
+   * «Girar regla»: text only on a bare board; in a card, a light button with
+   * its icon, full width (ADR 0159).
+   * @returns {string}
+   */
+  turnButton() {
+    if (!this.hasAttribute('card')) {
+      return `<button class="button button--tertiary board__turn" type="button">
+        <span class="button__body">${t('board.turn-ruler')}</span>
+      </button>`;
+    }
+    return `<button class="button button--secondary board__turn" type="button">
+      <span class="button__body">
+        ${icon('refresh', { className: 'button__icon' })}
+        <span class="button__label">${t('board.turn-ruler')}</span>
+      </span>
+    </button>`;
+  }
+
+  /**
+   * The row of the card: «Deshacer» outlined, with its icon, and the main
+   * button taking the rest (ADR 0159).
+   * @param {string} mainClass - Class of the main button.
+   * @param {string} textKey - Catalog key of its text.
+   * @param {string} [iconName] - Its icon, if it has one.
+   * @param {boolean} [hasUndo] - False when there is nothing to undo: the main
+   *   button is alone, full width.
+   * @returns {string}
+   */
+  actionsRow(mainClass, textKey, iconName, hasUndo = true) {
+    const undo = hasUndo
+      ? `<button class="button button--secondary board__undo" type="button" disabled>
+        <span class="button__body">
+          ${icon('arrow-back-up', { className: 'button__icon' })}
+          <span class="button__label">${t('board.undo')}</span>
+        </span>
+      </button>`
+      : '';
+    return `<div class="board__actions ${hasUndo ? '' : 'board__actions--single'}">
+      ${undo}
+      <button class="button button--default-primary ${mainClass}" type="button" data-action="draw" disabled>
+        <span class="button__body">${mainBody(iconName, t(textKey))}</span>
+      </button>
+    </div>`;
+  }
+
+  /**
+   * Writes the pill above the grid: an icon and one short sentence. The
+   * screen gives the state and the sentence; the board draws it (ADR 0159).
+   * @param {string} state - `idle`, `progress` or `done`: sets its colour.
+   * @param {string} iconName - Name of an icon of `icons.js`.
+   * @param {string} sentence - Text already from the catalog.
+   */
+  say(state, iconName, sentence) {
+    const pill = this.querySelector('.board__status');
+    if (!pill) return;
+    pill.dataset.state = state;
+    pill.innerHTML = `${icon(iconName, { className: 'board__status-icon' })}<span></span>`;
+    pill.querySelector('span').textContent = sentence;
+  }
+
+  /**
+   * Above the board, what the ruler or the last line stands on: only the two
+   * points the pupil tapped, never a third one: seeing that it goes through a
+   * third is the pupil's job (ADR 0157). Empty until the ruler rests.
+   */
+  showStatus() {
+    const text = this.querySelector('.board__status');
+    if (!text) return;
+    const list = new Intl.ListFormat('es');
+    const names = (points) => list.format(points.map((point) => point.name));
+    const line = this.lines.findLast((figure) => figure.kind === 'line');
+    let state = 'idle';
+    let iconName = 'hand-finger';
+    let sentence = t('board.ruler-tap');
+    if (this.laid.length === 2) {
+      state = 'laid';
+      iconName = 'ruler-2';
+      sentence = t('board.ruler-on').replace('{names}', names(this.laid));
+    } else if (line) {
+      state = 'drawn';
+      iconName = 'chart-line';
+      sentence = t('board.line-drawn')
+        .replace('{line}', line.name)
+        .replace('{names}', names(line.points));
+    }
+    text.dataset.state = state;
+    text.innerHTML = `${icon(iconName, { className: 'board__status-icon' })}<span></span>`;
+    text.querySelector('span').textContent = sentence;
+    // Under the points: a halo on each one while none is chosen (they can be
+    // tapped), a ring on the two the ruler rests on
+    const marked = state === 'idle' ? this.points : this.laid;
+    this.querySelector('.board__rests').replaceChildren(
+      ...marked.map((point) => {
+        const mark = svgElement('circle', { cx: point.x, cy: point.y });
+        mark.classList.add(state === 'idle' ? 'board__halo' : 'board__rest');
+        return mark;
+      }),
+    );
+  }
+
+  /**
+   * The one main button of the straightedge card: «Trazar recta» while the
+   * ruler rests on two points, «Comprobar» once a line is drawn (ADR 0159).
+   */
+  showMainButton() {
+    const main = this.querySelector('.board__main');
+    if (!main) return;
+    const {
+      action,
+      key,
+      icon: iconName,
+      enabled,
+    } = collinearAction({
+      laid: this.laid.length,
+      drawn: this.lines.filter(({ kind }) => kind === 'line').length,
+    });
+    main.dataset.action = action;
+    main.toggleAttribute('disabled', !enabled);
+    main.querySelector('.button__body').innerHTML = mainBody(iconName, t(key));
+  }
+
+  /**
+   * The straightedge where it rests: on one point it only marks it, like the
+   * first tap of the Line tool; on two it lies along both. Its body always
+   * hangs below the edge, so the edge goes exactly through the points.
+   */
+  placeStraightedge() {
+    this.chosen = this.resting.length === 1 ? this.resting[0] : undefined;
+    this.markChosen();
+    // With two points the ruler moves there; with one it stays where it was
+    if (this.resting.length === 2) this.laid = this.resting;
+    this.showStatus();
+    const layer = this.querySelector('.board__straightedge');
+    layer.replaceChildren();
+    this.showMainButton();
+    // Tapping a point is something to take back, so Undo turns on here too
+    this.querySelector('.board__undo').disabled = !this.canUndo();
+    if (this.laid.length < 2) {
+      // Lifted: the next one appears in its place, with no gliding
+      layer.style.transform = '';
+      return;
+    }
+    const [a, b] = this.laid;
+    let angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+    if (angle > 90) angle -= 180;
+    if (angle <= -90) angle += 180;
+    // Longer than the board in both ways: the border of the SVG cuts it
+    const reach = Math.hypot(this.size.width, this.size.height);
+    const body = svgElement('rect', {
+      x: -reach,
+      y: 0,
+      width: 2 * reach,
+      height: this.gap,
+    });
+    body.classList.add('board__ruler-body');
+    layer.append(body, ...this.straightedgeMarks(reach));
+    // A CSS transform, not the SVG attribute: only the CSS one can glide, so
+    // the ruler slides and turns into place, as a hand would put it. The
+    // first time it has nowhere to come from: it just appears.
+    const isFirst = layer.style.transform === '';
+    if (isFirst) layer.style.transition = 'none';
+    layer.style.transform = `translate(${a.x}px, ${a.y}px) rotate(${angle}deg)`;
+    if (isFirst) {
+      layer.getBoundingClientRect(); // makes the browser place it now
+      layer.style.transition = '';
+    }
+  }
+
+  /**
+   * The marks of a real ruler on the edge of the straightedge, with no
+   * numbers (ADR 0157): it looks like the ruler on the desk, but does not
+   * measure. A square counts as 1 cm, as on the ruler of class 71.
+   * @param {number} reach - How far the straightedge goes each way.
+   * @returns {SVGElement[]}
+   */
+  straightedgeMarks(reach) {
+    const marks = [];
+    const millimetre = this.gap / 10;
+    const count = Math.floor(reach / millimetre);
+    for (let step = -count; step <= count; step += 1) {
+      const isCentimetre = step % 10 === 0;
+      let length = this.gap / 8;
+      if (step % 5 === 0) length = this.gap * 0.19;
+      if (isCentimetre) length = this.gap / 4;
+      const x = step * millimetre;
+      const mark = svgElement('line', { x1: x, y1: 0, x2: x, y2: length });
+      mark.classList.add(
+        isCentimetre ? 'board__ruler-mark' : 'board__ruler-millimetre',
+      );
+      marks.push(mark);
+    }
+    return marks;
+  }
+
   /** Takes away the last point or line, and lets go of a chosen point. */
   undo() {
+    // Ruler laid or point tapped: Undo lifts it first, as Stitch shows. Only
+    // when there is none does it take back the last line (ADR 0157)
+    if (this.tool === 'straightedge' && this.resting.length > 0) {
+      this.resting = [];
+      this.laid = [];
+      this.placeStraightedge();
+      this.enableUndo();
+      return;
+    }
     Object.assign(this, undoLast(this));
     this.chosen = undefined;
     this.markChosen();
     this.redraw();
+    // Undo takes back the line, not the straightedge (ADR 0157)
+    if (this.tool === 'straightedge') this.placeStraightedge();
     // The letter of a point taken away goes back under the board
     this.drawLetters();
     this.enableUndo();
@@ -474,7 +831,7 @@ export class BalamBoard extends HTMLElement {
   /** What was drawn so far stays: Undo only takes away what comes next. */
   forgetHistory() {
     this.history = [];
-    this.querySelector('.board__undo').disabled = true;
+    this.querySelector('.board__undo')?.setAttribute('disabled', '');
   }
 
   /** Draws again every point and line, e.g. after one was taken away. */
@@ -482,6 +839,7 @@ export class BalamBoard extends HTMLElement {
     this.querySelector('.board__points').replaceChildren();
     this.querySelector('.board__lines').replaceChildren();
     this.points.forEach((point) => this.drawPoint(point));
+    this.paths.forEach((path) => this.drawPath(path));
     this.lines.forEach((figure) => this.drawFigure(figure));
     this.spots().forEach((spot, i) => this.drawSpot(spot, this.points[i]));
   }
@@ -552,6 +910,10 @@ export class BalamBoard extends HTMLElement {
       this.showMeasures(text);
       return;
     }
+    if (this.hasAttribute('collinear')) {
+      this.showPointsOnLine(text);
+      return;
+    }
     const segment = this.lines.findLast((figure) => figure.kind === 'segment');
     if (!segment) {
       text.textContent = '';
@@ -570,6 +932,30 @@ export class BalamBoard extends HTMLElement {
    * «PA y PB son congruentes».
    * @param {Element} text - The line of text under the board.
    */
+  showPointsOnLine(text) {
+    const line = this.lines.findLast((figure) => figure.kind === 'line');
+    if (!line) {
+      text.textContent = '';
+      return;
+    }
+    const { on, off } = pointsOnLine(this.given, line.points);
+    const list = new Intl.ListFormat('es');
+    const fill = (key, names) =>
+      t(key)
+        .replace('{line}', line.name)
+        .replace('{names}', list.format(names));
+    const sentences = [
+      on.length > 0
+        ? fill('board.through', on)
+        : fill('board.through-none', on),
+    ];
+    // With three points, as the book says it: «Queda fuera el punto E»
+    if (this.given.length === 3 && on.length > 0 && off.length === 1) {
+      sentences.push(fill('board.left-out', off));
+    }
+    text.textContent = sentences.join(' ');
+  }
+
   showMeasures(text) {
     const names = this.fixed.map((end) => this.movable.name + end.name);
     const lines = this.fixed.map((end, index) =>
@@ -604,8 +990,13 @@ export class BalamBoard extends HTMLElement {
   startDrag(event) {
     const finger = this.fingerAt(event);
     this.onRuler = false;
+    this.justPulled = false;
     if (this.locked) return;
-    if (
+    const pulled = this.pointToPull(finger);
+    if (pulled) {
+      this.pulling = pulled;
+      this.pullMoved = false;
+    } else if (
       this.tool === 'move' &&
       this.movable &&
       pointNear([this.movable], finger, this.touchRadius)
@@ -622,6 +1013,35 @@ export class BalamBoard extends HTMLElement {
     } else return;
     // The finger may leave the board: it keeps sending its moves here
     this.svg.setPointerCapture(event.pointerId);
+  }
+
+  /**
+   * The point of a line a finger there would drag, in a board that allows
+   * correcting its lines (`adjustable`, class 72).
+   * @param {{ x: number, y: number }} finger - Where the finger is.
+   * @returns {Point | undefined}
+   */
+  pointToPull(finger) {
+    if (!this.hasAttribute('adjustable') || this.locked) return undefined;
+    if (this.tool !== 'line') return undefined;
+    return pointToPull(this.points, this.given, finger, this.touchRadius);
+  }
+
+  /**
+   * The dragged point goes to the crossing nearest to the finger, and its
+   * lines follow. It never lands on another point.
+   * @param {{ x: number, y: number }} finger - Where the finger is.
+   */
+  pull(finger) {
+    const crossing = snapToGrid(finger, this.gap, this.size);
+    const others = this.points.filter((point) => point !== this.pulling);
+    if (!canDropOn(others, crossing)) return;
+    if (crossing.x === this.pulling.x && crossing.y === this.pulling.y) return;
+    Object.assign(this.pulling, crossing);
+    this.pullMoved = true;
+    this.markChosen();
+    this.redraw();
+    this.dispatchEvent(new CustomEvent('board-change'));
   }
 
   /**
@@ -654,6 +1074,10 @@ export class BalamBoard extends HTMLElement {
       const crossing = snapToGrid(zero, this.gap, this.size);
       this.moveRuler({ ...this.ruler, ...crossing });
     }
+    if (this.pulling) {
+      this.pull(finger);
+      return;
+    }
     if (!this.dragging) return;
     const crossing = snapToGrid(finger, this.gap, this.size);
     if (!canDropOn(this.fixed, crossing)) return;
@@ -661,14 +1085,23 @@ export class BalamBoard extends HTMLElement {
     Object.assign(this.movable, crossing);
     this.markChosen();
     this.drawMovable();
+    this.dispatchEvent(new CustomEvent('board-change'));
   }
 
   /**
    * Finger up, or the system took the finger away (a call, a swipe from the
    * edge): the ruler or P stay on their last crossing, where they already are.
    */
-  endDrag() {
+  endDrag(event) {
     this.rulerHold = undefined;
+    if (this.pulling) {
+      this.pulling = undefined;
+      this.justPulled = this.pullMoved;
+      // A touch screen sends no click after a touchstart that was cancelled:
+      // a finger that did not move was a tap on the point, so it is passed on
+      if (!this.pullMoved && event?.pointerType === 'touch') this.touch(event);
+      return;
+    }
     // Every tap lifts the finger too: without a drag, the point chosen for a
     // line must stay chosen
     if (!this.dragging) return;
@@ -760,9 +1193,7 @@ export class BalamBoard extends HTMLElement {
     this.keepLettersClear();
     const layer = this.querySelector('.board__measures');
     layer.replaceChildren();
-    const goal = /** @type {'midpoint' | null} */ (
-      this.getAttribute('goal')
-    );
+    const goal = /** @type {'midpoint' | null} */ (this.getAttribute('goal'));
     const solved =
       goal !== null &&
       this.locked &&
@@ -854,12 +1285,21 @@ export class BalamBoard extends HTMLElement {
     return tick;
   }
 
+  /** True if Undo has something to take back: a line, or the ruler being placed. */
+  canUndo() {
+    const placing = this.tool === 'straightedge' && this.resting.length > 0;
+    return this.history.length > 0 || placing;
+  }
+
   /**
    * The Undo button works only when there is something to take away. It also
    * tells the screen that the figures changed (`board-change`).
    */
   enableUndo() {
-    this.querySelector('.board__undo').disabled = this.history.length === 0;
+    this.querySelector('.board__undo')?.toggleAttribute(
+      'disabled',
+      !this.canUndo(),
+    );
     this.drawGuide();
     this.dispatchEvent(new CustomEvent('board-change'));
   }
@@ -932,8 +1372,38 @@ export class BalamBoard extends HTMLElement {
       ...(kind !== 'segment' && { 'marker-end': arrow }),
     });
     line.classList.add('board__line');
+    // What the pupil draws has its own colour (ADR 0160)
+    if (kind === 'line') line.classList.add('board__line--yours');
     this.querySelector('.board__lines').append(line);
     if (name) this.drawLineName(name, start, end);
+  }
+
+  /**
+   * A way made of straight pieces, like a line of the board, and its length
+   * written by its middle.
+   * @param {BalamBoard['paths'][number]} path - What to draw.
+   */
+  drawPath({ kind, points, label, labelAt }) {
+    const way = svgElement('polyline', {
+      points: points.map(({ x, y }) => `${x},${y}`).join(' '),
+    });
+    way.classList.add('board__line', 'board__path');
+    if (kind) way.classList.add(`board__path--${kind}`);
+    // The length sits in a pill of the colour of its way
+    const pill = svgElement('rect', {});
+    pill.classList.add('board__pill');
+    if (kind) pill.classList.add(`board__pill--${kind}`);
+    const length = svgElement('text', labelAt);
+    length.classList.add('board__letter', 'board__letter--line');
+    length.textContent = label;
+    this.querySelector('.board__lines').append(way, pill, length);
+    const box = length.getBBox();
+    const around = this.gap / 4;
+    pill.setAttribute('x', String(box.x - around));
+    pill.setAttribute('y', String(box.y - around / 2));
+    pill.setAttribute('width', String(box.width + 2 * around));
+    pill.setAttribute('height', String(box.height + around));
+    pill.setAttribute('rx', String((box.height + around) / 2));
   }
 
   /**
@@ -957,7 +1427,8 @@ export class BalamBoard extends HTMLElement {
    * @param {Point} point - The point.
    * @param {string} [layer] - Where to draw it.
    */
-  drawPoint({ name, x, y, mark }, layer = '.board__points') {
+  drawPoint(point, layer = '.board__points') {
+    const { name, x, y, mark } = point;
     if (mark === 'wrong') {
       const ring = svgElement('circle', { cx: x, cy: y });
       ring.classList.add('board__ring');
@@ -965,6 +1436,15 @@ export class BalamBoard extends HTMLElement {
     }
     const dot = svgElement('circle', { cx: x, cy: y });
     dot.classList.add('board__point');
+    // A point the pupil added can be dragged: a pale halo says so, as on
+    // the points that can be tapped
+    const yours = !this.given.includes(point);
+    if (this.hasAttribute('adjustable') && !this.locked && yours) {
+      const halo = svgElement('circle', { cx: x, cy: y });
+      halo.classList.add('board__halo');
+      this.querySelector(layer).append(halo);
+    }
+    if (yours) dot.classList.add('board__point--yours');
     const letter = svgElement('text', {
       x,
       y,
@@ -1089,6 +1569,20 @@ export class BalamBoard extends HTMLElement {
       this.drawLetters();
     });
   }
+}
+
+/**
+ * What goes inside the main button of a card: its icon, if it has one, and
+ * its text.
+ * @param {string | undefined} iconName - Icon of `icons.js`, or empty.
+ * @param {string} text - Text already from the catalog.
+ * @returns {string} HTML.
+ */
+function mainBody(iconName, text) {
+  const mainIcon = iconName
+    ? icon(iconName, { className: 'button__icon' })
+    : '';
+  return `${mainIcon}<span class="button__label">${text}</span>`;
 }
 
 /**

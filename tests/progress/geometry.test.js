@@ -11,6 +11,7 @@ import {
   nextLetter,
   nextLineName,
   pointNear,
+  pointToPull,
   letterSpots,
   rulerGrabbedAt,
   rulerNumberAt,
@@ -510,5 +511,34 @@ describe('labelSide', () => {
       { x: 5, y: 1 },
     ];
     assert.deepEqual(labelSide(p, ends), { x: 1, y: 1 });
+  });
+});
+
+describe('pointToPull', () => {
+  const given = { name: 'P', x: 40, y: 40 };
+  const added = { name: 'S', x: 120, y: 40 };
+  const points = [given, added];
+
+  test('picks a point the pupil added', () => {
+    assert.equal(pointToPull(points, [given], { x: 125, y: 42 }, 24), added);
+  });
+
+  test('never picks a point the question gave', () => {
+    assert.equal(pointToPull(points, [given], { x: 42, y: 40 }, 24), undefined);
+  });
+
+  test('a given point under the finger wins over an added one nearby', () => {
+    const close = { name: 'T', x: 60, y: 40 };
+    assert.equal(
+      pointToPull([given, close], [given], { x: 45, y: 40 }, 24),
+      undefined,
+    );
+  });
+
+  test('a free touch picks nothing', () => {
+    assert.equal(
+      pointToPull(points, [given], { x: 200, y: 200 }, 24),
+      undefined,
+    );
   });
 });

@@ -4,5 +4,6 @@ unreview
 uids
 unparen
 grabbable
+centimetre
 millimetre
 millimetres

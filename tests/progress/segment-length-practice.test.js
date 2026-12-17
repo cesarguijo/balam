@@ -11,7 +11,9 @@ import {
   fillSegmentLengthTemplate,
   isMissedByOne,
   isRightAnswer,
+  rayHint,
 } from '../../public/progress/js/practice.js';
+import { rayNumbers } from '../../public/progress/js/rays.js';
 import { CLASSES } from '../../public/js/lessons/grade-7/unit-4-lesson-2.js';
 
 const A = { x: 2, y: 3 };
@@ -109,10 +111,15 @@ test('broken ruler: A is not on 0 and the three options differ', () => {
 });
 
 const template = [CLASSES[0].exercises[0].practiceTemplate].flat()[0];
-const numbers = segmentNumbers((from) => from);
+const numbers = {
+  ...segmentNumbers((from) => from),
+  ...rayNumbers((from) => from),
+};
+/** Position of a step in the template, so new screens do not move the tests. */
+const at = (step) => template.cases.findIndex((one) => one.step === step);
 
 test('drawing questions: right, one short and the texts filled', () => {
-  const question = fillSegmentLengthTemplate(template, numbers, 1);
+  const question = fillSegmentLengthTemplate(template, numbers, at('guided'));
   // With the smallest numbers: A(1, 1) and 2 squares
   assert.equal(isRightAnswer(question, '1,1,3,1'), true);
   assert.equal(isRightAnswer(question, '1,1,4,1'), false);
@@ -122,7 +129,7 @@ test('drawing questions: right, one short and the texts filled', () => {
 });
 
 test('broken ruler: the length, not the number under B', () => {
-  const question = fillSegmentLengthTemplate(template, numbers, 3);
+  const question = fillSegmentLengthTemplate(template, numbers, at('broken'));
   assert.equal(question.answer, '2\u00a0cm');
   assert.deepEqual([...question.options].sort(), [
     '2\u00a0cm',
@@ -132,7 +139,7 @@ test('broken ruler: the length, not the number under B', () => {
 });
 
 test('place the ruler: right only with its 0 on A, either way up', () => {
-  const question = fillSegmentLengthTemplate(template, numbers, 0);
+  const question = fillSegmentLengthTemplate(template, numbers, at('place'));
   const { a, ruler } = question.boardPlay;
   assert.equal(isRightAnswer(question, `${a.x},${a.y},0`), true);
   assert.equal(isRightAnswer(question, `${a.x},${a.y},1`), true);
@@ -140,4 +147,61 @@ test('place the ruler: right only with its 0 on A, either way up', () => {
   assert.equal(isRightAnswer(question, `${a.x + 1},${a.y},0`), false);
   // It never starts already solved
   assert.notDeepEqual([ruler.x, ruler.y], [a.x, a.y]);
+});
+
+test('draw ray CD: right from C, and «backwards» from D', () => {
+  const question = fillSegmentLengthTemplate(template, numbers, at('ray'));
+  const { a, b } = question.boardPlay;
+  assert.equal(question.boardPlay.goal, 'ray');
+  assert.equal(isRightAnswer(question, `${a.x},${a.y},${b.x},${b.y}`), true);
+  const backwards = `${b.x},${b.y},${a.x},${a.y}`;
+  assert.equal(isRightAnswer(question, backwards), false);
+  assert.equal(rayHint(question, backwards), question.ifMistake.backwards);
+  assert.equal(
+    rayHint(question, `${a.x},${a.y},${a.x},${a.y + 1}`),
+    question.ifMistake.other,
+  );
+  assert.doesNotMatch(JSON.stringify(question), /\{(a|b)\}/);
+});
+
+test('name the ray: its start first, not the reverse, not a line', () => {
+  const question = fillSegmentLengthTemplate(template, numbers, at('ray-name'));
+  const [a, b] = numbers.rayName.ends;
+  assert.equal(question.answer, `rayo\u00a0${a}${b}`);
+  assert.deepEqual([...question.options].sort(), [
+    `rayo\u00a0${a}${b}`,
+    `rayo\u00a0${b}${a}`,
+    `recta\u00a0${a}${b}`,
+  ]);
+  assert.deepEqual(question.boardFigure.ray, [0, 1]);
+});
+
+test('the shortest way is the segment, and its length is the distance', () => {
+  const question = fillSegmentLengthTemplate(template, numbers, at('shortest'));
+  const [a, b] = numbers.shortest.ends;
+  assert.equal(question.answer, `El segmento ${a}${b}`);
+  assert.equal(question.options.length, 3);
+  const labels = question.boardFigure.paths.map(({ label }) => label);
+  const length = numbers.shortest.paths[0].length;
+  assert.equal(labels[0], `${length}\u00a0cm`);
+  assert.match(question.ifRight, new RegExp(`${a}${b}\u00a0=\u00a0${length}`));
+  assert.doesNotMatch(JSON.stringify(question), /\{(a|b|n)\}/);
+});
+
+test('shortest way: each option knows its way, in any order', () => {
+  const [a, b] = numbers.shortest.ends;
+  const wayOf = {
+    [`El segmento ${a}${b}`]: 'segment',
+    'El camino de arriba': 'above',
+    'El camino de abajo': 'below',
+  };
+  // Three starting points turn the options three different ways
+  for (const x of [1, 2, 3]) {
+    const moved = { ...numbers, shortest: { ...numbers.shortest, a: { x, y: 0 } } };
+    const question = fillSegmentLengthTemplate(template, moved, at('shortest'));
+    assert.deepEqual(
+      question.optionKinds,
+      question.options.map((option) => wayOf[option]),
+    );
+  }
 });

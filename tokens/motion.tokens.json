@@ -24,6 +24,15 @@
       }
     }
   },
+  "ruler": {
+    "slide": {
+      "duration": {
+        "$type": "duration",
+        "$value": { "value": 400, "unit": "ms" },
+        "$description": "The straightedge sliding and turning onto the two points the pupil tapped"
+      }
+    }
+  },
   "sharing": {
     "duration": {
       "$type": "duration",

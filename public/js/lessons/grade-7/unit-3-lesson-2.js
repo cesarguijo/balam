@@ -755,7 +755,7 @@ export const CLASSES = [
           '80x − 50x = 300<span class="notebook__label">7. Juntar las x y los números</span>',
           '30x = 300',
           'x = 300 ÷ 30 = 10<span class="notebook__label">8. Repartir</span>',
-          'Luis alcanza a Gloria 10 minutos después de salir.<span class="notebook__label">9. Responder con la unidad</span>',
+          '<span class="notebook__words">Luis alcanza a Gloria 10 minutos después de salir.</span><span class="notebook__label">9. Responder con la unidad</span>',
           '50 × 16 = 800   80 × 10 = 800 ✓<span class="notebook__label">10. Comprobar: la misma distancia</span>',
         ],
         practiceTemplate: PRACTICE_CATCH_UP,

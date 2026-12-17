@@ -1779,6 +1779,32 @@ function segmentPointsFigure({ places, hidden, whole, braces = [], halved }) {
 }
 
 /**
+ * A segment with points between its ends, only their letters, as in the book
+ * (class 72, exercise 5). The points are evenly spaced, so the middle one of
+ * three is the midpoint.
+ * @param {{ points: string[] }} data - The letters, in order.
+ * @returns {string} SVG.
+ */
+function segmentLettersFigure({ points }) {
+  const last = points.length - 1;
+  const dots = points.map((letter, index) => {
+    const x = 20 + (200 * index) / last;
+    return `<circle cx="${x}" cy="20" r="4" /><text x="${x}" y="44">${letter}</text>`;
+  });
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment"
+      viewBox="0 0 240 56"
+      role="img"
+      aria-label="${points.join(', ')}"
+    >
+      <path d="M20 20H220" />
+      ${dots.join('')}
+    </svg>
+  `;
+}
+
+/**
  * A plane, drawn as a parallelogram with its letter inside, as in the book.
  * @returns {string} SVG.
  */
@@ -1796,13 +1822,39 @@ function planeFigure() {
   `;
 }
 
+/**
+ * Loose points with their names, as the book draws them to ask whether they
+ * are collinear. No line: drawing it is what the student has to do.
+ * @param {{ points: [string, number, number][] }} data - Name, x and y of each
+ *   one, in a 240 × 120 drawing.
+ * @returns {string} SVG.
+ */
+export function loosePoints({ points }) {
+  const dots = points.map(
+    ([name, x, y]) =>
+      `<circle cx="${x}" cy="${y}" r="4" /><text x="${x}" y="${y - 10}">${name}</text>`,
+  );
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment"
+      viewBox="0 0 240 120"
+      role="img"
+      aria-label="Puntos ${points.map(([name]) => name).join(', ')}"
+    >
+      ${dots.join('')}
+    </svg>
+  `;
+}
+
 const drawings = {
+  'loose-points': (data) => loosePoints(data),
   balance: (data) => balanceDrawing(data),
   'balance-steps': (data) => balanceSteps(data),
   notebook: ({ title, lines }) => notebook(title, lines),
   'clocks-before-after': () => clockRow([-20, 0, 15]),
   plane: () => planeFigure(),
   'segment-parts': (data) => segmentPartsFigure(data),
+  'segment-letters': (data) => segmentLettersFigure(data),
   'dot-array': (data) => dotArray(data),
   'reference-bars': (data) => referenceBars(data),
   'seat-tables': (data) => seatTables(data),

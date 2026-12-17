@@ -13,6 +13,8 @@ import {
   bisectorMistake,
   linesFromAnswer,
 } from './bisectors.js';
+import { collinearMistake } from './collinear.js';
+import { rayMistake } from './rays.js';
 import { checkDrawing, givenLabels } from './segment-steps.js';
 import {
   checkedKind,
@@ -788,6 +790,15 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * Collinear points (class 73, exercises 2.6 and 2.7, ADR 0156): how many
+ * lines go through two points, whether three are collinear, and drawing the
+ * line of three among many.
+ * @typedef {object} CollinearTemplate
+ * @property {'collinear'} type
+ * @property {{ step: 'two' | 'three' | 'find', mustBeRight: boolean, prompt: string, ifRight?: string, solution?: string, ifWrong?: string, options?: string[], ifMistake?: Record<'two' | 'few', string>, kinds?: Record<'yes' | 'almost', { ifRight: string, solution: string }> }[]} cases
+ */
+
+/**
  * Choose the midpoint and say why (class 72, exercise 4, ADR 0154). `steps`
  * has the texts of each step by its name; each case is one screen, with the
  * steps it asks for, or the «is it the midpoint?» question.
@@ -798,12 +809,13 @@ import { longDivision } from './long-division.js';
  */
 
 /**
- * Segments measured with the ruler (class 71, ADR 0150): put the 0 on A, draw AB with the 0
- * already on A, line the ruler up first, read a ruler that does not start on
- * A, and a review of class 70.
+ * Rays, segments and distance (class 71): draw ray AB and name it (ADR 0158),
+ * then the ruler (ADR 0150): put the 0 on A, draw AB with the 0 already on
+ * A, line the ruler up first, read a ruler that does not start on A; the
+ * shortest way between two points (ADR 0158), and a review of class 70.
  * @typedef {object} SegmentLengthTemplate
  * @property {'segment-length'} type
- * @property {{ step: 'place' | 'guided' | 'line-up' | 'broken' | 'review', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifOffByOne?: string, ifRight: string, solution: string }[]} cases
+ * @property {{ step: 'ray' | 'ray-name' | 'place' | 'guided' | 'line-up' | 'broken' | 'shortest' | 'review', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifOffByOne?: string, ifMistake?: Record<'backwards' | 'other', string>, ifRight: string, solution: string }[]} cases
  */
 
 /**
@@ -835,7 +847,7 @@ import { longDivision } from './long-division.js';
  * @property {{ step: 'draw' | 'length' | 'name' | 'plane', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | BisectorsTemplate | LinesTemplate | SegmentStepsTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | BisectorsTemplate | CollinearTemplate | LinesTemplate | SegmentStepsTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -854,6 +866,8 @@ import { longDivision } from './long-division.js';
  * @typedef {object} PracticeQuestion
  * @property {string[][]} [optionWords] - Under each sign of each option, its
  *   meaning, e.g. ['Oeste', 'antes', 'Este'] (ADR 0081).
+ * @property {('segment' | 'above' | 'below')[]} [optionKinds] - The way each
+ *   option names, so its letter takes the colour of that way (ADR 0160).
  * @property {string} [ask] - Asked after the story and the drawing (ADR 0080).
  * @property {'join' | 'fill'} [move] - The child moves the blocks of the
  *   drawing before the options show (ADR 0117).
@@ -893,7 +907,7 @@ import { longDivision } from './long-division.js';
  *   goal are right.
  * @property {boolean} [stepHelp] - True if it offers «No sé» and the solved
  *   step, and shows a right answer in a card by the figure.
- * @property {{ goal: 'midpoint' | 'bisector' | 'bisectors' | 'line' | 'segment' | 'place' | 'figure', needed?: number, length?: number, ruler?: { x: number, y: number, vertical?: boolean }, a?: { x: number, y: number }, b?: { x: number, y: number }, start?: { x: number, y: number }, ends?: string[], points?: NamedPoint[], letters?: string[] }} [boardPlay] -
+ * @property {{ goal: 'midpoint' | 'bisector' | 'bisectors' | 'collinear' | 'line' | 'segment' | 'ray' | 'place' | 'figure', needed?: number, length?: number, ruler?: { x: number, y: number, vertical?: boolean }, a?: { x: number, y: number }, b?: { x: number, y: number }, start?: { x: number, y: number }, ends?: string[], points?: NamedPoint[], letters?: string[] }} [boardPlay] -
  *   Geometry board the child answers on (`input: 'board'`), in squares of the
  *   grid. Dragging P, the answer is `'x,y'`, where P was left. Drawing a line,
  *   it is `'x1,y1,x2,y2'`, two points of the last line. Drawing bisectors
@@ -904,9 +918,10 @@ import { longDivision } from './long-division.js';
  * @property {Record<string, string>} [ifMistake] - With `goal: 'figure'`, the
  *   hint for each mistake `checkDrawing` finds; with bisectors, each one
  *   `bisectorMistake` finds.
- * @property {{ points: NamedPoint[], line?: number[], segment?: number[], ruler?: { x: number, y: number, vertical?: boolean }, moving?: NamedPoint, crossing?: { x: number, y: number }[] }} [boardFigure] - A board
+ * @property {{ points: NamedPoint[], line?: number[], segment?: number[], ray?: number[], paths?: { kind?: 'segment' | 'above' | 'below', points: { x: number, y: number }[], label: string, labelAt: { x: number, y: number } }[], ruler?: { x: number, y: number, vertical?: boolean }, moving?: NamedPoint, crossing?: { x: number, y: number }[], check?: { x: number, y: number }[] }} [boardFigure] - A board
  *   only to look at: its points and the two the line goes through. `crossing`
- *   is a line ℓ drawn through two crossings that show no point. `moving` is
+ *   is a line ℓ drawn through two crossings that show no point. With `check`,
+ *   the pupil draws lines to check an answer and, once answered, sees `check`. `moving` is
  *   a third point joined to the first two, with a mark on each part if both
  *   measure the same.
  * @property {boolean} [changesOnMistake] - True if trying again brings new
@@ -1596,6 +1611,12 @@ export function isRightAnswer(question, chosen) {
   if (bisectors.includes(question.boardPlay?.goal) && chosen !== '') {
     return bisectorHint(question, chosen) === undefined;
   }
+  if (question.boardPlay?.goal === 'collinear' && chosen !== '') {
+    return collinearHint(question, chosen) === undefined;
+  }
+  if (question.boardPlay?.goal === 'ray' && chosen !== '') {
+    return rayHint(question, chosen) === undefined;
+  }
   if (question.boardPlay && chosen !== '') {
     const { goal, a, b } = question.boardPlay;
     const [x, y, x2, y2] = String(chosen).split(',').map(Number);
@@ -1627,6 +1648,34 @@ export function bisectorHint(question, chosen) {
   const { a, b, needed } = question.boardPlay;
   const lines = linesFromAnswer(String(chosen));
   const mistake = bisectorMistake(a, b, lines, needed);
+  return mistake === 'right' ? undefined : question.ifMistake[mistake];
+}
+
+/**
+ * The hint for the line of three collinear points (ADR 0156): the text of the
+ * mistake `collinearMistake` finds, or nothing if it is right.
+ * @param {PracticeQuestion} question - With `boardPlay.goal: 'collinear'`.
+ * @param {string | number} chosen - Every line drawn, see `answerFromLines`.
+ * @returns {string | undefined} The hint.
+ */
+export function collinearHint(question, chosen) {
+  const lines = linesFromAnswer(String(chosen));
+  const mistake = collinearMistake(question.boardPlay.points, lines);
+  return mistake === 'right' ? undefined : question.ifMistake[mistake];
+}
+
+/**
+ * The hint for a ray drawn on the board (ADR 0158): one text when it starts
+ * at the wrong end (ray BA), another for any other figure, or nothing if it
+ * is ray AB.
+ * @param {PracticeQuestion} question - With `boardPlay.goal: 'ray'`.
+ * @param {string | number} chosen - `'x1,y1,x2,y2'`: where it starts first.
+ * @returns {string | undefined} The hint.
+ */
+export function rayHint(question, chosen) {
+  const { a, b } = question.boardPlay;
+  const [x, y, x2, y2] = String(chosen).split(',').map(Number);
+  const mistake = rayMistake(a, b, { x, y }, { x: x2, y: y2 });
   return mistake === 'right' ? undefined : question.ifMistake[mistake];
 }
 
@@ -8133,6 +8182,8 @@ const FILLERS = {
   'midpoint-choice': fillMidpointChoiceTemplate,
   // Exercise 2.5 of class 72 (ADR 0155): lines through the midpoint
   bisectors: fillBisectorsTemplate,
+  // Exercises 2.6 and 2.7 of class 73 (ADR 0156)
+  collinear: fillCollinearTemplate,
   'segment-length': fillSegmentLengthTemplate,
   // Exercise 2.2 of class 71 (ADR 0151): solved in guided steps
   'segment-steps': fillSegmentStepsTemplate,
@@ -8626,6 +8677,65 @@ export function fillBisectorsTemplate(template, numbers, caseIndex) {
   };
 }
 
+/**
+ * Fills a collinear template (class 73, ADR 0156). Every screen brings new
+ * points after a mistake.
+ * @param {CollinearTemplate} template - The template to fill.
+ * @param {ReturnType<import('./collinear.js').collinearNumbers>} numbers
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillCollinearTemplate(template, numbers, caseIndex) {
+  const { step, mustBeRight, kinds, options, ifMistake, ...texts } =
+    template.cases[caseIndex];
+  const { points } = numbers[step];
+  // «P, Q y R», whatever their order on the line
+  const names = points.map(({ name }) => name).sort();
+  const [first, second, third] = names;
+  const fill = (text) => fillBlanks(text, { a: first, b: second, c: third });
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ifWrong: fill(texts.ifWrong),
+    mustBeRight,
+    stepHelp: true,
+    changesOnMistake: true,
+  };
+  if (step === 'two') {
+    return {
+      ...question,
+      ifRight: /** @type {string} */ (fill(texts.ifRight)),
+      solution: /** @type {string} */ (fill(texts.solution)),
+      // One line: the first option
+      answer: options[0],
+      options,
+      boardFigure: { points, line: [0, 1] },
+    };
+  }
+  if (step === 'three') {
+    const { kind, line } = numbers.three;
+    return {
+      ...question,
+      ifRight: /** @type {string} */ (fill(kinds[kind].ifRight)),
+      solution: /** @type {string} */ (fill(kinds[kind].solution)),
+      answer: options[kind === 'yes' ? 0 : 1],
+      options,
+      boardFigure: { points, check: line },
+    };
+  }
+  return {
+    ...question,
+    changesOnMistake: false,
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    ifMistake: Object.fromEntries(
+      Object.entries(ifMistake).map(([mistake, text]) => [mistake, fill(text)]),
+    ),
+    input: /** @type {const} */ ('board'),
+    boardPlay: { goal: /** @type {const} */ ('collinear'), points },
+    answer: answerFromLines([numbers.find.line]),
+  };
+}
+
 /** How many parts a side has, in words. */
 const PART_COUNTS = { 2: 'dos', 3: 'tres' };
 
@@ -8892,6 +9002,90 @@ export function fillLinesTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * A question of class 71 about rays or distance (ADR 0158): draw ray AB,
+ * name a ray, or choose the shortest of three ways from A to B.
+ * @param {SegmentLengthTemplate['cases'][number]} chosenCase
+ * @param {ReturnType<import('./rays.js').rayNumbers>} numbers
+ * @returns {PracticeQuestion} The question.
+ */
+function fillRayQuestion({ step, mustBeRight, ...texts }, numbers) {
+  const data = {
+    ray: numbers.ray,
+    'ray-name': numbers.rayName,
+    shortest: numbers.shortest,
+  }[step];
+  const [a, b] = data.ends;
+  const values = { a, b };
+  if (step === 'shortest') values.n = String(numbers.shortest.paths[0].length);
+  const fill = (text) => fillBlanks(text, values);
+  const question = {
+    prompt: /** @type {string} */ (fill(texts.prompt)),
+    ask: fill(texts.ask),
+    hint: fill(texts.hint),
+    ifRight: /** @type {string} */ (fill(texts.ifRight)),
+    solution: /** @type {string} */ (fill(texts.solution)),
+    mustBeRight,
+  };
+  const points = [
+    { name: a, ...data.a },
+    { name: b, ...data.b },
+  ];
+  if (step === 'ray') {
+    return {
+      ...question,
+      ifMistake: {
+        backwards: fill(texts.ifMistake.backwards),
+        other: fill(texts.ifMistake.other),
+      },
+      input: /** @type {const} */ ('board'),
+      boardPlay: {
+        goal: /** @type {const} */ ('ray'),
+        a: data.a,
+        b: data.b,
+        points,
+      },
+      answer: `${data.a.x},${data.a.y},${data.b.x},${data.b.y}`,
+    };
+  }
+  if (step === 'ray-name') {
+    // Real mistakes: reading the name from the end with the arrow; a line
+    const choices = [
+      `rayo\u00a0${a}${b}`,
+      `rayo\u00a0${b}${a}`,
+      `recta\u00a0${a}${b}`,
+    ];
+    return {
+      ...question,
+      answer: choices[0],
+      options: turnOptions(choices, data.a.x + data.b.y),
+      boardFigure: { points, ray: [0, 1] },
+    };
+  }
+  const choices = [
+    `El segmento ${a}${b}`,
+    'El camino de arriba',
+    'El camino de abajo',
+  ];
+  // The way of each option turns with it, so its colour never depends on the order
+  const seed = data.a.x + data.a.y;
+  return {
+    ...question,
+    answer: choices[0],
+    options: turnOptions(choices, seed),
+    optionKinds: turnOptions(['segment', 'above', 'below'], seed),
+    boardFigure: {
+      points,
+      paths: numbers.shortest.paths.map(({ kind, points: way, length, labelAt }) => ({
+        kind,
+        points: way,
+        label: `${length}\u00a0cm`,
+        labelAt,
+      })),
+    },
+  };
+}
+
+/**
  * Fills a guided-steps template for exercise 2.2 of class 71 (ADR 0151): the
  * middle point is on the segment from the first to the last. Each case is the
  * drawing or one step alone (ADR 0152). Segments go by
@@ -8974,15 +9168,18 @@ export function fillSegmentStepsTemplate(template, numbers, caseIndex) {
 }
 
 /**
- * Fills a segment-length template (class 71). Two steps are drawn on the
- * board; the other two pick an option while looking at a figure.
+ * Fills a segment-length template (class 71). Some steps are drawn on the
+ * board; the others pick an option while looking at a figure.
  * @param {SegmentLengthTemplate} template - The template to fill.
- * @param {ReturnType<import('./geometry.js').segmentNumbers>} numbers
+ * @param {ReturnType<import('./geometry.js').segmentNumbers> & ReturnType<import('./rays.js').rayNumbers>} numbers
  * @param {number} caseIndex - Position of the case in template.cases.
  * @returns {PracticeQuestion} The question.
  */
 export function fillSegmentLengthTemplate(template, numbers, caseIndex) {
   const { step, mustBeRight, ...texts } = template.cases[caseIndex];
+  if (step === 'ray' || step === 'ray-name' || step === 'shortest') {
+    return fillRayQuestion(template.cases[caseIndex], numbers);
+  }
   const data = numbers[step === 'line-up' ? 'lineUp' : step];
   const [a, b] = data.ends;
   const { length, from } = data;

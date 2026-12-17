@@ -64,3 +64,26 @@
 .answer-option--disabled {
   color: var(--action-disabled-text);
 }
+
+/* The letter of an option that names a way on the board: the colours of the
+   pill and the key of that way, so the option is matched without reading (ADR 0160) */
+.answer-option__letter--segment,
+.answer-option__letter--above,
+.answer-option__letter--below {
+  border: var(--board-line-width) solid;
+}
+
+.answer-option__letter--segment {
+  border-color: var(--blue-800);
+  background-color: var(--blue-100);
+}
+
+.answer-option__letter--above {
+  border-color: var(--brown-700);
+  background-color: var(--brown-100);
+}
+
+.answer-option__letter--below {
+  border-color: var(--maya-500);
+  background-color: var(--maya-100);
+}

@@ -138,6 +138,21 @@ export function pointNear(points, touch, radius) {
 }
 
 /**
+ * The point of a line that a finger may drag to correct it (class 72): one
+ * the pupil added. The points the question gave never move.
+ * @template {{ x: number, y: number }} P
+ * @param {P[]} points - Every point on the board, in px.
+ * @param {P[]} given - The points the question gave (same objects).
+ * @param {{ x: number, y: number }} touch - Where the finger is, in px.
+ * @param {number} radius - Radius of the circle that can be touched, in px.
+ * @returns {P | undefined} The point to drag, or `undefined`.
+ */
+export function pointToPull(points, given, touch, radius) {
+  const near = pointNear(points, touch, radius);
+  return given.includes(near) ? undefined : near;
+}
+
+/**
  * One tap with a tool that needs two points (Line, Segment or Ray). The
  * first point tapped is chosen; the second one completes the pair. Tapping
  * the chosen point again lets it go. Tapping where there is no point changes

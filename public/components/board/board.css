@@ -5,6 +5,133 @@ balam-board {
   max-inline-size: var(--size-reading-width);
 }
 
+/* The board of the straightedge is a white card: the pill, the grid and its
+   two buttons together (ADR 0157) */
+balam-board[card] {
+  display: block;
+  padding: var(--space-12);
+  border: thin solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+}
+
+/* What the straightedge stands on: a pill above the grid. Sand while the
+   pupil has not tapped yet, maya blue once the ruler rests or a line is drawn */
+.board__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 0 0 var(--space-8);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--maya-100);
+  color: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.board__status[data-state='laid'],
+.board__status[data-state='drawn'],
+.board__status[data-state='done'] {
+  background: var(--maya-100);
+}
+
+.board__status-icon {
+  flex: none;
+  inline-size: var(--space-16);
+  block-size: var(--space-16);
+}
+
+/* Undo and «Trazar recta» side by side: Undo as wide as its text, «Trazar
+   recta» the rest, so neither breaks in two lines on a 320 px phone */
+.board__actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-8);
+  margin-block-start: var(--space-8);
+}
+
+.board__actions .board__undo {
+  margin-block-start: 0;
+}
+
+/* Nothing to undo: «Comprobar» alone, the whole row */
+.board__actions--single {
+  grid-template-columns: 1fr;
+}
+
+/* «Girar regla» in a card: light blue, the whole row, neutral in every state */
+balam-board[card] .board__turn {
+  inline-size: 100%;
+}
+
+balam-board[card] .board__turn:not(:disabled) {
+  --_border: var(--maya-100);
+  --_background: var(--maya-100);
+  --_text: var(--text-primary);
+}
+
+balam-board[card] .board__turn .button__icon {
+  color: inherit;
+  stroke: currentColor;
+}
+
+.board__actions .button__body {
+  padding-inline: var(--space-12);
+  white-space: nowrap;
+}
+
+/* «Trazar recta» is maya blue with white text and icon while the ruler rests,
+   like its rings */
+.board__main[data-action='draw']:not(:disabled) {
+  --_border: var(--maya-500);
+  --_background: var(--maya-500);
+  --_text: var(--white);
+}
+
+/* «Comprobar» of the card: deep blue while it can be tapped, as in the design */
+.board__check:not(:disabled),
+.board__main[data-action='check']:not(:disabled) {
+  --_border: var(--blue-800);
+  --_background: var(--blue-800);
+  --_text: var(--white);
+}
+
+/* Undo, when there is something to take back: white, with a thicker blue ring */
+.board__undo.button--secondary:not(:disabled) {
+  --_background: var(--white);
+  border-width: var(--board-line-width);
+}
+
+/* Icons take the color of their text: the pill's and the buttons'.
+   Needed because text-field.css has a bare `.icon { color: var(--icon-secondary) }`
+   that reaches EVERY icon in the app and paints it brown. The two-class
+   selectors win over it; `inherit` gives back the color of the text. */
+.board__status .board__status-icon,
+.board__actions .button__icon {
+  color: inherit;
+  stroke: currentColor;
+}
+
+/* A pale halo on each point before the first tap: they can be tapped */
+.board__halo {
+  r: calc(var(--board-touch-size) / 3);
+  fill: var(--blue-100);
+  fill-opacity: 0.5;
+  pointer-events: none;
+}
+
+/* A ring on each point the straightedge rests on */
+.board__rest {
+  r: calc(var(--board-touch-size) / 3);
+  fill: var(--maya-100);
+  stroke: var(--maya-500);
+  stroke-width: var(--board-line-width);
+  pointer-events: none;
+}
+
 /* Length of the last segment, right under the board it measures. Its height is
    always reserved, so the Undo button does not jump when the text appears. */
 .board__length {
@@ -41,7 +168,7 @@ balam-board {
   overflow: hidden;
 }
 
-/* Three or more tools do not fit in one row on a 320 px phone ("Semirrecta"
+/* Three or more tools do not fit in one row on a 320 px phone ("Segmento"
    is long): two columns, each button as wide as half the board */
 .board-tools--grid {
   display: grid;
@@ -160,6 +287,13 @@ balam-board {
   cursor: grab;
 }
 
+/* Straightedge (ADR 0157): it glides onto the two points tapped */
+@media (prefers-reduced-motion: no-preference) {
+  .board__straightedge {
+    transition: transform var(--ruler-slide-duration) ease-out;
+  }
+}
+
 .board__ruler-body {
   fill: var(--surface-secondary);
   stroke: var(--text-secondary);
@@ -187,6 +321,86 @@ balam-board {
   stroke-width: var(--board-line-width);
 }
 
+/* A way of several pieces is only its line, not a filled shape */
+.board__path {
+  fill: none;
+}
+
+/* Three ways, three styles: colour and line together, so they do not depend
+   on colour alone. Each colour means one way, also in the key and the pill */
+.board__path--above {
+  stroke: var(--brown-700);
+  stroke-dasharray: var(--space-8) var(--space-4);
+}
+
+.board__path--below {
+  stroke: var(--maya-500);
+  stroke-dasharray: var(--board-line-width) var(--space-4);
+  stroke-linecap: round;
+}
+
+/* The length of a way, in a pill of its colour */
+.board__pill {
+  fill: var(--white);
+  stroke-width: var(--board-line-width);
+}
+
+.board__pill--above {
+  fill: var(--brown-100);
+  stroke: var(--brown-700);
+}
+
+.board__pill--segment {
+  fill: var(--blue-100);
+  stroke: var(--blue-800);
+}
+
+.board__pill--below {
+  fill: var(--maya-100);
+  stroke: var(--maya-500);
+}
+
+/* The key under the grid */
+.board__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.board__key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.board__key::before {
+  content: '';
+  inline-size: var(--space-16);
+  border-block-start: var(--board-line-width) solid var(--blue-800);
+}
+
+.board__key--above {
+  color: var(--brown-700);
+}
+
+.board__key--above::before {
+  border-block-start: var(--board-line-width) dashed var(--brown-700);
+}
+
+.board__key--below {
+  color: var(--maya-700);
+}
+
+.board__key--below::before {
+  border-block-start: var(--board-line-width) dotted var(--maya-500);
+}
+
 .board__arrow {
   fill: var(--board-line);
 }
@@ -196,6 +410,8 @@ balam-board {
 .board__chosen {
   r: calc(var(--board-touch-size) / 2);
   fill: var(--selection-indicator);
+  /* See-through: it must not hide the ruler that goes under it */
+  fill-opacity: 0.5;
 }
 
 /* SVG elements do not hide with the hidden attribute on their own */
@@ -282,4 +498,29 @@ balam-board {
   border-color: var(--action-disabled-border);
   background-color: var(--action-disabled-background);
   color: var(--action-disabled-text);
+}
+
+/* A board that lets the pupil correct their lines (class 72): what the pupil
+   draws is maya blue, what the question gave stays deep blue. One colour,
+   one meaning (ADR 0130, ADR 0160). The arrow takes the colour of its line. */
+balam-board[adjustable] .board__line--yours {
+  stroke: var(--maya-500);
+}
+
+balam-board[adjustable] .board__arrow {
+  fill: context-stroke;
+}
+
+/* A point the pupil added can be dragged */
+balam-board[adjustable] .board__point--yours {
+  fill: var(--maya-500);
+  cursor: grab;
+}
+
+balam-board[adjustable] .board__letter--line {
+  fill: var(--maya-700);
+}
+
+balam-board[adjustable] .board__halo {
+  fill: var(--maya-100);
 }
