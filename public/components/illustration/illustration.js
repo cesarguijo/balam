@@ -1846,6 +1846,153 @@ export function loosePoints({ points }) {
   `;
 }
 
+/** A point at `radius` from `centre`, in the direction `degrees` (counter-clockwise, as in maths). */
+function polar(centre, radius, degrees) {
+  const radians = (degrees * Math.PI) / 180;
+  return {
+    x: Math.round((centre.x + radius * Math.cos(radians)) * 10) / 10,
+    y: Math.round((centre.y - radius * Math.sin(radians)) * 10) / 10,
+  };
+}
+
+/** The arc that marks an angle: from the direction `from` to `from + size`. */
+function angleArc(centre, radius, from, size) {
+  const start = polar(centre, radius, from);
+  const end = polar(centre, radius, from + size);
+  return `<path class="illustration__arc" d="M${start.x} ${start.y} A${radius} ${radius} 0 0 0 ${end.x} ${end.y}" />`;
+}
+
+/** The label of an angle, centred on its bisector. */
+function angleLabel(centre, radius, middle, text) {
+  const { x, y } = polar(centre, radius, middle);
+  return `<text x="${x}" y="${y}">${text}</text>`;
+}
+
+/** Drawing of one angle: the vertex, the length of its sides and the letters. */
+const ANGLE = { vertex: { x: 120, y: 95 }, side: 70, letters: 84, name: 14 };
+
+/**
+ * One angle with its arc and its three letters, as in the book. The arc
+ * is a square corner when the angle is right. Without `label`, no number is
+ * written: the pupil has to measure it.
+ * @param {{ letters: [string, string, string], degrees: number, slant?: number, label?: string }} data
+ *   - The letters are the end of the first side, the vertex and the end of
+ *   the second side. `degrees` is above 0 and at most 180; `slant` is where
+ *   the first side points (0 is to the right), and `slant + degrees` must
+ *   not go over 180. A label needs at least 25° of room.
+ * @returns {string} SVG.
+ * @example
+ * angleFigure({ letters: ['P', 'Q', 'R'], degrees: 40, slant: 20, label: 'x' });
+ */
+export function angleFigure({ letters, degrees, slant = 0, label }) {
+  const [first, vertex, second] = letters;
+  const { vertex: centre } = ANGLE;
+  const end = slant + degrees;
+  const middle = slant + degrees / 2;
+  // With a small angle the two end letters would touch: open them a little
+  const spread = Math.max(0, (15 - degrees) / 2);
+  const point = (radius, direction) => polar(centre, radius, direction);
+  const [a, b] = [point(ANGLE.side, slant), point(ANGLE.side, end)];
+  const mark =
+    degrees === 90
+      ? (() => {
+          const [c, d] = [point(14, slant), point(14, end)];
+          return `<path class="illustration__square" d="M${c.x} ${c.y} L${c.x + d.x - centre.x} ${c.y + d.y - centre.y} L${d.x} ${d.y}" />`;
+        })()
+      : angleArc(centre, 24, slant, degrees);
+  const text = (name, { x, y }) => `<text x="${x}" y="${y}">${name}</text>`;
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment illustration--angle"
+      viewBox="0 0 240 120"
+      role="img"
+      aria-label="Ángulo ${letters.join('')}"
+    >
+      <path
+        class="illustration__line"
+        d="M${a.x} ${a.y} L${centre.x} ${centre.y} L${b.x} ${b.y}"
+      />
+      ${mark} ${text(first, point(ANGLE.letters, slant - spread))}
+      ${text(vertex, point(ANGLE.name, middle + 180))}
+      ${text(second, point(ANGLE.letters, end + spread))}
+      ${label ? angleLabel(centre, 44, middle, label) : ''}
+    </svg>
+  `;
+}
+
+/**
+ * The size, in degrees, of each angle made by lines crossing at one point,
+ * going counter-clockwise from the lowest side. Opposite angles come equal:
+ * the first half repeats in the second.
+ * @param {number[]} slants - Where each line points, from 0 up to (not
+ *   including) 180, all different. There are two or three lines.
+ * @returns {number[]}
+ * @example
+ * crossingSectors([20, 100]); // [80, 100, 80, 100]
+ */
+export function crossingSectors(slants) {
+  const valid = slants.every((slant) => slant >= 0 && slant < 180);
+  if (!valid || new Set(slants).size !== slants.length || slants.length < 2) {
+    throw new RangeError(
+      `Slants must be 2 or more different, from 0 to 179: ${slants}`,
+    );
+  }
+  const sides = rayDirections(slants);
+  return sides.map(
+    (side, index) => (sides[index + 1] ?? sides[0] + 360) - side,
+  );
+}
+
+/** The direction of every ray of the crossing lines, in order. */
+function rayDirections(slants) {
+  return slants.flatMap((slant) => [slant, slant + 180]).sort((a, b) => a - b);
+}
+
+/** Drawing of crossing lines: the centre and how long each line is, each way. */
+const CROSSING = { centre: { x: 80, y: 60 }, half: 58, label: 40, arc: 16 };
+
+/**
+ * Two or three lines crossing at a point, with some of their angles marked.
+ * @param {{ slants: number[], marks?: [number, string][] }} data - `marks` are
+ *   a number of angle (as `crossingSectors` counts them) and what to write in
+ *   it. Angles of 40° or more fit a number; smaller ones, a letter.
+ * @returns {string} SVG.
+ * @example
+ * crossingLines({ slants: [20, 100], marks: [[0, '80°'], [2, 'x']] });
+ */
+export function crossingLines({ slants, marks = [] }) {
+  const sizes = crossingSectors(slants);
+  const sides = rayDirections(slants);
+  const { centre, half } = CROSSING;
+  const lines = slants.map((slant) => {
+    const [a, b] = [
+      polar(centre, half, slant),
+      polar(centre, half, slant + 180),
+    ];
+    return `<path class="illustration__line" d="M${a.x} ${a.y} L${b.x} ${b.y}" />`;
+  });
+  const marked = marks.map(([sector, text]) => {
+    if (!Number.isInteger(sector) || !sizes[sector]) {
+      throw new RangeError(`There is no angle ${sector} in ${slants}`);
+    }
+    const middle = sides[sector] + sizes[sector] / 2;
+    return (
+      angleArc(centre, CROSSING.arc, sides[sector], sizes[sector]) +
+      angleLabel(centre, CROSSING.label, middle, text)
+    );
+  });
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment illustration--angle"
+      viewBox="0 0 160 120"
+      role="img"
+      aria-label="${slants.length} rectas que se cruzan"
+    >
+      ${lines.join('')} ${marked.join('')}
+    </svg>
+  `;
+}
+
 /** One square of the grid, in the drawing's units. */
 const GRID_SQUARE = 16;
 
@@ -1897,6 +2044,8 @@ function gridSegments({ segments }) {
 const drawings = {
   'grid-segments': (data) => gridSegments(data),
   'loose-points': (data) => loosePoints(data),
+  angle: (data) => angleFigure(data),
+  'crossing-lines': (data) => crossingLines(data),
   balance: (data) => balanceDrawing(data),
   'balance-steps': (data) => balanceSteps(data),
   notebook: ({ title, lines }) => notebook(title, lines),

@@ -1,6 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  angleFigure,
+  crossingLines,
+  crossingSectors,
   getHandAngle,
   getSignedMinutes,
   illustration,
@@ -233,6 +236,134 @@ describe('grid-segments', () => {
   test('says in words which segments are drawn, for the screen reader', () => {
     assert.ok(
       svg.includes('aria-label="Cuadrícula con los segmentos AB, CD, EF, GH"'),
+    );
+  });
+});
+
+/** The `<text>` of a figure: its content and where it is drawn. */
+const textsOf = (html) =>
+  [...html.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)"[^>]*>([^<]*)</g)].map(
+    ([, x, y, content]) => ({ x: Number(x), y: Number(y), content }),
+  );
+
+describe('angle figure', () => {
+  test('writes the three letters and no number', () => {
+    const html = angleFigure({ letters: ['P', 'Q', 'R'], degrees: 40 });
+    assert.deepEqual(
+      textsOf(html).map(({ content }) => content),
+      ['P', 'Q', 'R'],
+    );
+    assert.ok(!html.includes('°'));
+  });
+
+  test('the label goes inside the angle, and the aria-label keeps quiet', () => {
+    const html = angleFigure({
+      letters: ['P', 'Q', 'R'],
+      degrees: 40,
+      label: '40°',
+    });
+    assert.ok(textsOf(html).some(({ content }) => content === '40°'));
+    assert.match(html, /aria-label="Ángulo PQR"/);
+  });
+
+  test('an arc marks the angle; the right angle gets a square corner', () => {
+    const arc = angleFigure({ letters: ['P', 'Q', 'R'], degrees: 40 });
+    const square = angleFigure({ letters: ['P', 'Q', 'R'], degrees: 90 });
+    assert.match(arc, /illustration__arc" d="M[^"]* A/);
+    assert.doesNotMatch(square, /illustration__arc" d="M[^"]* A/);
+    assert.match(square, /illustration__square/);
+  });
+
+  test('letters never touch each other or leave the drawing', () => {
+    for (let degrees = 5; degrees <= 180; degrees += 5) {
+      for (const slant of [0, (180 - degrees) / 2, 180 - degrees]) {
+        const texts = textsOf(
+          angleFigure({ letters: ['P', 'Q', 'R'], degrees, slant }),
+        );
+        for (const [i, a] of texts.entries()) {
+          assert.ok(
+            a.x >= 8 && a.x <= 232 && a.y >= 8 && a.y <= 112,
+            `${degrees}/${slant} out`,
+          );
+          for (const b of texts.slice(i + 1)) {
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+            assert.ok(distance >= 20, `${degrees}/${slant}: ${distance}`);
+          }
+        }
+      }
+    }
+  });
+
+  test('is drawn by its name', () => {
+    assert.match(
+      illustration({ name: 'angle', letters: ['P', 'Q', 'R'], degrees: 40 }),
+      /illustration--angle/,
+    );
+  });
+});
+
+describe('crossing lines', () => {
+  test('sectors: two lines make two pairs of equal angles', () => {
+    assert.deepEqual(crossingSectors([20, 100]), [80, 100, 80, 100]);
+  });
+
+  test('sectors: three lines make six, in any order of the slants', () => {
+    assert.deepEqual(crossingSectors([130, 10, 70]), [60, 60, 60, 60, 60, 60]);
+    assert.deepEqual(crossingSectors([0, 30, 100]), [30, 70, 80, 30, 70, 80]);
+  });
+
+  test('sectors: repeated or out-of-range slants are an error', () => {
+    assert.throws(() => crossingSectors([20, 20]), RangeError);
+    assert.throws(() => crossingSectors([20, 180]), RangeError);
+    assert.throws(() => crossingSectors([-5, 90]), RangeError);
+    assert.throws(() => crossingSectors([20]), RangeError);
+  });
+
+  test('draws one path per line and a label only where marked', () => {
+    const html = crossingLines({
+      slants: [20, 100],
+      marks: [
+        [0, '80°'],
+        [2, 'x'],
+      ],
+    });
+    assert.equal(html.match(/illustration__line/g).length, 2);
+    assert.equal(html.match(/illustration__arc/g).length, 2);
+    assert.deepEqual(
+      textsOf(html).map(({ content }) => content),
+      ['80°', 'x'],
+    );
+  });
+
+  test('labels stay inside the drawing, inside their own angle', () => {
+    for (const slants of [
+      [20, 100],
+      [0, 60, 120],
+      [10, 90, 130],
+    ]) {
+      const sizes = crossingSectors(slants);
+      const marks = sizes.map((_, sector) => [sector, 'x']);
+      const texts = textsOf(crossingLines({ slants, marks }));
+      for (const { x, y } of texts) {
+        assert.ok(
+          x >= 8 && x <= 152 && y >= 8 && y <= 112,
+          `${slants}: ${x},${y}`,
+        );
+      }
+    }
+  });
+
+  test('a mark for a sector that does not exist is an error', () => {
+    assert.throws(
+      () => crossingLines({ slants: [20, 100], marks: [[4, 'x']] }),
+      RangeError,
+    );
+  });
+
+  test('is drawn by its name', () => {
+    assert.match(
+      illustration({ name: 'crossing-lines', slants: [20, 100] }),
+      /illustration--angle/,
     );
   });
 });

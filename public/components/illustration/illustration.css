@@ -1126,6 +1126,19 @@
   text-anchor: middle;
 }
 
+/* Angles (class 76): the arc and the corner are marks, not shapes to fill */
+.illustration--angle path {
+  fill: none;
+}
+
+.illustration--angle :is(.illustration__arc, .illustration__square) {
+  stroke-width: 1;
+}
+
+.illustration--angle text {
+  dominant-baseline: central;
+}
+
 /* Grid of the congruent segments: the squares are what the student counts */
 .illustration--grid .illustration__grid {
   stroke: var(--board-grid-line);
