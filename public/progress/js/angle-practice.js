@@ -280,6 +280,33 @@ export function measureNumbers(randomBetween) {
 }
 
 /**
+ * The angle to draw (class 76, exercise 1.2), where its first side points and
+ * where the second side starts. The angle is a multiple of 5° from 20° to
+ * 170°, without the book's 45°, 140° and 160°. The slant is a multiple of 10°
+ * from 0° to 350°. The second side starts at 135° (or 40° for an angle of 90°
+ * or more): never at the angle, nor at 180° minus it, since the book's 45° and
+ * 140° are the ones left out.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * @returns {{ degrees: number, slant: number, start: number }}
+ * @example
+ * drawNumbers((from) => from); // { degrees: 20, slant: 0, start: 135 }
+ */
+export function drawNumbers(randomBetween) {
+  const BOOK = [45, 140, 160];
+  const allowed = Array.from(
+    { length: 31 },
+    (_, place) => 20 + 5 * place,
+  ).filter((degrees) => !BOOK.includes(degrees));
+  const degrees = allowed[randomBetween(1, allowed.length) - 1];
+  return {
+    degrees,
+    slant: 10 * randomBetween(0, 35),
+    start: degrees < 90 ? 135 : 40,
+  };
+}
+
+/**
  * The end of each side of an angle drawn on the board. Screen points: y grows
  * downward, so a direction that goes up has a smaller y.
  * @param {{ x: number, y: number }} vertex

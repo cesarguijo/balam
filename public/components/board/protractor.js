@@ -37,8 +37,7 @@ export function protractorRadius(boardWidth) {
 
 /**
  * Where each part sits, as a distance from the vertex. The outer band goes from
- * the rim to `bandEdge`; the inner band from there to `hole`. The sides of the
- * angle stop at `hole`, so they never cross a number.
+ * the rim to `bandEdge`; the inner band from there to `hole`.
  * @param {number} radius - Radius of the protractor.
  * @returns {{ bandEdge: number, hole: number, outerNumbers: number, innerNumbers: number }}
  * @example

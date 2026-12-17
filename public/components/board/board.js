@@ -50,7 +50,6 @@ import {
 import {
   drawProtractor,
   protractorRadius,
-  protractorRings,
 } from './protractor.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -586,27 +585,28 @@ export class BalamBoard extends HTMLElement {
 
   /**
    * Where the two sides end. Before the protractor lies on them, they go all
-   * the way; after, they stop in the hole of the protractor so they never
-   * cross a number (the pupil follows them with the eye to the marks).
+   * the way; after, they go a little past the rim of the protractor, so the
+   * pupil sees where they meet the scale and the dot does not cover it.
    * @returns {Point[]}
    */
   sideEnds() {
     const { vertex, sides } = this.angle;
     if (this.placement.step !== 'placed') return sides;
-    const { hole } = protractorRings(this.radius);
+    // A little past the rim, so the dot at the end does not cover the scale
+    const reach = this.radius + 6;
     const ends = sides.map((end) => {
       const length = Math.hypot(end.x - vertex.x, end.y - vertex.y);
       return {
         ...end,
-        x: vertex.x + ((end.x - vertex.x) * hole) / length,
-        y: vertex.y + ((end.y - vertex.y) * hole) / length,
+        x: vertex.x + ((end.x - vertex.x) * reach) / length,
+        y: vertex.y + ((end.y - vertex.y) * reach) / length,
       };
     });
     if (this.angle.target !== undefined) {
       // The side being drawn goes where the finger put it
       Object.assign(
         ends[1],
-        pointAtMark(vertex, this.laidProtractor.turn, this.traceMark, hole),
+        pointAtMark(vertex, this.laidProtractor.turn, this.traceMark, reach),
       );
     }
     return ends;

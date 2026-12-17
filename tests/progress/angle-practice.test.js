@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { angleFits } from '../../public/progress/js/angles.js';
 import {
   angleNumbers,
   checkAngleChoice,
   checkAngleName,
   checkMeasure,
   measureNumbers,
+  drawNumbers,
   measureSides,
   nameChoices,
   checkCrossingResult,
@@ -197,4 +199,48 @@ test('checkMeasure: right, the other scale (180 minus the angle), or just wrong'
   assert.equal(checkMeasure(40, 40), 'right');
   assert.equal(checkMeasure(140, 40), 'wrong-scale');
   assert.equal(checkMeasure(55, 40), 'wrong');
+});
+
+test("drawNumbers: a multiple of 5° from 20° to 170°, never one of the book's 45°, 140° or 160°", () => {
+  const low = drawNumbers((from) => from);
+  const high = drawNumbers((_from, to) => to);
+  assert.equal(low.degrees, 20);
+  assert.equal(high.degrees, 170);
+  // Every number the generator can give
+  for (let place = 1; place <= 147; place += 1) {
+    const { degrees } = drawNumbers((from, to) => Math.min(place, to));
+    assert.equal(degrees % 5, 0);
+    assert.ok(degrees >= 20 && degrees <= 170, String(degrees));
+    assert.ok(![45, 140, 160].includes(degrees), String(degrees));
+  }
+});
+
+test('drawNumbers: the slant is a multiple of 10° from 0° to 350°', () => {
+  assert.equal(drawNumbers((from) => from).slant, 0);
+  assert.equal(drawNumbers((_from, to) => to).slant, 350);
+});
+
+test('drawNumbers: the second side starts away from the target and from the other scale', () => {
+  for (let place = 1; place <= 147; place += 1) {
+    const one = drawNumbers((from, to) => Math.min(place, to));
+    assert.notEqual(one.start, one.degrees);
+    assert.notEqual(one.start, 180 - one.degrees);
+  }
+});
+
+test('drawNumbers: the protractor fits at the centre whatever the slant and the angle', () => {
+  const size = { width: 272, height: 272 };
+  const vertex = { x: 136, y: 136 };
+  for (let slant = 0; slant < 360; slant += 10) {
+    for (const degrees of [20, 85, 90, 175]) {
+      const [first, second] = measureSides(vertex, degrees, slant, 100, [
+        'P',
+        'R',
+      ]);
+      assert.ok(
+        angleFits(vertex, first, second, 128, 12, size),
+        `${slant}, ${degrees}`,
+      );
+    }
+  }
 });

@@ -124,6 +124,8 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   const { measure } = question.guidedSteps;
   const measureChecks = measure && {
     measure: ({ result }) => checkMeasure(result, measure.degrees),
+    // Class 76, exercise 1.2: the degrees drawn are checked the same way
+    trace: ({ result }) => checkMeasure(result, measure.degrees),
   };
   // Exercise 4 of class 76: the sum, the rest and the result, with their reasons
   const { pair } = question.guidedSteps;
@@ -235,10 +237,10 @@ function markLetters(slot, answer, letters, why) {
  * The board with the angle to measure and the protractor to place (class 75,
  * ADR 0165). The vertex is at the centre, where the half circle of the
  * protractor fits on either side. It is made once and the steps keep it.
- * @param {{ degrees: number, slant: number, letters: [string, string, string] }} board
+ * @param {{ degrees: number, slant: number, letters: [string, string, string], start?: number, target?: number }} board
  * @returns {HTMLElement}
  */
-function protractorBoard({ degrees, slant, letters }) {
+function protractorBoard({ degrees, slant, letters, start, target }) {
   const element = document.createElement('balam-board');
   element.setAttribute('protractor', '');
   // The size is known only when the board is on the page, so the board asks
@@ -251,11 +253,16 @@ function protractorBoard({ degrees, slant, letters }) {
     };
     return {
       vertex,
-      sides: measureSides(vertex, degrees, slant, 100, [
-        letters[0],
-        letters[2],
-      ]),
+      // To draw, the second side starts at `start` and the pupil drags it
+      sides: measureSides(
+        vertex,
+        target === undefined ? degrees : start,
+        slant,
+        100,
+        [letters[0], letters[2]],
+      ),
       help: true,
+      target,
     };
   };
   return element;

@@ -287,6 +287,12 @@ export class GuidedSteps extends HTMLElement {
     // The same board each time: its protractor must not go back to the start
     if (this.boardElement) {
       this.querySelector('.guided-steps__picture').append(this.boardElement);
+      if (steps[this.current]?.input === 'trace') {
+        this.boardElement.addEventListener(
+          'board-change',
+          this.openCheckOnTrace,
+        );
+      }
     }
     if (isDrawing) {
       const slot = this.querySelector('.guided-steps__draw');
@@ -782,8 +788,25 @@ export class GuidedSteps extends HTMLElement {
     if (step.input === 'number') {
       return lineOf(step).boxes.every((box) => this.values[box]);
     }
+    // Drawing: the side has to leave where it started
+    if (step.input === 'trace') {
+      const traced = this.boardElement?.tracedDegrees;
+      return traced !== undefined && traced !== this.steps.traceStart;
+    }
     return false;
   }
+
+  /**
+   * Opens «Comprobar» when the pupil moves the side. The board is not drawn
+   * again (it would let go of the finger), only the button changes.
+   */
+  openCheckOnTrace = () => {
+    const button = /** @type {HTMLButtonElement | null} */ (
+      this.querySelector('[data-action="check"]')
+    );
+    const step = this.steps.steps[this.current];
+    if (button && step) button.disabled = !this.hasAnswer(step);
+  };
 
   /** A finger (or the mouse) touches a number: it may be a tap or a drag. */
   onGrab(event) {
@@ -924,6 +947,10 @@ export class GuidedSteps extends HTMLElement {
     if (step.input === 'tiles') return this.tiles;
     if (step.input === 'label') return this.labels;
     if (step.input === 'choice') return this.choice;
+    // What was drawn is read from the board, as degrees
+    if (step.input === 'trace') {
+      return { result: this.boardElement.tracedDegrees };
+    }
     const { boxes } = lineOf(step);
     return Object.fromEntries(
       boxes.map((box) => [box, Number(this.values[box])]),
@@ -988,7 +1015,7 @@ export class GuidedSteps extends HTMLElement {
       const chosen = step.options.find(({ key }) => key === answer);
       this.solved[this.current] = [chosen.text];
       this.choiceMarks = {};
-    } else if (step.input === 'number') {
+    } else if (step.input === 'number' || step.input === 'trace') {
       const { equation } = lineOf(step);
       this.solved[this.current] = [
         equation.map((tile) => answer[tile] ?? tile),

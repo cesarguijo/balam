@@ -85,6 +85,34 @@ export const CLASSES = [
         prompt:
           'Con la ayuda del transportador, trace los ángulos cuya medida sea la siguiente:',
         items: ['45°', '140°', '160°'],
+        // Drag the end of the second side to the mark, in steps of 5° (ADR 0165)
+        practiceTemplate: {
+          type: 'angle-draw',
+          step: {
+            question: 'Trace el ángulo de {degrees}°.',
+            label: 'Trazo',
+            solution: 'm∠{name}\u00a0=\u00a0{degrees}°.',
+            equation: ['m∠{name}', '=', 'result', '°'],
+            ifMistake: {
+              'wrong-scale':
+                'Usa la fila que empieza en 0. El 0 está sobre el primer lado.',
+              wrong:
+                'Mueve el punto hasta la marca de {degrees}°, contando desde el 0 que está sobre el primer lado.',
+            },
+          },
+          cases: [
+            {
+              prompt: 'Trace el ángulo con el transportador.',
+              ifRight: '¡Bien! m∠{name}\u00a0=\u00a0{degrees}°.',
+              solution: 'm∠{name}\u00a0=\u00a0{degrees}°.',
+            },
+            {
+              prompt: 'Trace el ángulo con el transportador.',
+              ifRight: '¡Bien! m∠{name}\u00a0=\u00a0{degrees}°.',
+              solution: 'm∠{name}\u00a0=\u00a0{degrees}°.',
+            },
+          ],
+        },
       },
       {
         number: 3,

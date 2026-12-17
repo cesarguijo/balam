@@ -22,6 +22,7 @@
  *   unit 3 is next, then unit 4.
  * - familia16: Nora (7-1), with exercise 1.12 of unit 2 as the task.
  * - familia19: Irene (7-1), alone, with class 75 in progress.
+ * - familia20: Marta (7-1), alone, with class 76 in progress (exercise 1.2: draw).
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -315,6 +316,16 @@ await db.doc('families/family-19').set({
   username: 'familia19',
   children: [
     { id: 'practice-u5-1-1', name: 'Irene', grade: 7, groupId: '7-1' },
+  ],
+  groupIds: ['7-1'],
+});
+
+// To try the drawing of exercise 1.2 of class 76 (ADR 0165): one pupil too
+await createUser('family-20', 'familia20');
+await db.doc('families/family-20').set({
+  username: 'familia20',
+  children: [
+    { id: 'practice-u5-1-3', name: 'Marta', grade: 7, groupId: '7-1' },
   ],
   groupIds: ['7-1'],
 });
@@ -900,6 +911,17 @@ const progress = [
     familyUid: 'family-19',
     markedUpTo: 74,
     reviewedUpTo: 'g7-c074',
+    wrongExercises: [],
+  },
+  {
+    // To try exercise 1.2 of class 76 (ADR 0165): class 75 is done, and class 76
+    // is in progress because the family has not marked it yet
+    childId: 'practice-u5-1-3',
+    name: 'Marta',
+    groupId: '7-1',
+    familyUid: 'family-20',
+    markedUpTo: 75,
+    reviewedUpTo: 'g7-c075',
     wrongExercises: [],
   },
   {

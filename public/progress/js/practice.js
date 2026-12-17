@@ -8464,6 +8464,72 @@ export function fillAngleMeasureTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Draw an angle with the protractor (class 76, exercise 1.2): the board has the
+ * first side and the protractor already on it, and the pupil drags the end of
+ * the second side to the mark. `step` has the texts of the one step; `cases`
+ * the words of each screen.
+ * @typedef {object} AngleDrawTemplate
+ * @property {'angle-draw'} type
+ * @property {{ question: string, label: string, solution: string, equation: string[], ifMistake: Record<string, string> }} step
+ * @property {{ prompt: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Fills an angle-draw template: the figure is a board that asks to draw, and
+ * what was traced is checked with `checkMeasure`.
+ * @param {AngleDrawTemplate} template - The template to fill.
+ * @param {{ degrees: number, slant: number, start: number }} numbers - From `drawNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAngleDrawTemplate(template, numbers, caseIndex) {
+  const one = template.cases[caseIndex];
+  const { degrees, slant, start } = numbers;
+  const letters = /** @type {[string, string, string]} */ (['P', 'Q', 'R']);
+  const values = { name: letters.join(''), degrees: String(degrees) };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const { step } = template;
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    solution: fill(one.solution),
+    answer: 'right',
+    input: 'steps',
+    // A wrong try brings another angle, so the number is not learned by heart
+    changesOnMistake: true,
+    guidedSteps: {
+      board: { degrees, slant, letters, start, target: degrees },
+      steps: [
+        {
+          step: 'trace',
+          question: fill(step.question),
+          label: fill(step.label),
+          solution: fill(step.solution),
+          ifMistake: Object.fromEntries(
+            Object.entries(step.ifMistake).map(([key, text]) => [
+              key,
+              fill(text),
+            ]),
+          ),
+          input: 'trace',
+          isAnswer: true,
+          line: {
+            boxes: ['result'],
+            bare: true,
+            equation: step.equation.map(fill),
+          },
+        },
+      ],
+      measure: { degrees },
+      // Where the second side starts: the check opens when it moves from there
+      traceStart: start,
+      names: {},
+      isWhole: true,
+    },
+  };
+}
+
+/**
  * Complement and supplement as a proof of three lines (class 76, exercise 4,
  * ADR 0166): the sum and its reason, the rest and its reason, the result.
  * `tasks` says what each task adds up to; `steps` has the texts of each step.
@@ -8683,6 +8749,8 @@ const FILLERS = {
   'angle-name': fillAngleNameTemplate,
   // Class 75, exercise 1.1: the measure of an angle, with the protractor
   'angle-measure': fillAngleMeasureTemplate,
+  // Class 76, exercise 1.2: draw an angle with the protractor
+  'angle-draw': fillAngleDrawTemplate,
   // Exercise 4 of class 76 (ADR 0166): complement and supplement, three lines
   'angle-pair': fillAnglePairTemplate,
   // Exercise 5 of class 76 (ADR 0166): crossing lines, one angle per screen
