@@ -316,6 +316,89 @@ balam-board[card] .board__turn .button__icon {
   dominant-baseline: central;
 }
 
+/* Protractor (ADR 0165). Each band has one color and keeps it: the outer band
+   is blue, the inner band purple. The 0 on the given side is ringed in its
+   band's color. The side of the angle stops before the numbers */
+/* The strip is one piece with the outer band: same fill, same edge */
+.board__protractor-strip {
+  fill: var(--blue-100);
+  stroke: var(--blue-800);
+}
+
+.board__protractor-band--outer {
+  fill: var(--blue-100);
+  stroke: var(--blue-800);
+}
+
+.board__protractor-band--inner {
+  fill: var(--purple-50);
+  stroke: var(--purple-700);
+}
+
+.board__protractor-mark--outer {
+  stroke: var(--blue-800);
+}
+
+.board__protractor-mark--inner {
+  stroke: var(--purple-700);
+}
+
+/* The band that is not to be read: its marks stay, in a quiet gray */
+.board__protractor-mark--soft {
+  stroke: var(--gray-600);
+}
+
+.board__protractor-baseline {
+  stroke: var(--blue-800);
+}
+
+.board__protractor-centre {
+  fill: var(--text-primary);
+}
+
+.board__protractor-number {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.board__protractor-number--outer {
+  fill: var(--blue-800);
+}
+
+.board__protractor-number--inner {
+  fill: var(--purple-700);
+}
+
+/* A halo in the color of the band hides the baseline behind the number */
+.board__protractor-number--on-line {
+  paint-order: stroke;
+  stroke-width: 6px;
+}
+
+.board__protractor-number--outer.board__protractor-number--on-line {
+  stroke: var(--blue-100);
+}
+
+.board__protractor-number--inner.board__protractor-number--on-line {
+  stroke: var(--purple-50);
+}
+
+.board__protractor-zero {
+  stroke-width: var(--board-line-width);
+}
+
+.board__protractor-zero--outer {
+  fill: var(--blue-100);
+  stroke: var(--blue-800);
+}
+
+.board__protractor-zero--inner {
+  fill: var(--purple-50);
+  stroke: var(--purple-700);
+}
+
 .board__line {
   stroke: var(--board-line);
   stroke-width: var(--board-line-width);

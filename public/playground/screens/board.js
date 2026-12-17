@@ -15,6 +15,7 @@ const code = `import '../../../components/board/board.js';
 <balam-board tools="point line segment ray"></balam-board>
 <balam-board tools="point segment move"></balam-board>
 <balam-board tools="point segment" ruler></balam-board>
+<balam-board protractor></balam-board>
 // A and B are the first two points; P is the point the pupil drags:
 // board.points = [{ name: 'A', x: 64, y: 128 }, { name: 'B', x: 160, y: 128 }];
 // board.movable = { name: 'P', x: 96, y: 64 };`;
@@ -65,9 +66,23 @@ export function showBoard(app) {
       </div>
       <div class="playground__sample" id="ruler-sample">
         <h3>
-          Class 71, ruler: slide it until the 0 is on A. Tap next to its edge
-          to put a point
+          Class 71, ruler: slide it until the 0 is on A. Tap next to its edge to
+          put a point
         </h3>
+      </div>
+      <div class="playground__sample">
+        <h3>
+          Class 75, protractor (ADR 0165): given side on the right, with help
+        </h3>
+        <balam-board protractor="help"></balam-board>
+      </div>
+      <div class="playground__sample">
+        <h3>Same, no help: both bands show their numbers</h3>
+        <balam-board protractor></balam-board>
+      </div>
+      <div class="playground__sample">
+        <h3>Turned over (given side on the left), with help</h3>
+        <balam-board protractor="help" flipped></balam-board>
       </div>
       ${drawCode(code)}
     </section>

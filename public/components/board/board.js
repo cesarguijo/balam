@@ -37,6 +37,8 @@ import {
   pointsOnLine,
   restRuler,
 } from '../../progress/js/collinear.js';
+import { protractorTurn, scaleToRead } from '../../progress/js/angles.js';
+import { drawProtractor, protractorRadius, stripHeight } from './protractor.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
@@ -265,6 +267,7 @@ export class BalamBoard extends HTMLElement {
         </defs>
         <g class="board__grid"></g>
         <g class="board__ruler"></g>
+        <g class="board__protractor"></g>
         <g class="board__straightedge"></g>
         <circle class="board__chosen" hidden />
         <circle class="board__guide" hidden />
@@ -332,7 +335,9 @@ export class BalamBoard extends HTMLElement {
     marker.setAttribute('markerHeight', String(arrow));
     const { width, height } = this.svg.getBoundingClientRect();
     this.size = { width, height };
-    this.drawGrid();
+    // Angles (ADR 0165): slanted sides make a grid a distraction
+    if (this.hasAttribute('protractor')) this.showProtractor();
+    else this.drawGrid();
     if (this.hasAttribute('ruler')) this.drawRuler();
     this.drawGuide();
     // Figures the class starts with, e.g. segment AB of a question
@@ -459,6 +464,36 @@ export class BalamBoard extends HTMLElement {
     for (let y = first.y; y <= last.y; y += this.gap) {
       grid.append(svgElement('line', { x1: 0, y1: y, x2: width, y2: y }));
     }
+  }
+
+  /**
+   * The protractor of ADR 0165. For now one fixed state: vertex Q at the
+   * bottom middle and the other side above. `protractor="help"` shows numbers
+   * only on the band to read; `flipped` puts the given side to the left (the
+   * protractor is turned over). Both are for looking at the drawing: the taps
+   * will decide this.
+   */
+  showProtractor() {
+    const { width, height } = this.size;
+    const radius = protractorRadius(width);
+    const flipped = this.hasAttribute('flipped');
+    // The strip of the protractor lies on the other side of the baseline
+    const vertex = {
+      x: width / 2,
+      y: flipped ? stripHeight + 8 : height - stripHeight - 8,
+    };
+    const side = { x: vertex.x + (flipped ? -50 : 50), y: vertex.y };
+    const other = {
+      x: vertex.x + (flipped ? -30 : 30),
+      y: vertex.y + 50 * (flipped ? 1 : -1),
+    };
+    drawProtractor(this.querySelector('.board__protractor'), {
+      vertex,
+      radius,
+      turn: protractorTurn(vertex, side, other),
+      zeroOn: scaleToRead(vertex, side, other),
+      help: this.getAttribute('protractor') === 'help',
+    });
   }
 
   /**
