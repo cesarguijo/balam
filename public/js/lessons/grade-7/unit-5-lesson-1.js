@@ -264,8 +264,33 @@ export const CLASSES = [
             [5, 'd'],
           ],
         },
-        keyIdea:
-          'Los ángulos opuestos por el vértice miden lo mismo. Los ángulos que forman una recta suman 180°.',
+        // Other angles than the homework's (35° and 80°) and than the
+        // practice's (multiples of 5): lines at 0°, 42° and 109° make 42°, 67°
+        // and 71°. The key ideas are the reasons of its lines (ADR 0166)
+        notebookExample: {
+          crossing: {
+            slants: [0, 42, 109],
+            marks: [
+              [0, '42°', 'given'],
+              [1, 'a', 'asked'],
+              [2, 'b', 'asked'],
+              [3, 'c', 'asked'],
+              [4, '67°', 'given'],
+              [5, 'd', 'asked'],
+            ],
+          },
+          lines: [
+            '<span class="notebook__words">Afirmación:</span> m∠a\u00a0=\u00a067°',
+            '<span class="notebook__words">Razón:</span> Opuestos por el vértice: miden lo mismo',
+            '<span class="notebook__words">Afirmación:</span> m∠b\u00a0+\u00a042°\u00a0+\u00a067°\u00a0=\u00a0180°',
+            '<span class="notebook__words">Razón:</span> Forman un ángulo llano: suman 180°',
+            '<span class="notebook__words">Resultado:</span> m∠b\u00a0=\u00a071°',
+            '<span class="notebook__words">Afirmación:</span> m∠c\u00a0=\u00a042°',
+            '<span class="notebook__words">Razón:</span> Opuestos por el vértice: miden lo mismo',
+            '<span class="notebook__words">Afirmación:</span> m∠d\u00a0=\u00a071°',
+            '<span class="notebook__words">Razón:</span> Opuestos por el vértice: miden lo mismo',
+          ],
+        },
         // One angle per screen, as a proof of two or three lines (ADR 0166):
         // the opposite angle, the one beside it, and the third of three lines
         practiceTemplate: {

@@ -54,7 +54,8 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
  * as in the practice (ADR 0096).
  * @param {any} example - Lines of the notebook, a list of them per case,
  *   `{ vee: { tokens, steps } }`, `{ columns: { rows, result } }`,
- *   `{ table: { headers, rows } }`, `{ anglePairs: [{ title, statement, figure, lines }] }` or `{ statement, segment, lines }`, the problem with its
+ *   `{ table: { headers, rows } }`, `{ anglePairs: [{ title, statement, figure, lines }] }`,
+ *   `{ crossing: { slants, marks }, lines }` or `{ statement, segment, lines }`, the problem with its
  *   figure and the lines that solve it.
  * @param {boolean} [ways] - The lists are two ways of solving the same
  *   equation, not different cases.
@@ -76,6 +77,13 @@ function exampleNotebook(example, ways = false) {
     return notebook(t('task.notebook-example'), [
       `<span class="notebook__statement">${example.statement}</span>`,
       illustration({ name: 'angle', ...example.angle }),
+      ...example.lines,
+    ]);
+  }
+  if ('crossing' in example) {
+    // The book's figure with its given angles (blue) and asked ones (amber)
+    return notebook(t('task.notebook-example'), [
+      illustration({ name: 'crossing-lines', ...example.crossing }),
       ...example.lines,
     ]);
   }

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fillAngleKindTemplate } from '../../public/progress/js/practice.js';
+import { crossingSectors } from '../../public/components/illustration/illustration.js';
 import { CLASSES } from '../../public/js/lessons/grade-7/unit-5-lesson-1.js';
 
 const template = CLASSES[1].exercises.find(
@@ -27,7 +28,7 @@ test('fillAngleKindTemplate: the kind has its four words; the reason has three d
   assert.equal(reason.options.length, 3);
   assert.ok(
     reason.options.some(
-      (o) => o.key === 'obtuse' && o.text === '90° < m∠A < 180°',
+      (o) => o.key === 'obtuse' && o.text === '90°\u00a0<\u00a0m∠A\u00a0<\u00a0180°',
     ),
   );
 });
@@ -45,7 +46,7 @@ test('fillAngleKindTemplate: a right angle is said to be exactly 90° when an ob
 test('fillAngleKindTemplate: the statement keeps its expression on one line', () => {
   const question = fillAngleKindTemplate(template, numbers, 2);
   const [kind] = question.guidedSteps.steps;
-  assert.ok(kind.question.includes('m∠A = 125°'));
+  assert.ok(kind.question.includes('m∠A\u00a0=\u00a0125°'));
   assert.doesNotMatch(kind.question, /m∠A = /);
 });
 
@@ -81,4 +82,42 @@ test('the notebook example of exercise 4 uses other measures than the homework, 
       assert.ok(lines[index].includes(String(figure.given)));
     }
   }
+});
+
+const crossingExercise = CLASSES[1].exercises.find((one) => one.number === 5);
+
+test('the notebook example of exercise 5 draws three lines with other angles than the homework and the practice', () => {
+  const { crossing } = crossingExercise.notebookExample;
+  const sizes = crossingSectors(crossing.slants);
+  const given = crossing.marks.filter(([, , kind]) => kind === 'given');
+  assert.equal(given.length, 2);
+  for (const [sector, text] of given) {
+    // The number written on the figure is the size of that angle
+    assert.equal(`${sizes[sector]}°`, text);
+    // The homework has 35° and 80°; the practice only makes multiples of 5
+    assert.ok(![35, 80].includes(sizes[sector]));
+    assert.notEqual(sizes[sector] % 5, 0);
+  }
+});
+
+test('the notebook example of exercise 5 solves a, b, c and d, each line with its reason, in the words of the practice', () => {
+  const { lines, crossing } = crossingExercise.notebookExample;
+  const sizes = crossingSectors(crossing.slants);
+  const { steps } = crossingExercise.practiceTemplate;
+  const vertical = steps.reason.solution.replace(/\.$/, '');
+  const straight = steps['sum-reason'].solution.replace(/\.$/, '');
+  const text = lines.map((line) => line.replace(/<[^>]+>/g, ''));
+  // a, c and d: the measure of the angle in front, and why
+  // b: what is left to 180° after the two given, and why
+  assert.deepEqual(text, [
+    `Afirmación: m∠a\u00a0=\u00a0${sizes[4]}°`,
+    `Razón: ${vertical}`,
+    `Afirmación: m∠b\u00a0+\u00a0${sizes[0]}°\u00a0+\u00a0${sizes[4]}°\u00a0=\u00a0180°`,
+    `Razón: ${straight}`,
+    `Resultado: m∠b\u00a0=\u00a0${sizes[2]}°`,
+    `Afirmación: m∠c\u00a0=\u00a0${sizes[0]}°`,
+    `Razón: ${vertical}`,
+    `Afirmación: m∠d\u00a0=\u00a0${sizes[2]}°`,
+    `Razón: ${vertical}`,
+  ]);
 });
