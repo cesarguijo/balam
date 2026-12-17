@@ -2041,8 +2041,9 @@ export function crossingLines({ slants, marks = [] }) {
     ];
     return `<path class="illustration__line" d="M${a.x} ${a.y} L${b.x} ${b.y}" />`;
   });
-  // A faint circle at the centre, where all the angles meet
-  const circle = marks.length
+  // A faint circle at the centre, where the angles meet; only needed when an
+  // angle has no color of its own, a given and an asked one are enough alone
+  const circle = marks.some(([, , tone]) => !tone)
     ? `<circle class="illustration__centre" cx="${centre.x}" cy="${centre.y}" r="${CROSSING.arc}" />`
     : '';
   const marked = marks.map(([sector, text, tone]) => {

@@ -396,6 +396,17 @@ describe('crossing lines', () => {
     assert.ok(radius(arcs[0]) > radius(arcs[1]));
   });
 
+  test('with only a given and an asked angle there is no gray circle', () => {
+    const html = crossingLines({
+      slants: [20, 100],
+      marks: [
+        [0, '80°', 'given'],
+        [1, 'y', 'asked'],
+      ],
+    });
+    assert.doesNotMatch(html, /illustration__centre/);
+  });
+
   test('a mark for a sector that does not exist is an error', () => {
     assert.throws(
       () => crossingLines({ slants: [20, 100], marks: [[4, 'x']] }),
