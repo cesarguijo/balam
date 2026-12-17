@@ -7,7 +7,10 @@ import {
   checkAngleName,
   checkMeasure,
   measureNumbers,
+  measureHelp,
   drawNumbers,
+  bisectAngleNumbers,
+  compassHelp,
   measureSides,
   nameChoices,
   checkCrossingResult,
@@ -176,15 +179,26 @@ test('nameLetters: three different letters, and the angle is a multiple of 10° 
   assert.equal(high.degrees, 140);
 });
 
-test('measureNumbers: a multiple of 10° from 20° to 170°, never 90°, and a slant from 0° to 350°', () => {
+test("measureNumbers: a multiple of 5° from 20° to 170°, never one of the book's 30°, 90° or 135°, and a slant from 0° to 350°", () => {
   const low = measureNumbers((from) => from);
   const high = measureNumbers((_from, to) => to);
   assert.deepEqual(low, { degrees: 20, slant: 0 });
   assert.deepEqual(high, { degrees: 170, slant: 350 });
-  for (let step = 2; step <= 16; step += 1) {
-    const { degrees } = measureNumbers((from, to) => (to === 16 ? step : from));
-    assert.notEqual(degrees, 90);
+  // Every place of the list, with a slant of 0 (the second number asked)
+  for (let place = 1; place <= 31; place += 1) {
+    const { degrees } = measureNumbers((from, to) =>
+      to === 35 ? 0 : Math.min(place, to),
+    );
+    assert.equal(degrees % 5, 0);
+    assert.ok(degrees >= 20 && degrees <= 170);
+    assert.ok(![30, 90, 135].includes(degrees));
   }
+});
+
+test('measureHelp: level 1 writes numbers only on the band to read; from level 2 on, both bands', () => {
+  assert.equal(measureHelp(1), true);
+  assert.equal(measureHelp(2), false);
+  assert.equal(measureHelp(3), false);
 });
 
 test('measureSides: the end of each side, at its direction and distance from the vertex', () => {
@@ -243,4 +257,21 @@ test('drawNumbers: the protractor fits at the centre whatever the slant and the 
       );
     }
   }
+});
+
+test('bisectAngleNumbers: the angle goes from 40° to 160° in steps of 10°', () => {
+  assert.deepEqual(bisectAngleNumbers((from) => from), {
+    degrees: 40,
+    slant: 0,
+  });
+  assert.deepEqual(bisectAngleNumbers((_, to) => to), {
+    degrees: 160,
+    slant: 350,
+  });
+});
+
+test('compassHelp: watch, then steps, then only the task', () => {
+  assert.equal(compassHelp(1), 'watch');
+  assert.equal(compassHelp(2), 'steps');
+  assert.equal(compassHelp(3), 'task');
 });

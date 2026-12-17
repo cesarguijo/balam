@@ -30,6 +30,7 @@ import {
   checkAngleChoice,
   checkAngleName,
   checkMeasure,
+  measureHelp,
   measureSides,
   checkCrossingResult,
   checkPairReason,
@@ -175,7 +176,10 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   };
   steps.draw = (slot, send) => drawFigureStep(slot, question, send);
   if (question.guidedSteps.board) {
-    steps.boardElement = protractorBoard(question.guidedSteps.board);
+    steps.boardElement = protractorBoard(
+      question.guidedSteps.board,
+      guide.level,
+    );
   }
   // A step alone has no level and is not saved (ADR 0152)
   const isWhole =
@@ -238,9 +242,10 @@ function markLetters(slot, answer, letters, why) {
  * ADR 0165). The vertex is at the centre, where the half circle of the
  * protractor fits on either side. It is made once and the steps keep it.
  * @param {{ degrees: number, slant: number, letters: [string, string, string], start?: number, target?: number }} board
+ * @param {number} level - The level of guidance of the pupil.
  * @returns {HTMLElement}
  */
-function protractorBoard({ degrees, slant, letters, start, target }) {
+function protractorBoard({ degrees, slant, letters, start, target }, level) {
   const element = document.createElement('balam-board');
   element.setAttribute('protractor', '');
   // The size is known only when the board is on the page, so the board asks
@@ -261,7 +266,8 @@ function protractorBoard({ degrees, slant, letters, start, target }) {
         100,
         [letters[0], letters[2]],
       ),
-      help: true,
+      // Drawing keeps the help; measuring loses it as the level rises
+      help: target !== undefined || measureHelp(level),
       target,
     };
   };

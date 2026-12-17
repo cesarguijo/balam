@@ -276,6 +276,24 @@ const icons = {
     <path d="M9 14l-4 -4l4 -4" />
     <path d="M5 10h11a4 4 0 1 1 0 8h-1" />
   `,
+  // Move
+  'arrows-move': /* HTML */ `
+    <path d="M18 9l3 3l-3 3" />
+    <path d="M15 12h6" />
+    <path d="M6 9l-3 3l3 3" />
+    <path d="M3 12h6" />
+    <path d="M9 6l3 -3l3 3" />
+    <path d="M12 3v6" />
+    <path d="M15 18l-3 3l-3 -3" />
+    <path d="M12 15v6" />
+  `,
+  // Clear everything drawn
+  eraser: /* HTML */ `
+    <path
+      d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3"
+    />
+    <path d="M18 13.3l-6.3 -6.3" />
+  `,
   // A finger tapping
   'hand-finger': /* HTML */ `
     <path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5" />

@@ -47,10 +47,26 @@ import {
   touchedPart,
   zeroDirection,
 } from '../../progress/js/angles.js';
+import { drawProtractor, protractorRadius } from './protractor.js';
+import { drawCompass, drawArcs } from './compass.js';
 import {
-  drawProtractor,
-  protractorRadius,
-} from './protractor.js';
+  addArc,
+  autoArc,
+  arcGrowth,
+  canDrawArc,
+  compassHingeSide,
+  compassHingeTurned,
+  hingeTurn,
+  turnBetween,
+  cutsOfArcs,
+  glideCompass,
+  newCompass,
+  nextSpot,
+  pencilTip,
+  placeNeedle,
+  setOpening,
+  smallestOpening,
+} from '../../progress/js/compass.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
@@ -316,6 +332,9 @@ export class BalamBoard extends HTMLElement {
         <g class="board__ruler"></g>
         <g class="board__protractor"></g>
         <g class="board__angle"></g>
+        <g class="board__halos"></g>
+        <g class="board__arcs"></g>
+        <g class="board__compass"></g>
         <g class="board__straightedge"></g>
         <circle class="board__chosen" hidden />
         <circle class="board__guide" hidden />
@@ -362,6 +381,50 @@ export class BalamBoard extends HTMLElement {
       }
       ${this.hasAttribute('ruler') && !this.locked ? this.turnButton() : ''}
       ${
+        this.hasAttribute('compass') && !this.locked
+          ? `<div class="board__compass-actions">
+              <div class="board__modes" role="group" aria-label="${t('board.compass-modes')}">
+                <button class="button button--secondary board__mode" type="button" data-mode="move" aria-pressed="true">
+                  <span class="button__body">
+                    ${icon('arrows-move', { className: 'button__icon' })}
+                    <span class="button__label">${t('board.compass-move-mode')}</span>
+                  </span>
+                </button>
+                <button class="button button--secondary board__mode" type="button" data-mode="open" aria-pressed="false">
+                  <span class="button__body">
+                    ${icon('ruler-2', { className: 'button__icon' })}
+                    <span class="button__label">${t('board.compass-open-mode')}</span>
+                  </span>
+                </button>
+              </div>
+              <label class="board__opening" hidden>
+                <span class="board__opening-label">${t('board.compass-opening')}</span>
+                <input class="board__opening-slider" type="range" step="1" />
+              </label>
+              <button class="button button--default-primary board__draw-arc" type="button" disabled>
+                <span class="button__body">
+                  ${icon('pencil', { className: 'button__icon' })}
+                  <span class="button__label">${t('board.compass-draw-arc')}</span>
+                </span>
+              </button>
+              <div class="board__compass-row">
+                <button class="button button--secondary board__compass-undo" type="button" disabled>
+                  <span class="button__body">
+                    ${icon('arrow-back-up', { className: 'button__icon' })}
+                    <span class="button__label">${t('board.undo')}</span>
+                  </span>
+                </button>
+                <button class="button button--secondary board__compass-clear" type="button" disabled>
+                  <span class="button__body">
+                    ${icon('eraser', { className: 'button__icon' })}
+                    <span class="button__label">${t('board.compass-clear')}</span>
+                  </span>
+                </button>
+              </div>
+            </div>`
+          : ''
+      }
+      ${
         // Nothing to undo: moving P is not undone and a figure is only looked at
         this.locked ||
         this.angle ||
@@ -386,6 +449,7 @@ export class BalamBoard extends HTMLElement {
     this.size = { width, height };
     // Angles (ADR 0165): slanted sides make a grid a distraction
     if (this.hasAttribute('protractor')) this.startAngle();
+    else if (this.hasAttribute('compass')) this.startCompass();
     else this.drawGrid();
     if (this.hasAttribute('ruler')) this.drawRuler();
     this.drawGuide();
@@ -429,6 +493,13 @@ export class BalamBoard extends HTMLElement {
       this.undo(),
     );
     this.listenLetters();
+    this.listenCompass();
+    this.querySelector('.board__compass-undo')?.addEventListener('click', () =>
+      this.undoCompass(),
+    );
+    this.querySelector('.board__compass-clear')?.addEventListener('click', () =>
+      this.clearCompass(),
+    );
     this.querySelector('.board__turn')?.addEventListener('click', () => {
       this.moveRuler(turnRuler(this.ruler));
     });
@@ -612,6 +683,362 @@ export class BalamBoard extends HTMLElement {
     return ends;
   }
 
+  /**
+   * The compass board (class 77, ADR 0165): the angle's sides and a compass
+   * worked with buttons: «Mover» (tap Q or a cut to put the needle there),
+   * «Abrir» (a slider sets the opening) and «Trazar arco». Needs `angle`
+   * ({ vertex, sides }) as the protractor board does.
+   */
+  startCompass() {
+    if (!this.angle) return;
+    if (typeof this.angle === 'function') this.angle = this.angle(this.size);
+    // It starts away from the angle, on the free corner, open a little
+    const { width, height } = this.size;
+    /** The pure state of the compass (`progress/js/compass.js`). */
+    this.compass = newCompass(
+      this.angle.compassAt ?? { x: width * 0.7, y: height * 0.85 },
+      60,
+      0,
+    );
+    /** The compass before each change, so «Deshacer» can go back. */
+    this.compassHistory = [];
+    /** What the finger does on the board: `move` the needle or choose the opening (`open`). */
+    this.compassMode = 'move';
+    /** The compass before the slider began to move, for «Deshacer». */
+    this.beforeOpening = null;
+    const slider = this.querySelector('.board__opening-slider');
+    if (slider) {
+      slider.min = String(smallestOpening);
+      slider.max = String(this.biggestOpening());
+    }
+    this.drawAngle();
+    this.drawCompassBoard();
+  }
+
+  /**
+   * The most the compass can open: a little under the sides, so the arcs cut
+   * them.
+   * @returns {number}
+   */
+  biggestOpening() {
+    return Math.round(this.size.width * 0.6);
+  }
+
+  /** The buttons and the slider of the compass. */
+  listenCompass() {
+    for (const button of this.querySelectorAll('.board__mode')) {
+      button.addEventListener('click', () =>
+        this.setCompassMode(/** @type {HTMLElement} */ (button).dataset.mode),
+      );
+    }
+    const slider = this.querySelector('.board__opening-slider');
+    // Moving: the compass opens at once; letting go is one step to undo
+    slider?.addEventListener('input', () => {
+      this.beforeOpening ??= this.compass;
+      this.compass = setOpening(
+        this.compass,
+        Number(slider.value),
+        this.biggestOpening(),
+      );
+      this.drawCompassBoard();
+    });
+    slider?.addEventListener('change', () => {
+      if (this.beforeOpening && this.beforeOpening !== this.compass) {
+        this.compassHistory.push(this.beforeOpening);
+        this.dispatchEvent(new CustomEvent('board-change'));
+      }
+      this.beforeOpening = null;
+      this.drawCompassBoard();
+    });
+    this.querySelector('.board__draw-arc')?.addEventListener('click', () =>
+      this.drawArc(),
+    );
+  }
+
+  /**
+   * «Mover» or «Abrir».
+   * @param {string} mode
+   */
+  setCompassMode(mode) {
+    this.compassMode = mode;
+    this.drawCompassBoard();
+  }
+
+  /**
+   * The points the needle can rest on: the vertex and the cuts of the arcs.
+   * @returns {Point[]}
+   */
+  compassSpots() {
+    const { vertex, sides } = this.angle;
+    return [vertex, ...cutsOfArcs(this.compass.arcs, vertex, sides)];
+  }
+
+  /**
+   * Runs `frame` over `duration` ms with a number from 0 to 1. With «reduce
+   * motion» on the phone it jumps to the end at once.
+   * @param {number} duration - In ms.
+   * @param {(progress: number) => void} frame
+   * @returns {Promise<void>} Resolves when it is over.
+   */
+  animate(duration, frame) {
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    return new Promise((resolve) => {
+      if (reduced) {
+        frame(1);
+        resolve();
+        return;
+      }
+      const begin = performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - begin) / duration);
+        frame(progress);
+        if (progress < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /**
+   * A tap in «Mover»: the compass glides to the point near the finger (the
+   * vertex or a cut). Then the pupil chooses the opening.
+   * @param {Point} finger
+   */
+  async touchCompass(finger) {
+    if (this.busy || this.compassMode !== 'move') return;
+    const spot = pointNear(this.compassSpots(), finger, this.touchRadius);
+    if (!spot) return;
+    const { vertex, sides } = this.angle;
+    const start = this.compass;
+    const target = placeNeedle(start, spot, vertex, sides);
+    this.compassHistory.push(start);
+    this.busy = true;
+    // Slow at the start and at the end, like a hand
+    const ease = (p) => p * p * (3 - 2 * p);
+    // The hinge side the compass will have at the end, so it does not jump
+    const turn = this.restingHingeTurn(
+      target.needle,
+      pencilTip(target.needle, target.opening, target.direction),
+    );
+    await this.animate(700, (progress) =>
+      this.drawCompassBoard({
+        ...glideCompass(start, target, ease(progress)),
+        turn,
+      }),
+    );
+    this.busy = false;
+    this.compass = target;
+    this.compassMode = 'open';
+    this.dispatchEvent(new CustomEvent('board-change'));
+    this.drawCompassBoard();
+  }
+
+  /**
+   * «Trazar arco»: the pencil goes to the start of the arc and turns, and the
+   * arc is drawn as it passes. Then the needle waits to be moved.
+   */
+  async drawArc() {
+    const { vertex, sides } = this.angle;
+    if (this.busy || !canDrawArc(this.compass, vertex, sides)) return;
+    const start = this.compass;
+    const arc = autoArc(start, vertex, sides);
+    this.compassHistory.push(start);
+    this.busy = true;
+    // The hinge side the compass will have at the end, so it does not jump
+    const turn = this.restingHingeTurn(
+      start.needle,
+      pencilTip(start.needle, start.opening, arc.to),
+    );
+    const ease = (p) => p * p * (3 - 2 * p);
+    const bigTurn = (angle) => Math.abs(turnBetween(0, angle, 1)) / Math.PI;
+    // 1. The pencil turns to the start of the arc, in the air: the bigger the
+    //    turn, the longer it takes (so it never looks like a flick)
+    const toStart = turnBetween(start.direction, arc.from, 1);
+    await this.animate(400 + 500 * bigTurn(toStart), (progress) =>
+      this.drawCompassBoard({
+        direction: start.direction + toStart * ease(progress),
+        turn,
+      }),
+    );
+    // 2. It touches the paper and turns along the arc, drawing it
+    await this.animate(900 + 500 * bigTurn(arc.to - arc.from), (progress) => {
+      const { direction, arc: growing } = arcGrowth(arc, ease(progress));
+      this.drawCompassBoard({ direction, growing, turn });
+    });
+    this.busy = false;
+    this.compass = addArc(start, arc);
+    this.compassMode = this.restingMode();
+    this.dispatchEvent(new CustomEvent('board-change'));
+    this.drawCompassBoard();
+  }
+
+  /**
+   * «Mover» if the needle has to go somewhere, «Abrir» if it is already on the
+   * next point.
+   * @returns {'move' | 'open'}
+   */
+  restingMode() {
+    const { vertex, sides } = this.angle;
+    const next = nextSpot(this.compass.arcs, vertex, sides);
+    const { needle } = this.compass;
+    const there = next && Math.hypot(next.x - needle.x, next.y - needle.y) < 1;
+    return there ? 'open' : 'move';
+  }
+
+  /** «Limpiar»: the arcs are erased; the compass stays where it is. */
+  clearCompass() {
+    if (this.busy) return;
+    this.compassHistory.push(this.compass);
+    this.compass = { ...this.compass, arcs: [] };
+    this.compassMode = this.restingMode();
+    this.drawCompassBoard();
+    this.dispatchEvent(new CustomEvent('board-change'));
+  }
+
+  /** «Deshacer»: the compass goes back to how it was before the last change. */
+  undoCompass() {
+    const before = this.compassHistory.pop();
+    if (this.busy || !before) return;
+    this.compass = before;
+    this.compassMode = this.restingMode();
+    this.drawCompassBoard();
+    this.dispatchEvent(new CustomEvent('board-change'));
+  }
+
+  /**
+   * The side of the hinge when the compass is at rest (see `hingeTurn`).
+   * @param {Point} [needle]
+   * @param {Point} [pencil]
+   * @returns {1 | -1}
+   */
+  restingHingeTurn(needle = this.compass.needle, pencil = undefined) {
+    const { vertex, sides } = this.angle;
+    const { opening, direction } = this.compass;
+    const foot = pencil ?? pencilTip(needle, opening, direction);
+    const legLength = Math.max(opening * 0.75, 75);
+    const side = compassHingeSide(needle, foot, legLength, vertex, sides);
+    return hingeTurn(needle, foot, legLength, side);
+  }
+
+  /**
+   * The compass, its arcs, the buttons and the pill, as they are now.
+   * @param {object} [moving] - While an animation runs: where the compass is
+   *   on its way (`needle`, `direction`) and the arc being drawn (`growing`).
+   * @param {Point} [moving.needle]
+   * @param {number} [moving.direction]
+   * @param {1 | -1} [moving.turn] - The side of the hinge, kept while it moves.
+   * @param {object | null} [moving.growing]
+   */
+  drawCompassBoard(moving = {}) {
+    const { vertex, sides } = this.angle;
+    const { opening, arcs } = this.compass;
+    const needle = moving.needle ?? this.compass.needle;
+    const direction = moving.direction ?? this.compass.direction;
+    const pencil = pencilTip(needle, opening, direction);
+    // The legs grow a little with the opening, so the hinge stays on the board
+    const legLength = Math.max(opening * 0.75, 75);
+    // While it moves, the hinge keeps its side; at rest it goes where it
+    // covers the sides of the angle the least
+    const hinge = compassHingeTurned(
+      needle,
+      pencil,
+      legLength,
+      moving.turn ?? this.restingHingeTurn(needle, pencil),
+    );
+    const choosing = this.compassMode === 'open' && !this.busy;
+    const canDraw = canDrawArc(this.compass, vertex, sides);
+    // While the opening is chosen, a faint arc shows what «Trazar arco» draws
+    const ghost =
+      choosing && canDraw ? autoArc(this.compass, vertex, sides) : null;
+    const layer = this.querySelector('.board__arcs');
+    drawArcs(layer, moving.growing ? [...arcs, moving.growing] : arcs, ghost);
+    this.drawCuts();
+    drawCompass(this.querySelector('.board__compass'), {
+      needle,
+      pencil,
+      hinge,
+      showOpening: choosing,
+    });
+    // The buttons: none works while the compass is moving
+    for (const button of this.querySelectorAll('.board__mode')) {
+      const pressed =
+        /** @type {HTMLElement} */ (button).dataset.mode === this.compassMode;
+      button.setAttribute('aria-pressed', String(pressed));
+      /** @type {HTMLButtonElement} */ (button).disabled = this.busy;
+    }
+    const label = this.querySelector('.board__opening');
+    if (label) label.hidden = !choosing;
+    const slider = this.querySelector('.board__opening-slider');
+    if (slider) slider.value = String(Math.round(opening));
+    const draw = this.querySelector('.board__draw-arc');
+    if (draw) {
+      draw.disabled = this.busy || !canDraw;
+      // It is the moment to press it: the compass is set and the opening is chosen
+      draw.classList.toggle('board__draw-arc--pulse', choosing && canDraw);
+    }
+    const undo = this.querySelector('.board__compass-undo');
+    if (undo) undo.disabled = this.busy || this.compassHistory.length === 0;
+    const clear = this.querySelector('.board__compass-clear');
+    if (clear) clear.disabled = this.busy || arcs.length === 0;
+    this.showStatus();
+  }
+
+  /**
+   * The two points where the first arc cut the sides get the names A and B,
+   * so the pupil can say where the needle goes.
+   */
+  drawCuts() {
+    const { vertex, sides } = this.angle;
+    const first = this.compass.arcs.find(
+      (arc) => Math.hypot(arc.centre.x - vertex.x, arc.centre.y - vertex.y) < 1,
+    );
+    if (!first) return;
+    const names = ['A', 'B'];
+    cutsOfArcs([first], vertex, sides).forEach((cut, i) =>
+      this.drawPoint({ ...cut, name: names[i] }, '.board__arcs'),
+    );
+  }
+
+  /** What the pupil does next, in the pill above the board. */
+  showCompassStatus() {
+    const { vertex, sides } = this.angle;
+    const { needle, arcs } = this.compass;
+    const onVertex = Math.hypot(needle.x - vertex.x, needle.y - vertex.y) < 1;
+    const cuts = cutsOfArcs(arcs, vertex, sides);
+    const next = nextSpot(arcs, vertex, sides);
+    const isNext = (point) =>
+      next && Math.hypot(next.x - point.x, next.y - point.y) < 1;
+    let state = 'idle';
+    let iconName = 'hand-finger';
+    let sentence = t('board.compass-place').replace(
+      '{name}',
+      vertex.name ?? '',
+    );
+    if (cuts.length > 0) {
+      state = 'done';
+      iconName = 'circle-check';
+      const name = ['A', 'B'][cuts.findIndex(isNext)];
+      sentence = next
+        ? t('board.compass-drawn').replace('{name}', name)
+        : t('board.compass-done');
+    } else if (onVertex) {
+      sentence = t('board.compass-set');
+    }
+    this.say(state, iconName, sentence);
+    // In «Mover»: a halo on the places the needle can go; the next one pulses
+    const halos =
+      this.compassMode === 'move' && !this.busy
+        ? this.compassSpots().map((point) => {
+            const halo = this.markPlace(point, 'board__halo');
+            if (isNext(point)) halo.classList.add('board__halo--pulse');
+            return halo;
+          })
+        : [];
+    this.querySelector('.board__halos').replaceChildren(...halos);
+  }
+
   /** The vertex and the two sides, as they are now. */
   drawAngle() {
     const layer = this.querySelector('.board__angle');
@@ -634,7 +1061,9 @@ export class BalamBoard extends HTMLElement {
       halo.classList.add('board__halo');
       layer.append(halo);
     }
-    [vertex, ...ends].forEach((point) => this.drawPoint(point, '.board__angle'));
+    [vertex, ...ends].forEach((point) =>
+      this.drawPoint(point, '.board__angle'),
+    );
     this.showStatus();
   }
 
@@ -746,6 +1175,10 @@ export class BalamBoard extends HTMLElement {
       }
     }
     if (this.namingOnly) return;
+    if (this.compass) {
+      this.touchCompass(finger);
+      return;
+    }
     if (this.angle) {
       this.touchAngle(finger);
       return;
@@ -931,6 +1364,10 @@ export class BalamBoard extends HTMLElement {
   showStatus() {
     const text = this.querySelector('.board__status');
     if (!text) return;
+    if (this.compass) {
+      this.showCompassStatus();
+      return;
+    }
     if (this.angle) {
       this.showAngleStatus();
       return;

@@ -110,7 +110,8 @@ balam-board[card] .board__turn .button__icon {
    that reaches EVERY icon in the app and paints it brown. The two-class
    selectors win over it; `inherit` gives back the color of the text. */
 .board__status .board__status-icon,
-.board__actions .button__icon {
+.board__actions .button__icon,
+.board__compass-actions .button__icon {
   color: inherit;
   stroke: currentColor;
 }
@@ -121,6 +122,44 @@ balam-board[card] .board__turn .button__icon {
   fill: var(--blue-100);
   fill-opacity: 0.5;
   pointer-events: none;
+}
+
+/* The point to tap next pulses, so it is clear where to touch. Still, if the
+   pupil prefers less motion */
+@media (prefers-reduced-motion: no-preference) {
+  .board__halo--pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: board-pulse 1s ease-in-out infinite;
+  }
+}
+
+.board__halo--pulse {
+  fill: var(--maya-200);
+  fill-opacity: 1;
+}
+
+/* «Trazar arco» pulses when it is the next thing to press. A ring that grows
+   and fades does not move the button, so nothing jumps. */
+@media (prefers-reduced-motion: no-preference) {
+  .board__draw-arc--pulse {
+    animation: board-button-pulse 1.2s ease-out infinite;
+  }
+}
+
+@keyframes board-button-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--maya-500);
+  }
+  to {
+    box-shadow: 0 0 0 var(--space-16) transparent;
+  }
+}
+
+@keyframes board-pulse {
+  50% {
+    transform: scale(1.4);
+  }
 }
 
 /* A ring on each point the straightedge rests on */
@@ -607,4 +646,132 @@ balam-board[adjustable] .board__letter--line {
 
 balam-board[adjustable] .board__halo {
   fill: var(--maya-100);
+}
+
+/* Compass (ADR 0165). The needle leg is dark, the pencil leg light, so the two
+   feet are told apart; the arcs are maya blue and keep that color */
+.board__compass-leg {
+  stroke-width: var(--space-8);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.board__compass-leg--needle {
+  stroke: var(--gray-800);
+}
+
+.board__compass-leg--pencil {
+  stroke: var(--gray-300);
+}
+
+.board__compass-hinge {
+  r: var(--space-8);
+  fill: var(--cream-50);
+  stroke: var(--gray-800);
+  stroke-width: var(--board-line-width);
+  pointer-events: none;
+}
+
+.board__compass-brace {
+  stroke: var(--gray-600);
+  stroke-width: var(--board-line-width);
+  pointer-events: none;
+}
+
+.board__compass-needle {
+  r: var(--space-4);
+  fill: var(--maya-500);
+  pointer-events: none;
+}
+
+/* Where the pencil is while the opening is chosen */
+.board__compass-opening {
+  stroke: var(--maya-500);
+  stroke-width: var(--board-line-width);
+  stroke-dasharray: var(--board-line-width) var(--space-4);
+  pointer-events: none;
+}
+
+.board__arc {
+  fill: none;
+  stroke: var(--maya-500);
+  stroke-width: var(--board-line-width);
+  pointer-events: none;
+}
+
+/* What «Trazar arco» would draw: faint and dotted, not an arc yet */
+.board__arc--ghost {
+  stroke-opacity: 0.5;
+  stroke-dasharray: var(--board-line-width) var(--space-4);
+}
+
+/* Under the board: the two modes, the slider, «Trazar arco», and the undo row.
+   Every button at least 48 px tall */
+.board__compass-actions {
+  display: grid;
+  gap: var(--space-8);
+  margin-block-start: var(--space-8);
+}
+
+.board__modes,
+.board__compass-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+
+.board__compass-actions .button {
+  min-block-size: var(--board-touch-size);
+  margin: 0;
+}
+
+.board__compass-actions .button__body {
+  padding-inline: var(--space-12);
+  white-space: nowrap;
+}
+
+/* The mode in use: light blue with a maya ring; the other one, white */
+.board__mode[aria-pressed='true'] {
+  --_background: var(--maya-100);
+  --_border: var(--maya-500);
+  --_text: var(--text-primary);
+}
+
+.board__mode[aria-pressed='false']:not(:disabled),
+.board__compass-row .button--secondary:not(:disabled) {
+  --_background: var(--white);
+}
+
+/* «Trazar arco»: deep blue while it can be tapped, like «Comprobar» */
+.board__draw-arc:not(:disabled) {
+  --_border: var(--blue-800);
+  --_background: var(--blue-800);
+  --_text: var(--white);
+}
+
+.board__opening {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding-inline: var(--space-12);
+  min-block-size: var(--board-touch-size);
+  border: var(--board-line-width) solid var(--gray-300);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  color: var(--text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Display flex would show it even with the hidden attribute */
+.board__opening[hidden] {
+  display: none;
+}
+
+/* The browser's own slider: easy to use, and the app's color */
+.board__opening-slider {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: var(--board-touch-size);
+  accent-color: var(--maya-500);
 }

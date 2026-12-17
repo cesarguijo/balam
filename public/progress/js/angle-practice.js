@@ -263,8 +263,8 @@ export function nameLetters(randomBetween) {
 
 /**
  * The angle to measure (class 75, exercise 1.1) and where its first side
- * points. The angle is a multiple of 10° from 20° to 170°, never 90°, which
- * comes in class 76; the slant is a multiple of 10° from 0° to 350°, so the
+ * points. The angle is a multiple of 5° from 20° to 170°, without the book's
+ * 30°, 90° and 135°; the slant is a multiple of 10° from 0° to 350°, so the
  * zero of the protractor is not always on the right.
  * @param {(from: number, to: number) => number} randomBetween - A random
  *   whole number, both ends included.
@@ -273,10 +273,26 @@ export function nameLetters(randomBetween) {
  * measureNumbers((from) => from); // { degrees: 20, slant: 0 }
  */
 export function measureNumbers(randomBetween) {
-  const tens = randomBetween(2, 16);
-  // Skip the 9 that would be 90°: from 10 on, the tens are one more
-  const degrees = 10 * (tens >= 9 ? tens + 1 : tens);
+  const BOOK = [30, 90, 135];
+  const allowed = Array.from(
+    { length: 31 },
+    (_, place) => 20 + 5 * place,
+  ).filter((degrees) => !BOOK.includes(degrees));
+  const degrees = allowed[randomBetween(1, allowed.length) - 1];
   return { degrees, slant: 10 * randomBetween(0, 35) };
+}
+
+/**
+ * Whether the protractor helps the pupil who measures (ADR 0130: the help
+ * fades). At level 1 the numbers are written only on the band to read; from
+ * level 2 on both bands have numbers and the pupil chooses.
+ * @param {number} level - The level of guidance, 1 to 3.
+ * @returns {boolean} True if the board shows the help.
+ * @example
+ * measureHelp(1); // true
+ */
+export function measureHelp(level) {
+  return level === 1;
 }
 
 /**
@@ -342,4 +358,38 @@ export function measureSides(vertex, degrees, slant, length, names) {
 export function checkMeasure(answer, degrees) {
   if (answer === degrees) return 'right';
   return angleMistake('measure', degrees, answer) ?? 'wrong';
+}
+
+/**
+ * The angle to bisect (class 77, exercise 1) and where its first side points.
+ * The angle is a multiple of 10° from 40° to 160°: acute and obtuse, never so
+ * narrow that the arcs crowd, nor straight (then there is no rhombus). The
+ * slant is a multiple of 10° from 0° to 350°.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * @returns {{ degrees: number, slant: number }}
+ * @example
+ * bisectAngleNumbers((from) => from); // { degrees: 40, slant: 0 }
+ */
+export function bisectAngleNumbers(randomBetween) {
+  return {
+    degrees: 10 * randomBetween(4, 16),
+    slant: 10 * randomBetween(0, 35),
+  };
+}
+
+/**
+ * How much help the pupil gets with the compass (ADR 0151, ADR 0130): the
+ * help fades over three screens.
+ * @param {number} level - The level of guidance, 1 to 3.
+ * @returns {'watch' | 'steps' | 'task'} `watch`: the construction plays step
+ *   by step with «Siguiente»; `steps`: the pupil builds it with a prompt for
+ *   each step; `task`: only the task.
+ * @example
+ * compassHelp(2); // 'steps'
+ */
+export function compassHelp(level) {
+  if (level === 1) return 'watch';
+  if (level === 2) return 'steps';
+  return 'task';
 }

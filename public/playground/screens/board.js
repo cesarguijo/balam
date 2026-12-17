@@ -17,6 +17,7 @@ const code = `import '../../../components/board/board.js';
 <balam-board tools="point segment move"></balam-board>
 <balam-board tools="point segment" ruler></balam-board>
 <balam-board protractor></balam-board>
+<balam-board compass></balam-board> // same board.angle, no target
 // board.angle = { vertex: { name: 'Q', x: 136, y: 220 }, sides: [P, R], help: true };
 // add target: 65 to draw instead of measure
 // A and B are the first two points; P is the point the pupil drags:
@@ -87,6 +88,12 @@ export function showBoard(app) {
       </div>
       <div class="playground__sample" id="draw-sample">
         <h3>Class 76, draw: drag the end of QR until it reads 65°</h3>
+      </div>
+      <div class="playground__sample" id="compass-sample">
+        <h3>
+          Class 77, compass (ADR 0165): «Mover», tap Q; «Abrir», slide to choose
+          the opening; «Trazar arco». Then tap A or B and draw again
+        </h3>
       </div>
       ${drawCode(code)}
     </section>
@@ -191,6 +198,21 @@ function addAngleBoards(app) {
       draw.tracedDegrees === 65 ? '65°: right' : `${draw.tracedDegrees}°`;
   });
   app.querySelector('#draw-sample').append(draw, result);
+
+  const compass = document.createElement('balam-board');
+  compass.setAttribute('compass', '');
+  compass.angle = ({ width, height }) => {
+    const vertex = {
+      name: 'Q',
+      x: Math.round(width / 4),
+      y: Math.round(height * 0.7),
+    };
+    return {
+      vertex,
+      sides: [sideEnd(vertex, 0, 190, 'P'), sideEnd(vertex, 50, 190, 'R')],
+    };
+  };
+  app.querySelector('#compass-sample').append(compass);
 }
 
 /**
@@ -201,7 +223,8 @@ function addAngleBoards(app) {
  */
 function checkForm(board, degrees) {
   const form = document.createElement('p');
-  form.innerHTML = '<input type="number" inputmode="numeric" aria-label="Degrees"> <button type="button">Check</button> <span></span>';
+  form.innerHTML =
+    '<input type="number" inputmode="numeric" aria-label="Degrees"> <button type="button">Check</button> <span></span>';
   form.querySelector('button').addEventListener('click', () => {
     const answer = Number(form.querySelector('input').value);
     const out = form.querySelector('span');
