@@ -262,10 +262,13 @@ export class GuidedSteps extends HTMLElement {
             ${t('steps.see-steps')}
           </button>`
         : '';
-    // A drawing of its own stays at every level: the problem is in it
-    let figure = isDrawing || isAnswerOnly ? '' : this.drawFigure();
+    // A drawing of its own stays at every level: the problem is in it. Then
+    // the segment figure is not built, since it needs the names of the points
+    let figure = '';
     if (this.steps.illustration) {
       figure = `<div class="guided-steps__picture">${illustration(this.steps.illustration)}</div>`;
+    } else if (!isDrawing && !isAnswerOnly) {
+      figure = this.drawFigure();
     }
     this.innerHTML = /* HTML */ `
       ${figure} ${list} ${seeSteps}
