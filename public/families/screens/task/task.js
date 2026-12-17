@@ -81,7 +81,7 @@ function exampleNotebook(example, ways = false) {
     ]);
   }
   if ('crossing' in example) {
-    // The book's figure with its given angles (blue) and asked ones (amber)
+    // The same figure as the homework's, with other angles
     return notebook(t('task.notebook-example'), [
       illustration({ name: 'crossing-lines', ...example.crossing }),
       ...example.lines,

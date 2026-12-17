@@ -272,11 +272,11 @@ export const CLASSES = [
             slants: [0, 42, 109],
             marks: [
               [0, '42°', 'given'],
-              [1, 'a', 'asked'],
-              [2, 'b', 'asked'],
-              [3, 'c', 'asked'],
+              [1, 'a'],
+              [2, 'b'],
+              [3, 'c'],
               [4, '67°', 'given'],
-              [5, 'd', 'asked'],
+              [5, 'd'],
             ],
           },
           lines: [
