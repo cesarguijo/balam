@@ -8484,6 +8484,8 @@ export function fillAngleCrossingTemplate(template, numbers, caseIndex) {
       return {
         ...filled,
         input: 'choice',
+        // The reason is part of the answer: level 3 keeps it
+        isAnswer: true,
         options: turnOptions(
           keys.map((key) => ({ key, text: fill(texts.options[key]) })),
           given[0] / 5,

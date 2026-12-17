@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fillAngleCrossingTemplate } from '../../public/progress/js/practice.js';
+import { stepsForLevel } from '../../public/progress/js/guided-steps.js';
 import { CLASSES } from '../../public/js/lessons/grade-7/unit-5-lesson-1.js';
 
 const template = CLASSES[1].exercises.find(
@@ -103,4 +104,15 @@ test("the book's figure of exercise 5 has the angles 35°, 80° and 65° in the 
       ['d', 65],
     ],
   );
+});
+
+test('fillAngleCrossingTemplate: at level 3 the reason stays, the proof is the answer', () => {
+  const shown = (index) =>
+    stepsForLevel(
+      fillAngleCrossingTemplate(template, numbers, index).guidedSteps.steps,
+      3,
+    ).map((step) => step.step);
+  assert.deepEqual(shown(0), ['statement', 'reason']);
+  assert.deepEqual(shown(1), ['sum-reason', 'result']);
+  assert.deepEqual(shown(2), ['sum-reason', 'result']);
 });
