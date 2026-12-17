@@ -60,7 +60,7 @@ we start a new piece.
 | 43  | **Lesson 3 of 7.º** | All subtasks (43a–43e) are done. |
 | ✅ 44 | **Review exam of unit 1** (ADR 0128, ADR 0129) | Done: the review of units 1 (g7-c028, g7-c029), 2 (g7-c050, g7-c051) and 3 (g7-c068, g7-c069; ADR 0148, seed: Paola). Missing: try them on a phone. |
 | 45 | **Equation problems** (unit 3, lesson 2: c064–c067) | Done: 2.1 money (ADR 0144), 2.2 sharing (ADR 0145), 2.3 catch-up (ADR 0146): numbers, `fillCatchUpTemplate`, both practices, notebook example and seed (Valentina). 2.3 also has the `chase-bar` drawing (practice screens and notebook). Missing in 2.3: trying it on a phone (does the head-start brace read as one story with the boxes to scale?). Done: 2.4 comparison (ADR 0147): numbers, `fillComparisonTemplate`, both practices, notebook example, `compare-bar` drawing and seed (Camila). Missing in 2.4: trying it on a phone (does the extra piece with its label fit at 320 px? is the cut read as "two equal ones are left"?). |
-| 46 | **Review exam of unit 4** (class 74, ADR 0128, 0129) | Plan: docs/unit-4-review-plan.md (approved 2026-12-16). Done: ray (71), distance (71), congruent segments (72, warm-up of exercise 3, ADR 0161). Missing: lines through 4 points and several groups (73), the 10-question exam in unit-4-exercises.js, its two new drawings, and trying it on a phone. |
+| 46 | **Review exam of unit 4** (class 74, ADR 0128, 0129, 0164) | Plan: docs/unit-4-review-plan.md. Done: the 5 gaps (classes 71–73, ADR 0158, 0161–0163) and the exam of 10 questions (`unit-4-exercises.js`, topics in `review-exam.js`, ADR 0164). It reuses the existing drawings; the exam can now bring a board. Missing: trying it on a real phone (seed pupil Tania, `practice-u4-3-1`). |
 
 ### Lesson 2: detailed subtasks
 

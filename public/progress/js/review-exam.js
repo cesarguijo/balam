@@ -3,6 +3,10 @@
 // every list of options the first one is right and the others are the typical
 // mistakes.
 
+import { congruentNumbers, placeSegments } from './congruent-choice.js';
+import { rayNumbers } from './rays.js';
+import { groupsNumbers, inLineNumbers, pairsNumbers } from './collinear.js';
+
 /** @typedef {(from: number, to: number) => number} RandomBetween */
 
 /** Keeps an expression on one line: its parts are joined with fixed spaces. */
@@ -400,7 +404,9 @@ const UNIT_THREE_TOPICS = {
   }),
   rectangle: ({ rectangle: [times, width] }) => ({
     values: { times, perimeter: 2 * (times + 1) * width },
-    options: [width, times * width, 2 * width].map((number) => `${number}\u00a0cm`),
+    options: [width, times * width, 2 * width].map(
+      (number) => `${number}\u00a0cm`,
+    ),
   }),
 };
 
@@ -416,6 +422,23 @@ export function examNumbers(random) {
     ...unitTwoNumbers(random),
     ...unitThreeNumbers(random),
     turn: random(0, 2),
+    // Unit 4: PO, the half of PQ. Even, so that its half is a whole number.
+    half: 2 * random(2, 9),
+    // [AB, AC]: AC is at least 3 longer, so BC is never tiny
+    parts: unitFourParts(random),
+    // Two letters to name a figure; each question has its own pair
+    endless: unitFourLetters(random),
+    withMiddle: unitFourLetters(random),
+    // Four points, no three in a line
+    fourPoints: pairsNumbers(random),
+    // Four points on one line
+    fourInLine: inLineNumbers(random),
+    // Segments on the grid: AB and three to choose from
+    sameLength: congruentNumbers(random),
+    // A ray and three ways from A to B, to look at on the board
+    rays: rayNumbers(random),
+    // Six points in two groups of three; one group is in line
+    sixPoints: groupsNumbers(random),
     // [kilometers West, kilometers East]
     situation: twoDifferent(random, 2, 9),
     // [top, bottom]
@@ -566,7 +589,153 @@ const TOPICS = {
   }),
 };
 
-const ALL_TOPICS = { ...TOPICS, ...UNIT_TWO_TOPICS, ...UNIT_THREE_TOPICS };
+/** [AB, AC] with AB between 3 and 12 and AC longer by 3 to 12. */
+function unitFourParts(random) {
+  const part = random(3, 12);
+  return [part, part + random(3, 12)];
+}
+
+const FIGURE_LETTERS = 'ABCDEFGHKLMNPQRST';
+
+/** Two different letters, to name a line, a ray or a segment. */
+function unitFourLetters(random) {
+  const [first, second] = twoDifferent(random, 0, FIGURE_LETTERS.length - 1);
+  return [FIGURE_LETTERS[first], FIGURE_LETTERS[second]];
+}
+
+/** The three figures of a pair of letters, each with a fixed space. */
+const figuresOf = ([first, second]) => ({
+  line: `Recta\u00a0${first}${second}`,
+  ray: `Rayo\u00a0${first}${second}`,
+  segment: `Segmento\u00a0${first}${second}`,
+});
+
+/**
+ * Points of the board (crossings 1 to 7) as `loose-points` wants them: the
+ * name and a place in its drawing of 240 × 120.
+ * @param {{ name: string, x: number, y: number }[]} points
+ */
+const looseFrom = (points) =>
+  points.map(({ name, x, y }) => [name, 30 * x - 10, 119 - 14 * y]);
+
+const SEGMENT_NAMES = ['AB', 'CD', 'EF', 'GH'];
+
+/** Unit 4 (geometry): O is the midpoint of PQ and PO is known. */
+const UNIT_FOUR_TOPICS = {
+  wholeFromHalf: ({ half }) => ({
+    values: { half },
+    options: [`${2 * half}\u00a0cm`, `${half}\u00a0cm`, `${half / 2}\u00a0cm`],
+  }),
+  // Only the line goes on both ways. The mistake: the ray (only one way).
+  endlessFigure: ({ endless }) => {
+    const { line, ray, segment } = figuresOf(endless);
+    return { values: {}, options: [line, ray, segment] };
+  },
+  // Only the segment has a length to halve. The mistake: the line.
+  figureWithMiddle: ({ withMiddle }) => {
+    const { line, ray, segment } = figuresOf(withMiddle);
+    return { values: {}, options: [segment, line, ray] };
+  },
+  // Six pairs, six lines. The mistakes: one per point; AB and BA as two.
+  pairsCount: ({ fourPoints }) => ({
+    values: {},
+    options: [6, 4, 12].map((count) => `${count}\u00a0rectas`),
+    illustration: { name: 'loose-points', points: looseFrom(fourPoints) },
+  }),
+  // One line through all of them. The mistakes: one per point; one per pair.
+  lineCount: ({ fourInLine }) => ({
+    values: {},
+    options: ['1\u00a0recta', '4\u00a0rectas', '6\u00a0rectas'],
+    illustration: { name: 'loose-points', points: looseFrom(fourInLine) },
+  }),
+  // The right one is moved (and maybe turned). The mistakes: the same way as
+  // the right one, one square off; and the other way, one square off.
+  sameLength: ({ sameLength }) => {
+    const names = SEGMENT_NAMES.slice(1);
+    const right = names[sameLength.correct];
+    const options = [right, ...names.filter((name) => name !== right)];
+    return {
+      values: {},
+      options,
+      illustration: {
+        name: 'grid-segments',
+        segments: placeSegments(sameLength).map((ends, slot) => ({
+          name: SEGMENT_NAMES[slot],
+          ...ends,
+        })),
+      },
+    };
+  },
+  // A ray on the board. The mistakes: a segment (it has an end); a line.
+  rayFigure: ({ rays: { rayName } }) => {
+    const [first, second] = rayName.ends;
+    const name = `${first}${second}`;
+    return {
+      values: {},
+      options: [
+        `Rayo\u00a0${name}`,
+        `Segmento\u00a0${name}`,
+        `Recta\u00a0${name}`,
+      ],
+      boardFigure: {
+        points: [
+          { name: first, ...rayName.a },
+          { name: second, ...rayName.b },
+        ],
+        ray: [0, 1],
+      },
+    };
+  },
+  // Three ways from A to B. The right one is the straight segment; the
+  // mistake is a broken way that «looks» short.
+  shortestWay: ({ rays: { shortest } }) => {
+    const [first, second] = shortest.ends;
+    return {
+      values: { a: first, b: second },
+      options: [
+        `El\u00a0segmento\u00a0${first}${second}`,
+        'El\u00a0camino\u00a0de\u00a0arriba',
+        'El\u00a0camino\u00a0de\u00a0abajo',
+      ],
+      // The colour of each way goes with its option when they turn
+      optionKinds: ['segment', 'above', 'below'],
+      boardFigure: {
+        points: [
+          { name: first, ...shortest.a },
+          { name: second, ...shortest.b },
+        ],
+        paths: shortest.paths.map(({ kind, points, length, labelAt }) => ({
+          kind,
+          points,
+          label: `${length}\u00a0cm`,
+          labelAt,
+        })),
+      },
+    };
+  },
+  // Two groups of three points. The right one is in line; the other is the
+  // mistake. The board gives the ruler to look with, and draws the line once
+  // the question is answered.
+  groupInLine: ({ sixPoints: { points, trios, collinear, line } }) => ({
+    values: {},
+    options: [trios[collinear], trios[1 - collinear]].map(
+      ([first, second, third]) => `${first}, ${second} y\u00a0${third}`,
+    ),
+    boardFigure: { points, check: line },
+  }),
+  // B is between A and C: BC = AC − AB. The mistakes: add, or give AC.
+  missingPart: ({ parts: [part, whole] }) => ({
+    values: { part, whole },
+    options: [whole - part, whole + part, whole].map((cm) => `${cm}\u00a0cm`),
+  }),
+};
+
+const ALL_TOPICS = {
+  ...TOPICS,
+  ...UNIT_TWO_TOPICS,
+  ...UNIT_THREE_TOPICS,
+  ...UNIT_FOUR_TOPICS,
+};
 
 /** The topics the exam can ask. */
 export const EXAM_TOPICS = Object.keys(ALL_TOPICS);
@@ -576,7 +745,7 @@ export const EXAM_TOPICS = Object.keys(ALL_TOPICS);
  * @param {string} topic - One of `EXAM_TOPICS`.
  * @param {ReturnType<typeof examNumbers>} numbers
  * @returns {{ values: Record<string, string | number>, options: string[],
- *   illustration?: object }}
+ *   illustration?: object, boardFigure?: object, optionKinds?: string[] }}
  */
 export function examValues(topic, numbers) {
   return ALL_TOPICS[topic](numbers);

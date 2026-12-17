@@ -256,6 +256,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u4-2-4', name: 'Inés', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-5', name: 'Olga', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-6', name: 'Rosa', grade: 7, groupId: '7-1' },
+    { id: 'practice-u4-3-1', name: 'Tania', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-19', name: 'Lucía', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-20', name: 'Diego', grade: 7, groupId: '7-1' },
@@ -862,6 +863,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 73,
     reviewedUpTo: 'g7-c072-e5',
+    wrongExercises: [],
+  },
+  {
+    // To try the review exam of unit 4 (class 74, ADR 0164): class 73 is
+    // reviewed, so the practice opens on the exam of ten questions
+    childId: 'practice-u4-3-1',
+    name: 'Tania',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 74,
+    reviewedUpTo: 'g7-c073',
     wrongExercises: [],
   },
   {

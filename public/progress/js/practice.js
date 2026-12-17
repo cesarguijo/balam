@@ -8159,7 +8159,9 @@ export function fillDivideFractionTemplate(template, numbers, caseIndex) {
  */
 export function fillExamTemplate(template, numbers, caseIndex) {
   const { topic, classId, name, ...texts } = template.cases[caseIndex];
-  const { values, options, illustration } = examValues(topic, numbers);
+  const { values, options, optionKinds, illustration, boardFigure } =
+    examValues(topic, numbers);
+  const seed = numbers.turn + caseIndex;
   const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
   return {
     prompt: fill(texts.prompt),
@@ -8167,10 +8169,14 @@ export function fillExamTemplate(template, numbers, caseIndex) {
     ifRight: fill(texts.ifRight),
     ifWrong: fill(texts.ifWrong),
     answer: options[0],
-    options: turnOptions(options, numbers.turn + caseIndex),
+    options: turnOptions(options, seed),
+    // The colour of each way turns with its option
+    optionKinds: optionKinds && turnOptions(optionKinds, seed),
     illustration,
     answeredIllustration: illustration,
     solutionIllustration: illustration,
+    // A board to look at (class 71 and 73 figures), when the topic has one
+    boardFigure,
     isExam: true,
     // The class to go back to if this one was wrong
     review: { classId, name },
@@ -9166,12 +9172,14 @@ function fillRayQuestion({ step, mustBeRight, ...texts }, numbers) {
     optionKinds: turnOptions(['segment', 'above', 'below'], seed),
     boardFigure: {
       points,
-      paths: numbers.shortest.paths.map(({ kind, points: way, length, labelAt }) => ({
-        kind,
-        points: way,
-        label: `${length}\u00a0cm`,
-        labelAt,
-      })),
+      paths: numbers.shortest.paths.map(
+        ({ kind, points: way, length, labelAt }) => ({
+          kind,
+          points: way,
+          label: `${length}\u00a0cm`,
+          labelAt,
+        }),
+      ),
     },
   };
 }

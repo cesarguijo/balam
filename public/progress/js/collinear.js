@@ -276,7 +276,7 @@ function alignedPlaces(gaps, randomBetween) {
   const [dx, dy] = pick(STEPS, randomBetween);
   const isLong = Math.max(Math.abs(dx), Math.abs(dy)) === 2;
   const steps = pick(isLong ? gaps.long : gaps.short, randomBetween);
-  const length = steps[2];
+  const length = steps[steps.length - 1];
   const start = (step) =>
     step < 0
       ? randomBetween(1 - step * length, LAST)
@@ -284,6 +284,28 @@ function alignedPlaces(gaps, randomBetween) {
   const x = start(dx);
   const y = start(dy);
   return steps.map((step) => ({ x: x + step * dx, y: y + step * dy }));
+}
+
+/** Where four points go along a line, in steps. */
+const FOUR_GAPS = {
+  short: [
+    [0, 2, 3, 5],
+    [0, 1, 3, 5],
+  ],
+  long: [[0, 1, 2, 3]],
+};
+
+/**
+ * Four points of one line, for «how many lines go through them?» (the exam of
+ * unit 4). The line goes in any direction.
+ * @param {RandomBetween} randomBetween
+ * @returns {NamedPoint[]} P, Q, R and S, in order along the line.
+ */
+export function inLineNumbers(randomBetween) {
+  return alignedPlaces(FOUR_GAPS, randomBetween).map((place, index) => ({
+    name: 'PQRS'[index],
+    ...place,
+  }));
 }
 
 /**

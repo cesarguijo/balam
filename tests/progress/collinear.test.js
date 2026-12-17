@@ -5,6 +5,7 @@ import {
   collinearAction,
   collinearNumbers,
   pairsNumbers,
+  inLineNumbers,
   pointsOnLine,
   restRuler,
 } from '../../public/progress/js/collinear.js';
@@ -293,7 +294,10 @@ test('groups: the answer is the group in line, as the options say it', () => {
 
 test('pairs: the worked example counts 3 + 2 + 1', () => {
   const { workedExample } = CLASSES[2].exercises[0];
-  assert.match(workedExample.text, /3\u00a0\+\u00a02\u00a0\+\u00a01\u00a0=\u00a06/);
+  assert.match(
+    workedExample.text,
+    /3\u00a0\+\u00a02\u00a0\+\u00a01\u00a0=\u00a06/,
+  );
 });
 
 test('find: any line through the three is right, and says why if not', () => {
@@ -430,7 +434,12 @@ test('pairs: no three points are collinear', () => {
   for (let seed = 0; seed < 1000; seed += 1) {
     const points = pairsNumbers(seededRandom(seed));
     const [a, b, c, d] = points;
-    for (const [p, q, r] of [[a, b, c], [a, b, d], [a, c, d], [b, c, d]]) {
+    for (const [p, q, r] of [
+      [a, b, c],
+      [a, b, d],
+      [a, c, d],
+      [b, c, d],
+    ]) {
       assert.equal(isOnLine(p, q, r), false, `seed ${seed}`);
     }
   }
@@ -453,4 +462,25 @@ test('pairs: two tries in a row do not repeat the points', () => {
 
 test('collinearNumbers: gives the points of the pairs step too', () => {
   assert.equal(collinearNumbers(seededRandom(1)).pairs.length, 4);
+});
+
+test('in line: four points with different names, all on one line', () => {
+  for (let seed = 0; seed < 1000; seed += 1) {
+    const points = inLineNumbers(seededRandom(seed));
+    assert.equal(points.length, 4);
+    assert.equal(new Set(points.map(({ name }) => name)).size, 4);
+    const [a, b, ...others] = points;
+    for (const point of others) {
+      assert.equal(isOnLine(a, b, point), true, `seed ${seed}`);
+    }
+  }
+});
+
+test('in line: every point fits on the board and none is repeated', () => {
+  for (let seed = 0; seed < 1000; seed += 1) {
+    const points = inLineNumbers(seededRandom(seed));
+    assert.ok(points.every(inside), `seed ${seed}`);
+    const places = points.map(({ x, y }) => `${x},${y}`);
+    assert.equal(new Set(places).size, 4, `seed ${seed}`);
+  }
 });

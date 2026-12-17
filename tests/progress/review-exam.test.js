@@ -7,15 +7,19 @@ import {
   reviewScore,
   examValues,
 } from '../../public/progress/js/review-exam.js';
+import { isOnLine } from '../../public/progress/js/geometry.js';
 import {
   answerPractice,
+  fillExamTemplate,
   startPractice,
 } from '../../public/progress/js/practice.js';
 import { CLASSES as UNIT_1 } from '../../public/js/lessons/grade-7/unit-1-exercises.js';
 import { CLASSES as UNIT_2 } from '../../public/js/lessons/grade-7/unit-2-exercises.js';
 import { CLASSES as UNIT_3 } from '../../public/js/lessons/grade-7/unit-3-exercises.js';
+import { CLASSES as UNIT_4 } from '../../public/js/lessons/grade-7/unit-4-exercises.js';
+import { CLASSES_7 } from '../../public/js/lessons/grade-7/index.js';
 
-const CLASSES = [...UNIT_1, ...UNIT_2, ...UNIT_3];
+const CLASSES = [...UNIT_1, ...UNIT_2, ...UNIT_3, ...UNIT_4];
 
 /** Always the same numbers for the same seed, so a failure can be repeated. */
 function seeded(seed) {
@@ -45,22 +49,25 @@ test('review exam: two classes with no notebook work', () => {
       ['g7-c051', 0],
       ['g7-c068', 0],
       ['g7-c069', 0],
+      ['g7-c074', 0],
     ],
   );
   assert.deepEqual(
     CLASSES.map(
       ({ introPractice }) => introPractice.practiceTemplate.cases.length,
     ),
-    [4, 11, 4, 9, 5, 8],
+    [4, 11, 4, 9, 5, 8, 10],
   );
 });
 
-test('review exam: every topic has three different options', () => {
+test('review exam: every topic has different options', () => {
+  // Three, except the two groups of points of unit 4
+  const count = (topic) => (topic === 'groupInLine' ? 2 : 3);
   for (let seed = 1; seed <= 500; seed += 1) {
     const numbers = examNumbers(seeded(seed));
     for (const topic of EXAM_TOPICS) {
       const options = examValues(topic, numbers).options.map(plain);
-      assert.equal(new Set(options).size, 3, `${topic}: ${options}`);
+      assert.equal(new Set(options).size, count(topic), `${topic}: ${options}`);
     }
   }
 });
@@ -214,4 +221,318 @@ test('review exam: the score adds up every exam of the unit', () => {
   assert.equal(reviewScore(results, ['g7-c028', 'g7-c029']), 40);
   assert.equal(reviewScore(results, ['g7-c029']), 41);
   assert.equal(reviewScore({}, ['g7-c028']), null);
+});
+
+test('review exam: unit 4, the whole segment from its half', () => {
+  // O is the midpoint of PQ and PO = 6: PQ = 12, not 6 and not 3
+  const numbers = { ...examNumbers(seeded(1)), half: 6 };
+  const { values, options } = examValues('wholeFromHalf', numbers);
+  assert.equal(values.half, 6);
+  assert.deepEqual(options.map(plain), ['12 cm', '6 cm', '3 cm']);
+});
+
+test('review exam: unit 4, the half is always an even number', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const { half } = examNumbers(seeded(seed));
+    assert.ok(half % 2 === 0 && half >= 4 && half <= 18, `half = ${half}`);
+  }
+});
+
+test('review exam: unit 4, the missing part of a segment', () => {
+  // B is between A and C, AB = 5 and AC = 12: BC = 7, not 17 and not 12
+  const numbers = { ...examNumbers(seeded(1)), parts: [5, 12] };
+  const { values, options } = examValues('missingPart', numbers);
+  assert.deepEqual([values.part, values.whole], [5, 12]);
+  assert.deepEqual(options.map(plain), ['7 cm', '17 cm', '12 cm']);
+});
+
+test('review exam: unit 4, the part is shorter than the whole', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const [part, whole] = examNumbers(seeded(seed)).parts;
+    assert.ok(part >= 3 && whole - part >= 3, `${part}, ${whole}`);
+  }
+});
+
+test('review exam: unit 4, which figure has no end and which has a midpoint', () => {
+  const numbers = {
+    ...examNumbers(seeded(1)),
+    endless: ['P', 'Q'],
+    withMiddle: ['R', 'S'],
+  };
+  const endless = examValues('endlessFigure', numbers);
+  assert.deepEqual(endless.options.map(plain), [
+    'Recta PQ',
+    'Rayo PQ',
+    'Segmento PQ',
+  ]);
+  const middle = examValues('figureWithMiddle', numbers);
+  assert.deepEqual(middle.options.map(plain), [
+    'Segmento RS',
+    'Recta RS',
+    'Rayo RS',
+  ]);
+});
+
+test('review exam: unit 4, each figure is named with two different letters', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const { endless, withMiddle } = examNumbers(seeded(seed));
+    for (const [first, second] of [endless, withMiddle]) {
+      assert.match(first + second, /^[A-Z]{2}$/);
+      assert.notEqual(first, second);
+    }
+  }
+});
+
+test('review exam: unit 4, lines through pairs of four points', () => {
+  const numbers = examNumbers(seeded(1));
+  const { options, illustration } = examValues('pairsCount', numbers);
+  // 6 pairs; the mistakes: one per point (4), and AB and BA as two (12)
+  assert.deepEqual(options.map(plain), ['6 rectas', '4 rectas', '12 rectas']);
+  assert.equal(illustration.name, 'loose-points');
+  assert.deepEqual(
+    illustration.points.map(([name]) => name),
+    ['A', 'B', 'C', 'D'],
+  );
+});
+
+test('review exam: unit 4, the points fit in the drawing', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const { points } = examValues(
+      'pairsCount',
+      examNumbers(seeded(seed)),
+    ).illustration;
+    for (const [, x, y] of points) {
+      assert.ok(x >= 10 && x <= 230, `x = ${x}`);
+      assert.ok(y >= 20 && y <= 110, `y = ${y}`);
+    }
+  }
+});
+
+test('review exam: unit 4, lines through four points in one line', () => {
+  const { options, illustration } = examValues(
+    'lineCount',
+    examNumbers(seeded(1)),
+  );
+  // One line; the mistakes: one per point (4), and one per pair (6)
+  assert.deepEqual(options.map(plain), ['1 recta', '4 rectas', '6 rectas']);
+  assert.equal(illustration.name, 'loose-points');
+  assert.equal(illustration.points.length, 4);
+});
+
+test('review exam: unit 4, the segment that measures the same as AB', () => {
+  // AB is 4 across. EF (slot 1) is the one that is 4 up: it is moved and turned
+  const numbers = {
+    ...examNumbers(seeded(1)),
+    sameLength: {
+      reference: { dx: 4, dy: 0 },
+      options: [
+        { dx: 5, dy: 0 },
+        { dx: 0, dy: 4 },
+        { dx: 0, dy: 3 },
+      ],
+      correct: 1,
+    },
+  };
+  const { options, illustration } = examValues('sameLength', numbers);
+  assert.deepEqual(options, ['EF', 'CD', 'GH']);
+  assert.equal(illustration.name, 'grid-segments');
+  assert.deepEqual(
+    illustration.segments.map(({ name }) => name),
+    ['AB', 'CD', 'EF', 'GH'],
+  );
+});
+
+test('review exam: unit 4, the right segment always measures like AB', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const numbers = examNumbers(seeded(seed));
+    const { reference, options, correct } = numbers.sameLength;
+    const size = ({ dx, dy }) => Math.hypot(dx, dy);
+    options.forEach((option, place) => {
+      assert.equal(size(option) === size(reference), place === correct);
+    });
+  }
+});
+
+test('review exam: unit 4, name the figure of a ray on the board', () => {
+  const numbers = examNumbers(seeded(1));
+  const [first, second] = numbers.rays.rayName.ends;
+  const { options, boardFigure } = examValues('rayFigure', numbers);
+  // The mistakes: a segment (it would have an end) and a line
+  assert.deepEqual(options.map(plain), [
+    `Rayo ${first}${second}`,
+    `Segmento ${first}${second}`,
+    `Recta ${first}${second}`,
+  ]);
+  assert.deepEqual(
+    boardFigure.points.map(({ name }) => name),
+    [first, second],
+  );
+  assert.deepEqual(boardFigure.ray, [0, 1]);
+});
+
+test('review exam: a question can bring a board to look at', () => {
+  const template = {
+    type: 'exam',
+    cases: [
+      {
+        topic: 'rayFigure',
+        classId: 'g7-c071',
+        name: 'Rayo',
+        prompt: 'p',
+        ask: 'a',
+        ifRight: 'r',
+        ifWrong: 'w',
+      },
+    ],
+  };
+  const numbers = examNumbers(seeded(2));
+  const question = fillExamTemplate(template, numbers, 0);
+  assert.deepEqual(
+    question.boardFigure,
+    examValues('rayFigure', numbers).boardFigure,
+  );
+  assert.equal(question.illustration, undefined);
+});
+
+test('review exam: a question with no board has none', () => {
+  const template = {
+    type: 'exam',
+    cases: [
+      {
+        topic: 'missingPart',
+        classId: 'g7-c070',
+        name: 'Longitud',
+        prompt: 'p',
+        ask: 'a',
+        ifRight: 'r',
+        ifWrong: 'w',
+      },
+    ],
+  };
+  const question = fillExamTemplate(template, examNumbers(seeded(2)), 0);
+  assert.equal(question.boardFigure, undefined);
+});
+
+test('review exam: unit 4, the shortest of three ways is the segment', () => {
+  const numbers = examNumbers(seeded(1));
+  const [first, second] = numbers.rays.shortest.ends;
+  const { options, optionKinds, boardFigure } = examValues(
+    'shortestWay',
+    numbers,
+  );
+  // The mistake: the broken way only «looks» short
+  assert.deepEqual(options.map(plain), [
+    `El segmento ${first}${second}`,
+    'El camino de arriba',
+    'El camino de abajo',
+  ]);
+  assert.deepEqual(optionKinds, ['segment', 'above', 'below']);
+  const lengths = boardFigure.paths.map(({ label }) => parseInt(label, 10));
+  assert.equal(lengths[0], Math.min(...lengths));
+  assert.equal(new Set(lengths).size, 3);
+});
+
+test('review exam: each way keeps its colour when the options turn', () => {
+  const template = {
+    type: 'exam',
+    cases: [
+      {
+        topic: 'shortestWay',
+        classId: 'g7-c071',
+        name: 'Distancia',
+        prompt: 'p',
+        ask: 'a',
+        ifRight: 'r',
+        ifWrong: 'w',
+      },
+    ],
+  };
+  for (let seed = 1; seed <= 30; seed += 1) {
+    const numbers = examNumbers(seeded(seed));
+    const question = fillExamTemplate(template, numbers, 0);
+    const kindOfAnswer =
+      question.optionKinds[question.options.indexOf(question.answer)];
+    assert.equal(kindOfAnswer, 'segment', `seed ${seed}`);
+    assert.equal(question.optionKinds.length, question.options.length);
+  }
+});
+
+test('review exam: unit 4, which group of three is in line', () => {
+  const numbers = {
+    ...examNumbers(seeded(1)),
+    sixPoints: {
+      points: [{ name: 'P', x: 1, y: 1 }],
+      trios: [
+        ['P', 'Q', 'R'],
+        ['S', 'T', 'U'],
+      ],
+      collinear: 1,
+      line: [
+        { x: 1, y: 1 },
+        { x: 2, y: 3 },
+      ],
+    },
+  };
+  const { options, boardFigure } = examValues('groupInLine', numbers);
+  // The right group first; the other one is the mistake
+  assert.deepEqual(options.map(plain), ['S, T y U', 'P, Q y R']);
+  assert.deepEqual(boardFigure.points, numbers.sixPoints.points);
+  assert.deepEqual(boardFigure.check, numbers.sixPoints.line);
+});
+
+test('review exam: unit 4, the first option is the group that is in line', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const numbers = examNumbers(seeded(seed));
+    const groups = numbers.sixPoints;
+    const { options } = examValues('groupInLine', numbers);
+    const names = plain(options[0]).split(/, | y /);
+    const [a, b] = groups.line;
+    const inLine = groups.points
+      .filter(({ name }) => names.includes(name))
+      .every((point) => isOnLine(a, b, point));
+    assert.ok(inLine, `seed ${seed}: ${options[0]}`);
+  }
+});
+
+test('review exam: unit 4 asks the ten topics of the plan, one each', () => {
+  const [exam] = UNIT_4;
+  const topics = exam.introPractice.practiceTemplate.cases.map(
+    ({ topic }) => topic,
+  );
+  assert.deepEqual(topics, [
+    'rayFigure',
+    'endlessFigure',
+    'figureWithMiddle',
+    'shortestWay',
+    'missingPart',
+    'sameLength',
+    'wholeFromHalf',
+    'lineCount',
+    'pairsCount',
+    'groupInLine',
+  ]);
+});
+
+test('review exam: unit 4 sends each mistake to a class of the unit', () => {
+  const [exam] = UNIT_4;
+  for (const { classId, name } of exam.introPractice.practiceTemplate.cases) {
+    const reviewed = CLASSES_7.find(({ id }) => id === classId);
+    assert.ok(reviewed, classId);
+    assert.equal(name, reviewed.shortName);
+  }
+});
+
+test('review exam: unit 4 is in the lessons, after class 73', () => {
+  const ids = CLASSES_7.map(({ id }) => id);
+  assert.equal(ids.indexOf('g7-c074'), ids.indexOf('g7-c073') + 1);
+});
+
+test('review exam: unit 4 questions say their numbers', () => {
+  const [exam] = UNIT_4;
+  const questions = startExam(exam, 7).map(({ question }) => question);
+  const text = (index) =>
+    plain(`${questions[index].prompt} ${questions[index].ask}`);
+  assert.match(text(4), /AB = \d+ cm/);
+  assert.match(text(4), /AC = \d+ cm/);
+  assert.match(text(6), /PO = \d+ cm/);
 });

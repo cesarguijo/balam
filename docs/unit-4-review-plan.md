@@ -1,6 +1,6 @@
 # Plan: review of unit 4 (class 74, exercises of the unit)
 
-Proposed on 2026-12-16. **Status:** approved on 2026-12-16. Checked against the teacher's guide on 2026-12-16.
+Proposed on 2026-12-16. **Status:** approved on 2026-12-16; built on 2026-12-17 (ADR 0164). Checked against the teacher's guide on 2026-12-16.
 
 - New file: `public/js/lessons/grade-7/unit-4-exercises.js`, class `g7-c074`
   (the only free id between unit 4, c070–c073, and unit 5, c075). The book
@@ -76,8 +76,11 @@ Checked in the teacher's guide (`docs/teacher-guides/grade-7/unit-4-*.pdf`):
 | 10 | Collinear group (12) | Points on the grid: «¿Cuáles 3 son colineales?» | A group that is almost in line |
 
 - Points and lengths are generated each time (practices always use templates).
-- Figures: `loose-points` (done) and two new drawings: three paths (4) and
-  segments on a grid (6). Figure 1 reuses the board figure, locked.
+- Figures: no new drawing was needed. `loose-points` (8, 9), the board with
+  three paths (4, class 71), `grid-segments` (6, class 72), the board with a
+  ray (1) and the board with a ruler (10, class 73). The exam only had to
+  learn to bring a board (ADR 0164).
+- Question 10 has two options (the two groups); the others have three.
 - Exercise 2 (drawing) has no question, as exercise 2 of unit 1.
 
 ## Decisions on approval
@@ -88,3 +91,8 @@ Checked in the teacher's guide (`docs/teacher-guides/grade-7/unit-4-*.pdf`):
 
 Order: class 71 (ray, distance) → class 72 (congruent) → class 73 (count
 lines, several groups) → exam g7-c074.
+
+## Status (2026-12-17)
+
+Done: the five gaps and the exam of ten questions (ADR 0164), with tests.
+Missing: trying it on a real phone (pupil Tania in the seed).
