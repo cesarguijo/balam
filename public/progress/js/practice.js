@@ -8398,6 +8398,8 @@ export function fillAnglePairTemplate(template, numbers, caseIndex) {
       illustration: { name: 'angle-pair', given, total, label: `${given}°` },
       steps: one.steps.map(guided),
       pair: { task: one.task, given },
+      // The tiles are texts already written; none is a named segment
+      names: {},
       isWhole: true,
     },
   };
