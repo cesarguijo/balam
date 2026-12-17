@@ -139,22 +139,25 @@ const MANY_NAMES = ['P', 'Q', 'R', 'S', 'T', 'U', 'V'];
 const LAST = 7;
 
 /**
- * Numbers of the three screens about collinear points.
+ * Numbers of the screens about collinear points.
  * @param {RandomBetween} randomBetween - A random whole number, both ends
  *   included.
  * @returns {{
  *   two: { points: NamedPoint[] },
  *   three: { kind: 'yes' | 'almost', points: NamedPoint[], line: Line },
  *   find: { points: NamedPoint[], trio: string[], line: Line },
+ *   pairs: NamedPoint[],
  * }} `two`: the ends of a slanted line. `three`: `line` goes through two of
  *   the points; the third is on it (`yes`) or one crossing off (`almost`).
  *   `find`: six or seven points with one collinear `trio`.
+ *   `pairs`: four points, no three collinear.
  */
 export function collinearNumbers(randomBetween) {
   return {
     two: twoNumbers(randomBetween),
     three: threeNumbers(randomBetween),
     find: findNumbers(randomBetween),
+    pairs: pairsNumbers(randomBetween),
   };
 }
 
@@ -279,6 +282,22 @@ function alignedPlaces(gaps, randomBetween) {
   const x = start(dx);
   const y = start(dy);
   return steps.map((step) => ({ x: x + step * dx, y: y + step * dy }));
+}
+
+/**
+ * Four points for «how many lines through pairs of them?». No three are
+ * collinear, so every pair gives its own line.
+ * @param {RandomBetween} randomBetween
+ * @returns {NamedPoint[]} A, B, C and D.
+ */
+export function pairsNumbers(randomBetween) {
+  const places = [];
+  while (places.length < 4) {
+    const spot = { x: randomBetween(1, LAST), y: randomBetween(1, LAST) };
+    // Not next to another point and not in line with two of them
+    if (isFree(spot, places)) places.push(spot);
+  }
+  return places.map((place, index) => ({ name: 'ABCD'[index], ...place }));
 }
 
 function isInside({ x, y }) {

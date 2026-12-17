@@ -63,6 +63,7 @@ import {
 import { segmentStepsNumbers } from '../../../progress/js/segment-steps.js';
 import { choiceNumbers } from '../../../progress/js/midpoint-choice.js';
 import { bisectorNumbers } from '../../../progress/js/bisectors.js';
+import { congruentNumbers } from '../../../progress/js/congruent-choice.js';
 import { rayNumbers } from '../../../progress/js/rays.js';
 import { collinearNumbers } from '../../../progress/js/collinear.js';
 import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
@@ -848,6 +849,7 @@ function randomNumbers(type) {
   if (type === 'exam') return examNumbers(randomBetween);
   if (type === 'midpoint') return moveNumbers(randomBetween);
   if (type === 'bisectors') return bisectorNumbers(randomBetween);
+  if (type === 'congruent') return congruentNumbers(randomBetween);
   if (type === 'collinear') return collinearNumbers(randomBetween);
   if (type === 'lines') return lineNumbers(randomBetween);
   if (type === 'segment-length') {

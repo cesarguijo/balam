@@ -21,6 +21,7 @@ import {
   choiceSegments,
   pointMistake,
 } from './midpoint-choice.js';
+import { placeSegments } from './congruent-choice.js';
 import { examValues } from './review-exam.js';
 import {
   asAddition,
@@ -799,6 +800,13 @@ import { longDivision } from './long-division.js';
  */
 
 /**
+ * Which segment measures the same as AB, on a grid (class 72, example 2.6).
+ * @typedef {object} CongruentTemplate
+ * @property {'congruent'} type
+ * @property {{ mustBeRight: boolean, prompt: string, ifWrong: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
  * Choose the midpoint and say why (class 72, exercise 4, ADR 0154). `steps`
  * has the texts of each step by its name; each case is one screen, with the
  * steps it asks for, or the «is it the midpoint?» question.
@@ -847,7 +855,7 @@ import { longDivision } from './long-division.js';
  * @property {{ step: 'draw' | 'length' | 'name' | 'plane', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | BisectorsTemplate | CollinearTemplate | LinesTemplate | SegmentStepsTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | CongruentTemplate | BisectorsTemplate | CollinearTemplate | LinesTemplate | SegmentStepsTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
@@ -8169,6 +8177,50 @@ export function fillExamTemplate(template, numbers, caseIndex) {
   };
 }
 
+/** The letters of the segments on the grid: AB is copied, the rest are options. */
+const CONGRUENT_NAMES = ['AB', 'CD', 'EF', 'GH'];
+
+/**
+ * Fills a congruent template (class 72, example 2.6): which of three segments
+ * on a grid measures the same as AB. The letters are fixed; the lengths and
+ * the place of the right one change.
+ * @param {CongruentTemplate} template - The template to fill.
+ * @param {ReturnType<import('./congruent-choice.js').congruentNumbers>} numbers
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillCongruentTemplate(template, numbers, caseIndex) {
+  const { prompt, ifWrong, ifRight, solution, mustBeRight } =
+    template.cases[caseIndex];
+  const options = CONGRUENT_NAMES.slice(1);
+  const answer = options[numbers.correct];
+  const values = {
+    a: 'A',
+    b: 'B',
+    answer,
+    n: String(Math.hypot(numbers.reference.dx, numbers.reference.dy)),
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const illustration = {
+    name: 'grid-segments',
+    segments: placeSegments(numbers).map((ends, slot) => ({
+      name: CONGRUENT_NAMES[slot],
+      ...ends,
+    })),
+  };
+  return {
+    prompt: fill(prompt),
+    ifWrong: fill(ifWrong),
+    ifRight: fill(ifRight),
+    solution: fill(solution),
+    mustBeRight,
+    answer,
+    options,
+    illustration,
+    answeredIllustration: illustration,
+  };
+}
+
 const FILLERS = {
   exam: fillExamTemplate,
   absolute: fillAbsoluteTemplate,
@@ -8180,6 +8232,8 @@ const FILLERS = {
   midpoint: fillMidpointTemplate,
   // Exercise 4 of class 72 (ADR 0154): which point, and why
   'midpoint-choice': fillMidpointChoiceTemplate,
+  // Example 2.6 of class 72: which segment measures the same as AB
+  congruent: fillCongruentTemplate,
   // Exercise 2.5 of class 72 (ADR 0155): lines through the midpoint
   bisectors: fillBisectorsTemplate,
   // Exercises 2.6 and 2.7 of class 73 (ADR 0156)

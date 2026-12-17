@@ -176,7 +176,8 @@ describe('segment with several points (class 72, exercise 4)', () => {
     ['E', 7],
     ['F', 12],
   ];
-  const draw = (data) => illustration({ name: 'segment-parts', places, ...data });
+  const draw = (data) =>
+    illustration({ name: 'segment-parts', places, ...data });
   const count = (svg, text) => svg.split(text).length - 1;
 
   test('each part has a brace with its length over it', () => {
@@ -208,5 +209,30 @@ describe('segment with several points (class 72, exercise 4)', () => {
     const svg = draw({ halved: 2 });
     assert.equal(count(svg, 'illustration__tick'), 2);
     assert.match(svg, /BD = 6, DF = 6/);
+  });
+});
+
+describe('grid-segments', () => {
+  const segments = [
+    { name: 'AB', from: { x: 0, y: 0 }, to: { x: 4, y: 0 } },
+    { name: 'CD', from: { x: 9, y: 0 }, to: { x: 9, y: 4 } },
+    { name: 'EF', from: { x: 0, y: 8 }, to: { x: 3, y: 12 } },
+    { name: 'GH', from: { x: 9, y: 8 }, to: { x: 14, y: 8 } },
+  ];
+  const svg = illustration({ name: 'grid-segments', segments });
+
+  test('draws one line per segment, with its letters', () => {
+    assert.equal((svg.match(/class="illustration__segment"/g) ?? []).length, 4);
+    for (const { name } of segments) assert.ok(svg.includes(`>${name}<`));
+  });
+
+  test('the grid has a line at every square, 17 across and 15 up', () => {
+    assert.equal((svg.match(/class="illustration__grid"/g) ?? []).length, 32);
+  });
+
+  test('says in words which segments are drawn, for the screen reader', () => {
+    assert.ok(
+      svg.includes('aria-label="Cuadrícula con los segmentos AB, CD, EF, GH"'),
+    );
   });
 });

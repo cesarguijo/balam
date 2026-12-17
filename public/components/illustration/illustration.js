@@ -1846,7 +1846,56 @@ export function loosePoints({ points }) {
   `;
 }
 
+/** One square of the grid, in the drawing's units. */
+const GRID_SQUARE = 16;
+
+/**
+ * A grid with segments on it, to compare lengths by counting squares (class
+ * 72, example 2.6). The grid has 17 × 15 crossings, as `placeSegments` uses.
+ * @param {{ segments: { name: string, from: { x: number, y: number }, to: { x: number, y: number } }[] }} data
+ *   - Each segment's letters and ends, in squares from the bottom-left corner.
+ * @returns {string} SVG.
+ */
+function gridSegments({ segments }) {
+  const across = 16;
+  const up = 14;
+  const pad = 8;
+  const px = (x) => pad + x * GRID_SQUARE;
+  const py = (y) => pad + (up - y) * GRID_SQUARE;
+  const lines = [];
+  for (let x = 0; x <= across; x += 1) {
+    lines.push(
+      `<path class="illustration__grid" d="M${px(x)} ${py(0)}V${py(up)}" />`,
+    );
+  }
+  for (let y = 0; y <= up; y += 1) {
+    lines.push(
+      `<path class="illustration__grid" d="M${px(0)} ${py(y)}H${px(across)}" />`,
+    );
+  }
+  const drawn = segments.map(({ name, from, to }) => {
+    const slanted = from.x !== to.x && from.y !== to.y;
+    const upright = from.x === to.x;
+    // The letters go beside the segment, never on top of it
+    const labelX = (px(from.x) + px(to.x)) / 2 + (upright || slanted ? 12 : 0);
+    const labelY = (py(from.y) + py(to.y)) / 2 + (upright || slanted ? 4 : -8);
+    return `<path class="illustration__segment" d="M${px(from.x)} ${py(from.y)}L${px(to.x)} ${py(to.y)}" /><circle cx="${px(from.x)}" cy="${py(from.y)}" r="3" /><circle cx="${px(to.x)}" cy="${py(to.y)}" r="3" /><text x="${labelX}" y="${labelY}">${name}</text>`;
+  });
+  const names = segments.map(({ name }) => name).join(', ');
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--grid"
+      viewBox="0 0 ${px(across) + pad} ${py(0) + pad}"
+      role="img"
+      aria-label="Cuadrícula con los segmentos ${names}"
+    >
+      ${lines.join('')} ${drawn.join('')}
+    </svg>
+  `;
+}
+
 const drawings = {
+  'grid-segments': (data) => gridSegments(data),
   'loose-points': (data) => loosePoints(data),
   balance: (data) => balanceDrawing(data),
   'balance-steps': (data) => balanceSteps(data),

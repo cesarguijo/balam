@@ -38,8 +38,9 @@ the classes taught.
    (draw ray EF; «¿empieza dónde?»). Closes piece B2 of the work plan.
 2. ✅ **Distance.** Add to class 71: «the shortest way between two points is the
    segment; its length is the distance». One screen with three paths.
-3. **Congruent segments.** Add to class 72: compare a segment with others that
-   are moved or slanted; measure on the grid, not by eye.
+3. ✅ **Congruent segments.** Add to class 72: compare a segment with others that
+   are moved or turned; count squares on the grid, not by eye. Done as the
+   warm-up of exercise 3 (ADR 0161); no slanted ones: they cannot be counted.
 4. **Lines through 4 points.** Add to class 73: one line per pair of points;
    with no three in a line, 4 points give 6 lines (AB, AC, AD, BC, BD, CD).
 5. **Several groups.** In class 73, one screen with two groups of three.

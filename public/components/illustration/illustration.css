@@ -1125,3 +1125,24 @@
   font-weight: var(--font-weight-bold);
   text-anchor: middle;
 }
+
+/* Grid of the congruent segments: the squares are what the student counts */
+.illustration--grid .illustration__grid {
+  stroke: var(--board-grid-line);
+  stroke-width: 1;
+}
+
+.illustration--grid .illustration__segment {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+}
+
+.illustration--grid :is(circle, text) {
+  fill: var(--text-primary);
+}
+
+.illustration--grid text {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  text-anchor: middle;
+}

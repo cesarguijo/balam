@@ -4,6 +4,7 @@ import {
   collinearMistake,
   collinearAction,
   collinearNumbers,
+  pairsNumbers,
   pointsOnLine,
   restRuler,
 } from '../../public/progress/js/collinear.js';
@@ -317,4 +318,48 @@ test('collinearAction: with nothing to do yet, it waits as «Trazar recta»', ()
 test('collinearAction: the ruler on two points wins over a line drawn', () => {
   // A second line is being laid: «Trazar recta» first, «Comprobar» after
   assert.equal(collinearAction({ laid: 2, drawn: 1 }).action, 'draw');
+});
+
+/** A fixed «random» so the pairs tests repeat the same way. */
+function seededRandom(seed) {
+  let state = seed + 1;
+  return (from, to) => {
+    state = (state * 48271) % 2147483647;
+    return from + (state % (to - from + 1));
+  };
+}
+
+test('pairs: four points with different names', () => {
+  const points = pairsNumbers(seededRandom(1));
+  assert.equal(points.length, 4);
+  assert.equal(new Set(points.map(({ name }) => name)).size, 4);
+});
+
+test('pairs: no three points are collinear', () => {
+  for (let seed = 0; seed < 1000; seed += 1) {
+    const points = pairsNumbers(seededRandom(seed));
+    const [a, b, c, d] = points;
+    for (const [p, q, r] of [[a, b, c], [a, b, d], [a, c, d], [b, c, d]]) {
+      assert.equal(isOnLine(p, q, r), false, `seed ${seed}`);
+    }
+  }
+});
+
+test('pairs: every point fits on the board', () => {
+  for (let seed = 0; seed < 1000; seed += 1) {
+    assert.ok(pairsNumbers(seededRandom(seed)).every(inside), `seed ${seed}`);
+  }
+});
+
+test('pairs: two tries in a row do not repeat the points', () => {
+  for (let seed = 0; seed < 1000; seed += 1) {
+    const random = seededRandom(seed);
+    const first = pairsNumbers(random);
+    const second = pairsNumbers(random);
+    assert.notDeepEqual(second, first, `seed ${seed}`);
+  }
+});
+
+test('collinearNumbers: gives the points of the pairs step too', () => {
+  assert.equal(collinearNumbers(seededRandom(1)).pairs.length, 4);
 });

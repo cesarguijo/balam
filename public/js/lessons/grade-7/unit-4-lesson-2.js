@@ -1,6 +1,8 @@
 // Unit 4, Lesson 2: segments, midpoint and collinear points. Moved from the catalog as it was
 // (ADR 0021); help, answer keys and practice come class by class.
 
+import { CONGRUENT_SEGMENTS } from '../warm-ups.js';
+
 export const CLASSES = [
   {
     id: 'g7-c071',
@@ -312,6 +314,9 @@ export const CLASSES = [
           'El punto B es el punto medio del segmento AC. Si AB = 3, encuentre la longitud del segmento AC.',
         items: [],
         skill: 'Usar el punto medio de un segmento',
+        // The midpoint makes two congruent segments: first, what congruent is
+        // (the guide's example 2.6, ADR 0161)
+        warmUp: CONGRUENT_SEGMENTS,
         workedExample: {
           text: 'M es el <b>punto medio</b> de AC: está en AC y MA mide lo mismo que MC. Si AM\u00a0=\u00a07\u00a0cm, entonces MC\u00a0=\u00a07\u00a0cm y AC\u00a0=\u00a014\u00a0cm.',
         },

@@ -135,3 +135,31 @@ export const DRAW_NUMBER_LINE = {
     },
   ],
 };
+
+/**
+ * Congruent segments (class 72, the guide's example 2.6): before the
+ * midpoint, which says «two congruent segments». Which of three segments on
+ * a grid measures the same as AB, counting squares (ADR 0161).
+ * @type {import('../../progress/js/practice.js').PracticeExercise & { keyIdea: string, isWarmUp: true }}
+ */
+export const CONGRUENT_SEGMENTS = {
+  isWarmUp: true,
+  keyIdea:
+    'Dos segmentos son congruentes si miden lo mismo, aunque estén en otro lugar o en otra dirección. Se escribe ≅.',
+  practiceTemplate: {
+    type: 'congruent',
+    cases: [
+      {
+        mustBeRight: true,
+        prompt:
+          'Cuenta los cuadritos. ¿Qué segmento es congruente con {a}{b}, es decir, mide lo mismo?',
+        ifWrong:
+          'Cuenta los cuadritos de {a}{b} y luego los de cada segmento. No importa dónde esté ni hacia dónde vaya: solo cuánto mide.',
+        ifRight:
+          '¡Correcto! {answer} mide {n} cuadritos, igual que {a}{b}: {a}{b} ≅ {answer}.',
+        solution:
+          '{a}{b} mide {n} cuadritos. {answer} también mide {n}, aunque esté en otro lugar: {a}{b} ≅ {answer}.',
+      },
+    ],
+  },
+};
