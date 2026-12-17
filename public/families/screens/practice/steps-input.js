@@ -1,6 +1,7 @@
 /**
  * @file Questions solved step by step with <guided-steps> (ADR 0151):
- * exercise 2.2 of class 71 and exercises 3 and 4 of class 72.
+ * exercise 2.2 of class 71, exercises 3 and 4 of class 72 and exercise 3 of
+ * class 76.
  */
 
 import {
@@ -25,6 +26,7 @@ import {
   substitutionMarks,
   totalMarks,
 } from '../../../progress/js/midpoint-steps.js';
+import { checkAngleChoice } from '../../../progress/js/angle-practice.js';
 import {
   checkHalf,
   checkOther,
@@ -95,7 +97,14 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   };
   const steps = document.createElement('guided-steps');
   steps.steps = question.guidedSteps;
-  steps.check = (step, answer) => (choiceChecks ?? checks)[step](answer);
+  // Exercise 3 of class 76: the kind and the reason, checked with its measure
+  const { angleDegrees } = question.guidedSteps;
+  const angleChecks = angleDegrees === undefined ? undefined : {
+    kind: (chosen) => checkAngleChoice(chosen, angleDegrees),
+    reason: (chosen) => checkAngleChoice(chosen, angleDegrees),
+  };
+  steps.check = (step, answer) =>
+    (angleChecks ?? choiceChecks ?? checks)[step](answer);
   // What to mark after checking: the places of the figure, the tiles
   // or the boxes
   const marks = {

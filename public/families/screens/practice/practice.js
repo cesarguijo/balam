@@ -62,6 +62,7 @@ import {
 } from '../../../progress/js/geometry.js';
 import { segmentStepsNumbers } from '../../../progress/js/segment-steps.js';
 import { choiceNumbers } from '../../../progress/js/midpoint-choice.js';
+import { angleNumbers } from '../../../progress/js/angle-practice.js';
 import { bisectorNumbers } from '../../../progress/js/bisectors.js';
 import { congruentNumbers } from '../../../progress/js/congruent-choice.js';
 import { rayNumbers } from '../../../progress/js/rays.js';
@@ -846,6 +847,8 @@ function randomNumbers(type) {
     lastChoice = choiceNumbers(randomBetween, lastChoice);
     return lastChoice;
   }
+  // Exercise 3 of class 76 (ADR 0166): the two angles that change; 90° and 180° are fixed
+  if (type === 'angle-kind') return angleNumbers(randomBetween);
   if (type === 'exam') return examNumbers(randomBetween);
   if (type === 'midpoint') return moveNumbers(randomBetween);
   if (type === 'bisectors') return bisectorNumbers(randomBetween);

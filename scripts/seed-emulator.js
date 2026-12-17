@@ -257,6 +257,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u4-2-5', name: 'Olga', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-2-6', name: 'Rosa', grade: 7, groupId: '7-1' },
     { id: 'practice-u4-3-1', name: 'Tania', grade: 7, groupId: '7-1' },
+    { id: 'practice-u5-1-2', name: 'Gael', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-17', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-19', name: 'Lucía', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-1-20', name: 'Diego', grade: 7, groupId: '7-1' },
@@ -268,7 +269,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u2-2-8', name: 'Elías', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-9', name: 'Noemí', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-10', name: 'Andrea', grade: 7, groupId: '7-1' },
-    { id: 'practice-u2-2-11', name: 'Tomás', grade: 7, groupId: '7-1' },
+    { id: 'practice-u2-2-11', name: 'Gael', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-12', name: 'Valeria', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-13', name: 'Mateo', grade: 7, groupId: '7-1' },
     { id: 'practice-u2-2-14', name: 'Camila', grade: 7, groupId: '7-1' },
@@ -282,7 +283,7 @@ await db.doc('families/family-18').set({
     { id: 'practice-u3-1-14', name: 'Gabriel', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-15', name: 'Elisa', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-16', name: 'Samuel', grade: 7, groupId: '7-1' },
-    { id: 'practice-u3-1-17', name: 'Tomás', grade: 7, groupId: '7-1' },
+    { id: 'practice-u3-1-17', name: 'Gael', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-18', name: 'Daniela', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-19', name: 'Julián', grade: 7, groupId: '7-1' },
     { id: 'practice-u3-1-20', name: 'Renata', grade: 7, groupId: '7-1' },
@@ -512,7 +513,7 @@ const progress = [
   },
   {
     childId: 'practice-u2-2-11',
-    name: 'Tomás',
+    name: 'Gael',
     groupId: '7-1',
     familyUid: 'family-18',
     markedUpTo: 47,
@@ -703,7 +704,7 @@ const progress = [
     // To try the practice of exercise 1.17 of unit 3 (equations with
     // fractions of equal denominator): class 61 is reviewed, 62 is marked
     childId: 'practice-u3-1-17',
-    name: 'Tomás',
+    name: 'Gael',
     groupId: '7-1',
     familyUid: 'family-18',
     markedUpTo: 62,
@@ -874,6 +875,17 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 74,
     reviewedUpTo: 'g7-c073',
+    wrongExercises: [],
+  },
+  {
+    // To try exercise 3 of class 76 (ADR 0166): class 75 is reviewed, so the
+    // practice opens on the two steps of each angle: its kind, then its reason
+    childId: 'practice-u5-1-2',
+    name: 'Gael',
+    groupId: '7-1',
+    familyUid: 'family-18',
+    markedUpTo: 76,
+    reviewedUpTo: 'g7-c075',
     wrongExercises: [],
   },
   {

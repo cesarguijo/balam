@@ -1,6 +1,13 @@
 // Unit 5, Lesson 1: angles. Moved from the catalog as it was (ADR 0021); help,
 // answer keys and practice come class by class.
 
+/** The words of the classify practice, shared by its cases (class 76, exercise 3). */
+const CLASSIFY = {
+  prompt: 'Clasifique ∠A según su medida.',
+  ifRight: '¡Bien! ∠A es {kindName}: {definition}.',
+  solution: '∠A es {kindName}: {definition}.',
+};
+
 export const CLASSES = [
   {
     id: 'g7-c075',
@@ -40,6 +47,59 @@ export const CLASSES = [
         page: 103,
         prompt: 'Escriba qué tipo de ángulo son ∠A, ∠B y ∠C según su medida:',
         items: ['m∠A = 180°', 'm∠B = 30°', 'm∠C = 150°'],
+        // Two steps per angle (ADR 0166): the kind, then its definition with the measure
+        practiceTemplate: {
+          type: 'angle-kind',
+          kinds: {
+            acute: 'agudo',
+            right: 'recto',
+            obtuse: 'obtuso',
+            straight: 'llano',
+          },
+          definitions: {
+            acute: '0°\u00a0<\u00a0m∠A\u00a0<\u00a090°',
+            right: 'm∠A\u00a0=\u00a090°',
+            obtuse: '90°\u00a0<\u00a0m∠A\u00a0<\u00a0180°',
+            straight: 'm∠A\u00a0=\u00a0180°',
+          },
+          steps: {
+            kind: {
+              question:
+                '¿Qué tipo de ángulo es ∠A, si m∠A\u00a0=\u00a0{degrees}?',
+              label: 'Afirmación',
+              solution: '∠A\u00a0es\u00a0{kindName}.',
+              ifMistake: {
+                acute: 'Agudo es menor que 90°. Este mide {measure}.',
+                right: 'Recto es exactamente 90°. Este mide {measure}.',
+                obtuse:
+                  'Obtuso es más de 90° y menos de 180°. Este mide {measure}.',
+                straight: 'Llano es exactamente 180°. Este mide {measure}.',
+              },
+            },
+            reason: {
+              question: '¿Qué definición lo explica?',
+              label: 'Razón',
+              solution: '{kindName}: {definition}.',
+              ifMistake: {
+                acute:
+                  'Esa definición dice que mide menos de 90°. Este mide {measure}.',
+                right:
+                  'Esa definición dice que mide exactamente 90°. Este mide {measure}.',
+                obtuse:
+                  'Esa definición dice que mide entre 90° y 180°. Este mide {measure}.',
+                straight:
+                  'Esa definición dice que mide exactamente 180°. Este mide {measure}.',
+              },
+            },
+          },
+          // The same words on every case; only the angle changes
+          cases: [
+            { kind: 'acute', steps: ['kind', 'reason'], ...CLASSIFY },
+            { kind: 'right', steps: ['kind', 'reason'], ...CLASSIFY },
+            { kind: 'obtuse', steps: ['kind', 'reason'], ...CLASSIFY },
+            { kind: 'straight', steps: ['kind', 'reason'], ...CLASSIFY },
+          ],
+        },
       },
       {
         number: 4,

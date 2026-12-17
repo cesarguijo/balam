@@ -22,6 +22,12 @@ import {
   pointMistake,
 } from './midpoint-choice.js';
 import { placeSegments } from './congruent-choice.js';
+import {
+  ANGLE_KINDS,
+  measureOf,
+  measureWords,
+  reasonChoices,
+} from './angle-practice.js';
 import { examValues } from './review-exam.js';
 import {
   asAddition,
@@ -855,13 +861,13 @@ import { longDivision } from './long-division.js';
  * @property {{ step: 'draw' | 'length' | 'name' | 'plane', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | CongruentTemplate | BisectorsTemplate | CollinearTemplate | LinesTemplate | SegmentStepsTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | CongruentTemplate | BisectorsTemplate | CollinearTemplate | LinesTemplate | SegmentStepsTemplate | AngleKindTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
  * two numbers to compare, or a fraction. The quotient is 3 or more: with 2 ÷ 2,
  * two options would be the same.
- * @typedef {number | { divisor: number, quotient: number } | { dividend: number, divisor: number } | { first: number, second: number, swap?: boolean } | { top: number, bottom: number }} Numbers
+ * @typedef {number | { acute: number, obtuse: number } | { divisor: number, quotient: number } | { dividend: number, divisor: number } | { first: number, second: number, swap?: boolean } | { top: number, bottom: number }} Numbers
  */
 
 /**
@@ -8227,6 +8233,96 @@ export function fillCongruentTemplate(template, numbers, caseIndex) {
   };
 }
 
+/**
+ * Classify an angle in two steps (class 76, exercise 3, ADR 0166): its kind,
+ * then its reason, the definition with its measure. `cases` has the kind of
+ * each angle; `steps` has the texts of each step, and `kinds` and
+ * `definitions` the words of each kind.
+ * @typedef {object} AngleKindTemplate
+ * @property {'angle-kind'} type
+ * @property {Record<string, string>} kinds
+ * @property {Record<string, string>} definitions
+ * @property {Record<string, { question: string, label: string, solution: string, ifMistake: Record<string, string> }>} steps
+ * @property {{ kind: 'acute' | 'right' | 'obtuse' | 'straight', steps: string[], prompt: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Fills an angle-kind template: the angle is drawn to scale (no number on
+ * it), and each step is a choice. The right kind, then the right reason, are
+ * checked with `checkAngleChoice`.
+ * @param {AngleKindTemplate} template - The template to fill.
+ * @param {{ acute: number, obtuse: number }} numbers - From `angleNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAngleKindTemplate(template, numbers, caseIndex) {
+  const one = template.cases[caseIndex];
+  const degrees = measureOf(one.kind, numbers);
+  const values = {
+    degrees: `${degrees}°`,
+    measure: measureWords(degrees),
+    kindName: template.kinds[one.kind],
+    definition: template.definitions[one.kind],
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const fillAll = (texts) =>
+    Object.fromEntries(
+      Object.entries(texts).map(([key, text]) => [key, fill(text)]),
+    );
+  // The right one first, then the others: turnOptions moves it around
+  const choices = (keys, seed) =>
+    turnOptions(
+      keys.map((key) => ({ key, text: template.kinds[key] })),
+      seed,
+    );
+  const kindKeys = [one.kind, ...ANGLE_KINDS.filter((k) => k !== one.kind)];
+  const reasonKeys = [
+    one.kind,
+    ...reasonChoices(one.kind).filter((k) => k !== one.kind),
+  ];
+  const steps = {
+    kind: {
+      ...template.steps.kind,
+      options: choices(kindKeys, degrees),
+    },
+    reason: {
+      ...template.steps.reason,
+      options: turnOptions(
+        reasonKeys.map((key) => ({ key, text: template.definitions[key] })),
+        degrees,
+      ),
+    },
+  };
+  const guided = (name) => {
+    const { options, ...texts } = steps[name];
+    return {
+      step: name,
+      question: fill(texts.question),
+      label: fill(texts.label),
+      solution: fill(texts.solution),
+      ifMistake: fillAll(texts.ifMistake),
+      input: 'choice',
+      isAnswer: true,
+      options: options.map(({ key, text }) => ({ key, text: fill(text) })),
+    };
+  };
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    solution: fill(one.solution),
+    answer: 'right',
+    input: 'steps',
+    // A wrong try brings new numbers, so the answer is not learned by heart
+    changesOnMistake: true,
+    guidedSteps: {
+      illustration: { name: 'angle', letters: ['B', 'A', 'C'], degrees, slant: 0 },
+      steps: [guided('kind'), guided('reason')],
+      angleDegrees: degrees,
+      isWhole: true,
+    },
+  };
+}
+
 const FILLERS = {
   exam: fillExamTemplate,
   absolute: fillAbsoluteTemplate,
@@ -8236,6 +8332,8 @@ const FILLERS = {
   solution: fillSolutionTemplate,
   'balance-play': fillBalancePlayTemplate,
   midpoint: fillMidpointTemplate,
+  // Exercise 3 of class 76 (ADR 0166): the kind of an angle, then its reason
+  'angle-kind': fillAngleKindTemplate,
   // Exercise 4 of class 72 (ADR 0154): which point, and why
   'midpoint-choice': fillMidpointChoiceTemplate,
   // Example 2.6 of class 72: which segment measures the same as AB
