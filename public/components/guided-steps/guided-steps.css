@@ -300,6 +300,25 @@ guided-steps {
   cursor: pointer;
 }
 
+/* What kind of answer the step asks for: «Afirmación», «Razón» */
+.guided-steps__tag {
+  display: inline-block;
+  margin-block-end: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--exercise-block-tag-background);
+  color: var(--exercise-block-tag-text);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+/* «No sé»: a quiet way out, with a light border so it is not another option */
+.guided-steps__dont-know {
+  inline-size: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
 /* The equation being written, like the screen of a calculator */
 .guided-steps__display {
   display: flex;

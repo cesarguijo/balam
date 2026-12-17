@@ -1868,8 +1868,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
               ? ''
               : question.input === 'balance' ||
                   question.input === 'balance-play' ||
+                  question.input === 'steps' ||
                   question.sharingBar?.dots
-                ? // The balance needs the room: a quieter way out
+                ? // The balance and the steps need the room: a quieter way out
                   `<button class="practice__skip practice__skip--quiet" type="button">${t('practice.skip')}</button>`
                 : `<button class="flat-button flat-button--secondary practice__skip">${t('practice.skip')} ${icon('arrow-right')}</button>`
         }

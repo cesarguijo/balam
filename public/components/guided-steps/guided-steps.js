@@ -426,6 +426,7 @@ export class GuidedSteps extends HTMLElement {
     const canSee = !this.mistake && this.canSeeSolution();
     return /* HTML */ `
       <${tag} class="guided-steps__step guided-steps__step--current">
+        ${this.level === 2 ? '' : `<span class="guided-steps__tag">${step.label}</span>`}
         <p class="guided-steps__question">${numbered}</p>
         ${step.input === 'label' ? this.drawNumbers(step) : ''}
         ${step.input === 'tiles' ? this.drawTiles(step) : ''}
@@ -447,7 +448,7 @@ export class GuidedSteps extends HTMLElement {
                 </button>`
           }
           <button
-            class="guided-steps__text-button"
+            class="guided-steps__text-button guided-steps__dont-know"
             type="button"
             data-key="dont-know"
             data-action="dont-know"
