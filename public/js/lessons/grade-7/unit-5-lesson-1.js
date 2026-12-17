@@ -119,6 +119,34 @@ export const CLASSES = [
           '∠x es el ángulo complementario del ángulo cuya medida es 25°.',
           '∠x es el ángulo suplementario del ángulo cuya medida es 50°.',
         ],
+        // Other measures than the homework's (25° and 50°) and than the
+        // practice's (multiples of 5), written as the pupil will: three lines
+        notebookExample: {
+          anglePairs: [
+            {
+              statement: 'Encuentre ∠x, el complementario de 32°.',
+              figure: { given: 32, total: 90, label: '32°' },
+              lines: [
+                '<span class="notebook__words">Afirmación:</span> m∠x\u00a0+\u00a032°\u00a0=\u00a090°',
+                '<span class="notebook__words">Razón:</span> Son complementarios: suman 90°',
+                '<span class="notebook__words">Afirmación:</span> m∠x\u00a0=\u00a090°\u00a0−\u00a032°',
+                '<span class="notebook__words">Razón:</span> Transponer: el 32 que suma pasa restando',
+                '<span class="notebook__words">Resultado:</span> m∠x\u00a0=\u00a058°',
+              ],
+            },
+            {
+              statement: 'Encuentre ∠x, el suplementario de 112°.',
+              figure: { given: 112, total: 180, label: '112°' },
+              lines: [
+                '<span class="notebook__words">Afirmación:</span> m∠x\u00a0+\u00a0112°\u00a0=\u00a0180°',
+                '<span class="notebook__words">Razón:</span> Son suplementarios: suman 180°',
+                '<span class="notebook__words">Afirmación:</span> m∠x\u00a0=\u00a0180°\u00a0−\u00a0112°',
+                '<span class="notebook__words">Razón:</span> Transponer: el 112 que suma pasa restando',
+                '<span class="notebook__words">Resultado:</span> m∠x\u00a0=\u00a068°',
+              ],
+            },
+          ],
+        },
         // Three lines, each with its reason (ADR 0166): the sum, the rest, the result
         practiceTemplate: {
           type: 'angle-pair',
