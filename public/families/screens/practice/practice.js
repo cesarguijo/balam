@@ -64,6 +64,8 @@ import { segmentStepsNumbers } from '../../../progress/js/segment-steps.js';
 import { choiceNumbers } from '../../../progress/js/midpoint-choice.js';
 import {
   angleNumbers,
+  measureNumbers,
+  nameLetters,
   crossingNumbers,
   pairNumbers,
 } from '../../../progress/js/angle-practice.js';
@@ -853,6 +855,10 @@ function randomNumbers(type) {
   }
   // Exercise 3 of class 76 (ADR 0166): the two angles that change; 90° and 180° are fixed
   if (type === 'angle-kind') return angleNumbers(randomBetween);
+  // Class 75: the letters of the angle to name
+  if (type === 'angle-name') return nameLetters(randomBetween);
+  // Class 75, exercise 1.1: the angle to measure and where it points
+  if (type === 'angle-measure') return measureNumbers(randomBetween);
   // Exercise 4 of class 76: the given angle of a complement and of a supplement
   if (type === 'angle-pair') return pairNumbers(randomBetween);
   // Exercise 5 of class 76: the given angle of each kind of screen

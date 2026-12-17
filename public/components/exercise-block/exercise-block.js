@@ -17,6 +17,8 @@ import { illustration } from '../illustration/illustration.js';
  * book, drawn under the prompt.
  * @property {(string | { name: string })[]} [itemIllustrations] - A figure for
  * each item, drawn under it.
+ * @property {boolean} [inClass] - True if it is done in the classroom, with the
+ * class material: a note says so under the prompt.
  */
 
 /** Item letters in book order: the first item is a), the second b)… */
@@ -70,11 +72,14 @@ export function exerciseBlock(exercise, toFix) {
   const figure = exercise.illustration
     ? `<figure class="exercise-block__figure">${illustration(exercise.illustration)}</figure>`
     : '';
+  const note = exercise.inClass
+    ? `<p class="exercise-block__note">${t('exercise-block.in-class')}</p>`
+    : '';
   return /* HTML */ `
     <section class="exercise-block exercise-block--task">
       ${tag}
       <p class="exercise-block__prompt">${keepTogether(exercise.prompt)}</p>
-      ${figure} ${list}
+      ${note} ${figure} ${list}
     </section>
   `;
 }

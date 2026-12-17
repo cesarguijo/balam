@@ -21,6 +21,7 @@
  * - familia4: Lucía (7-1), with classes up to 67 reviewed: the review of
  *   unit 3 is next, then unit 4.
  * - familia16: Nora (7-1), with exercise 1.12 of unit 2 as the task.
+ * - familia19: Irene (7-1), alone, with class 75 in progress.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -304,6 +305,17 @@ await createUser('family-8', 'familia8');
 await db.doc('families/family-8').set({
   username: 'familia8',
   children: [{ id: 'practice-2-13', name: 'Marco', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
+// To try class 75 (ADR 0165): a family with one pupil, so there is nothing to
+// choose between
+await createUser('family-19', 'familia19');
+await db.doc('families/family-19').set({
+  username: 'familia19',
+  children: [
+    { id: 'practice-u5-1-1', name: 'Irene', grade: 7, groupId: '7-1' },
+  ],
   groupIds: ['7-1'],
 });
 
@@ -875,6 +887,19 @@ const progress = [
     familyUid: 'family-18',
     markedUpTo: 74,
     reviewedUpTo: 'g7-c073',
+    wrongExercises: [],
+  },
+  {
+    // To try class 75 (ADR 0165): in progress, because the family has not
+    // marked it yet (an exercise the teacher already reviewed is not
+    // practiced again). Its practice opens on naming an angle (the warm-up
+    // before exercise 1)
+    childId: 'practice-u5-1-1',
+    name: 'Irene',
+    groupId: '7-1',
+    familyUid: 'family-19',
+    markedUpTo: 74,
+    reviewedUpTo: 'g7-c074',
     wrongExercises: [],
   },
   {

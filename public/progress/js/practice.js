@@ -26,6 +26,7 @@ import {
   ANGLE_KINDS,
   measureOf,
   measureWords,
+  nameChoices,
   reasonChoices,
 } from './angle-practice.js';
 import { examValues } from './review-exam.js';
@@ -8329,6 +8330,140 @@ export function fillAngleKindTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Name an angle (class 75): choose, among three names, the one with the vertex
+ * in the middle. `step` has the texts of the one step; `cases` the words of
+ * each screen.
+ * @typedef {object} AngleNameTemplate
+ * @property {'angle-name'} type
+ * @property {{ question: string, label: string, solution: string, ifMistake: Record<string, string> }} step
+ * @property {{ prompt: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Fills an angle-name template: the figure shows the angle with its vertex
+ * marked, and the pupil chooses a name. The choice is checked with
+ * `checkAngleName`.
+ * @param {AngleNameTemplate} template - The template to fill.
+ * @param {{ vertex: string, sides: [string, string], degrees: number }} numbers
+ *   - From `nameLetters`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAngleNameTemplate(template, numbers, caseIndex) {
+  const one = template.cases[caseIndex];
+  const { vertex, sides, degrees } = numbers;
+  const names = nameChoices(vertex, sides);
+  const values = { name: names[0], vertex };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const { step } = template;
+  const options = turnOptions(
+    names.map((name) => ({ key: name, text: `∠${name}` })),
+    degrees,
+  );
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    solution: fill(one.solution),
+    answer: 'right',
+    input: 'steps',
+    // A wrong try brings new letters, so the answer is not learned by heart
+    changesOnMistake: true,
+    guidedSteps: {
+      illustration: {
+        name: 'angle',
+        letters: [sides[0], vertex, sides[1]],
+        degrees,
+        slant: 0,
+        marked: true,
+      },
+      steps: [
+        {
+          step: 'name',
+          question: fill(step.question),
+          label: fill(step.label),
+          solution: fill(step.solution),
+          ifMistake: Object.fromEntries(
+            Object.entries(step.ifMistake).map(([key, text]) => [
+              key,
+              fill(text),
+            ]),
+          ),
+          input: 'choice',
+          isAnswer: true,
+          options,
+        },
+      ],
+      name: { vertex, sides },
+      isWhole: true,
+    },
+  };
+}
+
+/**
+ * Measure an angle with the protractor (class 75, exercise 1.1): the board has
+ * the angle and the protractor, and the pupil types the degrees. `step` has the
+ * texts of the one step; `cases` the words of each screen.
+ * @typedef {object} AngleMeasureTemplate
+ * @property {'angle-measure'} type
+ * @property {{ question: string, label: string, solution: string, boxLabel: string, equation: string[], ifMistake: Record<string, string> }} step
+ * @property {{ prompt: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Fills an angle-measure template: the figure is a board with the angle and a
+ * protractor to place, and the number is checked with `checkMeasure`.
+ * @param {AngleMeasureTemplate} template - The template to fill.
+ * @param {{ degrees: number, slant: number }} numbers - From `measureNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAngleMeasureTemplate(template, numbers, caseIndex) {
+  const one = template.cases[caseIndex];
+  const { degrees, slant } = numbers;
+  const letters = /** @type {[string, string, string]} */ (['P', 'Q', 'R']);
+  const values = { name: letters.join(''), degrees: String(degrees) };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const { step } = template;
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    solution: fill(one.solution),
+    answer: 'right',
+    input: 'steps',
+    // A wrong try brings another angle, so the number is not learned by heart
+    changesOnMistake: true,
+    guidedSteps: {
+      board: { degrees, slant, letters },
+      steps: [
+        {
+          step: 'measure',
+          question: fill(step.question),
+          label: fill(step.label),
+          solution: fill(step.solution),
+          ifMistake: Object.fromEntries(
+            Object.entries(step.ifMistake).map(([key, text]) => [
+              key,
+              fill(text),
+            ]),
+          ),
+          input: 'number',
+          isAnswer: true,
+          line: {
+            boxes: ['result'],
+            bare: true,
+            equation: step.equation.map(fill),
+            said: step.boxLabel,
+          },
+        },
+      ],
+      measure: { degrees },
+      names: {},
+      isWhole: true,
+    },
+  };
+}
+
+/**
  * Complement and supplement as a proof of three lines (class 76, exercise 4,
  * ADR 0166): the sum and its reason, the rest and its reason, the result.
  * `tasks` says what each task adds up to; `steps` has the texts of each step.
@@ -8544,6 +8679,10 @@ const FILLERS = {
   midpoint: fillMidpointTemplate,
   // Exercise 3 of class 76 (ADR 0166): the kind of an angle, then its reason
   'angle-kind': fillAngleKindTemplate,
+  // Class 75: the name of an angle, with its vertex in the middle
+  'angle-name': fillAngleNameTemplate,
+  // Class 75, exercise 1.1: the measure of an angle, with the protractor
+  'angle-measure': fillAngleMeasureTemplate,
   // Exercise 4 of class 76 (ADR 0166): complement and supplement, three lines
   'angle-pair': fillAnglePairTemplate,
   // Exercise 5 of class 76 (ADR 0166): crossing lines, one angle per screen
@@ -8725,13 +8864,17 @@ export function wrongChoice({ answer, options }, chosen) {
 }
 
 /**
- * Says whether the app can ask something about an exercise.
+ * Says whether the app can ask something about an exercise. A warm-up alone
+ * is enough: class 75 asks to name an angle before its exercise, which has no
+ * practice of its own yet.
  * @param {PracticeExercise} exercise
  * @returns {boolean}
  */
 export function hasPractice(exercise) {
   return (
-    templatesOf(exercise).length > 0 || writtenQuestions(exercise).length > 0
+    templatesOf(exercise).length > 0 ||
+    writtenQuestions(exercise).length > 0 ||
+    exercise.warmUp !== undefined
   );
 }
 

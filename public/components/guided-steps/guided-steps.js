@@ -124,6 +124,15 @@ export class GuidedSteps extends HTMLElement {
   figure = undefined;
 
   /**
+   * A board to look at and use as the figure, such as the protractor of
+   * class 75 (ADR 0165). It is made once by the screen: the steps draw
+   * themselves again on each try, and the same board is put back so the
+   * protractor stays where the pupil left it.
+   * @type {HTMLElement | undefined}
+   */
+  boardElement = undefined;
+
+  /**
    * Puts the drawing board of the `figure` input in `slot`. Each time the
    * pupil checks, it calls `send` with the drawing, as JSON, which says how it
    * went. The board marks its own mistakes.
@@ -265,15 +274,20 @@ export class GuidedSteps extends HTMLElement {
     // A drawing of its own stays at every level: the problem is in it. Then
     // the segment figure is not built, since it needs the names of the points
     let figure = '';
-    if (this.steps.illustration) {
+    if (this.boardElement) {
+      figure = '<div class="guided-steps__picture"></div>';
+    } else if (this.steps.illustration) {
       figure = `<div class="guided-steps__picture">${illustration(this.steps.illustration)}</div>`;
     } else if (!isDrawing && !isAnswerOnly) {
       figure = this.drawFigure();
     }
     this.innerHTML = /* HTML */ `
-      ${figure} ${list} ${seeSteps}
-      ${this.mistake ? this.drawMistake() : ''}
+      ${figure} ${list} ${seeSteps} ${this.mistake ? this.drawMistake() : ''}
     `;
+    // The same board each time: its protractor must not go back to the start
+    if (this.boardElement) {
+      this.querySelector('.guided-steps__picture').append(this.boardElement);
+    }
     if (isDrawing) {
       const slot = this.querySelector('.guided-steps__draw');
       this.draw(slot, (answer) => this.checkFigure(answer));

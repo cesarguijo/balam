@@ -241,6 +241,10 @@ describe('written questions', () => {
     );
     assert.equal(hasPractice({}), false);
   });
+
+  test('hasPractice is true for an exercise with only a warm-up, like class 75', () => {
+    assert.equal(hasPractice({ warmUp: { practiceTemplate: TIME } }), true);
+  });
 });
 
 /**

@@ -1223,3 +1223,9 @@
   font-weight: var(--font-weight-bold);
   text-anchor: middle;
 }
+
+/* The vertex marked in a naming practice: one color, amber, for "look here" */
+.illustration--angle .illustration__vertex {
+  fill: var(--amber-700);
+  stroke: none;
+}

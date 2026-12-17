@@ -1,3 +1,5 @@
+import { NAME_AN_ANGLE } from '../warm-ups.js';
+
 // Unit 5, Lesson 1: angles. Moved from the catalog as it was (ADR 0021); help,
 // answer keys and practice come class by class.
 
@@ -17,13 +19,55 @@ export const CLASSES = [
       'Definir y designar ángulos. Medir y construir ángulos usando el transportador.',
     bookPage: 100,
     exercises: [
-      // Figure in the book: Three angles x, y and z.
+      // Figure in the book: Three angles x, y and z (page 101).
       {
         number: 1,
         page: 101,
         prompt:
           'Utilizando el transportador encuentre la medida de los ángulos x, y y z.',
-        items: [],
+        // The three angles of the book, in the order a), b), c): the first side
+        // to the right, and z turned so its two sides fit in the drawing
+        items: ['∠x', '∠y', '∠z'],
+        itemIllustrations: [
+          { name: 'angle', degrees: 30, label: 'x' },
+          { name: 'angle', degrees: 135, label: 'y' },
+          { name: 'angle', degrees: 90, slant: 90, label: 'z' },
+        ],
+        answers: ['30°', '135°', '90°'],
+        // Done in the classroom, with the protractor on the paper (ADR 0165)
+        inClass: true,
+        // Naming comes first: the book defines it on page 100 (ADR 0165)
+        warmUp: NAME_AN_ANGLE,
+        // Measure with the protractor and type the degrees (ADR 0165)
+        practiceTemplate: {
+          type: 'angle-measure',
+          step: {
+            question: '¿Cuánto mide el ángulo?',
+            label: 'Medida',
+            solution: 'm∠{name}\u00a0=\u00a0{degrees}°.',
+            boxLabel: 'Grados',
+            equation: ['m∠{name}', '=', 'result', '°'],
+            ifMistake: {
+              'wrong-scale':
+                'Usa la fila que empieza en 0. El 0 va sobre uno de los lados del ángulo.',
+              wrong:
+                'Pon el 0 del transportador sobre un lado y lee hasta donde llega el otro.',
+            },
+          },
+          // The same words on both screens; only the angle changes
+          cases: [
+            {
+              prompt: 'Mida el ángulo con el transportador.',
+              ifRight: '¡Bien! m∠{name}\u00a0=\u00a0{degrees}°.',
+              solution: 'm∠{name}\u00a0=\u00a0{degrees}°.',
+            },
+            {
+              prompt: 'Mida el ángulo con el transportador.',
+              ifRight: '¡Bien! m∠{name}\u00a0=\u00a0{degrees}°.',
+              solution: 'm∠{name}\u00a0=\u00a0{degrees}°.',
+            },
+          ],
+        },
       },
     ],
   },

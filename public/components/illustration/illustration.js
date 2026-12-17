@@ -1891,16 +1891,23 @@ const ANGLE = { vertex: { x: 120, y: 95 }, side: 70, letters: 84, name: 14 };
  * One angle with its arc and its three letters, as in the book. The arc
  * is a square corner when the angle is right. Without `label`, no number is
  * written: the pupil has to measure it.
- * @param {{ letters: [string, string, string], degrees: number, slant?: number, label?: string }} data
+ * @param {{ letters?: [string, string, string], degrees: number, slant?: number, label?: string, marked?: boolean }} data
  *   - The letters are the end of the first side, the vertex and the end of
  *   the second side. `degrees` is above 0 and at most 180; `slant` is where
  *   the first side points (0 is to the right), and `slant + degrees` must
- *   not go over 180. A label needs at least 25° of room.
+ *   not go over 180. A label needs at least 25° of room. With `marked`,
+ *   a dot shows the vertex: the pupil sees where the sides meet.
  * @returns {string} SVG.
  * @example
  * angleFigure({ letters: ['P', 'Q', 'R'], degrees: 40, slant: 20, label: 'x' });
  */
-export function angleFigure({ letters, degrees, slant = 0, label }) {
+export function angleFigure({
+  letters = [],
+  degrees,
+  slant = 0,
+  label,
+  marked,
+}) {
   const [first, vertex, second] = letters;
   const { vertex: centre } = ANGLE;
   const end = slant + degrees;
@@ -1922,15 +1929,17 @@ export function angleFigure({ letters, degrees, slant = 0, label }) {
       class="illustration illustration--segment illustration--angle"
       viewBox="0 0 240 120"
       role="img"
-      aria-label="Ángulo ${letters.join('')}"
+      aria-label="Ángulo ${letters.join('') || label || ''}"
     >
       <path
         class="illustration__line"
         d="M${a.x} ${a.y} L${centre.x} ${centre.y} L${b.x} ${b.y}"
       />
-      ${mark} ${text(first, point(ANGLE.letters, slant - spread))}
-      ${text(vertex, point(ANGLE.name, middle + 180))}
-      ${text(second, point(ANGLE.letters, end + spread))}
+      ${mark}
+      ${marked ? `<circle class="illustration__vertex" cx="${centre.x}" cy="${centre.y}" r="5" />` : ''}
+      ${letters.length ? text(first, point(ANGLE.letters, slant - spread)) : ''}
+      ${letters.length ? text(vertex, point(ANGLE.name, middle + 180)) : ''}
+      ${letters.length ? text(second, point(ANGLE.letters, end + spread)) : ''}
       ${label ? angleLabel(centre, 44, middle, label) : ''}
     </svg>
   `;

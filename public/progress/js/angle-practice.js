@@ -198,3 +198,121 @@ export function checkCrossingResult(answer, task, given) {
   const left = 180 - given.reduce((sum, degrees) => sum + degrees, 0);
   return answer === left ? 'right' : 'wrong';
 }
+
+/**
+ * The three names offered for an angle with vertex `vertex` and sides `sides`
+ * (class 75, naming): the right one has the vertex in the middle, and the two
+ * wrong ones put it first or last, so the pupil sees where the angle is.
+ * @param {string} vertex - Letter of the vertex, e.g. 'Q'.
+ * @param {[string, string]} sides - Letters of the two sides, e.g. ['P', 'R'].
+ * @returns {string[]} Names without the ∠ sign: right, vertex first, vertex last.
+ * @example
+ * nameChoices('Q', ['P', 'R']); // ['PQR', 'QPR', 'PRQ']
+ */
+export function nameChoices(vertex, sides) {
+  const [first, second] = sides;
+  return [
+    `${first}${vertex}${second}`,
+    `${vertex}${first}${second}`,
+    `${first}${second}${vertex}`,
+  ];
+}
+
+/**
+ * Checks a name typed or chosen for an angle. Either order of the sides is
+ * right, because ∠PQR and ∠RQP are the same angle. Otherwise the answer says
+ * where the vertex was put, which is the key of its mistake text.
+ * @param {string} chosen - Three letters without ∠, e.g. 'QPR'.
+ * @param {string} vertex - Letter of the vertex.
+ * @param {[string, string]} sides - Letters of the two sides.
+ * @returns {'right' | 'vertex-first' | 'vertex-last' | 'other'}
+ * @example
+ * checkAngleName('QPR', 'Q', ['P', 'R']); // 'vertex-first'
+ */
+export function checkAngleName(chosen, vertex, sides) {
+  const [start, middle, end] = chosen;
+  const [first, second] = sides;
+  const sameSides =
+    (start === first && end === second) || (start === second && end === first);
+  if (middle === vertex && sameSides) return 'right';
+  if (start === vertex) return 'vertex-first';
+  if (end === vertex) return 'vertex-last';
+  return 'other';
+}
+
+/** The letters an angle can be named with: no I, J, K, L, O or U, which look like numbers or each other. */
+const NAME_LETTERS = 'ABCDEFGHMNPQRSTXYZ'.split('');
+
+/**
+ * The letters and the size of the angle of the naming practice (class 75):
+ * three different letters, and a measure from 40° to 140° in steps of 10°, so
+ * the figure is clearly neither a line nor a closed corner.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * @returns {{ vertex: string, sides: [string, string], degrees: number }}
+ * @example
+ * nameLetters((from) => from); // { vertex: 'C', sides: ['A', 'B'], degrees: 40 }
+ */
+export function nameLetters(randomBetween) {
+  const left = [...NAME_LETTERS];
+  // Each draw leaves the pool, so a letter never comes twice
+  const draw = () => left.splice(randomBetween(0, left.length - 1), 1)[0];
+  const sides = /** @type {[string, string]} */ ([draw(), draw()]);
+  return { vertex: draw(), sides, degrees: 10 * randomBetween(4, 14) };
+}
+
+/**
+ * The angle to measure (class 75, exercise 1.1) and where its first side
+ * points. The angle is a multiple of 10° from 20° to 170°, never 90°, which
+ * comes in class 76; the slant is a multiple of 10° from 0° to 350°, so the
+ * zero of the protractor is not always on the right.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * @returns {{ degrees: number, slant: number }}
+ * @example
+ * measureNumbers((from) => from); // { degrees: 20, slant: 0 }
+ */
+export function measureNumbers(randomBetween) {
+  const tens = randomBetween(2, 16);
+  // Skip the 9 that would be 90°: from 10 on, the tens are one more
+  const degrees = 10 * (tens >= 9 ? tens + 1 : tens);
+  return { degrees, slant: 10 * randomBetween(0, 35) };
+}
+
+/**
+ * The end of each side of an angle drawn on the board. Screen points: y grows
+ * downward, so a direction that goes up has a smaller y.
+ * @param {{ x: number, y: number }} vertex
+ * @param {number} degrees - The angle.
+ * @param {number} slant - Where the first side points, counterclockwise from the right.
+ * @param {number} length - Distance from the vertex to the end of each side.
+ * @param {[string, string]} names - Letters of the two ends.
+ * @returns {{ name: string, x: number, y: number }[]} The two ends, first side first.
+ * @example
+ * measureSides({ x: 100, y: 100 }, 90, 0, 50, ['P', 'R']);
+ * // [{ name: 'P', x: 150, y: 100 }, { name: 'R', x: 100, y: 50 }]
+ */
+export function measureSides(vertex, degrees, slant, length, names) {
+  return [slant, slant + degrees].map((direction, place) => {
+    const radians = (direction * Math.PI) / 180;
+    return {
+      name: names[place],
+      x: Math.round(vertex.x + length * Math.cos(radians)),
+      y: Math.round(vertex.y - length * Math.sin(radians)),
+    };
+  });
+}
+
+/**
+ * Checks the number typed for the measure of the angle. Typing `180 − angle`
+ * is reading the other row of numbers of the protractor.
+ * @param {number} answer - What the pupil wrote in the box.
+ * @param {number} degrees - The measure of the angle.
+ * @returns {'right' | 'wrong-scale' | 'wrong'}
+ * @example
+ * checkMeasure(140, 40); // 'wrong-scale'
+ */
+export function checkMeasure(answer, degrees) {
+  if (answer === degrees) return 'right';
+  return angleMistake('measure', degrees, answer) ?? 'wrong';
+}

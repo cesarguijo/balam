@@ -267,6 +267,26 @@ describe('angle figure', () => {
     assert.match(html, /aria-label="Ángulo PQR"/);
   });
 
+  test('without letters, only the label is written and it names the angle', () => {
+    const html = angleFigure({ degrees: 30, label: 'x' });
+    assert.deepEqual(
+      textsOf(html).map(({ content }) => content),
+      ['x'],
+    );
+    assert.match(html, /aria-label="Ángulo x"/);
+  });
+
+  test('with `marked`, a dot shows the vertex; without it there is none', () => {
+    const plain = angleFigure({ letters: ['P', 'Q', 'R'], degrees: 40 });
+    const marked = angleFigure({
+      letters: ['P', 'Q', 'R'],
+      degrees: 40,
+      marked: true,
+    });
+    assert.doesNotMatch(plain, /illustration__vertex/);
+    assert.match(marked, /<circle class="illustration__vertex"/);
+  });
+
   test('an arc marks the angle; the right angle gets a square corner', () => {
     const arc = angleFigure({ letters: ['P', 'Q', 'R'], degrees: 40 });
     const square = angleFigure({ letters: ['P', 'Q', 'R'], degrees: 90 });

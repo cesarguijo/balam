@@ -28,6 +28,9 @@ import {
 } from '../../../progress/js/midpoint-steps.js';
 import {
   checkAngleChoice,
+  checkAngleName,
+  checkMeasure,
+  measureSides,
   checkCrossingResult,
   checkPairReason,
   checkPairResult,
@@ -112,6 +115,16 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
           kind: (chosen) => checkAngleChoice(chosen, angleDegrees),
           reason: (chosen) => checkAngleChoice(chosen, angleDegrees),
         };
+  // Class 75: the name chosen, checked with the vertex and the sides
+  const { name } = question.guidedSteps;
+  const nameChecks = name && {
+    name: (chosen) => checkAngleName(chosen, name.vertex, name.sides),
+  };
+  // Class 75, exercise 1.1: the degrees typed, checked with the angle on the board
+  const { measure } = question.guidedSteps;
+  const measureChecks = measure && {
+    measure: ({ result }) => checkMeasure(result, measure.degrees),
+  };
   // Exercise 4 of class 76: the sum, the rest and the result, with their reasons
   const { pair } = question.guidedSteps;
   const pairChecks = pair && {
@@ -133,9 +146,13 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
       checkCrossingResult(result, crossing.task, crossing.given),
   };
   steps.check = (step, answer) =>
-    (crossingChecks ?? pairChecks ?? angleChecks ?? choiceChecks ?? checks)[
-      step
-    ](answer);
+    (crossingChecks ??
+      pairChecks ??
+      nameChecks ??
+      measureChecks ??
+      angleChecks ??
+      choiceChecks ??
+      checks)[step](answer);
   // What to mark after checking: the places of the figure, the tiles
   // or the boxes
   const marks = {
@@ -155,6 +172,9 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     return step in marks ? marks[step](answer) : {};
   };
   steps.draw = (slot, send) => drawFigureStep(slot, question, send);
+  if (question.guidedSteps.board) {
+    steps.boardElement = protractorBoard(question.guidedSteps.board);
+  }
   // A step alone has no level and is not saved (ADR 0152)
   const isWhole =
     question.guidedSteps.isWhole ?? question.guidedSteps.steps.length > 1;
@@ -209,4 +229,34 @@ function markLetters(slot, answer, letters, why) {
     why.textContent = '';
   };
   board.addEventListener('board-change', clear, { once: true });
+}
+
+/**
+ * The board with the angle to measure and the protractor to place (class 75,
+ * ADR 0165). The vertex is at the centre, where the half circle of the
+ * protractor fits on either side. It is made once and the steps keep it.
+ * @param {{ degrees: number, slant: number, letters: [string, string, string] }} board
+ * @returns {HTMLElement}
+ */
+function protractorBoard({ degrees, slant, letters }) {
+  const element = document.createElement('balam-board');
+  element.setAttribute('protractor', '');
+  // The size is known only when the board is on the page, so the board asks
+  // for the angle then
+  /** @type {any} */ (element).angle = (size) => {
+    const vertex = {
+      name: letters[1],
+      x: Math.round(size.width / 2),
+      y: Math.round(size.height / 2),
+    };
+    return {
+      vertex,
+      sides: measureSides(vertex, degrees, slant, 100, [
+        letters[0],
+        letters[2],
+      ]),
+      help: true,
+    };
+  };
+  return element;
 }

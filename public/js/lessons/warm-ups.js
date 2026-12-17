@@ -163,3 +163,43 @@ export const CONGRUENT_SEGMENTS = {
     ],
   },
 };
+
+/**
+ * Name an angle (class 75): its name has three letters and the vertex, the
+ * point where the two sides meet, goes in the middle. Two angles, each with
+ * new letters. It is a practice with no book exercise of its own.
+ * @type {import('../../progress/js/practice.js').PracticeExercise & { keyIdea: string, isWarmUp: true }}
+ */
+export const NAME_AN_ANGLE = {
+  isWarmUp: true,
+  keyIdea:
+    'Un ángulo se nombra con tres letras. La letra del medio es el vértice, el punto donde se juntan los dos lados.',
+  practiceTemplate: {
+    type: 'angle-name',
+    step: {
+      question: '¿Cómo se nombra este ángulo?',
+      label: 'Nombre',
+      solution: '∠{name}.',
+      ifMistake: {
+        'vertex-first':
+          'El vértice va en medio. Aquí {vertex} está al principio.',
+        'vertex-last': 'El vértice va en medio. Aquí {vertex} está al final.',
+      },
+    },
+    // The same words on both screens; only the letters change
+    cases: [
+      {
+        prompt: 'Elija el nombre del ángulo.',
+        ifRight: '¡Bien! {vertex} está en medio.',
+        solution:
+          'El vértice es {vertex}, donde se juntan los lados. Se escribe ∠{name}.',
+      },
+      {
+        prompt: 'Elija el nombre del ángulo.',
+        ifRight: '¡Bien! {vertex} está en medio.',
+        solution:
+          'El vértice es {vertex}, donde se juntan los lados. Se escribe ∠{name}.',
+      },
+    ],
+  },
+};

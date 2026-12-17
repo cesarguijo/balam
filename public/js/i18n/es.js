@@ -619,6 +619,7 @@ export const messages = {
   'answer-option.correct': 'correcta',
   'answer-option.wrong': 'incorrecta',
   'exercise-block.tag': 'Ejercicio',
+  'exercise-block.in-class': 'Esta tarea se hace en el aula.',
   'exercise-block.to-fix-title': 'Lo que hay que corregir',
   'worked-example.title': 'Ejemplo resuelto',
   'help.fix-title': 'Lo que hay que corregir',
@@ -844,7 +845,8 @@ export const messages = {
   'board.angle-side': 'Ahora toca un lado.',
   'board.angle-measure': 'Escribe cuánto mide el ángulo.',
   'board.angle-draw': 'Arrastra el punto hasta {degrees}°.',
-  'board.angle-zero': 'El 0 está {where}, sobre {side}. Lee la fila que empieza en 0.',
+  'board.angle-zero':
+    'El 0 está {where}, sobre {side}. Lee la fila que empieza en 0.',
   'board.angle-where-right': 'a la derecha',
   'board.angle-where-left': 'a la izquierda',
   'board.angle-where-up': 'arriba',

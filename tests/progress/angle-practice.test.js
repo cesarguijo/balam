@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import {
   angleNumbers,
   checkAngleChoice,
+  checkAngleName,
+  checkMeasure,
+  measureNumbers,
+  measureSides,
+  nameChoices,
   checkCrossingResult,
   crossingNumbers,
   checkPairReason,
@@ -10,6 +15,7 @@ import {
   checkPairTotal,
   measureOf,
   measureWords,
+  nameLetters,
   pairNumbers,
   reasonChoices,
 } from '../../public/progress/js/angle-practice.js';
@@ -139,4 +145,56 @@ test('checkCrossingResult: beside is what is left to 180°, and so is the third 
   assert.equal(checkCrossingResult(55, 'beside', [55]), 'wrong');
   assert.equal(checkCrossingResult(65, 'three', [55, 60]), 'right');
   assert.equal(checkCrossingResult(125, 'three', [55, 60]), 'wrong');
+});
+
+test('nameChoices: the right name has the vertex in the middle; the other two put it at an end', () => {
+  // Angle with vertex Q and sides P and R, as in the book
+  assert.deepEqual(nameChoices('Q', ['P', 'R']), ['PQR', 'QPR', 'PRQ']);
+});
+
+test('checkAngleName: a name with the vertex in the middle is right, in either order', () => {
+  assert.equal(checkAngleName('PQR', 'Q', ['P', 'R']), 'right');
+  assert.equal(checkAngleName('RQP', 'Q', ['P', 'R']), 'right');
+});
+
+test('checkAngleName: the vertex first or last is named as the mistake', () => {
+  assert.equal(checkAngleName('QPR', 'Q', ['P', 'R']), 'vertex-first');
+  assert.equal(checkAngleName('PRQ', 'Q', ['P', 'R']), 'vertex-last');
+});
+
+test('nameLetters: three different letters, and the angle is a multiple of 10° from 40° to 140°', () => {
+  const low = nameLetters((from) => from);
+  const high = nameLetters((_from, to) => to);
+  for (const one of [low, high]) {
+    const letters = [one.vertex, ...one.sides];
+    assert.equal(new Set(letters).size, 3);
+    assert.equal(one.degrees % 10, 0);
+  }
+  assert.equal(low.degrees, 40);
+  assert.equal(high.degrees, 140);
+});
+
+test('measureNumbers: a multiple of 10° from 20° to 170°, never 90°, and a slant from 0° to 350°', () => {
+  const low = measureNumbers((from) => from);
+  const high = measureNumbers((_from, to) => to);
+  assert.deepEqual(low, { degrees: 20, slant: 0 });
+  assert.deepEqual(high, { degrees: 170, slant: 350 });
+  for (let step = 2; step <= 16; step += 1) {
+    const { degrees } = measureNumbers((from, to) => (to === 16 ? step : from));
+    assert.notEqual(degrees, 90);
+  }
+});
+
+test('measureSides: the end of each side, at its direction and distance from the vertex', () => {
+  const vertex = { x: 100, y: 100 };
+  const [first, second] = measureSides(vertex, 90, 0, 50, ['P', 'R']);
+  assert.deepEqual(first, { name: 'P', x: 150, y: 100 });
+  // Up on the screen is a smaller y
+  assert.deepEqual(second, { name: 'R', x: 100, y: 50 });
+});
+
+test('checkMeasure: right, the other scale (180 minus the angle), or just wrong', () => {
+  assert.equal(checkMeasure(40, 40), 'right');
+  assert.equal(checkMeasure(140, 40), 'wrong-scale');
+  assert.equal(checkMeasure(55, 40), 'wrong');
 });
