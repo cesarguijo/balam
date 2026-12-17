@@ -145,3 +145,56 @@ export function checkPairResult(answer, task, given) {
 export function checkPairReason(chosen, correct) {
   return chosen === correct ? 'right' : chosen;
 }
+
+/**
+ * The given angle of the crossing lines (class 76, exercise 5): from 40° to
+ * 140° in steps of 5°, so its number fits in the drawing. 35° and 80° are the
+ * book's task and 90° would make every angle equal, so they never come.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * With three lines two angles are given and the third is what is left to
+ * 180°: all three go from 40° to 100°, never 80°.
+ * @returns {{ opposite: number, beside: number, three: { first: number, second: number } }}
+ * @example
+ * crossingNumbers((from) => from); // { opposite: 40, beside: 40, three: { first: 40, second: 40 } }
+ */
+export function crossingNumbers(randomBetween) {
+  const allowed = Array.from(
+    { length: 21 },
+    (_, place) => 40 + 5 * place,
+  ).filter((degrees) => ![35, 80, 90].includes(degrees));
+  const pick = () => allowed[randomBetween(1, allowed.length) - 1];
+  // Every pair of angles whose third one also fits: from 40° to 100°, not 80°
+  const fits = (degrees) => degrees >= 40 && degrees <= 100 && degrees !== 80;
+  const pairs = allowed
+    .flatMap((first) => allowed.map((second) => ({ first, second })))
+    .filter(({ first, second }) =>
+      [first, second, 180 - first - second].every(fits),
+    );
+  return {
+    opposite: pick(),
+    beside: pick(),
+    three: pairs[randomBetween(1, pairs.length) - 1],
+  };
+}
+
+/**
+ * Checks the number of the angle asked in the crossing lines. The opposite
+ * angle is equal to the given one; the one beside it, or the third of three
+ * lines, is what is left to 180°. Writing `180 − given` for the opposite one
+ * is the `added-to-180` mistake.
+ * @param {number} answer - What the pupil wrote in the box.
+ * @param {'opposite' | 'beside' | 'three'} task
+ * @param {number[]} given - The angles that are given: one, or two for three lines.
+ * @returns {'right' | 'added-to-180' | 'wrong'}
+ * @example
+ * checkCrossingResult(125, 'opposite', [55]); // 'added-to-180'
+ */
+export function checkCrossingResult(answer, task, given) {
+  if (task === 'opposite') {
+    const mistake = angleMistake('vertical', given[0], answer);
+    return mistake ?? (answer === given[0] ? 'right' : 'wrong');
+  }
+  const left = 180 - given.reduce((sum, degrees) => sum + degrees, 0);
+  return answer === left ? 'right' : 'wrong';
+}

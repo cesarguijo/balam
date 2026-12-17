@@ -8315,7 +8315,12 @@ export function fillAngleKindTemplate(template, numbers, caseIndex) {
     // A wrong try brings new numbers, so the answer is not learned by heart
     changesOnMistake: true,
     guidedSteps: {
-      illustration: { name: 'angle', letters: ['B', 'A', 'C'], degrees, slant: 0 },
+      illustration: {
+        name: 'angle',
+        letters: ['B', 'A', 'C'],
+        degrees,
+        slant: 0,
+      },
       steps: [guided('kind'), guided('reason')],
       angleDegrees: degrees,
       isWhole: true,
@@ -8364,7 +8369,10 @@ export function fillAnglePairTemplate(template, numbers, caseIndex) {
     if (texts.options) {
       // The right one is the task itself, or the first one written
       const first = one.task in texts.options ? one.task : 'subtract';
-      const keys = [first, ...Object.keys(texts.options).filter((k) => k !== first)];
+      const keys = [
+        first,
+        ...Object.keys(texts.options).filter((k) => k !== first),
+      ];
       return {
         ...filled,
         input: 'choice',
@@ -8405,6 +8413,124 @@ export function fillAnglePairTemplate(template, numbers, caseIndex) {
   };
 }
 
+/**
+ * Crossing lines as a proof (class 76, exercise 5, ADR 0166): one angle per
+ * screen, the opposite one in two steps, the one beside it and the third of
+ * three lines in three. `tasks` has the letter of the angle asked.
+ * @typedef {object} AngleCrossingTemplate
+ * @property {'angle-crossing'} type
+ * @property {Record<string, { letter: string }>} tasks
+ * @property {Record<string, { question: string, label: string, solution: string, boxLabel?: string, equation?: string[], correct?: string, options?: Record<string, string>, ifMistake: Record<string, string> }>} steps
+ * @property {{ task: 'opposite' | 'beside' | 'three', steps: string[], prompt: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Where the lines of each task point (degrees), as `crossingLines` takes
+ * them: the first angle is always the one between the first two lines.
+ * @param {number[]} given - The angles that are given, one or two.
+ * @returns {number[]}
+ */
+function crossingSlants(given) {
+  const slants = [20];
+  for (const degrees of given) slants.push(slants[slants.length - 1] + degrees);
+  return slants;
+}
+
+/**
+ * Fills an angle-crossing template: the figure shows the crossing lines with
+ * the given angles and the one asked; the numbers are boxes and the reasons
+ * are choices.
+ * @param {AngleCrossingTemplate} template - The template to fill.
+ * @param {{ opposite: number, beside: number, three: { first: number, second: number } }} numbers - From `crossingNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAngleCrossingTemplate(template, numbers, caseIndex) {
+  const one = template.cases[caseIndex];
+  const { letter } = template.tasks[one.task];
+  const given =
+    one.task === 'three'
+      ? [numbers.three.first, numbers.three.second]
+      : [numbers[one.task]];
+  const result =
+    one.task === 'opposite' ? given[0] : 180 - given.reduce((a, b) => a + b, 0);
+  const values = {
+    letter,
+    given: given[0],
+    // Joined with hard spaces so the sum never breaks in two lines
+    givens: given.map((degrees) => `${degrees}°`).join('\u00a0+\u00a0'),
+    result,
+  };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const fillAll = (texts) =>
+    Object.fromEntries(
+      Object.entries(texts).map(([key, text]) => [key, fill(text)]),
+    );
+  const guided = (step) => {
+    const texts = template.steps[step];
+    const filled = {
+      step,
+      question: fill(texts.question),
+      label: fill(texts.label),
+      solution: fill(texts.solution),
+      ifMistake: fillAll(texts.ifMistake),
+    };
+    if (texts.options) {
+      // The right reason goes first, then the list is turned
+      const keys = [
+        texts.correct,
+        ...Object.keys(texts.options).filter((key) => key !== texts.correct),
+      ];
+      return {
+        ...filled,
+        input: 'choice',
+        options: turnOptions(
+          keys.map((key) => ({ key, text: fill(texts.options[key]) })),
+          given[0] / 5,
+        ),
+      };
+    }
+    return {
+      ...filled,
+      input: 'number',
+      isAnswer: step === 'statement' || step === 'result',
+      line: {
+        boxes: ['result'],
+        bare: true,
+        equation: texts.equation.map(fill),
+        said: fill(texts.boxLabel),
+      },
+    };
+  };
+  // The first angles are marked with their number, the asked one with its letter
+  const marks = [
+    ...given.map((degrees, place) => [place, `${degrees}°`]),
+    // The opposite angle and the third one are the third sector; the one beside, the second
+    [one.task === 'beside' ? 1 : 2, letter],
+  ];
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    solution: fill(one.solution),
+    answer: 'right',
+    input: 'steps',
+    // A wrong try brings new numbers, so the answer is not learned by heart
+    changesOnMistake: true,
+    guidedSteps: {
+      illustration: {
+        name: 'crossing-lines',
+        slants: crossingSlants(given),
+        marks,
+      },
+      steps: one.steps.map(guided),
+      crossing: { task: one.task, given },
+      // The tiles are texts already written; none is a named segment
+      names: {},
+      isWhole: true,
+    },
+  };
+}
+
 const FILLERS = {
   exam: fillExamTemplate,
   absolute: fillAbsoluteTemplate,
@@ -8418,6 +8544,8 @@ const FILLERS = {
   'angle-kind': fillAngleKindTemplate,
   // Exercise 4 of class 76 (ADR 0166): complement and supplement, three lines
   'angle-pair': fillAnglePairTemplate,
+  // Exercise 5 of class 76 (ADR 0166): crossing lines, one angle per screen
+  'angle-crossing': fillAngleCrossingTemplate,
   // Exercise 4 of class 72 (ADR 0154): which point, and why
   'midpoint-choice': fillMidpointChoiceTemplate,
   // Example 2.6 of class 72: which segment measures the same as AB

@@ -62,7 +62,11 @@ import {
 } from '../../../progress/js/geometry.js';
 import { segmentStepsNumbers } from '../../../progress/js/segment-steps.js';
 import { choiceNumbers } from '../../../progress/js/midpoint-choice.js';
-import { angleNumbers, pairNumbers } from '../../../progress/js/angle-practice.js';
+import {
+  angleNumbers,
+  crossingNumbers,
+  pairNumbers,
+} from '../../../progress/js/angle-practice.js';
 import { bisectorNumbers } from '../../../progress/js/bisectors.js';
 import { congruentNumbers } from '../../../progress/js/congruent-choice.js';
 import { rayNumbers } from '../../../progress/js/rays.js';
@@ -851,6 +855,8 @@ function randomNumbers(type) {
   if (type === 'angle-kind') return angleNumbers(randomBetween);
   // Exercise 4 of class 76: the given angle of a complement and of a supplement
   if (type === 'angle-pair') return pairNumbers(randomBetween);
+  // Exercise 5 of class 76: the given angle of each kind of screen
+  if (type === 'angle-crossing') return crossingNumbers(randomBetween);
   if (type === 'exam') return examNumbers(randomBetween);
   if (type === 'midpoint') return moveNumbers(randomBetween);
   if (type === 'bisectors') return bisectorNumbers(randomBetween);

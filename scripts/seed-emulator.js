@@ -878,9 +878,9 @@ const progress = [
     wrongExercises: [],
   },
   {
-    // To try exercises 3 and 4 of class 76 (ADR 0166): class 75 is reviewed, so
+    // To try exercises 3, 4 and 5 of class 76 (ADR 0166): class 75 is reviewed, so
     // the practice opens on the two steps of each angle (its kind, then its
-    // reason) and then on the three lines of a complement and a supplement
+    // reason), the three lines of a complement and a supplement, and the crossing lines
     childId: 'practice-u5-1-2',
     name: 'Gael',
     groupId: '7-1',

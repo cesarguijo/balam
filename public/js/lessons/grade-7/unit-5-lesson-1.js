@@ -250,6 +250,106 @@ export const CLASSES = [
         page: 105,
         prompt: 'Encuentre las medidas de los ángulos a, b, c y d.',
         items: [],
+        // One angle per screen, as a proof of two or three lines (ADR 0166):
+        // the opposite angle, the one beside it, and the third of three lines
+        practiceTemplate: {
+          type: 'angle-crossing',
+          // The letter of the angle that is asked
+          tasks: {
+            opposite: { letter: 'a' },
+            beside: { letter: 'b' },
+            three: { letter: 'c' },
+          },
+          steps: {
+            statement: {
+              question: 'Escriba la medida del ∠{letter}.',
+              label: 'Afirmación',
+              solution: 'm∠{letter}\u00a0=\u00a0{result}°',
+              boxLabel: 'Grados de {letter}',
+              equation: ['m∠{letter}', '=', 'result', '°'],
+              ifMistake: {
+                'added-to-180':
+                  '{letter} y {given}° no forman una recta: están uno frente al otro.',
+              },
+            },
+            reason: {
+              question: '¿Por qué son iguales?',
+              label: 'Razón',
+              solution: 'Opuestos por el vértice: miden lo mismo.',
+              correct: 'vertical',
+              options: {
+                vertical: 'Opuestos por el vértice: miden lo mismo',
+                straight: 'Forman un ángulo llano: suman 180°',
+                complement: 'Son complementarios: suman 90°',
+              },
+              ifMistake: {
+                straight:
+                  'Un ángulo llano son dos ángulos juntos en una recta. Estos están uno frente al otro.',
+                complement:
+                  'Complementarios suman 90°. Aquí no hay una esquina de escuadra.',
+              },
+            },
+            total: {
+              question: 'Escriba la suma de los ángulos.',
+              label: 'Afirmación',
+              solution: 'm∠{letter}\u00a0+\u00a0{givens}\u00a0=\u00a0180°',
+              boxLabel: 'Grados que suman',
+              equation: ['m∠{letter}\u00a0+\u00a0{givens}', '=', 'result', '°'],
+              ifMistake: {},
+            },
+            'sum-reason': {
+              question: '¿Por qué suman 180°?',
+              label: 'Razón',
+              solution: 'Forman un ángulo llano: suman 180°.',
+              correct: 'straight',
+              options: {
+                straight: 'Forman un ángulo llano: suman 180°',
+                vertical: 'Opuestos por el vértice: miden lo mismo',
+                complement: 'Son complementarios: suman 90°',
+              },
+              ifMistake: {
+                vertical:
+                  'Opuestos por el vértice están uno frente al otro. Estos están juntos sobre una recta.',
+                complement:
+                  'Complementarios suman 90°. Aquí los ángulos forman una línea recta: 180°.',
+              },
+            },
+            result: {
+              question: 'Despeje m∠{letter}.',
+              label: 'Resultado',
+              solution: 'm∠{letter}\u00a0=\u00a0{result}°',
+              boxLabel: 'Grados de {letter}',
+              equation: ['m∠{letter}', '=', 'result', '°'],
+              ifMistake: {},
+            },
+          },
+          cases: [
+            {
+              task: 'opposite',
+              steps: ['statement', 'reason'],
+              prompt: 'Encuentre la medida del ∠a.',
+              ifRight: '¡Bien! m∠a\u00a0=\u00a0{result}°.',
+              solution:
+                'm∠a\u00a0=\u00a0{result}°, porque son opuestos por el vértice.',
+            },
+            {
+              task: 'beside',
+              steps: ['total', 'sum-reason', 'result'],
+              prompt: 'Encuentre la medida del ∠b.',
+              ifRight: '¡Bien! m∠b\u00a0=\u00a0{result}°.',
+              solution:
+                'm∠b\u00a0+\u00a0{givens}\u00a0=\u00a0180°, así que m∠b\u00a0=\u00a0{result}°.',
+            },
+            {
+              task: 'three',
+              steps: ['total', 'sum-reason', 'result'],
+              prompt: 'Encuentre la medida del ∠c.',
+              ifRight: '¡Bien! m∠c\u00a0=\u00a0{result}°.',
+              solution:
+                'm∠c\u00a0+\u00a0{givens}\u00a0=\u00a0180°, así que m∠c\u00a0=\u00a0{result}°.',
+            },
+          ],
+        },
       },
     ],
   },

@@ -1,6 +1,6 @@
 /**
  * @file Questions solved step by step with <guided-steps> (ADR 0151):
- * exercise 2.2 of class 71, exercises 3 and 4 of class 72 and exercises 3 and 4
+ * exercise 2.2 of class 71, exercises 3 and 4 of class 72 and exercises 3, 4 and 5
  * of class 76.
  */
 
@@ -28,6 +28,7 @@ import {
 } from '../../../progress/js/midpoint-steps.js';
 import {
   checkAngleChoice,
+  checkCrossingResult,
   checkPairReason,
   checkPairResult,
   checkPairTotal,
@@ -104,10 +105,13 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   steps.steps = question.guidedSteps;
   // Exercise 3 of class 76: the kind and the reason, checked with its measure
   const { angleDegrees } = question.guidedSteps;
-  const angleChecks = angleDegrees === undefined ? undefined : {
-    kind: (chosen) => checkAngleChoice(chosen, angleDegrees),
-    reason: (chosen) => checkAngleChoice(chosen, angleDegrees),
-  };
+  const angleChecks =
+    angleDegrees === undefined
+      ? undefined
+      : {
+          kind: (chosen) => checkAngleChoice(chosen, angleDegrees),
+          reason: (chosen) => checkAngleChoice(chosen, angleDegrees),
+        };
   // Exercise 4 of class 76: the sum, the rest and the result, with their reasons
   const { pair } = question.guidedSteps;
   const pairChecks = pair && {
@@ -117,8 +121,21 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     'rest-reason': (chosen) => checkPairReason(chosen, 'subtract'),
     result: ({ result }) => checkPairResult(result, pair.task, pair.given),
   };
+  // Exercise 5 of class 76: one angle of the crossing lines, with its reason
+  const { crossing } = question.guidedSteps;
+  const crossingChecks = crossing && {
+    statement: ({ result }) =>
+      checkCrossingResult(result, crossing.task, crossing.given),
+    reason: (chosen) => checkPairReason(chosen, 'vertical'),
+    total: ({ result }) => checkPairTotal(result, 'supplement'),
+    'sum-reason': (chosen) => checkPairReason(chosen, 'straight'),
+    result: ({ result }) =>
+      checkCrossingResult(result, crossing.task, crossing.given),
+  };
   steps.check = (step, answer) =>
-    (pairChecks ?? angleChecks ?? choiceChecks ?? checks)[step](answer);
+    (crossingChecks ?? pairChecks ?? angleChecks ?? choiceChecks ?? checks)[
+      step
+    ](answer);
   // What to mark after checking: the places of the figure, the tiles
   // or the boxes
   const marks = {
@@ -133,7 +150,8 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   };
   // Exercise 4 marks only its boxes: a wrong number gets its ✗
   steps.marks = (step, answer) => {
-    if (problem || pair) return answer?.result === undefined ? {} : { result: 'wrong' };
+    if (problem || pair || crossing)
+      return answer?.result === undefined ? {} : { result: 'wrong' };
     return step in marks ? marks[step](answer) : {};
   };
   steps.draw = (slot, send) => drawFigureStep(slot, question, send);
