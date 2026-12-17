@@ -257,11 +257,11 @@ export const CLASSES = [
           slants: [0, 35, 115],
           marks: [
             [0, '35°', 'given'],
-            [1, 'a'],
-            [2, 'b'],
-            [3, 'c'],
+            [1, 'a', 'asked'],
+            [2, 'b', 'asked'],
+            [3, 'c', 'asked'],
             [4, '80°', 'given'],
-            [5, 'd'],
+            [5, 'd', 'asked'],
           ],
         },
         // Other angles than the homework's (35° and 80°) and than the
