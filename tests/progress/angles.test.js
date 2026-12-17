@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyAngle, complement, supplement, verticalAngle, angleMistake } from '../../public/progress/js/angles.js';
+import {
+  classifyAngle,
+  complement,
+  supplement,
+  verticalAngle,
+  angleMistake,
+  angleBetween,
+  protractorTurn,
+  markUnderFinger,
+  scaleToRead,
+} from '../../public/progress/js/angles.js';
 
 test('classifyAngle: less than 90 is acute', () => {
   assert.equal(classifyAngle(35), 'acute');
@@ -81,4 +91,70 @@ test('angleMistake: vertical angles added up to 180', () => {
 test('angleMistake: the supplement has no 180 mistake', () => {
   assert.equal(angleMistake('supplement', 35, 145), null);
   assert.equal(angleMistake('supplement', 35, 55), null);
+});
+
+// Protractor (ADR 0165). Points are screen points { x, y }: y grows downward.
+
+test('angleBetween: P to the right and R straight above the vertex make 90', () => {
+  const vertex = { x: 100, y: 100 };
+  const p = { x: 200, y: 100 };
+  const r = { x: 100, y: 0 };
+  assert.equal(angleBetween(vertex, p, r), 90);
+});
+
+test('angleBetween: the angle is the short way round, across the right-hand axis', () => {
+  const vertex = { x: 0, y: 0 };
+  const slightlyBelow = { x: 100, y: 17.63 }; // about 10° below the axis
+  const slightlyAbove = { x: 100, y: -17.63 }; // about 10° above the axis
+  assert.equal(Math.round(angleBetween(vertex, slightlyBelow, slightlyAbove)), 20);
+});
+
+
+test('protractorTurn: side to the right and the other side above: no turn', () => {
+  const vertex = { x: 100, y: 100 };
+  const side = { x: 200, y: 100 };
+  const other = { x: 150, y: 50 };
+  assert.equal(protractorTurn(vertex, side, other), 0);
+});
+
+test('protractorTurn: other side below: the protractor is turned over', () => {
+  const vertex = { x: 100, y: 100 };
+  const side = { x: 200, y: 100 };
+  const other = { x: 150, y: 150 };
+  assert.equal(protractorTurn(vertex, side, other), 180);
+});
+
+
+test('markUnderFinger: a finger at about 62° snaps to the 60 mark', () => {
+  const vertex = { x: 0, y: 0 };
+  const rad = (62 * Math.PI) / 180;
+  const finger = { x: 100 * Math.cos(rad), y: -100 * Math.sin(rad) };
+  assert.equal(markUnderFinger(vertex, 0, finger), 60);
+});
+
+test('markUnderFinger: a finger below the baseline goes to the nearer end', () => {
+  const vertex = { x: 0, y: 0 };
+  assert.equal(markUnderFinger(vertex, 0, { x: 100, y: 20 }), 0); // below, right
+  assert.equal(markUnderFinger(vertex, 0, { x: -100, y: 20 }), 180); // below, left
+});
+
+test('markUnderFinger: counts from the turned baseline, not from the right', () => {
+  const vertex = { x: 0, y: 0 };
+  // Baseline turned to 90° (pointing up): a finger to the left is at 90 from it.
+  assert.equal(markUnderFinger(vertex, 90, { x: -100, y: 0 }), 90);
+});
+
+
+test('scaleToRead: other side above the tapped one: the outer scale', () => {
+  const vertex = { x: 100, y: 100 };
+  const side = { x: 200, y: 100 };
+  const other = { x: 150, y: 50 };
+  assert.equal(scaleToRead(vertex, side, other), 'outer');
+});
+
+test('scaleToRead: other side below the tapped one: the inner scale', () => {
+  const vertex = { x: 100, y: 100 };
+  const side = { x: 200, y: 100 };
+  const other = { x: 150, y: 150 };
+  assert.equal(scaleToRead(vertex, side, other), 'inner');
 });

@@ -97,3 +97,84 @@ export function angleMistake(task, degrees, answer) {
   if (answer === 180 - degrees) return MISTAKE_OF_TASK[task] ?? null;
   return null;
 }
+
+// ---- Protractor (ADR 0165) ----
+// Points are screen points { x, y }: y grows downward. Directions are measured
+// counterclockwise, as in maths, so the y difference is flipped.
+
+/**
+ * The direction from `from` to `to`, in degrees counterclockwise, from 0 up to
+ * (not including) 360. A point to the right is 0, above is 90, to the left 180.
+ */
+function directionOf(from, to) {
+  const degrees = (Math.atan2(from.y - to.y, to.x - from.x) * 180) / Math.PI;
+  return (degrees + 360) % 360;
+}
+
+/**
+ * The angle at `vertex` between the rays towards `a` and `b`.
+ * @param {{x: number, y: number}} vertex
+ * @param {{x: number, y: number}} a
+ * @param {{x: number, y: number}} b
+ * @returns {number} Degrees, from 0 to 180.
+ * @example
+ * angleBetween({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: -10 }); // 90
+ */
+export function angleBetween(vertex, a, b) {
+  const apart = Math.abs(directionOf(vertex, a) - directionOf(vertex, b));
+  return apart > 180 ? 360 - apart : apart;
+}
+
+/**
+ * How far to turn the protractor (counterclockwise) so its baseline lies on
+ * the side the pupil tapped. The protractor's half circle must cover the other
+ * side: if the other side is above the tapped one, the outer 0 goes on the
+ * tapped side (turn = its direction); if it is below, the protractor is
+ * turned over (180° more) and the inner 0 goes on the tapped side.
+ * @param {{x: number, y: number}} vertex
+ * @param {{x: number, y: number}} side The side the pupil tapped.
+ * @param {{x: number, y: number}} other The other side of the angle.
+ * @returns {number} Degrees, from 0 up to (not including) 360.
+ * @example
+ * protractorTurn({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: -5 }); // 0
+ */
+export function protractorTurn(vertex, side, other) {
+  const sideDirection = directionOf(vertex, side);
+  const otherIsAbove = (directionOf(vertex, other) - sideDirection + 360) % 360 < 180;
+  return otherIsAbove ? sideDirection : (sideDirection + 180) % 360;
+}
+
+/**
+ * The mark of the protractor under the pupil's finger, jumping `step` degrees
+ * at a time (so the answer is exact and needs no tolerance). The marks run
+ * from 0 on the baseline (direction `turn`) up to 180, counterclockwise.
+ * A finger below the baseline goes to the nearer end: 0 or 180.
+ * @param {{x: number, y: number}} vertex
+ * @param {number} turn Direction of the 0, from `protractorTurn`.
+ * @param {{x: number, y: number}} finger
+ * @param {number} [step] Degrees between marks.
+ * @returns {number} From 0 to 180.
+ * @example
+ * markUnderFinger({ x: 0, y: 0 }, 0, { x: 50, y: -90 }); // 60 (finger at 60.9°)
+ */
+export function markUnderFinger(vertex, turn, finger, step = 5) {
+  const fromZero = (directionOf(vertex, finger) - turn + 360) % 360;
+  if (fromZero > 180) return fromZero > 270 ? 0 : 180;
+  return Math.min(180, Math.round(fromZero / step) * step);
+}
+
+/**
+ * The scale the pupil must read: the one whose 0 lies on the tapped side.
+ * `outer` when the protractor is not turned over, `inner` when it is (the
+ * pupil who reads the other row gets 180 − angle: the `wrong-scale` mistake).
+ * @param {{x: number, y: number}} vertex
+ * @param {{x: number, y: number}} side The side the pupil tapped.
+ * @param {{x: number, y: number}} other The other side of the angle.
+ * @returns {'outer' | 'inner'}
+ * @example
+ * scaleToRead({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: 5 }); // 'inner'
+ */
+export function scaleToRead(vertex, side, other) {
+  const turnedOver = protractorTurn(vertex, side, other) !== directionOf(vertex, side);
+  return turnedOver ? 'inner' : 'outer';
+}
