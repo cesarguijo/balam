@@ -839,6 +839,16 @@ export const messages = {
   'board.label-straightedge':
     'Pizarra de geometría. Toca dos puntos para apoyar la regla en ellos.',
   'board.draw-line': 'Trazar recta',
+  // The protractor (ADR 0165): two taps, then read or drag
+  'board.angle-vertex': 'Toca el vértice.',
+  'board.angle-side': 'Ahora toca un lado.',
+  'board.angle-measure': 'Escribe cuánto mide el ángulo.',
+  'board.angle-draw': 'Arrastra el punto hasta {degrees}°.',
+  'board.angle-zero': 'El 0 está {where}, sobre {side}. Lee la fila que empieza en 0.',
+  'board.angle-where-right': 'a la derecha',
+  'board.angle-where-left': 'a la izquierda',
+  'board.angle-where-up': 'arriba',
+  'board.angle-where-down': 'abajo',
   'board.ruler-tap': 'Toca 2 puntos en la cuadrícula.',
   'board.ruler-on': 'Regla apoyada en {names}.',
   'board.line-drawn': 'Recta {line} trazada por {names}.',

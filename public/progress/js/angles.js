@@ -178,3 +178,159 @@ export function scaleToRead(vertex, side, other) {
   const turnedOver = protractorTurn(vertex, side, other) !== directionOf(vertex, side);
   return turnedOver ? 'inner' : 'outer';
 }
+
+// ---- The two taps and the point to drag (ADR 0165) ----
+
+/**
+ * Distance from a point to the segment between `from` and `to`.
+ * @param {{x: number, y: number}} point
+ * @param {{x: number, y: number}} from
+ * @param {{x: number, y: number}} to
+ * @returns {number}
+ */
+function distanceToSegment(point, from, to) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  // How far along the segment the point's shadow falls: 0 at `from`, 1 at `to`
+  const along = ((point.x - from.x) * dx + (point.y - from.y) * dy) / (dx * dx + dy * dy);
+  const clamped = Math.min(1, Math.max(0, along));
+  return Math.hypot(point.x - (from.x + clamped * dx), point.y - (from.y + clamped * dy));
+}
+
+/**
+ * What a tap touches: the vertex, one of the two sides (0 or 1) or nothing.
+ * The vertex wins, since both sides start there.
+ * @param {{x: number, y: number}} finger
+ * @param {{x: number, y: number}} vertex
+ * @param {{x: number, y: number}[]} sides The far end of each side.
+ * @param {number} reach How close counts as touching, in px.
+ * @returns {'vertex' | 0 | 1 | null}
+ * @example
+ * touchedPart({ x: 5, y: 3 }, { x: 0, y: 0 }, [{ x: 100, y: 0 }, { x: 0, y: -100 }], 20); // 'vertex'
+ */
+export function touchedPart(finger, vertex, sides, reach) {
+  if (Math.hypot(finger.x - vertex.x, finger.y - vertex.y) <= reach) return 'vertex';
+  const near = sides.findIndex((end) => distanceToSegment(finger, vertex, end) <= reach);
+  return near === -1 ? null : near;
+}
+
+/**
+ * The two taps that place the protractor. The vertex comes first: a tap on a
+ * side before it, or anything that is not the next thing, changes nothing.
+ * @param {{ step: 'vertex' | 'side' | 'placed', side: 0 | 1 | null }} placement
+ * @param {'vertex' | 0 | 1 | null} touched From `touchedPart`.
+ * @returns {{ step: 'vertex' | 'side' | 'placed', side: 0 | 1 | null }}
+ * @example
+ * placementAfterTap({ step: 'vertex', side: null }, 'vertex'); // { step: 'side', side: null }
+ */
+export function placementAfterTap(placement, touched) {
+  if (placement.step === 'vertex' && touched === 'vertex') {
+    return { step: 'side', side: null };
+  }
+  if (placement.step === 'side' && (touched === 0 || touched === 1)) {
+    return { step: 'placed', side: touched };
+  }
+  return placement;
+}
+
+/**
+ * Where the 0 of the scale to read is, in words the pupil sees on the screen:
+ * the side the pupil tapped points that way.
+ * @param {{x: number, y: number}} vertex
+ * @param {{x: number, y: number}} side The side the pupil tapped.
+ * @returns {'right' | 'left' | 'up' | 'down'}
+ * @example
+ * zeroDirection({ x: 0, y: 0 }, { x: 100, y: -20 }); // 'right'
+ */
+export function zeroDirection(vertex, side) {
+  const dx = side.x - vertex.x;
+  const dy = side.y - vertex.y;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'right' : 'left';
+  return dy < 0 ? 'up' : 'down';
+}
+
+/**
+ * The number the pupil reads at a mark (from `markUnderFinger`): the outer
+ * band counts from the mark, the inner band from the other end.
+ * @param {number} mark From 0 to 180.
+ * @param {'outer' | 'inner'} zeroOn The scale to read (from `scaleToRead`).
+ * @returns {number}
+ * @example
+ * readingAtMark(65, 'inner'); // 115
+ */
+export function readingAtMark(mark, zeroOn) {
+  return zeroOn === 'outer' ? mark : 180 - mark;
+}
+
+/**
+ * The point `distance` from the vertex that lies on a mark of the protractor
+ * (the opposite of `markUnderFinger`).
+ * @param {{x: number, y: number}} vertex
+ * @param {number} turn Direction of the 0, from `protractorTurn`.
+ * @param {number} mark From 0 to 180.
+ * @param {number} distance
+ * @returns {{x: number, y: number}}
+ * @example
+ * pointAtMark({ x: 0, y: 0 }, 0, 90, 50); // { x: 0, y: -50 } (up, as 90 is)
+ */
+export function pointAtMark(vertex, turn, mark, distance) {
+  const radians = ((turn + mark) * Math.PI) / 180;
+  return {
+    x: vertex.x + distance * Math.cos(radians),
+    y: vertex.y - distance * Math.sin(radians),
+  };
+}
+
+/**
+ * Whether the whole protractor (half circle and the strip under its baseline)
+ * lies inside the board. Its extremes are the corners of the strip, the
+ * vertex and the points of the arc that face right, up, left or down.
+ * @param {{x: number, y: number}} vertex
+ * @param {number} turn Degrees, from `protractorTurn`.
+ * @param {number} radius
+ * @param {number} strip Height of the strip under the baseline.
+ * @param {{width: number, height: number}} size The board.
+ * @returns {boolean}
+ * @example
+ * protractorFits({ x: 136, y: 250 }, 0, 128, 12, { width: 272, height: 272 }); // true
+ */
+export function protractorFits(vertex, turn, radius, strip, size) {
+  const radians = (turn * Math.PI) / 180;
+  // The protractor is drawn flat and turned: this is that turn
+  const turned = (flatX, flatY) => ({
+    x: vertex.x + flatX * Math.cos(radians) + flatY * Math.sin(radians),
+    y: vertex.y - flatX * Math.sin(radians) + flatY * Math.cos(radians),
+  });
+  const extremes = [
+    vertex,
+    turned(-radius, 0),
+    turned(radius, 0),
+    turned(-radius, strip),
+    turned(radius, strip),
+  ];
+  for (const facing of [0, 90, 180, 270]) {
+    const fromZero = (facing - turn + 360) % 360;
+    if (fromZero <= 180) extremes.push(pointAtMark(vertex, turn, fromZero, radius));
+  }
+  return extremes.every(
+    ({ x, y }) => x >= 0 && x <= size.width && y >= 0 && y <= size.height,
+  );
+}
+
+/**
+ * Whether the protractor fits whichever side the pupil taps: each one gives a
+ * different turn. For the screen or template that picks the positions.
+ * @param {{x: number, y: number}} vertex
+ * @param {{x: number, y: number}} first One side of the angle.
+ * @param {{x: number, y: number}} second The other side.
+ * @param {number} radius
+ * @param {number} strip
+ * @param {{width: number, height: number}} size
+ * @returns {boolean}
+ */
+export function angleFits(vertex, first, second, radius, strip, size) {
+  return (
+    protractorFits(vertex, protractorTurn(vertex, first, second), radius, strip, size) &&
+    protractorFits(vertex, protractorTurn(vertex, second, first), radius, strip, size)
+  );
+}

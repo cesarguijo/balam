@@ -37,8 +37,21 @@ import {
   pointsOnLine,
   restRuler,
 } from '../../progress/js/collinear.js';
-import { protractorTurn, scaleToRead } from '../../progress/js/angles.js';
-import { drawProtractor, protractorRadius, stripHeight } from './protractor.js';
+import {
+  markUnderFinger,
+  placementAfterTap,
+  pointAtMark,
+  protractorTurn,
+  readingAtMark,
+  scaleToRead,
+  touchedPart,
+  zeroDirection,
+} from '../../progress/js/angles.js';
+import {
+  drawProtractor,
+  protractorRadius,
+  protractorRings,
+} from './protractor.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
@@ -109,6 +122,12 @@ let boardCount = 0;
  *   «Trazar recta» draws the line ℓ along the edge and lifts the ruler.
  *   Never with the `ruler` attribute: one ruler measures, this one does not.
  *
+ * - `protractor` (class 75 and 76, ADR 0165): no grid, and the `angle`
+ *   property says what is drawn. In the first one the pupil taps the vertex,
+ *   then a side: the protractor glides there, its 0 on that side, and the pupil
+ *   reads it. With `angle.target` the protractor is already on the first side
+ *   and the pupil drags the end of the second side to that many degrees.
+ *
  * With the `segment` tool, a line of text under the board gives the length of
  * the last segment in squares of the grid. With `move`, it gives PA and PB,
  * and says so when they are congruent.
@@ -123,6 +142,15 @@ let boardCount = 0;
  * Property:
  * - `points`: the points drawn, e.g. `[{ name: 'A', x: 32, y: 64 }]`, in px.
  *   Set it before the board is on the page to start with points.
+ * - `angle`: with `protractor`, the angle to measure or to draw, e.g.
+ *   `{ vertex: { name: 'Q', x: 136, y: 200 }, sides: [{ name: 'P', x: 200,
+ *   y: 200 }, { name: 'R', x: 180, y: 150 }], help: true }`. `sides` are the
+ *   far ends of the two rays. `help` writes numbers only on the band to read.
+ *   `target` (degrees) asks the pupil to draw: the protractor is already on
+ *   the first side and the second one is dragged. The screen or template picks
+ *   the positions; `angleFits` says whether the protractor stays on the board.
+ *   Set it before the board is on the page. It can also be a function that
+ *   takes `{ width, height }`, the real size of the board, and returns that.
  * - `movable`: the point the `move` tool drags, e.g.
  *   `{ name: 'P', x: 96, y: 64 }`. Needed with `move`; set it before the
  *   board is on the page.
@@ -227,6 +255,24 @@ export class BalamBoard extends HTMLElement {
   /** True after a point was dragged: the click that follows is no tap. */
   justPulled = false;
 
+  /**
+   * The angle of a protractor board (ADR 0165).
+   * @type {{ vertex: Point, sides: [Point, Point], help?: boolean, target?: number } | ((size: { width: number, height: number }) => object) | undefined}
+   */
+  angle = undefined;
+
+  /** @type {{ step: 'vertex' | 'side' | 'placed', side: 0 | 1 | null }} Where the two taps are. */
+  placement = { step: 'vertex', side: null };
+
+  /** @type {{ turn: number, zeroOn: 'outer' | 'inner' } | undefined} How the protractor lies. */
+  laidProtractor = undefined;
+
+  /** The mark of the protractor the dragged side is on, when drawing. */
+  traceMark = 0;
+
+  /** True while a finger drags the end of the side that is being drawn. */
+  holdingSide = false;
+
   connectedCallback() {
     const tools = this.tools();
     const label = () => {
@@ -244,7 +290,9 @@ export class BalamBoard extends HTMLElement {
         // The straightedge computes its own pill; any other card gets its
         // sentence from the screen (`say`, ADR 0159)
         !this.locked &&
-        (tools.includes('straightedge') || this.hasAttribute('card'))
+        (tools.includes('straightedge') ||
+          this.hasAttribute('card') ||
+          this.angle)
           ? '<p class="board__status" aria-live="polite"></p>'
           : ''
       }
@@ -268,6 +316,7 @@ export class BalamBoard extends HTMLElement {
         <g class="board__grid"></g>
         <g class="board__ruler"></g>
         <g class="board__protractor"></g>
+        <g class="board__angle"></g>
         <g class="board__straightedge"></g>
         <circle class="board__chosen" hidden />
         <circle class="board__guide" hidden />
@@ -316,6 +365,7 @@ export class BalamBoard extends HTMLElement {
       ${
         // Nothing to undo: moving P is not undone and a figure is only looked at
         this.locked ||
+        this.angle ||
         this.hasAttribute('look') ||
         (['move', 'ruler'].includes(tools.join()) && !this.hasAttribute('card'))
           ? ''
@@ -336,7 +386,7 @@ export class BalamBoard extends HTMLElement {
     const { width, height } = this.svg.getBoundingClientRect();
     this.size = { width, height };
     // Angles (ADR 0165): slanted sides make a grid a distraction
-    if (this.hasAttribute('protractor')) this.showProtractor();
+    if (this.hasAttribute('protractor')) this.startAngle();
     else this.drawGrid();
     if (this.hasAttribute('ruler')) this.drawRuler();
     this.drawGuide();
@@ -365,7 +415,11 @@ export class BalamBoard extends HTMLElement {
       'touchstart',
       (event) => {
         const finger = this.fingerAt(event.touches[0]);
-        if (this.isOnRuler(finger) || this.pointToPull(finger)) {
+        if (
+          this.isOnRuler(finger) ||
+          this.pointToPull(finger) ||
+          this.isOnDraggedSide(finger)
+        ) {
           event.preventDefault();
         }
       },
@@ -467,33 +521,205 @@ export class BalamBoard extends HTMLElement {
   }
 
   /**
-   * The protractor of ADR 0165. For now one fixed state: vertex Q at the
-   * bottom middle and the other side above. `protractor="help"` shows numbers
-   * only on the band to read; `flipped` puts the given side to the left (the
-   * protractor is turned over). Both are for looking at the drawing: the taps
-   * will decide this.
+   * The angle of a protractor board (ADR 0165). To measure, the pupil taps the
+   * vertex and then a side; to draw, the protractor is already on the first
+   * side.
    */
-  showProtractor() {
-    const { width, height } = this.size;
-    const radius = protractorRadius(width);
-    const flipped = this.hasAttribute('flipped');
-    // The strip of the protractor lies on the other side of the baseline
-    const vertex = {
-      x: width / 2,
-      y: flipped ? stripHeight + 8 : height - stripHeight - 8,
-    };
-    const side = { x: vertex.x + (flipped ? -50 : 50), y: vertex.y };
-    const other = {
-      x: vertex.x + (flipped ? -30 : 30),
-      y: vertex.y + 50 * (flipped ? 1 : -1),
-    };
-    drawProtractor(this.querySelector('.board__protractor'), {
-      vertex,
-      radius,
+  startAngle() {
+    if (!this.angle) return;
+    // The positions may depend on the size the board really has
+    if (typeof this.angle === 'function') this.angle = this.angle(this.size);
+    this.radius = protractorRadius(this.size.width);
+    const { vertex, sides, target } = this.angle;
+    if (target !== undefined) {
+      this.placement = { step: 'placed', side: 0 };
+      this.laidProtractor = this.protractorOn(0);
+      this.traceMark = markUnderFinger(
+        vertex,
+        this.laidProtractor.turn,
+        sides[1],
+      );
+      this.glideProtractor();
+    }
+    this.drawAngle();
+  }
+
+  /**
+   * How the protractor lies when the pupil taps this side: its 0 on it, and
+   * its half circle on the side of the other one.
+   * @param {0 | 1} tapped - Which side.
+   */
+  protractorOn(tapped) {
+    const { vertex, sides } = this.angle;
+    const side = sides[tapped];
+    const other = sides[1 - tapped];
+    return {
       turn: protractorTurn(vertex, side, other),
       zeroOn: scaleToRead(vertex, side, other),
-      help: this.getAttribute('protractor') === 'help',
+    };
+  }
+
+  /**
+   * Draws the protractor at the vertex. The first time it comes up from below
+   * the vertex, already turned, and glides into place (a CSS transform, like
+   * the straightedge); after that it only moves.
+   */
+  glideProtractor() {
+    const { vertex, help = false } = this.angle;
+    const layer = this.querySelector('.board__protractor');
+    const { turn, zeroOn } = this.laidProtractor;
+    const isFirst = layer.style.transform === '';
+    if (isFirst) {
+      layer.style.transition = 'none';
+      layer.style.transform = `translate(${vertex.x}px, ${vertex.y + this.radius}px) rotate(${-turn}deg)`;
+      layer.getBoundingClientRect(); // makes the browser place it now
+      layer.style.transition = '';
+    }
+    drawProtractor(layer, {
+      vertex,
+      radius: this.radius,
+      turn,
+      zeroOn,
+      help,
     });
+  }
+
+  /**
+   * Where the two sides end. Before the protractor lies on them, they go all
+   * the way; after, they stop in the hole of the protractor so they never
+   * cross a number (the pupil follows them with the eye to the marks).
+   * @returns {Point[]}
+   */
+  sideEnds() {
+    const { vertex, sides } = this.angle;
+    if (this.placement.step !== 'placed') return sides;
+    const { hole } = protractorRings(this.radius);
+    const ends = sides.map((end) => {
+      const length = Math.hypot(end.x - vertex.x, end.y - vertex.y);
+      return {
+        ...end,
+        x: vertex.x + ((end.x - vertex.x) * hole) / length,
+        y: vertex.y + ((end.y - vertex.y) * hole) / length,
+      };
+    });
+    if (this.angle.target !== undefined) {
+      // The side being drawn goes where the finger put it
+      Object.assign(
+        ends[1],
+        pointAtMark(vertex, this.laidProtractor.turn, this.traceMark, hole),
+      );
+    }
+    return ends;
+  }
+
+  /** The vertex and the two sides, as they are now. */
+  drawAngle() {
+    const layer = this.querySelector('.board__angle');
+    layer.replaceChildren();
+    const { vertex } = this.angle;
+    const ends = this.sideEnds();
+    for (const end of ends) {
+      const side = svgElement('line', {
+        x1: vertex.x,
+        y1: vertex.y,
+        x2: end.x,
+        y2: end.y,
+      });
+      side.classList.add('board__line');
+      layer.append(side);
+    }
+    // The dragged end gets the pale halo: it can be grabbed
+    if (this.angle.target !== undefined) {
+      const halo = svgElement('circle', { cx: ends[1].x, cy: ends[1].y });
+      halo.classList.add('board__halo');
+      layer.append(halo);
+    }
+    [vertex, ...ends].forEach((point) => this.drawPoint(point, '.board__angle'));
+    this.showStatus();
+  }
+
+  /** What the pupil does next, in the pill above the board. */
+  showAngleStatus() {
+    const { vertex, sides, target } = this.angle;
+    const { step } = this.placement;
+    const lines = {
+      vertex: ['hand-finger', t('board.angle-vertex')],
+      side: ['hand-finger', t('board.angle-side')],
+      placed: ['pencil', t('board.angle-measure')],
+    };
+    if (target !== undefined) {
+      lines.placed = [
+        'hand-finger',
+        t('board.angle-draw').replace('{degrees}', String(target)),
+      ];
+    }
+    this.say(step === 'placed' ? 'done' : 'idle', ...lines[step]);
+    // A halo on what can be tapped: the vertex first, then the two sides
+    const marked = { vertex: [vertex], side: sides, placed: [] }[step];
+    const ring = step === 'side' ? [vertex] : [];
+    this.querySelector('.board__rests').replaceChildren(
+      ...marked.map((point) => this.markPlace(point, 'board__halo')),
+      ...ring.map((point) => this.markPlace(point, 'board__rest')),
+    );
+  }
+
+  /**
+   * A circle on a point of the angle.
+   * @param {Point} point
+   * @param {string} className - `board__halo` or `board__rest`.
+   */
+  markPlace(point, className) {
+    const circle = svgElement('circle', { cx: point.x, cy: point.y });
+    circle.classList.add(className);
+    return circle;
+  }
+
+  /**
+   * A tap on an angle board: the vertex, then a side. Anything else does
+   * nothing: the board waits for the next one.
+   * @param {{ x: number, y: number }} finger - Where the finger touched.
+   */
+  touchAngle(finger) {
+    const { vertex, sides } = this.angle;
+    const touched = touchedPart(finger, vertex, sides, this.touchRadius);
+    const next = placementAfterTap(this.placement, touched);
+    if (next === this.placement) return;
+    this.placement = next;
+    if (next.step === 'placed') {
+      this.laidProtractor = this.protractorOn(next.side);
+      this.glideProtractor();
+    }
+    this.drawAngle();
+    this.dispatchEvent(new CustomEvent('board-change'));
+  }
+
+  /**
+   * Once the protractor lies on a side: the sentence for a pupil who read the
+   * other row. It names where the 0 is and on which side (ADR 0165). The
+   * screen asks for it when `angleMistake` finds `wrong-scale`.
+   */
+  showScaleHint() {
+    if (this.placement.step !== 'placed') return;
+    const { vertex, sides } = this.angle;
+    const side = sides[this.placement.side];
+    const where = t(`board.angle-where-${zeroDirection(vertex, side)}`);
+    this.say(
+      'hint',
+      'bulb',
+      t('board.angle-zero')
+        .replace('{where}', where)
+        .replace('{side}', `${vertex.name}${side.name}`),
+    );
+  }
+
+  /**
+   * The degrees the pupil has dragged the second side to, to compare with the
+   * target. Only when drawing.
+   * @returns {number | undefined}
+   */
+  get tracedDegrees() {
+    if (this.angle?.target === undefined) return undefined;
+    return readingAtMark(this.traceMark, this.laidProtractor.zeroOn);
   }
 
   /**
@@ -520,6 +746,10 @@ export class BalamBoard extends HTMLElement {
       }
     }
     if (this.namingOnly) return;
+    if (this.angle) {
+      this.touchAngle(finger);
+      return;
+    }
     if (this.tool === 'straightedge') {
       this.resting = restRuler(this.resting, touched);
       this.placeStraightedge();
@@ -701,6 +931,10 @@ export class BalamBoard extends HTMLElement {
   showStatus() {
     const text = this.querySelector('.board__status');
     if (!text) return;
+    if (this.angle) {
+      this.showAngleStatus();
+      return;
+    }
     const list = new Intl.ListFormat('es');
     const names = (points) => list.format(points.map((point) => point.name));
     const line = this.lines.findLast((figure) => figure.kind === 'line');
@@ -1043,6 +1277,8 @@ export class BalamBoard extends HTMLElement {
       this.dragging = true;
       this.chosen = this.movable;
       this.markChosen();
+    } else if (this.isOnDraggedSide(finger)) {
+      this.holdingSide = true;
     } else if (this.isOnRuler(finger)) {
       this.onRuler = true;
       this.rulerHold = {
@@ -1117,6 +1353,10 @@ export class BalamBoard extends HTMLElement {
       this.pull(finger);
       return;
     }
+    if (this.holdingSide) {
+      this.traceTo(finger);
+      return;
+    }
     if (!this.dragging) return;
     const crossing = snapToGrid(finger, this.gap, this.size);
     if (!canDropOn(this.fixed, crossing)) return;
@@ -1133,6 +1373,7 @@ export class BalamBoard extends HTMLElement {
    */
   endDrag(event) {
     this.rulerHold = undefined;
+    this.holdingSide = false;
     if (this.pulling) {
       this.pulling = undefined;
       this.justPulled = this.pullMoved;
@@ -1147,6 +1388,32 @@ export class BalamBoard extends HTMLElement {
     this.dragging = false;
     this.chosen = undefined;
     this.markChosen();
+  }
+
+  /**
+   * Whether a finger is on the end of the side the pupil is drawing.
+   * @param {{ x: number, y: number }} finger
+   * @returns {boolean}
+   */
+  isOnDraggedSide(finger) {
+    if (this.angle?.target === undefined) return false;
+    const end = this.sideEnds()[1];
+    return Math.hypot(finger.x - end.x, finger.y - end.y) <= this.touchRadius;
+  }
+
+  /**
+   * The side being drawn follows the finger, jumping 5° at a time. A finger
+   * on the vertex has no direction, so it changes nothing.
+   * @param {{ x: number, y: number }} finger
+   */
+  traceTo(finger) {
+    const { vertex } = this.angle;
+    if (Math.hypot(finger.x - vertex.x, finger.y - vertex.y) < 8) return;
+    const mark = markUnderFinger(vertex, this.laidProtractor.turn, finger);
+    if (mark === this.traceMark) return;
+    this.traceMark = mark;
+    this.drawAngle();
+    this.dispatchEvent(new CustomEvent('board-change'));
   }
 
   /**

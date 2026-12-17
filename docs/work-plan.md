@@ -108,7 +108,7 @@ Simplest first. ★ = ask Stitch for a design before the piece.
 | A3a ✅ | Class 76, 1.3 classify as a proof (ADR 0166): kind, then its reason | 90° and 180° in every practice; reason is the definition with the measure |
 | A3b ✅ | Class 76, 1.4 complement and supplement as a proof: `angle-pair` figure, three lines with reasons | Numeric keyboard; `used-180` caught; fading levels |
 | A3c ✅ | Class 76, 1.5 vertical angles: one angle per screen, statement and reason | `added-to-180` caught; two lines, then three as in the book |
-| ★ A4 | Protractor: board without grid, two-tap placement, two scales (`board/protractor.js`) | Class 75 (naming, 1.1 measure) and class 76 (1.2 draw) practices |
+| ★ A4 | Protractor: board without grid, two-tap placement, two scales (`board/protractor.js`) | Class 75 (naming, 1.1 measure) and class 76 (1.2 draw) practices. **Board done** (drawing, two taps, scale hint, draw mode; try it in the playground `#/board`). Left: the two practices (class 75 naming + 1.1, class 76 1.2), and testing on a real phone |
 | ★ A5 | Compass of taps (`board/compass.js`, `progress/js/compass.js`) + three fading screens | Class 77 bisector; settle moving the compass and placing the marks |
 | A6 | Classes 78, 79, 80 with the compass | Perpendicular, perpendicular bisector, distance point–line |
 | A7 | Unit 5 review exam (c081, c082, ADR 0129) | — |

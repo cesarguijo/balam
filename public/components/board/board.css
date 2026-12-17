@@ -289,7 +289,8 @@ balam-board[card] .board__turn .button__icon {
 
 /* Straightedge (ADR 0157): it glides onto the two points tapped */
 @media (prefers-reduced-motion: no-preference) {
-  .board__straightedge {
+  .board__straightedge,
+  .board__protractor {
     transition: transform var(--ruler-slide-duration) ease-out;
   }
 }

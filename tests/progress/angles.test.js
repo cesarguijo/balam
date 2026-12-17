@@ -10,6 +10,13 @@ import {
   protractorTurn,
   markUnderFinger,
   scaleToRead,
+  touchedPart,
+  placementAfterTap,
+  zeroDirection,
+  readingAtMark,
+  pointAtMark,
+  protractorFits,
+  angleFits,
 } from '../../public/progress/js/angles.js';
 
 test('classifyAngle: less than 90 is acute', () => {
@@ -157,4 +164,129 @@ test('scaleToRead: other side below the tapped one: the inner scale', () => {
   const side = { x: 200, y: 100 };
   const other = { x: 150, y: 150 };
   assert.equal(scaleToRead(vertex, side, other), 'inner');
+});
+
+// ---- Two taps: vertex, then a side ----
+
+const vertex = { x: 100, y: 100 };
+const sides = [
+  { x: 200, y: 100 }, // to the right
+  { x: 100, y: 0 }, // up
+];
+
+test('touchedPart: a tap on the vertex, even if a side is also near', () => {
+  assert.equal(touchedPart({ x: 104, y: 98 }, vertex, sides, 20), 'vertex');
+});
+
+test('touchedPart: a tap along a side says which one', () => {
+  assert.equal(touchedPart({ x: 160, y: 104 }, vertex, sides, 20), 0);
+  assert.equal(touchedPart({ x: 96, y: 40 }, vertex, sides, 20), 1);
+});
+
+test('touchedPart: a tap far from everything touches nothing', () => {
+  assert.equal(touchedPart({ x: 180, y: 20 }, vertex, sides, 20), null);
+});
+
+test('touchedPart: beyond the end of a side is not on the side', () => {
+  assert.equal(touchedPart({ x: 230, y: 100 }, vertex, sides, 20), null);
+});
+
+test('placementAfterTap: the vertex first, then a side, then it is placed', () => {
+  const start = { step: 'vertex', side: null };
+  const second = placementAfterTap(start, 'vertex');
+  assert.deepEqual(second, { step: 'side', side: null });
+  assert.deepEqual(placementAfterTap(second, 1), { step: 'placed', side: 1 });
+});
+
+test('placementAfterTap: two sides in a row do nothing, it waits for the vertex', () => {
+  const start = { step: 'vertex', side: null };
+  assert.deepEqual(placementAfterTap(start, 0), start);
+  assert.deepEqual(placementAfterTap(start, 1), start);
+  assert.deepEqual(placementAfterTap(start, null), start);
+});
+
+test('placementAfterTap: the vertex again, or nothing, changes nothing while waiting for a side', () => {
+  const waiting = { step: 'side', side: null };
+  assert.deepEqual(placementAfterTap(waiting, 'vertex'), waiting);
+  assert.deepEqual(placementAfterTap(waiting, null), waiting);
+});
+
+test('placementAfterTap: once placed, taps do nothing', () => {
+  const placed = { step: 'placed', side: 0 };
+  assert.deepEqual(placementAfterTap(placed, 1), placed);
+  assert.deepEqual(placementAfterTap(placed, 'vertex'), placed);
+});
+
+// ---- Where the 0 is, the reading and the point to drag ----
+
+test('zeroDirection: names where the side the 0 lies on points to', () => {
+  assert.equal(zeroDirection(vertex, { x: 200, y: 90 }), 'right');
+  assert.equal(zeroDirection(vertex, { x: 0, y: 110 }), 'left');
+  assert.equal(zeroDirection(vertex, { x: 110, y: 0 }), 'up');
+  assert.equal(zeroDirection(vertex, { x: 90, y: 200 }), 'down');
+});
+
+test('readingAtMark: the outer band reads the mark, the inner band 180 minus it', () => {
+  assert.equal(readingAtMark(65, 'outer'), 65);
+  assert.equal(readingAtMark(65, 'inner'), 115);
+});
+
+test('pointAtMark: the mark 0 is on the baseline, 90 is straight up from it', () => {
+  const zero = pointAtMark(vertex, 0, 0, 50);
+  assert.deepEqual([Math.round(zero.x), Math.round(zero.y)], [150, 100]);
+  const ninety = pointAtMark(vertex, 0, 90, 50);
+  assert.deepEqual([Math.round(ninety.x), Math.round(ninety.y)], [100, 50]);
+});
+
+test('pointAtMark: follows the turn of the protractor', () => {
+  const turned = pointAtMark(vertex, 90, 0, 50); // baseline points up
+  assert.deepEqual([Math.round(turned.x), Math.round(turned.y)], [100, 50]);
+});
+
+test('pointAtMark and markUnderFinger agree: the point lands on the mark it was given', () => {
+  const point = pointAtMark(vertex, 30, 65, 50);
+  assert.equal(markUnderFinger(vertex, 30, point), 65);
+});
+
+// ---- Does the protractor fit on the board? ----
+
+const board = { width: 272, height: 272 };
+
+test('protractorFits: baseline across the bottom, centred, fits', () => {
+  assert.equal(
+    protractorFits({ x: 136, y: 250 }, 0, 128, 12, board),
+    true,
+  );
+});
+
+test('protractorFits: a vertex near a side border does not fit', () => {
+  assert.equal(
+    protractorFits({ x: 40, y: 250 }, 0, 128, 12, board),
+    false,
+  );
+});
+
+test('protractorFits: the strip below the baseline counts', () => {
+  assert.equal(
+    protractorFits({ x: 136, y: 268 }, 0, 128, 12, board),
+    false,
+  );
+});
+
+test('protractorFits: turned over, the strip is on top and the arc goes down', () => {
+  assert.equal(protractorFits({ x: 136, y: 22 }, 180, 128, 12, board), true);
+  assert.equal(protractorFits({ x: 136, y: 250 }, 180, 128, 12, board), false);
+});
+
+test('angleFits: both sides may be tapped, so both placements must fit', () => {
+  const middle = { x: 136, y: 136 };
+  const a = { x: 186, y: 136 };
+  const b = { x: 166, y: 100 };
+  // A small protractor in the middle fits however it is turned
+  assert.equal(angleFits(middle, a, b, 60, 12, board), true);
+  // Near the bottom, tapping the right side opens the arc upwards (it fits),
+  // but tapping the other one turns it over and it leaves the board
+  const low = { x: 136, y: 150 };
+  assert.equal(angleFits(low, { x: 186, y: 150 }, { x: 166, y: 190 }, 128, 12, board), false);
+  assert.equal(protractorFits(low, 0, 128, 12, board), true);
 });
