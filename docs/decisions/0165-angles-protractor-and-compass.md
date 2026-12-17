@@ -1,7 +1,7 @@
 # 0165. Angles on the phone: a protractor and a compass of taps (unit 5)
 
 - **Date:** 2026-12-17
-- **Status:** accepted
+- **Status:** accepted; exercises 1.3–1.5 changed by ADR 0166 (a first proof)
 
 ## Context
 
