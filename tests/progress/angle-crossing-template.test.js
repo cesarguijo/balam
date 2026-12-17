@@ -83,3 +83,24 @@ test('fillAngleCrossingTemplate: the right reason is offered with its two wrong 
     .guidedSteps.steps;
   assert.equal(sumReason.options.length, 3);
 });
+
+test("the book's figure of exercise 5 has the angles 35°, 80° and 65° in the places the marks say", async () => {
+  const { crossingSectors } =
+    await import('../../public/components/illustration/illustration.js');
+  const exercise = CLASSES[1].exercises.find((one) => one.number === 5);
+  const { slants, marks } = exercise.illustration;
+  const sizes = crossingSectors(slants);
+  // 35° and 80° are the given ones; a is opposite 80°, c opposite 35°
+  assert.deepEqual(sizes, [35, 80, 65, 35, 80, 65]);
+  assert.deepEqual(
+    marks.map(([place, text]) => [text, sizes[place]]),
+    [
+      ['35°', 35],
+      ['a', 80],
+      ['b', 65],
+      ['c', 35],
+      ['80°', 80],
+      ['d', 65],
+    ],
+  );
+});

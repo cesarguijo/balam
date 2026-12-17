@@ -250,6 +250,22 @@ export const CLASSES = [
         page: 105,
         prompt: 'Encuentre las medidas de los ángulos a, b, c y d.',
         items: [],
+        // The book's figure: lines at 0°, 35° and 115°, so the angles are
+        // 35°, a, b, c, 80° and d going round (a = 80°, b = d = 65°, c = 35°)
+        illustration: {
+          name: 'crossing-lines',
+          slants: [0, 35, 115],
+          marks: [
+            [0, '35°'],
+            [1, 'a'],
+            [2, 'b'],
+            [3, 'c'],
+            [4, '80°'],
+            [5, 'd'],
+          ],
+        },
+        keyIdea:
+          'Los ángulos opuestos por el vértice miden lo mismo. Los ángulos que forman una recta suman 180°.',
         // One angle per screen, as a proof of two or three lines (ADR 0166):
         // the opposite angle, the one beside it, and the third of three lines
         practiceTemplate: {
