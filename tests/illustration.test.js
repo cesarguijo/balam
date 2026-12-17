@@ -368,6 +368,18 @@ describe('crossing lines', () => {
     assert.equal(html.match(/illustration__wedge /g).length, 2);
   });
 
+  test('a number with a tone sits in a pill of its color; a letter does not', () => {
+    const html = crossingLines({
+      slants: [20, 100],
+      marks: [
+        [0, '80°', 'given'],
+        [2, 'x', 'asked'],
+      ],
+    });
+    assert.equal(html.match(/illustration__pill--given/g).length, 1);
+    assert.doesNotMatch(html, /illustration__pill--asked/);
+  });
+
   test('a mark for a sector that does not exist is an error', () => {
     assert.throws(
       () => crossingLines({ slants: [20, 100], marks: [[4, 'x']] }),

@@ -1135,6 +1135,31 @@
   stroke-width: 1;
 }
 
+/* Crossing lines: the drawing is 160 wide, so it is shown smaller and with
+   lighter lines and text, or everything looks too big */
+.illustration--crossing {
+  display: block;
+  max-width: 16rem;
+  margin-inline: auto;
+}
+
+.illustration--crossing .illustration__line {
+  stroke-width: 1.5;
+}
+
+.illustration--crossing text {
+  font-size: var(--font-size-label);
+}
+
+.illustration--crossing .illustration__pill {
+  stroke-width: 1;
+}
+
+.illustration--crossing .illustration__pill--given {
+  fill: var(--blue-100);
+  stroke: var(--blue-200);
+}
+
 /* One color per meaning: blue is the angle that is given, amber the one asked */
 .illustration--angle .illustration__wedge {
   stroke: none;

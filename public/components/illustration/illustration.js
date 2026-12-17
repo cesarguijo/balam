@@ -1869,10 +1869,18 @@ function angleWedge(centre, radius, from, size, tone) {
   return `<path class="illustration__wedge illustration__wedge--${tone}" d="M${centre.x} ${centre.y} L${start.x} ${start.y} A${radius} ${radius} 0 0 0 ${end.x} ${end.y} Z" />`;
 }
 
-/** The label of an angle, centred on its bisector. */
-function angleLabel(centre, radius, middle, text) {
+/**
+ * The label of an angle, centred on its bisector. With a `tone`, a number
+ * (it ends in °) sits in a rounded pill of that color; a letter does not.
+ */
+function angleLabel(centre, radius, middle, text, tone) {
   const { x, y } = polar(centre, radius, middle);
-  return `<text x="${x}" y="${y}">${text}</text>`;
+  const width = text.length * 6 + 8;
+  const pill =
+    tone && text.endsWith('°')
+      ? `<rect class="illustration__pill illustration__pill--${tone}" x="${x - width / 2}" y="${y - 8}" width="${width}" height="16" rx="8" />`
+      : '';
+  return `${pill}<text x="${x}" y="${y}">${text}</text>`;
 }
 
 /** Drawing of one angle: the vertex, the length of its sides and the letters. */
@@ -2036,12 +2044,12 @@ export function crossingLines({ slants, marks = [] }) {
     return (
       wedge +
       angleArc(centre, CROSSING.arc, sides[sector], sizes[sector]) +
-      angleLabel(centre, CROSSING.label, middle, text)
+      angleLabel(centre, CROSSING.label, middle, text, tone)
     );
   });
   return /* HTML */ `
     <svg
-      class="illustration illustration--segment illustration--angle"
+      class="illustration illustration--segment illustration--angle illustration--crossing"
       viewBox="0 0 160 120"
       role="img"
       aria-label="${slants.length} rectas que se cruzan"
