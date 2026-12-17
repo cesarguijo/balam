@@ -1,7 +1,7 @@
 /**
  * @file Questions solved step by step with <guided-steps> (ADR 0151):
- * exercise 2.2 of class 71, exercises 3 and 4 of class 72 and exercise 3 of
- * class 76.
+ * exercise 2.2 of class 71, exercises 3 and 4 of class 72 and exercises 3 and 4
+ * of class 76.
  */
 
 import {
@@ -26,7 +26,12 @@ import {
   substitutionMarks,
   totalMarks,
 } from '../../../progress/js/midpoint-steps.js';
-import { checkAngleChoice } from '../../../progress/js/angle-practice.js';
+import {
+  checkAngleChoice,
+  checkPairReason,
+  checkPairResult,
+  checkPairTotal,
+} from '../../../progress/js/angle-practice.js';
 import {
   checkHalf,
   checkOther,
@@ -103,8 +108,17 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     kind: (chosen) => checkAngleChoice(chosen, angleDegrees),
     reason: (chosen) => checkAngleChoice(chosen, angleDegrees),
   };
+  // Exercise 4 of class 76: the sum, the rest and the result, with their reasons
+  const { pair } = question.guidedSteps;
+  const pairChecks = pair && {
+    total: ({ result }) => checkPairTotal(result, pair.task),
+    'sum-reason': (chosen) => checkPairReason(chosen, pair.task),
+    rest: ({ result }) => checkPairTotal(result, pair.task),
+    'rest-reason': (chosen) => checkPairReason(chosen, 'subtract'),
+    result: ({ result }) => checkPairResult(result, pair.task, pair.given),
+  };
   steps.check = (step, answer) =>
-    (angleChecks ?? choiceChecks ?? checks)[step](answer);
+    (pairChecks ?? angleChecks ?? choiceChecks ?? checks)[step](answer);
   // What to mark after checking: the places of the figure, the tiles
   // or the boxes
   const marks = {
@@ -119,7 +133,7 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   };
   // Exercise 4 marks only its boxes: a wrong number gets its ✗
   steps.marks = (step, answer) => {
-    if (problem) return answer?.result === undefined ? {} : { result: 'wrong' };
+    if (problem || pair) return answer?.result === undefined ? {} : { result: 'wrong' };
     return step in marks ? marks[step](answer) : {};
   };
   steps.draw = (slot, send) => drawFigureStep(slot, question, send);

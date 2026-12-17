@@ -1,7 +1,7 @@
 // Class 76, exercise 3 (ADR 0166): the kind of an angle, then its reason.
 // Pure functions: the numbers of each angle and the check of each answer.
 
-import { classifyAngle } from './angles.js';
+import { angleMistake, classifyAngle } from './angles.js';
 
 /**
  * The numbers of the two kinds that change: an acute angle (5° to 85°) and an
@@ -78,4 +78,70 @@ export function measureWords(degrees) {
   return degrees === 90 || degrees === 180
     ? `exactamente ${degrees}°`
     : `${degrees}°`;
+}
+
+/**
+ * The given angle of a complement (5° to 85°) and of a supplement (5° to
+ * 175°), in steps of 5°. 25° and 50° are the book's task, so they never come.
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * @returns {{ complement: number, supplement: number }}
+ * @example
+ * pairNumbers((from) => from); // { complement: 5, supplement: 5 }
+ */
+export function pairNumbers(randomBetween) {
+  const allowed = (most) =>
+    Array.from({ length: most }, (_, place) => 5 * (place + 1)).filter(
+      (degrees) => degrees !== 25 && degrees !== 50,
+    );
+  const pick = (most) => {
+    const list = allowed(most);
+    return list[randomBetween(1, list.length) - 1];
+  };
+  return { complement: pick(17), supplement: pick(35) };
+}
+
+/** What the two angles of each pair add up to. */
+const PAIR_TOTAL = { complement: 90, supplement: 180 };
+
+/**
+ * Checks the number of lines 1 and 2: what the two angles add up to. Writing
+ * 180 for a complement is the `used-180` mistake.
+ * @param {number} answer - What the pupil wrote in the box.
+ * @param {'complement' | 'supplement'} task
+ * @returns {'right' | 'used-180' | 'wrong'}
+ * @example
+ * checkPairTotal(180, 'complement'); // 'used-180'
+ */
+export function checkPairTotal(answer, task) {
+  if (answer === PAIR_TOTAL[task]) return 'right';
+  return task === 'complement' && answer === 180 ? 'used-180' : 'wrong';
+}
+
+/**
+ * Checks the number of line 3: the angle x.
+ * @param {number} answer - What the pupil wrote in the box.
+ * @param {'complement' | 'supplement'} task
+ * @param {number} given - The angle that is given.
+ * @returns {'right' | 'used-180' | 'wrong'}
+ * @example
+ * checkPairResult(145, 'complement', 35); // 'used-180'
+ */
+export function checkPairResult(answer, task, given) {
+  const mistake = angleMistake(task, given, answer);
+  if (mistake) return mistake;
+  return answer === PAIR_TOTAL[task] - given ? 'right' : 'wrong';
+}
+
+/**
+ * Checks the choice of a reason in a pair: right, or the reason chosen, which
+ * is the key of its mistake text.
+ * @param {string} chosen - The key of the reason the pupil picked.
+ * @param {string} correct - The key of the right reason.
+ * @returns {string} 'right' or `chosen`.
+ * @example
+ * checkPairReason('supplement', 'complement'); // 'supplement'
+ */
+export function checkPairReason(chosen, correct) {
+  return chosen === correct ? 'right' : chosen;
 }

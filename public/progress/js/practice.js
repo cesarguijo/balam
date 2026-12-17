@@ -861,13 +861,13 @@ import { longDivision } from './long-division.js';
  * @property {{ step: 'draw' | 'length' | 'name' | 'plane', mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
  */
 
-/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | CongruentTemplate | BisectorsTemplate | CollinearTemplate | LinesTemplate | SegmentStepsTemplate | AngleKindTemplate} Template */
+/** @typedef {VolumeTemplate | PerimeterTemplate | MixedFormTemplate | DivisionFormTemplate | ShareTemplate | TwoPartsTemplate | SubstituteTemplate | FractionFormTemplate | ExpressionTemplate | TotalTemplate | AgeTemplate | VariableTemplate | ProductTemplate | SeatsTemplate | ReferenceTemplate | GroupTemplate | OrderTemplate | DivideChainTemplate | SignedPowerTemplate | PowerTemplate | FractionDecimalTemplate | LongDivisionTemplate | QuotientTemplate | InverseTemplate | ChainTemplate | SignsTemplate | RepeatTemplate | CrossingTemplate | UnparenTemplate | ConvertTemplate | FlipTemplate | SubtractTemplate | UndoTemplate | BoxesTemplate | AddTemplate | JumpsTemplate | SignTemplate | PickTemplate | CompareTemplate | AbsoluteTemplate | ArrowTemplate | PointTemplate | IntegerTemplate | FractionTemplate | RationalTemplate | SetTemplate | SimplifyTemplate | DivisionTemplate | MidpointTemplate | MidpointChoiceTemplate | CongruentTemplate | BisectorsTemplate | CollinearTemplate | LinesTemplate | SegmentStepsTemplate | AngleKindTemplate | AnglePairTemplate} Template */
 
 /**
  * What fills a template: a number, or the numbers of an exact division, or
  * two numbers to compare, or a fraction. The quotient is 3 or more: with 2 ÷ 2,
  * two options would be the same.
- * @typedef {number | { acute: number, obtuse: number } | { divisor: number, quotient: number } | { dividend: number, divisor: number } | { first: number, second: number, swap?: boolean } | { top: number, bottom: number }} Numbers
+ * @typedef {number | { acute: number, obtuse: number } | { complement: number, supplement: number } | { divisor: number, quotient: number } | { dividend: number, divisor: number } | { first: number, second: number, swap?: boolean } | { top: number, bottom: number }} Numbers
  */
 
 /**
@@ -8323,6 +8323,86 @@ export function fillAngleKindTemplate(template, numbers, caseIndex) {
   };
 }
 
+/**
+ * Complement and supplement as a proof of three lines (class 76, exercise 4,
+ * ADR 0166): the sum and its reason, the rest and its reason, the result.
+ * `tasks` says what each task adds up to; `steps` has the texts of each step.
+ * @typedef {object} AnglePairTemplate
+ * @property {'angle-pair'} type
+ * @property {Record<string, { total: number, name: string }>} tasks
+ * @property {Record<string, { question: string, label: string, solution: string, boxLabel?: string, equation?: string[], options?: Record<string, string>, ifMistake: Record<string, string> }>} steps
+ * @property {{ task: 'complement' | 'supplement', steps: string[], prompt: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Fills an angle-pair template: the figure shows the two angles side by side;
+ * the lines have a box for the number and the reasons are choices.
+ * @param {AnglePairTemplate} template - The template to fill.
+ * @param {{ complement: number, supplement: number }} numbers - From `pairNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAnglePairTemplate(template, numbers, caseIndex) {
+  const one = template.cases[caseIndex];
+  const { total, name } = template.tasks[one.task];
+  const given = numbers[one.task];
+  const values = { given, total, name, result: total - given };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const fillAll = (texts) =>
+    Object.fromEntries(
+      Object.entries(texts).map(([key, text]) => [key, fill(text)]),
+    );
+  const guided = (step) => {
+    const texts = template.steps[step];
+    const filled = {
+      step,
+      question: fill(texts.question),
+      label: fill(texts.label),
+      solution: fill(texts.solution),
+      ifMistake: fillAll(texts.ifMistake),
+    };
+    if (texts.options) {
+      // The right one is the task itself, or the first one written
+      const first = one.task in texts.options ? one.task : 'subtract';
+      const keys = [first, ...Object.keys(texts.options).filter((k) => k !== first)];
+      return {
+        ...filled,
+        input: 'choice',
+        options: turnOptions(
+          keys.map((key) => ({ key, text: fill(texts.options[key]) })),
+          given / 5,
+        ),
+      };
+    }
+    return {
+      ...filled,
+      input: 'number',
+      isAnswer: step === 'result',
+      line: {
+        boxes: ['result'],
+        bare: true,
+        equation: texts.equation.map(fill),
+        said: texts.boxLabel,
+      },
+    };
+  };
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    solution: fill(one.solution),
+    answer: 'right',
+    input: 'steps',
+    // A wrong try brings new numbers, so the answer is not learned by heart
+    changesOnMistake: true,
+    guidedSteps: {
+      illustration: { name: 'angle-pair', given, total, label: `${given}°` },
+      steps: one.steps.map(guided),
+      pair: { task: one.task, given },
+      isWhole: true,
+    },
+  };
+}
+
 const FILLERS = {
   exam: fillExamTemplate,
   absolute: fillAbsoluteTemplate,
@@ -8334,6 +8414,8 @@ const FILLERS = {
   midpoint: fillMidpointTemplate,
   // Exercise 3 of class 76 (ADR 0166): the kind of an angle, then its reason
   'angle-kind': fillAngleKindTemplate,
+  // Exercise 4 of class 76 (ADR 0166): complement and supplement, three lines
+  'angle-pair': fillAnglePairTemplate,
   // Exercise 4 of class 72 (ADR 0154): which point, and why
   'midpoint-choice': fillMidpointChoiceTemplate,
   // Example 2.6 of class 72: which segment measures the same as AB

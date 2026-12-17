@@ -106,7 +106,7 @@ Simplest first. ★ = ask Stitch for a design before the piece.
 | A1 ✅ | `progress/js/angles.js` + tests | Classify, complement, supplement, vertical angles; each known mistake recognized |
 | A2 ✅ | `illustration` figures: angle with arc and letter; 2 or 3 crossing lines | Both work at 320 px, letters never touch |
 | A3a ✅ | Class 76, 1.3 classify as a proof (ADR 0166): kind, then its reason | 90° and 180° in every practice; reason is the definition with the measure |
-| A3b | Class 76, 1.4 complement and supplement as a proof: `angle-pair` figure, three lines with reasons | Numeric keyboard; `used-180` caught; fading levels |
+| A3b ✅ | Class 76, 1.4 complement and supplement as a proof: `angle-pair` figure, three lines with reasons | Numeric keyboard; `used-180` caught; fading levels |
 | A3c | Class 76, 1.5 vertical angles: one angle per screen, statement and reason | `added-to-180` caught; two lines, then three as in the book |
 | ★ A4 | Protractor: board without grid, two-tap placement, two scales (`board/protractor.js`) | Class 75 (naming, 1.1 measure) and class 76 (1.2 draw) practices |
 | ★ A5 | Compass of taps (`board/compass.js`, `progress/js/compass.js`) + three fading screens | Class 77 bisector; settle moving the compass and placing the marks |

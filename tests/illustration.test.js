@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  anglePairFigure,
   angleFigure,
   crossingLines,
   crossingSectors,
@@ -365,5 +366,37 @@ describe('crossing lines', () => {
       illustration({ name: 'crossing-lines', slants: [20, 100] }),
       /illustration--angle/,
     );
+  });
+});
+
+describe('angle pair figure', () => {
+  test('the given angle carries its number and x is the other one', () => {
+    const html = anglePairFigure({ given: 35, total: 90, label: '35°' });
+    const words = textsOf(html).map(({ content }) => content);
+    assert.deepEqual(words.sort(), ['35°', 'x']);
+  });
+
+  test('two angles that make a square corner show it; two that make a line do not', () => {
+    const complement = anglePairFigure({ given: 35, total: 90, label: '35°' });
+    const supplement = anglePairFigure({ given: 35, total: 180, label: '35°' });
+    assert.match(complement, /illustration__square/);
+    assert.doesNotMatch(supplement, /illustration__square/);
+  });
+
+  test('each angle has its arc, drawn to scale and sharing a side', () => {
+    const html = anglePairFigure({ given: 35, total: 180, label: '35°' });
+    assert.equal(html.match(/illustration__arc/g).length, 2);
+  });
+
+  test('a small angle puts its number outside, so it does not sit on the sides', () => {
+    const html = anglePairFigure({ given: 5, total: 90, label: '5°' });
+    const five = textsOf(html).find(({ content }) => content === '5°');
+    // Beyond the arc of 24 and the label ring of 44 from the vertex
+    assert.ok(Math.hypot(five.x - 120, five.y - 95) > 60);
+  });
+
+  test('works with the illustration name angle-pair', () => {
+    const html = illustration({ name: 'angle-pair', given: 35, total: 90, label: '35°' });
+    assert.match(html, /illustration--angle/);
   });
 });

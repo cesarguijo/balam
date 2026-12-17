@@ -1921,6 +1921,52 @@ export function angleFigure({ letters, degrees, slant = 0, label }) {
 }
 
 /**
+ * Two angles side by side that share a side: together they make a square
+ * corner (90°) or a straight line (180°). One carries its number, the other
+ * is marked `x`. The pupil sees why they add up to 90 or 180.
+ * @param {{ given: number, total: 90 | 180, label: string }} data - `given`
+ *   is the angle with its number, `label` what is written on it.
+ * @returns {string} SVG.
+ * @example
+ * anglePairFigure({ given: 35, total: 90, label: '35°' });
+ */
+export function anglePairFigure({ given, total, label }) {
+  const { vertex: centre } = ANGLE;
+  const point = (radius, direction) => polar(centre, radius, direction);
+  // A small angle has no room inside: its number goes out beyond the sides
+  const text = (from, size, name) => {
+    const radius = size < 25 ? 84 : 44;
+    const { x, y } = point(radius, from + size / 2);
+    return `<text x="${x}" y="${y}">${name}</text>`;
+  };
+  const side = (direction) => {
+    const end = point(ANGLE.side, direction);
+    return `M${centre.x} ${centre.y} L${end.x} ${end.y}`;
+  };
+  const corner = (() => {
+    if (total !== 90) return '';
+    const [c, d] = [point(14, 0), point(14, 90)];
+    return `<path class="illustration__square" d="M${c.x} ${c.y} L${c.x + d.x - centre.x} ${c.y + d.y - centre.y} L${d.x} ${d.y}" />`;
+  })();
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment illustration--angle"
+      viewBox="0 0 240 120"
+      role="img"
+      aria-label="Dos ángulos juntos que forman ${total === 90 ? 'una esquina de escuadra' : 'una línea recta'}"
+    >
+      <path
+        class="illustration__line"
+        d="${side(0)} ${side(given)} ${side(total)}"
+      />
+      ${corner} ${angleArc(centre, 24, 0, given)}
+      ${angleArc(centre, 32, given, total - given)} ${text(0, given, label)}
+      ${text(given, total - given, 'x')}
+    </svg>
+  `;
+}
+
+/**
  * The size, in degrees, of each angle made by lines crossing at one point,
  * going counter-clockwise from the lowest side. Opposite angles come equal:
  * the first half repeats in the second.
@@ -2045,6 +2091,7 @@ const drawings = {
   'grid-segments': (data) => gridSegments(data),
   'loose-points': (data) => loosePoints(data),
   angle: (data) => angleFigure(data),
+  'angle-pair': (data) => anglePairFigure(data),
   'crossing-lines': (data) => crossingLines(data),
   balance: (data) => balanceDrawing(data),
   'balance-steps': (data) => balanceSteps(data),

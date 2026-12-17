@@ -109,6 +109,100 @@ export const CLASSES = [
           '∠x es el ángulo complementario del ángulo cuya medida es 25°.',
           '∠x es el ángulo suplementario del ángulo cuya medida es 50°.',
         ],
+        // Three lines, each with its reason (ADR 0166): the sum, the rest, the result
+        practiceTemplate: {
+          type: 'angle-pair',
+          // What each task is called and what its angles add up to
+          tasks: {
+            complement: { total: 90, name: 'complementarios' },
+            supplement: { total: 180, name: 'suplementarios' },
+          },
+          steps: {
+            total: {
+              question: 'Escriba la suma de los dos ángulos.',
+              label: 'Afirmación',
+              solution: 'm∠x\u00a0+\u00a0{given}°\u00a0=\u00a0{total}°',
+              boxLabel: 'Grados que suman',
+              equation: ['m∠x\u00a0+\u00a0{given}°', '=', 'result', '°'],
+              ifMistake: {
+                'used-180':
+                  'Mira el dibujo: x y {given}° forman una esquina de escuadra, 90°.',
+              },
+            },
+            'sum-reason': {
+              question: '¿Por qué suman {total}°?',
+              label: 'Razón',
+              solution: 'Son {name}: suman {total}°.',
+              options: {
+                complement: 'Son complementarios: suman 90°',
+                supplement: 'Son suplementarios: suman 180°',
+              },
+              ifMistake: {
+                complement:
+                  'Complementarios suman 90°. Aquí los dos ángulos forman una línea recta: 180°.',
+                supplement:
+                  'Suplementarios suman 180°. Aquí los dos ángulos forman una esquina de escuadra: 90°.',
+              },
+            },
+            rest: {
+              question: 'Despeje m∠x.',
+              label: 'Afirmación',
+              solution: 'm∠x\u00a0=\u00a0{total}°\u00a0−\u00a0{given}°',
+              boxLabel: 'Grados que suman',
+              equation: ['m∠x', '=', 'result', '°\u00a0−\u00a0{given}°'],
+              ifMistake: {
+                'used-180':
+                  'Mira el dibujo: x y {given}° forman una esquina de escuadra, 90°.',
+              },
+            },
+            'rest-reason': {
+              question: '¿Por qué el {given} pasa restando?',
+              label: 'Razón',
+              solution: 'Transponer: el {given} que suma pasa restando.',
+              options: {
+                subtract: 'Transponer: el {given} que suma pasa restando',
+                add: 'Transponer: el {given} que suma pasa sumando',
+                multiply: 'Transponer: el {given} que suma pasa multiplicando',
+              },
+              ifMistake: {
+                add: 'Al pasar al otro lado, la suma se deshace con una resta.',
+                multiply:
+                  'Al pasar al otro lado, la suma se deshace con una resta, no con una multiplicación.',
+              },
+            },
+            result: {
+              question: 'Escriba el resultado.',
+              label: 'Resultado',
+              solution: 'm∠x\u00a0=\u00a0{result}°',
+              boxLabel: 'Grados de x',
+              equation: ['m∠x', '=', 'result', '°'],
+              ifMistake: {
+                'used-180':
+                  'Mira el dibujo: x y {given}° forman una esquina de escuadra, 90°.',
+              },
+            },
+          },
+          cases: [
+            {
+              task: 'complement',
+              steps: ['total', 'sum-reason', 'rest', 'rest-reason', 'result'],
+              prompt:
+                'Encuentre la medida del ∠x, el ángulo complementario de {given}°.',
+              ifRight: '¡Bien! m∠x\u00a0=\u00a0{result}°.',
+              solution:
+                'm∠x\u00a0+\u00a0{given}°\u00a0=\u00a090°, así que m∠x\u00a0=\u00a0{result}°.',
+            },
+            {
+              task: 'supplement',
+              steps: ['total', 'sum-reason', 'rest', 'rest-reason', 'result'],
+              prompt:
+                'Encuentre la medida del ∠x, el ángulo suplementario de {given}°.',
+              ifRight: '¡Bien! m∠x\u00a0=\u00a0{result}°.',
+              solution:
+                'm∠x\u00a0+\u00a0{given}°\u00a0=\u00a0180°, así que m∠x\u00a0=\u00a0{result}°.',
+            },
+          ],
+        },
       },
       // Figure in the book: Three lines crossing at one point; angles a, b, c, d, 35° and 80°.
       {
