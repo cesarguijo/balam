@@ -124,6 +124,7 @@ export const CLASSES = [
         notebookExample: {
           anglePairs: [
             {
+              title: 'Ejemplo 1',
               statement: 'Encuentre ∠x, el complementario de 32°.',
               figure: { given: 32, total: 90, label: '32°' },
               lines: [
@@ -135,6 +136,7 @@ export const CLASSES = [
               ],
             },
             {
+              title: 'Ejemplo 2',
               statement: 'Encuentre ∠x, el suplementario de 112°.',
               figure: { given: 112, total: 180, label: '112°' },
               lines: [

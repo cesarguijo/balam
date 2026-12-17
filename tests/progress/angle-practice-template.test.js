@@ -66,6 +66,10 @@ test('the notebook example of exercise 4 uses other measures than the homework, 
     anglePairs.map((one) => one.figure.total),
     [90, 180],
   );
+  assert.deepEqual(
+    anglePairs.map((one) => one.title),
+    ['Ejemplo 1', 'Ejemplo 2'],
+  );
   for (const { figure, lines } of anglePairs) {
     // The homework has 25° and 50°; the practice only makes multiples of 5
     assert.ok(![25, 50].includes(figure.given));

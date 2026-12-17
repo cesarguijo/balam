@@ -54,7 +54,7 @@ import { drawMarkDone, listenMarkDone } from './mark-done.js';
  * as in the practice (ADR 0096).
  * @param {any} example - Lines of the notebook, a list of them per case,
  *   `{ vee: { tokens, steps } }`, `{ columns: { rows, result } }`,
- *   `{ table: { headers, rows } }`, `{ anglePairs: [{ statement, figure, lines }] }` or `{ statement, segment, lines }`, the problem with its
+ *   `{ table: { headers, rows } }`, `{ anglePairs: [{ title, statement, figure, lines }] }` or `{ statement, segment, lines }`, the problem with its
  *   figure and the lines that solve it.
  * @param {boolean} [ways] - The lists are two ways of solving the same
  *   equation, not different cases.
@@ -81,7 +81,9 @@ function exampleNotebook(example, ways = false) {
   }
   if ('anglePairs' in example) {
     // One block per case (complement, supplement): problem, figure, its lines
-    const blocks = example.anglePairs.flatMap((one) => [
+    // Each block is a list, so the notebook draws it in its own box
+    const blocks = example.anglePairs.map((one) => [
+      `<strong class="notebook__statement">${one.title}</strong>`,
       `<span class="notebook__statement">${one.statement}</span>`,
       illustration({ name: 'angle-pair', ...one.figure }),
       ...one.lines,
