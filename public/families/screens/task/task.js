@@ -72,6 +72,13 @@ function exampleNotebook(example, ways = false) {
       ...example.lines,
     ]);
   }
+  if ('angle' in example) {
+    return notebook(t('task.notebook-example'), [
+      `<span class="notebook__statement">${example.statement}</span>`,
+      illustration({ name: 'angle', ...example.angle }),
+      ...example.lines,
+    ]);
+  }
   if ('vee' in example || 'columns' in example) {
     // A drawing instead of written lines
     const drawing =

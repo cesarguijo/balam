@@ -47,6 +47,16 @@ export const CLASSES = [
         page: 103,
         prompt: 'Escriba qué tipo de ángulo son ∠A, ∠B y ∠C según su medida:',
         items: ['m∠A = 180°', 'm∠B = 30°', 'm∠C = 150°'],
+        // Another angle than the homework's, written in two lines as the pupil
+        // will: the claim, then its reason with the measure (ADR 0166)
+        notebookExample: {
+          statement: 'Escriba qué tipo de ángulo es ∠P: m∠P\u00a0=\u00a0120°.',
+          angle: { letters: ['Q', 'P', 'R'], degrees: 120, slant: 0 },
+          lines: [
+            '<span class="notebook__words">Afirmación:</span> ∠P\u00a0es\u00a0obtuso.',
+            '<span class="notebook__words">Razón:</span> 90°\u00a0<\u00a0m∠P\u00a0<\u00a0180°',
+          ],
+        },
         // Two steps per angle (ADR 0166): the kind, then its definition with the measure
         practiceTemplate: {
           type: 'angle-kind',

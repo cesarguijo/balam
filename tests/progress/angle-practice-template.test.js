@@ -36,3 +36,13 @@ test('fillAngleKindTemplate: the statement keeps its expression on one line', ()
   assert.ok(kind.question.includes('m∠A = 125°'));
   assert.doesNotMatch(kind.question, /m∠A = /);
 });
+
+test('the notebook example of exercise 3 uses another angle than the homework, in two lines', () => {
+  const exercise = CLASSES[1].exercises.find((one) => one.number === 3);
+  const { angle, lines } = exercise.notebookExample;
+  // The homework has 180°, 30° and 150°: the example must be none of them
+  assert.ok(![180, 30, 150].includes(angle.degrees));
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /Afirmación/);
+  assert.match(lines[1], /Razón/);
+});
