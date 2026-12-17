@@ -97,6 +97,20 @@ In class order. A class is done when its tool **and** its practice are done.
 | ✅ B3 | 72 (midpoint) | ✅ Move | ✅ `midpoint`: midpoint, length · ✅ `midpoint-choice` (ex. 4) · ✅ `bisectors` (2.5, ADR 0155) |
 | ✅ B4 | 73 (collinear points) | ✅ Line says which points it goes through | ✅ `collinear`: ex. 2.6 and 2.7 (ADR 0156) · ✅ lines through pairs of 4 points (ADR 0162) · ✅ which group of three is in line (ADR 0163) |
 
+## Angles (unit 5, ADR 0165)
+
+Simplest first. ★ = ask Stitch for a design before the piece.
+
+| Piece | What | Done when |
+| --- | --- | --- |
+| A1 | `progress/js/angles.js` + tests | Classify, complement, supplement, vertical angles; each known mistake recognized |
+| A2 | `illustration` figures: angle with arc and letter; 2 or 3 crossing lines | Both work at 320 px, letters never touch |
+| A3 | Class 76 practice: 1.3, 1.4, 1.5 | Generated numbers, feedback with the why, «Repaso:» of class 75 topics already done |
+| ★ A4 | Protractor: board without grid, two-tap placement, two scales (`board/protractor.js`) | Class 75 (naming, 1.1 measure) and class 76 (1.2 draw) practices |
+| ★ A5 | Compass of taps (`board/compass.js`, `progress/js/compass.js`) + three fading screens | Class 77 bisector; settle moving the compass and placing the marks |
+| A6 | Classes 78, 79, 80 with the compass | Perpendicular, perpendicular bisector, distance point–line |
+| A7 | Unit 5 review exam (c081, c082, ADR 0129) | — |
+
 ## At the end of the project
 
 Not urgent. Do these only when the app is complete:
