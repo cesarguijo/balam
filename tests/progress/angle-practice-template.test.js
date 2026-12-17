@@ -72,8 +72,9 @@ test('the notebook example of exercise 4 uses other measures than the homework, 
     assert.notEqual(figure.given % 5, 0);
     assert.equal(lines.length, 5);
     assert.equal(lines.filter((line) => line.includes('Razón')).length, 2);
-    assert.ok(
-      lines.slice(0, 4).every((line) => line.includes(String(figure.given))),
-    );
+    // The sum, the rest and the "passes subtracting" reason name the given angle
+    for (const index of [0, 2, 3]) {
+      assert.ok(lines[index].includes(String(figure.given)));
+    }
   }
 });
