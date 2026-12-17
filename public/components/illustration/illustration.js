@@ -2051,15 +2051,17 @@ export function crossingLines({ slants, marks = [] }) {
     }
     const middle = sides[sector] + sizes[sector] / 2;
     const radius = tone ? CROSSING.toneArc : CROSSING.arc;
-    const wedge = tone
-      ? angleWedge(centre, radius, sides[sector], sizes[sector], tone)
-      : '';
     return (
-      wedge +
       angleArc(centre, radius, sides[sector], sizes[sector], tone) +
       angleLabel(centre, CROSSING.label, middle, text, tone)
     );
   });
+  // The colored fills go first: over the lines they would hide half of their width
+  const wedges = marks.map(([sector, , tone]) =>
+    tone
+      ? angleWedge(centre, CROSSING.toneArc, sides[sector], sizes[sector], tone)
+      : '',
+  );
   return /* HTML */ `
     <svg
       class="illustration illustration--segment illustration--angle illustration--crossing"
@@ -2067,7 +2069,7 @@ export function crossingLines({ slants, marks = [] }) {
       role="img"
       aria-label="${slants.length} rectas que se cruzan"
     >
-      ${lines.join('')} ${circle} ${marked.join('')}
+      ${wedges.join('')} ${lines.join('')} ${circle} ${marked.join('')}
     </svg>
   `;
 }
