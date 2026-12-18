@@ -65,6 +65,7 @@ import { choiceNumbers } from '../../../progress/js/midpoint-choice.js';
 import {
   angleNumbers,
   measureNumbers,
+  bisectAngleNumbers,
   drawNumbers,
   nameLetters,
   crossingNumbers,
@@ -862,6 +863,8 @@ function randomNumbers(type) {
   if (type === 'angle-measure') return measureNumbers(randomBetween);
   // Class 76, exercise 1.2: the angle to draw, in steps of 5°
   if (type === 'angle-draw') return drawNumbers(randomBetween);
+  // Class 77, exercise 1: the angle to bisect, in steps of 10°
+  if (type === 'angle-bisect') return bisectAngleNumbers(randomBetween);
   // Exercise 4 of class 76: the given angle of a complement and of a supplement
   if (type === 'angle-pair') return pairNumbers(randomBetween);
   // Exercise 5 of class 76: the given angle of each kind of screen

@@ -29,7 +29,9 @@ import {
 import {
   checkAngleChoice,
   checkAngleName,
+  checkBisector,
   checkMeasure,
+  compassHelp,
   measureHelp,
   measureSides,
   checkCrossingResult,
@@ -148,8 +150,13 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     result: ({ result }) =>
       checkCrossingResult(result, crossing.task, crossing.given),
   };
+  // Class 77: the ray drawn after the compass, checked as the board saw it
+  const bisectChecks = question.guidedSteps.bisect && {
+    bisect: (drawn) => checkBisector(drawn),
+  };
   steps.check = (step, answer) =>
-    (crossingChecks ??
+    (bisectChecks ??
+      crossingChecks ??
       pairChecks ??
       nameChecks ??
       measureChecks ??
@@ -179,6 +186,12 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     steps.boardElement = protractorBoard(
       question.guidedSteps.board,
       guide.level,
+    );
+  }
+  if (question.guidedSteps.bisect) {
+    steps.boardElement = compassBoard(
+      question.guidedSteps.bisect,
+      compassHelp(guide.level),
     );
   }
   // A step alone has no level and is not saved (ADR 0152)
@@ -235,6 +248,44 @@ function markLetters(slot, answer, letters, why) {
     why.textContent = '';
   };
   board.addEventListener('board-change', clear, { once: true });
+}
+
+/**
+ * The board with the angle to bisect and the compass (class 77, ADR 0165). The
+ * vertex is at the centre and the sides are long enough for the arcs to cut
+ * them. The three screens (`compassHelp`) differ in the help:
+ * - `watch`: `demo`, the compass plays the construction with «Siguiente»;
+ * - `steps`: the pill tells the next move, and the next point pulses;
+ * - `task`: no hints, only the task.
+ * @param {{ degrees: number, slant: number, letters: [string, string, string] }} bisect
+ * @param {'watch' | 'steps' | 'task'} help - From `compassHelp`.
+ * @returns {HTMLElement}
+ */
+function compassBoard({ degrees, slant, letters }, help) {
+  const element = document.createElement('balam-board');
+  element.setAttribute('compass', '');
+  if (help === 'watch') element.setAttribute('demo', '');
+  // The size is known only when the board is on the page
+  /** @type {any} */ (element).angle = (size) => {
+    const length = Math.round(Math.min(size.width, size.height) * 0.38);
+    const names = [letters[0], letters[2]];
+    // The angle is centred by its own size, so it leaves no empty half
+    const corner = { x: 0, y: 0 };
+    const ends = measureSides(corner, degrees, slant, length, names);
+    const xs = [0, ends[0].x, ends[1].x];
+    const ys = [0, ends[0].y, ends[1].y];
+    const vertex = {
+      name: letters[1],
+      x: Math.round(size.width / 2 - (Math.min(...xs) + Math.max(...xs)) / 2),
+      y: Math.round(size.height / 2 - (Math.min(...ys) + Math.max(...ys)) / 2),
+    };
+    return {
+      vertex,
+      sides: measureSides(vertex, degrees, slant, length, names),
+      help: help !== 'task',
+    };
+  };
+  return element;
 }
 
 /**

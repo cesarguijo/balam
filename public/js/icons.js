@@ -287,6 +287,13 @@ const icons = {
     <path d="M15 18l-3 3l-3 -3" />
     <path d="M12 15v6" />
   `,
+  // Open wider
+  'arrows-maximize': /* HTML */ `
+    <path d="M16 4l4 0l0 4" />
+    <path d="M14 10l6 -6" />
+    <path d="M8 20l-4 0l0 -4" />
+    <path d="M4 20l6 -6" />
+  `,
   // Clear everything drawn
   eraser: /* HTML */ `
     <path

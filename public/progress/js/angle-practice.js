@@ -2,6 +2,7 @@
 // Pure functions: the numbers of each angle and the check of each answer.
 
 import { angleMistake, classifyAngle } from './angles.js';
+import { bisectorTolerance, isBisectorRay } from './compass.js';
 
 /**
  * The numbers of the two kinds that change: an acute angle (5° to 85°) and an
@@ -392,4 +393,22 @@ export function compassHelp(level) {
   if (level === 1) return 'watch';
   if (level === 2) return 'steps';
   return 'task';
+}
+
+/**
+ * Whether the ray the pupil drew is the bisector (class 77): the end result
+ * is checked, not each arc (ADR 0165).
+ * @param {{ vertex: {x: number, y: number}, sides: [{x: number, y: number}, {x: number, y: number}], opening: number, crossOpening: number, through: {x: number, y: number} } | undefined} drawn
+ *   From the board; `undefined` if there is no ray.
+ * @returns {'right' | 'wrong'}
+ * @example
+ * checkBisector(undefined); // 'wrong'
+ */
+export function checkBisector(drawn) {
+  if (!drawn) return 'wrong';
+  const { vertex, sides, opening, crossOpening, through } = drawn;
+  const near = bisectorTolerance(opening);
+  return isBisectorRay(vertex, sides, opening, through, near, crossOpening)
+    ? 'right'
+    : 'wrong';
 }

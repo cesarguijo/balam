@@ -25,6 +25,7 @@ import {
   addArc,
   arcCutOnSide,
   compassHingeSide,
+  smallestCrossOpening,
 } from '../../public/progress/js/compass.js';
 
 test('arcCrossings: two arcs of the same opening cross in two points', () => {
@@ -454,4 +455,15 @@ test('nextSpot: the vertex, then the cut on each side, then nothing', () => {
     autoArc({ ...atA, needle: next }, vertex, sides),
   );
   assert.equal(nextSpot(atB.arcs, vertex, sides), null);
+});
+
+test('smallestCrossOpening: 3/4 of the distance between A and B', () => {
+  const a = { x: 0, y: 0 };
+  const b = { x: 60, y: 80 };
+
+  assert.equal(smallestCrossOpening(a, b, 200), 75);
+});
+
+test('smallestCrossOpening: never more than the compass can open', () => {
+  assert.equal(smallestCrossOpening({ x: 0, y: 0 }, { x: 100, y: 0 }, 70), 70);
 });

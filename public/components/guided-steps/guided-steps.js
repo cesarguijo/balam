@@ -287,7 +287,7 @@ export class GuidedSteps extends HTMLElement {
     // The same board each time: its protractor must not go back to the start
     if (this.boardElement) {
       this.querySelector('.guided-steps__picture').append(this.boardElement);
-      if (steps[this.current]?.input === 'trace') {
+      if (['trace', 'bisect'].includes(steps[this.current]?.input)) {
         this.boardElement.addEventListener(
           'board-change',
           this.openCheckOnTrace,
@@ -793,6 +793,10 @@ export class GuidedSteps extends HTMLElement {
       const traced = this.boardElement?.tracedDegrees;
       return traced !== undefined && traced !== this.steps.traceStart;
     }
+    // The compass: the ray has to be drawn
+    if (step.input === 'bisect') {
+      return this.boardElement?.drawnBisector !== undefined;
+    }
     return false;
   }
 
@@ -951,6 +955,8 @@ export class GuidedSteps extends HTMLElement {
     if (step.input === 'trace') {
       return { result: this.boardElement.tracedDegrees };
     }
+    // The compass: the angle, the arcs' openings and the ray, as the board saw them
+    if (step.input === 'bisect') return this.boardElement.drawnBisector;
     const { boxes } = lineOf(step);
     return Object.fromEntries(
       boxes.map((box) => [box, Number(this.values[box])]),
@@ -1015,7 +1021,11 @@ export class GuidedSteps extends HTMLElement {
       const chosen = step.options.find(({ key }) => key === answer);
       this.solved[this.current] = [chosen.text];
       this.choiceMarks = {};
-    } else if (step.input === 'number' || step.input === 'trace') {
+    } else if (
+      step.input === 'number' ||
+      step.input === 'trace' ||
+      step.input === 'bisect'
+    ) {
       const { equation } = lineOf(step);
       this.solved[this.current] = [
         equation.map((tile) => answer[tile] ?? tile),

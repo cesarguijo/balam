@@ -8530,6 +8530,70 @@ export function fillAngleDrawTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * Bisect an angle with ruler and compass (class 77, exercise 1): the board has
+ * the angle and a compass; the pupil draws the arcs and then the ray. The
+ * ray is checked with `checkBisector`. How much help the board gives depends
+ * on the level (`compassHelp`). `step` has the texts of the one step; `cases`
+ * the words of each screen.
+ * @typedef {object} AngleBisectTemplate
+ * @property {'angle-bisect'} type
+ * @property {{ question: string, label: string, solution: string, equation: string[], ifMistake: Record<string, string> }} step
+ * @property {{ prompt: string, ifRight: string, solution: string }[]} cases
+ */
+
+/**
+ * Fills an angle-bisect template: the figure is a board with the compass, and
+ * what was drawn is checked with `checkBisector`.
+ * @param {AngleBisectTemplate} template - The template to fill.
+ * @param {{ degrees: number, slant: number }} numbers - From `bisectAngleNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillAngleBisectTemplate(template, numbers, caseIndex) {
+  const one = template.cases[caseIndex];
+  const { degrees, slant } = numbers;
+  const letters = /** @type {[string, string, string]} */ (['P', 'Q', 'R']);
+  const values = { name: letters.join('') };
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const { step } = template;
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    solution: fill(one.solution),
+    answer: 'right',
+    input: 'steps',
+    // A wrong try brings another angle, so the construction is not repeated by heart
+    changesOnMistake: true,
+    guidedSteps: {
+      bisect: { degrees, slant, letters },
+      steps: [
+        {
+          step: 'bisect',
+          question: fill(step.question),
+          label: fill(step.label),
+          solution: fill(step.solution),
+          ifMistake: Object.fromEntries(
+            Object.entries(step.ifMistake).map(([key, text]) => [
+              key,
+              fill(text),
+            ]),
+          ),
+          input: 'bisect',
+          isAnswer: true,
+          line: {
+            boxes: [],
+            bare: true,
+            equation: step.equation.map(fill),
+          },
+        },
+      ],
+      names: {},
+      isWhole: true,
+    },
+  };
+}
+
+/**
  * Complement and supplement as a proof of three lines (class 76, exercise 4,
  * ADR 0166): the sum and its reason, the rest and its reason, the result.
  * `tasks` says what each task adds up to; `steps` has the texts of each step.
@@ -8751,6 +8815,8 @@ const FILLERS = {
   'angle-measure': fillAngleMeasureTemplate,
   // Class 76, exercise 1.2: draw an angle with the protractor
   'angle-draw': fillAngleDrawTemplate,
+  // Class 77, exercise 1: the bisector with ruler and compass
+  'angle-bisect': fillAngleBisectTemplate,
   // Exercise 4 of class 76 (ADR 0166): complement and supplement, three lines
   'angle-pair': fillAnglePairTemplate,
   // Exercise 5 of class 76 (ADR 0166): crossing lines, one angle per screen

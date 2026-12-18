@@ -38,6 +38,11 @@ balam-board[card] {
   background: var(--maya-100);
 }
 
+.board__status[data-state='warn'] {
+  background: var(--purple-50);
+  color: var(--purple-700);
+}
+
 .board__status-icon {
   flex: none;
   inline-size: var(--space-16);
@@ -144,6 +149,27 @@ balam-board[card] .board__turn .button__icon {
 @media (prefers-reduced-motion: no-preference) {
   .board__draw-arc--pulse {
     animation: board-button-pulse 1.2s ease-out infinite;
+  }
+}
+
+/* The opening is too small: purple, as the warning, on what opens the compass.
+   The outline stays for who asked for less motion */
+.board__must-open {
+  outline: var(--board-line-width) solid var(--purple-700);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board__must-open {
+    animation: board-must-open 1.2s ease-out infinite;
+  }
+}
+
+@keyframes board-must-open {
+  from {
+    box-shadow: 0 0 0 0 var(--purple-700);
+  }
+  to {
+    box-shadow: 0 0 0 var(--space-16) transparent;
   }
 }
 
@@ -697,6 +723,11 @@ balam-board[adjustable] .board__halo {
   stroke: var(--maya-500);
   stroke-width: var(--board-line-width);
   pointer-events: none;
+}
+
+/* The ray the pupil draws: the colour of what the pupil makes (ADR 0130) */
+.board__line--bisector {
+  stroke: var(--maya-500);
 }
 
 /* What «Trazar arco» would draw: faint and dotted, not an arc yet */

@@ -309,8 +309,12 @@ export async function showTask(app, params = new URLSearchParams()) {
   } else if (fix) {
     card = drawCard(t('task.fix-notebook'), t('task.fix-note'));
   } else if (kind === 'learn') {
+    // Done in the classroom: the card does not send it to be copied at home
+    const practiced = exercise.inClass
+      ? 'task.practiced-in-class'
+      : 'task.practiced';
     const text = canPractice
-      ? `${child.name} ${t('task.practiced')}`
+      ? `${child.name} ${t(practiced)}`
       : t('task.notebook');
     card = drawCard(t('task.notebook-title'), text);
   }

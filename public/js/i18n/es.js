@@ -844,10 +844,17 @@ export const messages = {
   'board.angle-vertex': 'Toca el vértice.',
   'board.angle-side': 'Ahora toca un lado.',
   'board.angle-measure': 'Escribe cuánto mide el ángulo.',
-  'board.compass-place': 'Toca {name} para poner la aguja.',
+  'board.compass-place': 'Toca {name} para poner el compás.',
   'board.compass-set': 'Elige la abertura y toca «Trazar arco».',
   'board.compass-drawn': 'Arco trazado. Toca {name} para mover la aguja.',
   'board.compass-done': 'Arcos trazados.',
+  'board.compass-ray':
+    'Toca el punto donde se cruzan los arcos para trazar la bisectriz.',
+  'board.compass-ray-start': 'Toca {name} para empezar la bisectriz.',
+  'board.compass-ray-drawn': 'Bisectriz trazada.',
+  'board.compass-open-more': 'Abre más el compás.',
+  'board.compass-watch': 'Mira cómo se hace. Toca «Siguiente».',
+  'board.compass-next': 'Siguiente',
   'board.compass-modes': 'Qué hace el compás',
   'board.compass-move-mode': 'Mover',
   'board.compass-open-mode': 'Abrir',
@@ -1052,6 +1059,7 @@ export const messages = {
   'task.notebook':
     'Copie y resuelva este ejercicio en el cuaderno para presentarlo en clase.',
   'task.notebook-title': 'Tarea para el cuaderno',
+  'task.practiced-in-class': 'ya practicó.',
   'task.practiced':
     'ya practicó. Ahora copie y resuelva este ejercicio en el cuaderno para presentarlo en clase.',
   'task.practice-done': 'Práctica lista',

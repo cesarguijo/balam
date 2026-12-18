@@ -52,8 +52,10 @@ import { drawCompass, drawArcs } from './compass.js';
 import {
   addArc,
   autoArc,
+  bisectorApex,
   arcGrowth,
   canDrawArc,
+  smallestCrossOpening,
   compassHingeSide,
   compassHingeTurned,
   hingeTurn,
@@ -215,6 +217,8 @@ export class BalamBoard extends HTMLElement {
 
   /** @type {Point | undefined} */
   chosen = undefined;
+  /** Compass: the vertex was tapped, the crossing of the arcs comes next. */
+  rayStarted = false;
 
   /** @type {Point | undefined} The point the Move tool drags (P). */
   movable = undefined;
@@ -331,8 +335,8 @@ export class BalamBoard extends HTMLElement {
         <g class="board__grid"></g>
         <g class="board__ruler"></g>
         <g class="board__protractor"></g>
-        <g class="board__angle"></g>
         <g class="board__halos"></g>
+        <g class="board__angle"></g>
         <g class="board__arcs"></g>
         <g class="board__compass"></g>
         <g class="board__straightedge"></g>
@@ -381,8 +385,20 @@ export class BalamBoard extends HTMLElement {
       }
       ${this.hasAttribute('ruler') && !this.locked ? this.turnButton() : ''}
       ${
-        this.hasAttribute('compass') && !this.locked
+        this.hasAttribute('compass') &&
+        this.hasAttribute('demo') &&
+        !this.locked &&
+        !this.compass?.rayThrough
           ? `<div class="board__compass-actions">
+              <button class="button button--default-primary board__next" type="button">
+                <span class="button__body">
+                  ${icon('arrow-right', { className: 'button__icon' })}
+                  <span class="button__label">${t('board.compass-next')}</span>
+                </span>
+              </button>
+            </div>`
+          : this.hasAttribute('compass') && !this.locked
+            ? `<div class="board__compass-actions">
               <div class="board__modes" role="group" aria-label="${t('board.compass-modes')}">
                 <button class="button button--secondary board__mode" type="button" data-mode="move" aria-pressed="true">
                   <span class="button__body">
@@ -422,7 +438,7 @@ export class BalamBoard extends HTMLElement {
                 </button>
               </div>
             </div>`
-          : ''
+            : ''
       }
       ${
         // Nothing to undo: moving P is not undone and a figure is only looked at
@@ -494,6 +510,9 @@ export class BalamBoard extends HTMLElement {
     );
     this.listenLetters();
     this.listenCompass();
+    this.querySelector('.board__next')?.addEventListener('click', () =>
+      this.playCompassStep(),
+    );
     this.querySelector('.board__compass-undo')?.addEventListener('click', () =>
       this.undoCompass(),
     );
@@ -692,20 +711,25 @@ export class BalamBoard extends HTMLElement {
   startCompass() {
     if (!this.angle) return;
     if (typeof this.angle === 'function') this.angle = this.angle(this.size);
-    // It starts away from the angle, on the free corner, open a little
-    const { width, height } = this.size;
-    /** The pure state of the compass (`progress/js/compass.js`). */
-    this.compass = newCompass(
-      this.angle.compassAt ?? { x: width * 0.7, y: height * 0.85 },
-      60,
-      0,
-    );
-    /** The compass before each change, so «Deshacer» can go back. */
-    this.compassHistory = [];
-    /** What the finger does on the board: `move` the needle or choose the opening (`open`). */
-    this.compassMode = 'move';
-    /** The compass before the slider began to move, for «Deshacer». */
-    this.beforeOpening = null;
+    // The screen may put this same board back on the page (a new step): what
+    // the pupil did stays, only the drawing is made again
+    if (!this.compass) {
+      // It starts away from the angle, in the free corner, open a little and
+      // high enough for its legs to fit on the board
+      const { width, height } = this.size;
+      /** The pure state of the compass (`progress/js/compass.js`). */
+      this.compass = newCompass(
+        this.angle.compassAt ?? { x: width * 0.72, y: height * 0.72 },
+        60,
+        0,
+      );
+      /** The compass before each change, so «Deshacer» can go back. */
+      this.compassHistory = [];
+      /** What the finger does on the board: `move` the needle or choose the opening (`open`). */
+      this.compassMode = 'move';
+      /** The compass before the slider began to move, for «Deshacer». */
+      this.beforeOpening = null;
+    }
     const slider = this.querySelector('.board__opening-slider');
     if (slider) {
       slider.min = String(smallestOpening);
@@ -721,7 +745,9 @@ export class BalamBoard extends HTMLElement {
    * @returns {number}
    */
   biggestOpening() {
-    return Math.round(this.size.width * 0.6);
+    const { vertex, sides } = this.angle;
+    const side = Math.hypot(sides[0].x - vertex.x, sides[0].y - vertex.y);
+    return Math.round(Math.min(this.size.width * 0.6, side * 0.95));
   }
 
   /** The buttons and the slider of the compass. */
@@ -805,9 +831,27 @@ export class BalamBoard extends HTMLElement {
    * A tap in «Mover»: the compass glides to the point near the finger (the
    * vertex or a cut). Then the pupil chooses the opening.
    * @param {Point} finger
+   * @param {boolean} [isDemo] - The move comes from «Siguiente».
    */
-  async touchCompass(finger) {
-    if (this.busy || this.compassMode !== 'move') return;
+  async touchCompass(finger, isDemo = false) {
+    // In the demo (level 1) only «Siguiente» moves the compass
+    if (this.busy || (this.hasAttribute('demo') && !isDemo)) return;
+    // The arcs are done: a tap says where the bisector goes
+    if (this.arcsAreDone()) {
+      // The ray goes in two taps, as with the ray tool: the vertex, then the
+      // point where the arcs cross
+      const apex = this.arcsApex();
+      if (!this.rayStarted) {
+        if (pointNear([this.angle.vertex], finger, this.touchRadius)) {
+          this.rayStarted = true;
+          this.drawCompassBoard();
+        }
+      } else if (apex && pointNear([apex], finger, this.touchRadius)) {
+        this.drawRayThrough(apex);
+      }
+      return;
+    }
+    if (this.compassMode !== 'move') return;
     const spot = pointNear(this.compassSpots(), finger, this.touchRadius);
     if (!spot) return;
     const { vertex, sides } = this.angle;
@@ -842,6 +886,7 @@ export class BalamBoard extends HTMLElement {
   async drawArc() {
     const { vertex, sides } = this.angle;
     if (this.busy || !canDrawArc(this.compass, vertex, sides)) return;
+    if (this.openingIsTooSmall()) return;
     const start = this.compass;
     const arc = autoArc(start, vertex, sides);
     this.compassHistory.push(start);
@@ -887,11 +932,113 @@ export class BalamBoard extends HTMLElement {
     return there ? 'open' : 'move';
   }
 
+  /**
+   * The three arcs of the construction are drawn: the one on the vertex and
+   * the two on its cuts.
+   * @returns {boolean}
+   */
+  arcsAreDone() {
+    const { vertex, sides } = this.angle;
+    const { arcs } = this.compass;
+    return arcs.length >= 3 && nextSpot(arcs, vertex, sides) === null;
+  }
+
+  /**
+   * Where the arcs of A and B cross: the point the bisector goes through.
+   * @returns {Point | null} `null` until the three arcs are drawn.
+   */
+  arcsApex() {
+    if (!this.arcsAreDone()) return null;
+    const { vertex, sides } = this.angle;
+    const { arcs } = this.compass;
+    return bisectorApex(vertex, sides, arcs[0].opening, arcs[1].opening);
+  }
+
+  /**
+   * The ray from the vertex through the finger: the pupil's bisector. Each tap
+   * draws it again; «Deshacer» takes it away.
+   * @param {Point} through
+   */
+  drawRayThrough(through) {
+    this.rayStarted = false;
+    this.compassHistory.push(this.compass);
+    this.compass = { ...this.compass, rayThrough: through };
+    this.drawCompassBoard();
+    this.dispatchEvent(new CustomEvent('board-change'));
+  }
+
+  /**
+   * What the pupil drew, to check with `checkBisector`: the angle, the opening
+   * of the arc on the vertex and of the arcs that cross, and the ray.
+   * @returns {{ vertex: Point, sides: [Point, Point], opening: number, crossOpening: number, through: Point } | undefined}
+   *   `undefined` until the ray is drawn.
+   */
+  get drawnBisector() {
+    const { rayThrough, arcs } = this.compass ?? {};
+    if (!rayThrough) return undefined;
+    return {
+      vertex: this.angle.vertex,
+      sides: this.angle.sides,
+      opening: arcs[0].opening,
+      crossOpening: arcs[1].opening,
+      through: rayThrough,
+    };
+  }
+
+  /**
+   * «Siguiente» of the demo (level 1): one move of the construction each
+   * time: the needle goes to a point, the arc is drawn, and at the end the
+   * ray. It uses the same moves the pupil makes.
+   */
+  async playCompassStep() {
+    if (this.busy || this.compass.rayThrough) return;
+    const { vertex, sides } = this.angle;
+    const { arcs, needle } = this.compass;
+    const next = nextSpot(arcs, vertex, sides);
+    if (next === null) {
+      const apex = bisectorApex(
+        vertex,
+        sides,
+        arcs[0].opening,
+        arcs[1].opening,
+      );
+      if (apex) this.drawRayThrough(apex);
+      return;
+    }
+    const there = Math.hypot(next.x - needle.x, next.y - needle.y) < 1;
+    if (!there) {
+      this.compassMode = 'move';
+      await this.touchCompass(next, true);
+      return;
+    }
+    // The first arc needs an opening that cuts both sides; the rest keep it
+    if (arcs.length === 0) {
+      const { vertex: centre, sides: ends } = this.angle;
+      const side = Math.hypot(ends[0].x - centre.x, ends[0].y - centre.y);
+      this.compass = setOpening(
+        this.compass,
+        side * 0.5,
+        this.biggestOpening(),
+      );
+    }
+    // The second and third arcs: a wide angle puts A and B far apart, so the
+    // compass opens more
+    if (arcs.length === 1) {
+      this.compass = setOpening(
+        this.compass,
+        Math.max(arcs[0].opening, this.crossMinimum()),
+        this.biggestOpening(),
+      );
+    }
+    await this.drawArc();
+  }
+
   /** «Limpiar»: the arcs are erased; the compass stays where it is. */
   clearCompass() {
     if (this.busy) return;
+    this.rayStarted = false;
     this.compassHistory.push(this.compass);
-    this.compass = { ...this.compass, arcs: [] };
+    this.compass = { ...this.compass, arcs: [], rayThrough: undefined };
     this.compassMode = this.restingMode();
     this.drawCompassBoard();
     this.dispatchEvent(new CustomEvent('board-change'));
@@ -901,6 +1048,7 @@ export class BalamBoard extends HTMLElement {
   undoCompass() {
     const before = this.compassHistory.pop();
     if (this.busy || !before) return;
+    this.rayStarted = false;
     this.compass = before;
     this.compassMode = this.restingMode();
     this.drawCompassBoard();
@@ -955,12 +1103,23 @@ export class BalamBoard extends HTMLElement {
     const layer = this.querySelector('.board__arcs');
     drawArcs(layer, moving.growing ? [...arcs, moving.growing] : arcs, ghost);
     this.drawCuts();
+    this.drawBisector();
     drawCompass(this.querySelector('.board__compass'), {
       needle,
       pencil,
       hinge,
       showOpening: choosing,
     });
+    // With the arcs done the compass has finished: it does not cover the
+    // drawing while the ray is drawn
+    if (this.compass.rayThrough || this.arcsAreDone()) {
+      this.querySelector('.board__compass').replaceChildren();
+    }
+    if (this.compass.rayThrough) {
+      this.querySelector('.board__next')
+        ?.closest('.board__compass-actions')
+        ?.remove();
+    }
     // The buttons: none works while the compass is moving
     for (const button of this.querySelectorAll('.board__mode')) {
       const pressed =
@@ -972,17 +1131,71 @@ export class BalamBoard extends HTMLElement {
     if (label) label.hidden = !choosing;
     const slider = this.querySelector('.board__opening-slider');
     if (slider) slider.value = String(Math.round(opening));
+    // The opening is too small: what opens the compass calls the eye. The
+    // slider if it shows; if not, «Abrir»
+    const mustOpen =
+      !this.busy && !this.compass.rayThrough && this.openingIsTooSmall();
+    label?.classList.toggle('board__must-open', mustOpen && choosing);
+    this.querySelector('.board__mode[data-mode="open"]')?.classList.toggle(
+      'board__must-open',
+      mustOpen && !choosing,
+    );
     const draw = this.querySelector('.board__draw-arc');
     if (draw) {
-      draw.disabled = this.busy || !canDraw;
+      draw.disabled = this.busy || !canDraw || this.openingIsTooSmall();
       // It is the moment to press it: the compass is set and the opening is chosen
-      draw.classList.toggle('board__draw-arc--pulse', choosing && canDraw);
+      draw.classList.toggle(
+        'board__draw-arc--pulse',
+        choosing && !draw.disabled,
+      );
     }
     const undo = this.querySelector('.board__compass-undo');
     if (undo) undo.disabled = this.busy || this.compassHistory.length === 0;
     const clear = this.querySelector('.board__compass-clear');
     if (clear) clear.disabled = this.busy || arcs.length === 0;
     this.showStatus();
+  }
+
+  /**
+   * The smallest opening for the arcs of A and B, once the first arc is drawn.
+   * @returns {number} 0 before the first arc.
+   */
+  crossMinimum() {
+    const { vertex, sides } = this.angle;
+    const [a, b] = cutsOfArcs(this.compass.arcs, vertex, sides);
+    return b ? smallestCrossOpening(a, b, this.biggestOpening()) : 0;
+  }
+
+  /**
+   * The needle is on a cut and the opening is under the minimum for its arc.
+   * @returns {boolean}
+   */
+  openingIsTooSmall() {
+    const { vertex } = this.angle;
+    const { opening, needle } = this.compass;
+    const onVertex = Math.hypot(needle.x - vertex.x, needle.y - vertex.y) < 1;
+    if (onVertex || this.arcsAreDone()) return false;
+    // Half a px of margin: the slider gives whole numbers
+    return opening < this.crossMinimum() - 0.5;
+  }
+
+  /** The ray the pupil drew from the vertex, to the edge of the board. */
+  drawBisector() {
+    const { rayThrough } = this.compass;
+    if (!rayThrough) return;
+    const { start, end } = rayAcrossBoard(
+      this.angle.vertex,
+      rayThrough,
+      this.size,
+    );
+    const ray = svgElement('line', {
+      x1: start.x,
+      y1: start.y,
+      x2: end.x,
+      y2: end.y,
+    });
+    ray.classList.add('board__line', 'board__line--bisector');
+    this.querySelector('.board__arcs').append(ray);
   }
 
   /**
@@ -999,12 +1212,15 @@ export class BalamBoard extends HTMLElement {
     cutsOfArcs([first], vertex, sides).forEach((cut, i) =>
       this.drawPoint({ ...cut, name: names[i] }, '.board__arcs'),
     );
+    // The arcs of A and B cross: a point appears there to tap
+    const apex = this.arcsApex();
+    if (apex) this.drawPoint({ ...apex }, '.board__arcs');
   }
 
   /** What the pupil does next, in the pill above the board. */
   showCompassStatus() {
-    const { vertex, sides } = this.angle;
-    const { needle, arcs } = this.compass;
+    const { vertex, sides, help } = this.angle;
+    const { needle, arcs, rayThrough } = this.compass;
     const onVertex = Math.hypot(needle.x - vertex.x, needle.y - vertex.y) < 1;
     const cuts = cutsOfArcs(arcs, vertex, sides);
     const next = nextSpot(arcs, vertex, sides);
@@ -1012,19 +1228,46 @@ export class BalamBoard extends HTMLElement {
       next && Math.hypot(next.x - point.x, next.y - point.y) < 1;
     let state = 'idle';
     let iconName = 'hand-finger';
+    // Each step has its own hint: it changes as the construction goes on
     let sentence = t('board.compass-place').replace(
       '{name}',
       vertex.name ?? '',
     );
-    if (cuts.length > 0) {
+    if (rayThrough) {
+      state = 'done';
+      iconName = 'circle-check';
+      sentence = t('board.compass-ray-drawn');
+    } else if (this.arcsAreDone()) {
+      sentence = this.rayStarted
+        ? t('board.compass-ray')
+        : t('board.compass-ray-start').replace('{name}', vertex.name ?? '');
+    } else if (cuts.length > 0) {
       state = 'done';
       iconName = 'circle-check';
       const name = ['A', 'B'][cuts.findIndex(isNext)];
-      sentence = next
-        ? t('board.compass-drawn').replace('{name}', name)
-        : t('board.compass-done');
+      sentence = t('board.compass-drawn').replace('{name}', name);
     } else if (onVertex) {
       sentence = t('board.compass-set');
+    }
+    // The arcs from A and B would not cross: the opening is too small
+    if (cuts.length > 0 && !rayThrough && this.openingIsTooSmall()) {
+      state = 'warn';
+      iconName = 'arrows-maximize';
+      sentence = t('board.compass-open-more');
+    }
+    if (this.hasAttribute('demo')) {
+      sentence = rayThrough
+        ? t('board.compass-ray-drawn')
+        : t('board.compass-watch');
+    }
+    // Without help (level 3) the pill is empty: only the task is left. The
+    // warning stays: without it the pupil cannot know why it does not draw
+    this.querySelector('.board__status').hidden =
+      help === false && state !== 'warn';
+    if (help === false) {
+      if (state === 'warn') this.say(state, iconName, sentence);
+      this.querySelector('.board__halos').replaceChildren();
+      return;
     }
     this.say(state, iconName, sentence);
     // In «Mover»: a halo on the places the needle can go; the next one pulses
@@ -1036,6 +1279,18 @@ export class BalamBoard extends HTMLElement {
             return halo;
           })
         : [];
+    // With the three arcs drawn, the crossing pulses: that is where to tap
+    // Two taps: first the vertex, then the crossing; the one to tap pulses
+    const apex = this.arcsApex();
+    if (apex && !rayThrough && !this.busy) {
+      const vertexHalo = this.markPlace(vertex, 'board__halo');
+      const apexHalo = this.markPlace(apex, 'board__halo');
+      (this.rayStarted ? apexHalo : vertexHalo).classList.add(
+        'board__halo--pulse',
+      );
+      halos.push(vertexHalo);
+      if (this.rayStarted) halos.push(apexHalo);
+    }
     this.querySelector('.board__halos').replaceChildren(...halos);
   }
 

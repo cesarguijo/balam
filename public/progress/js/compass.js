@@ -227,6 +227,22 @@ export function setOpening(compass, opening, biggest) {
 }
 
 /**
+ * The smallest opening for the arcs of A and B: 3/4 of the distance between
+ * them. With less, they cross almost on the vertex or not at all.
+ * Example: A and B 100 px apart → 75. It is never more than `biggest`.
+ * @param {Point} a
+ * @param {Point} b
+ * @param {number} biggest - The most the compass can open, in px.
+ * @returns {number}
+ */
+export function smallestCrossOpening(a, b, biggest) {
+  return Math.min(biggest, Math.hypot(a.x - b.x, a.y - b.y) * 0.75);
+}
+
+/** How close to the line of a side a leg's foot must be to hide it, in px. */
+const coveredWidth = 12;
+
+/**
  * Which of the two hinges to draw so the legs do not lie along a side of the
  * angle and hide it. Each hinge is scored by how far its two legs are from the
  * lines of the sides; the better one wins.
@@ -245,11 +261,25 @@ export function compassHingeSide(needle, pencil, legLength, vertex, sides) {
     return Math.min(difference, Math.PI - difference);
   };
   const sideAngles = sides.map((side) => direction(vertex, side));
+  // A leg hides a side only if it starts on the side's line: a leg that runs
+  // parallel but away from it hides nothing (the gap then counts as 90°)
+  const touchesLine = (foot, angle) =>
+    Math.abs(
+      (foot.x - vertex.x) * Math.sin(angle) -
+        (foot.y - vertex.y) * Math.cos(angle),
+    ) < coveredWidth;
   const score = (side) => {
     const hinge = compassHinge(needle, pencil, legLength, side);
-    const legs = [direction(needle, hinge), direction(pencil, hinge)];
+    const legs = [
+      { foot: needle, angle: direction(needle, hinge) },
+      { foot: pencil, angle: direction(pencil, hinge) },
+    ];
     return Math.min(
-      ...legs.flatMap((leg) => sideAngles.map((angle) => gap(leg, angle))),
+      ...legs.flatMap((leg) =>
+        sideAngles.map((angle) =>
+          touchesLine(leg.foot, angle) ? gap(leg.angle, angle) : Math.PI / 2,
+        ),
+      ),
     );
   };
   return score('below') > score('above') ? 'below' : 'above';
