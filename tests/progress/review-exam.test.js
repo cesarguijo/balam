@@ -9,6 +9,7 @@ import {
   producedQuestion,
 } from '../../public/progress/js/review-exam.js';
 import { isOnLine } from '../../public/progress/js/geometry.js';
+import { askedEnds } from '../../public/progress/js/mediatrix.js';
 import {
   answerPractice,
   fillExamTemplate,
@@ -618,5 +619,83 @@ test('review exam: unit 5 is in the lessons and reviews real classes', () => {
       CLASSES_7.find(({ id }) => id === classId).shortName,
       classId,
     );
+  }
+});
+
+test('review exam: unit 5 asks the perpendicular bisector of one side (construct)', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const numbers = examNumbers(seeded(seed));
+    const question = producedQuestion('mediatrix', numbers);
+    const { letters, top } = numbers.mediatrix;
+    const [left, right] = askedEnds(top);
+    const vertex = [0, 1, 2].find((place) => place !== left && place !== right);
+    assert.equal(question.kind, 'construct');
+    assert.equal(question.values.first, letters[left]);
+    assert.equal(question.values.second, letters[right]);
+    assert.equal(
+      question.check({ ends: [left, right], openings: [70, 70] }),
+      'right',
+    );
+    // The arcs of one end and the other with different openings
+    assert.equal(
+      question.check({ ends: [left, right], openings: [70, 40] }),
+      'wrong-opening',
+    );
+    // The vertex above is one of the two ends: the side is not the asked one
+    assert.equal(
+      question.check({ ends: [vertex, left], openings: [70, 70] }),
+      'wrong-side',
+    );
+  }
+});
+
+test('review exam: unit 5 asks the bisector of an angle (construct)', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const question = producedQuestion('bisectAngle', examNumbers(seeded(seed)));
+    const { degrees } = question.values;
+    assert.equal(question.kind, 'construct');
+    assert.ok(degrees >= 40 && degrees <= 160, `${degrees}`);
+    // The vertex at the origin; the two sides leave it half the angle each way
+    const half = (degrees * Math.PI) / 360;
+    const drawn = {
+      vertex: { x: 0, y: 0 },
+      sides: [
+        { x: 100 * Math.cos(half), y: 100 * Math.sin(half) },
+        { x: 100 * Math.cos(half), y: -100 * Math.sin(half) },
+      ],
+      opening: 60,
+      through: { x: 100, y: 0 },
+    };
+    assert.equal(question.check(drawn), 'right');
+    // A ray straight up is not the bisector
+    assert.equal(question.check({ ...drawn, through: { x: 0, y: 100 } }), 'wrong');
+    assert.equal(question.check(undefined), 'wrong');
+  }
+});
+
+test('review exam: unit 5 asks the distance from a point to a line (construct)', () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const question = producedQuestion('distance', examNumbers(seeded(seed)));
+    assert.equal(question.kind, 'construct');
+    // P above a vertical line through it: the perpendicular from P is that line
+    const drawn = {
+      point: { x: 50, y: 40 },
+      through: [
+        { x: 50, y: 0 },
+        { x: 50, y: 100 },
+      ],
+      openings: [60, 60],
+      tapped: 'foot',
+    };
+    assert.equal(question.check(drawn), 'right');
+    // The segment to the line, but to A or B and not to the foot: oblique
+    assert.equal(question.check({ ...drawn, tapped: 'cut' }), 'oblique');
+    assert.equal(question.check({ ...drawn, openings: [60, 30] }), 'wrong-opening');
+    // A line that does not pass through P
+    assert.equal(
+      question.check({ ...drawn, through: [{ x: 0, y: 0 }, { x: 0, y: 100 }] }),
+      'wrong',
+    );
+    assert.equal(question.check(undefined), 'wrong');
   }
 });

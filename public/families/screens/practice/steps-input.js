@@ -207,7 +207,7 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   steps.draw = (slot, send) => drawFigureStep(slot, question, send);
   // The exam brings its own check (ADR 0172)
   const { oneTry, check } = question.guidedSteps;
-  if (oneTry) steps.check = (step, { result }) => check(result);
+  if (oneTry) steps.check = (_, answer) => check(answer);
   if (question.guidedSteps.board) {
     steps.boardElement = protractorBoard(
       question.guidedSteps.board,
@@ -217,7 +217,8 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   if (question.guidedSteps.bisect) {
     steps.boardElement = compassBoard(
       question.guidedSteps.bisect,
-      compassHelp(guide.level),
+      // An exam has no help: no demo, nothing marked
+      oneTry ? 'task' : compassHelp(guide.level),
     );
   }
   // A step alone has no level and is not saved (ADR 0152)

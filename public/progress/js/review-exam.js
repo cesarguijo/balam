@@ -7,10 +7,19 @@ import { congruentNumbers, placeSegments } from './congruent-choice.js';
 import { rayNumbers } from './rays.js';
 import { groupsNumbers, inLineNumbers, pairsNumbers } from './collinear.js';
 import {
+  askedEnds,
+  checkDistance,
+  checkMediatrix,
+  distanceNumbers,
+  mediatrixNumbers,
+} from './mediatrix.js';
+import {
   checkCrossingResult,
   checkMeasure,
   checkPairResult,
   crossingNumbers,
+  bisectAngleNumbers,
+  checkBisector,
   drawNumbers,
   pairNumbers,
 } from './angle-practice.js';
@@ -478,6 +487,12 @@ export function examNumbers(random) {
     // Three lines: the two angles the figure shows
     oppositeLines: crossingNumbers(random).three,
     straightLines: crossingNumbers(random).three,
+    // Unit 5, class 79: the triangle with the side to bisect
+    mediatrix: mediatrixNumbers(random),
+    // Unit 5, class 77: the angle to bisect
+    bisectAngle: bisectAngleNumbers(random),
+    // Unit 5, class 80: the point and the line
+    distance: distanceNumbers(random),
   };
 }
 
@@ -816,6 +831,33 @@ const PRODUCED_TOPICS = {
     values: { first, second, result: 180 - first - second },
     check: (answer) => checkCrossingResult(answer, 'three', [first, second]),
   }),
+  // The pupil draws the perpendicular bisector of the side with the compass
+  mediatrix: ({ mediatrix }) => {
+    const [left, right] = askedEnds(mediatrix.top);
+    return {
+      kind: 'construct',
+      values: {
+        first: mediatrix.letters[left],
+        second: mediatrix.letters[right],
+      },
+      construction: mediatrix,
+      check: (drawn) => checkMediatrix({ ...drawn, asked: [left, right] }),
+    };
+  },
+  // The pupil draws the bisector of the angle with the compass
+  bisectAngle: ({ bisectAngle }) => ({
+    kind: 'construct',
+    values: { degrees: bisectAngle.degrees },
+    construction: bisectAngle,
+    check: checkBisector,
+  }),
+  // The pupil draws the distance from the point to the line with the compass
+  distance: ({ distance }) => ({
+    kind: 'construct',
+    values: {},
+    construction: distance,
+    check: checkDistance,
+  }),
 };
 
 /** Whether the pupil produces the answer of this topic. */
@@ -825,8 +867,11 @@ export const isProducedTopic = (topic) => topic in PRODUCED_TOPICS;
  * One question of the exam whose answer the pupil produces.
  * @param {keyof typeof PRODUCED_TOPICS} topic
  * @param {ReturnType<typeof examNumbers>} numbers
- * @returns {{ kind: 'draw' | 'number', values: Record<string, number>,
- *   drawing?: object, check: (answer: number) => string }}
+ * @returns {{ kind: 'draw' | 'number' | 'construct',
+ *   values: Record<string, string | number>, drawing?: object,
+ *   construction?: object, check: (answer: any) => string }}
+ *   `construction`: the numbers the compass board draws; `check` takes the
+ *   answer of the kind: a number, or what the board drew.
  */
 export function producedQuestion(topic, numbers) {
   return PRODUCED_TOPICS[topic](numbers);

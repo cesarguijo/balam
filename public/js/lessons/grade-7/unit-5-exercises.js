@@ -80,4 +80,61 @@ export const CLASSES = [
       },
     },
   },
+  {
+    id: 'g7-c082',
+    number: 2,
+    shortName: 'Repaso de construcciones',
+    objective: 'Confirmar lo aprendido sobre construir con regla y compás.',
+    bookPage: 117,
+    exercises: [],
+    introPractice: {
+      number: 0,
+      practiceTemplate: {
+        type: 'exam',
+        cases: [
+          {
+            topic: 'mediatrix',
+            classId: 'g7-c079',
+            name: 'Mediatriz',
+            prompt: 'Dibuja la mediatriz del lado {first}{second}.',
+            ifRight:
+              'Los dos arcos tienen la misma abertura: la recta que pasa por sus cortes es la mediatriz.',
+            ifWrong:
+              'Haz un arco desde {first} y otro desde {second} con la misma abertura. La recta que pasa por sus dos cortes es la mediatriz.',
+            ifMistake: {
+              'wrong-side':
+                'Dibujaste la mediatriz de otro lado. Usa los puntos {first} y {second}.',
+              'wrong-opening':
+                'Los dos arcos deben tener la misma abertura del compás.',
+            },
+          },
+          {
+            topic: 'bisectAngle',
+            classId: 'g7-c077',
+            name: 'Bisectriz',
+            prompt: 'Dibuja la bisectriz del ángulo PQR.',
+            ifRight: 'La bisectriz parte el ángulo en dos partes iguales.',
+            ifWrong:
+              'Pon la punta del compás en el vértice del ángulo y marca los dos lados. Luego, desde esas marcas, dos arcos con la misma abertura. La bisectriz pasa por el vértice y por el cruce de los arcos.',
+          },
+          {
+            topic: 'distance',
+            classId: 'g7-c080',
+            name: 'Distancia punto-recta',
+            prompt: 'Dibuja la distancia del punto P a la recta m.',
+            ifRight:
+              'La distancia es el segmento más corto: cae en ángulo recto sobre la recta.',
+            ifWrong:
+              'La distancia es el segmento perpendicular a m que va de P a la recta. Trázalo con el compás y marca el pie.',
+            ifMistake: {
+              oblique:
+                'Ese segmento llega a la recta inclinado. La distancia cae en ángulo recto.',
+              'wrong-opening':
+                'Los arcos deben tener la misma abertura del compás.',
+            },
+          },
+        ],
+      },
+    },
+  },
 ];

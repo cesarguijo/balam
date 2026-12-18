@@ -8236,6 +8236,26 @@ const examLines = (angles, marks) => ({
 });
 
 /**
+ * The compass board of each construction of the exam (ADR 0172). The flags
+ * are the ones the fill functions of classes 77, 79 and 80 already set.
+ */
+const CONSTRUCTION_BOARD = {
+  // The side of a triangle (class 79)
+  mediatrix: (numbers) => ({ ...numbers, triangle: true }),
+  // The angle (class 77): the three letters name it on the board
+  bisectAngle: ({ degrees, slant }, letters) => ({
+    degrees,
+    slant,
+    letters,
+  }),
+  // The point and the line (class 80)
+  distance: (numbers) => ({ ...numbers, point: true, distance: true }),
+};
+
+/** The step input of each kind of answer: a drawing, a number or the compass. */
+const EXAM_INPUT = { draw: 'trace', number: 'number', construct: 'bisect' };
+
+/**
  * A question of the exam whose answer the pupil makes: draws it on the
  * protractor or types it (ADR 0172). It has one try.
  * @param {Record<string, any>} one - The case of the template.
@@ -8244,9 +8264,13 @@ const examLines = (angles, marks) => ({
  */
 function fillProducedExam(one, numbers) {
   const { topic, classId, name, ifMistake = {} } = one;
-  const { kind, values, drawing, check } = producedQuestion(topic, numbers);
+  const { kind, values, drawing, construction, check } = producedQuestion(
+    topic,
+    numbers,
+  );
   const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
   const isDrawing = kind === 'draw';
+  const isConstruct = kind === 'construct';
   const letters = ['P', 'Q', 'R'];
   return {
     prompt: fill(one.prompt),
@@ -8264,8 +8288,11 @@ function fillProducedExam(one, numbers) {
       oneTry: true,
       isWhole: false,
       names: {},
-      check,
-      illustration: isDrawing ? undefined : PRODUCED_FIGURES[topic](values),
+      // The board gives the whole construction; the other answers, a `result`
+      check: isConstruct ? check : ({ result }) => check(result),
+      // A construction has no figure of its own: the compass board draws it
+      illustration:
+        kind === 'number' ? PRODUCED_FIGURES[topic](values) : undefined,
       board: isDrawing
         ? {
             ...drawing,
@@ -8276,6 +8303,9 @@ function fillProducedExam(one, numbers) {
           }
         : undefined,
       traceStart: drawing?.start,
+      bisect: isConstruct
+        ? CONSTRUCTION_BOARD[topic](construction, letters)
+        : undefined,
       steps: [
         {
           step: 'exam',
@@ -8283,18 +8313,21 @@ function fillProducedExam(one, numbers) {
           label: '',
           solution: '',
           ifMistake: {},
-          input: isDrawing ? 'trace' : 'number',
-          line: {
-            boxes: ['result'],
-            bare: true,
-            equation: [
-              isDrawing ? `m∠${letters.join('')}` : 'x',
-              '=',
-              'result',
-              '°',
-            ],
-            said: 'x',
-          },
+          input: EXAM_INPUT[kind],
+          // A construction is not written as an equation: the board is the answer
+          line: isConstruct
+            ? { boxes: [], bare: true, equation: [] }
+            : {
+                boxes: ['result'],
+                bare: true,
+                equation: [
+                  isDrawing ? `m∠${letters.join('')}` : 'x',
+                  '=',
+                  'result',
+                  '°',
+                ],
+                said: 'x',
+              },
         },
       ],
     },
