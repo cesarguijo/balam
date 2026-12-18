@@ -8,6 +8,7 @@ import {
   startPractice,
 } from '../../public/progress/js/practice.js';
 import * as sums from '../../public/progress/js/polynomial-sums.js';
+import * as products from '../../public/progress/js/polynomial-products.js';
 import { loadClasses } from '../../public/js/lessons/load-lessons.js';
 import { LESSONS_8 } from '../../public/js/lessons/grade-8/index.js';
 
@@ -37,6 +38,7 @@ const all = {
   pays: [250, 340],
   expense: 80,
   polynomials: numbers,
+  polynomialProducts: products.polynomialProductNumbers((min) => min),
   polynomialSums: {
     a: 8,
     b: 5,
@@ -46,7 +48,10 @@ const all = {
     typed: { a: 7, b: 5, c: 3, d: 2, one: 'a', two: 'b' },
   },
 };
-const exercises = LESSONS_8[0].classes.flatMap((lesson) => lesson.exercises);
+// An exercise with no practice yet only has its homework
+const exercises = LESSONS_8[0].classes
+  .flatMap((lesson) => lesson.exercises)
+  .filter((exercise) => exercise.practiceTemplate);
 const ask = ({ practiceTemplate }) =>
   practiceTemplate.cases.map((_, index) =>
     fillTemplate(practiceTemplate, all, index),
@@ -67,6 +72,7 @@ test('grade 8 practice: the right answer of every question', () => {
       ['read', 'right', 'right'],
       ['read', 'right', 'right', 'right'],
       ['read', 'right', 'right', 'right'],
+      ['read', 'right', 'right', 'read', 'right', 'right', 'right'],
     ],
   );
 });
@@ -121,6 +127,7 @@ test('grade 8 practice: any numbers give three different options', () => {
     const values = {
       ...all,
       polynomialSums: sums.polynomialSumNumbers(pick),
+      polynomialProducts: products.polynomialProductNumbers(pick),
     };
     for (const { practiceTemplate } of exercises.slice(3))
       for (const [index] of practiceTemplate.cases.entries()) {
@@ -141,6 +148,7 @@ test('grade 8 blanks never replace the ones of a 7th grade practice', async () =
   const names = Object.keys({
     ...polynomials.polynomialValues(numbers),
     ...sums.polynomialSumValues(all.polynomialSums),
+    ...products.polynomialProductValues(all.polynomialProducts),
   });
   const templates = JSON.stringify(await loadClasses([7]));
   assert.deepEqual(
@@ -154,7 +162,12 @@ test('grade 8 notebook: every letter of an expression is curved', () => {
     exercises.slice(3).map((one) => one.notebookExample),
   );
   for (const [, math] of lines.matchAll(/practice__math[^>]*>(.*?)<\/span>/g))
-    assert.doesNotMatch(math.replace(/<i>[a-z]+<\/i>/g, ''), /[a-z]/, math);
+    // A fraction is MathML with numbers only: its tags are not letters
+    assert.doesNotMatch(
+      math.replace(/<i>[a-z]+<\/i>|<\/?m[a-z]*>/g, ''),
+      /[a-z]/,
+      math,
+    );
 });
 
 test('grade 8 practice 1.4: group and write, then only write', () => {
@@ -183,6 +196,7 @@ test('grade 8 practice: the generated numbers leave nothing undefined', () => {
       ...all,
       polynomials: polynomials.polynomialNumbers(pick),
       polynomialSums: sums.polynomialSumNumbers(pick),
+      polynomialProducts: products.polynomialProductNumbers(pick),
     };
     for (const { practiceTemplate } of exercises)
       for (const [index] of practiceTemplate.cases.entries()) {

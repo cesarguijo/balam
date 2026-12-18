@@ -1,5 +1,6 @@
 import { toDay } from './school-calendar.js';
 import { countBusinessDays, isAfterDay } from './utils.js';
+import { pathPositionOf } from '../progress/js/year-end.js';
 
 /**
  * A lesson in the catalog. Each lesson is one class of the Teacher's Guide.
@@ -202,11 +203,11 @@ export function lessonOfClass(lessons, classId) {
 }
 
 /**
- * Gives a class's number as families and teachers see it: it keeps counting
- * from one lesson to the next, like the teacher guide.
- * @param {string} id - The class id, e.g. `'g7-c009'`.
- * @returns {number} e.g. `9`.
+ * Gives a class's number as families and teachers see it: its position in the
+ * whole path, so 8th grade starts at 116 (7th grade has 115 classes).
+ * @param {string} id - The class id, e.g. `'g7-c009'` or `'g8-c001'`.
+ * @returns {number} e.g. `9` for `'g7-c009'` and `116` for `'g8-c001'`.
  */
 export function classNumber(id) {
-  return Number(id.split('-c')[1]);
+  return pathPositionOf(id);
 }

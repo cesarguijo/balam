@@ -441,40 +441,6 @@ export const UNITS_8 = [
 export const GRADE_8 = [
   // Unit 1: Polinomios
   {
-    id: 'g8-c005',
-    grade: 8,
-    unit: 1,
-    lesson: 1,
-    number: 5,
-    shortName: 'Polinomio y un número',
-    objective:
-      'Multiplicar un polinomio por un número. Dividir un polinomio entre un número.',
-    bookPage: 6,
-    exercises: [
-      {
-        number: 8,
-        page: 6,
-        prompt: 'Calcule.',
-        items: [
-          '7(5x + 4y)',
-          '-4(2a - 3b)',
-          '(12x - 16y) × (-<math><mfrac><mn>1</mn><mn>4</mn></mfrac></math>)',
-          '(14a - 7b) × (-<math><mfrac><mn>1</mn><mn>7</mn></mfrac></math>)',
-        ],
-      },
-      {
-        number: 9,
-        page: 6,
-        prompt: 'Calcule.',
-        items: [
-          '(-8x + 6y) ÷ 2',
-          '(5a - 15b) ÷ (-5)',
-          '(12x - 9y) ÷ <math><mfrac><mn>3</mn><mn>2</mn></mfrac></math>',
-        ],
-      },
-    ],
-  },
-  {
     id: 'g8-c006',
     grade: 8,
     unit: 1,

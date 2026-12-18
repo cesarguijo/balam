@@ -26,6 +26,7 @@
  * - familia26: Dulce (8-1), with class g8-c002 next.
  * - familia27: Erick (8-1), with class g8-c003 next (addition).
  * - familia28: Fanny (8-1), with class g8-c004 next (subtraction).
+ * - familia29: Gabriel (8-1), with class g8-c005 next (times a number).
  * - familia20: Marta (7-1), alone, with class 76 in progress (exercise 1.2: draw).
  * - familia21: Olga (7-1), alone, with class 77 in progress (bisector).
  * - familia22: Pablo (7-1), alone, with class 78 in progress (perpendicular).
@@ -391,6 +392,7 @@ for (const [number, name, id] of [
   [26, 'Dulce', 'practice-g8-2'],
   [27, 'Erick', 'practice-g8-3'],
   [28, 'Fanny', 'practice-g8-4'],
+  [29, 'Gabriel', 'practice-g8-5'],
 ]) {
   await createUser(`family-${number}`, `familia${number}`);
   await db.doc(`families/family-${number}`).set({
@@ -445,6 +447,15 @@ const progress = [
     familyUid: 'family-28',
     markedUpTo: 118,
     reviewedUpTo: 'g8-c003',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-g8-5',
+    name: 'Gabriel',
+    groupId: '8-1',
+    familyUid: 'family-29',
+    markedUpTo: 119,
+    reviewedUpTo: 'g8-c004',
     wrongExercises: [],
   },
   {

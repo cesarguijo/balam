@@ -1357,4 +1357,336 @@ export const CLASSES = [
       },
     ],
   },
+  {
+    id: 'g8-c005',
+    number: 5,
+    shortName: 'Polinomio y un número',
+    objective:
+      'Multiplicar un polinomio por un número. Dividir un polinomio entre un número.',
+    bookPage: 6,
+    exercises: [
+      {
+        number: 8,
+        page: 6,
+        prompt: 'Calcule.',
+        items: [
+          '7(5<i>x</i> + 4<i>y</i>)',
+          '−4(2<i>a</i> − 3<i>b</i>)',
+          '(12<i>x</i> − 16<i>y</i>) × (−<math><mfrac><mn>1</mn><mn>4</mn></mfrac></math>)',
+          '(14<i>a</i> − 7<i>b</i>) × (−<math><mfrac><mn>1</mn><mn>7</mn></mfrac></math>)',
+        ],
+        // A model to copy the form, with numbers that are not in the task
+        notebookExample: [
+          // Each list is one example, drawn in its own box
+          [
+            '<span class="notebook__words"><strong>Ejemplo 1: número entero</strong></span>',
+            '<span class="practice__math">4(3<i>m</i> − 2<i>n</i>)</span>',
+            '<span class="practice__math">= 4 × 3<i>m</i> + 4 × (−2<i>n</i>)</span>',
+            '<span class="practice__math">= 12<i>m</i> − 8<i>n</i></span>',
+          ],
+          [
+            '<span class="notebook__words"><strong>Ejemplo 2: fracción</strong></span>',
+            '<span class="practice__math">(9<i>a</i> − 6<i>b</i>) × (−<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>)</span>',
+            '<span class="practice__math">= 9<i>a</i> × (−<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>) + (−6<i>b</i>) × (−<math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>)</span>',
+            '<span class="practice__math">= −3<i>a</i> + 2<i>b</i></span>',
+          ],
+        ],
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              read: true,
+              prompt:
+                'El número de afuera multiplica a cada término del paréntesis.',
+              solved: {
+                name: 'distribution',
+                factor: '{ppExFactor}',
+                note: 'Son {ppExFactor} copias de {ppExPolynomial}',
+                result: '{ppExRight}',
+                terms: [
+                  {
+                    term: '{ppExOne}',
+                    times: '{ppExTimesOne}',
+                    product: '{ppExFirst}',
+                  },
+                  {
+                    term: '{ppExTwo}',
+                    times: '{ppExTimesTwo}',
+                    product: '{ppExSecond}',
+                  },
+                ],
+              },
+              solution: 'Se multiplican los dos términos.',
+            },
+            {
+              guided: {
+                product: 'positive',
+                steps: [
+                  {
+                    step: 'first',
+                    question: '<span>Multiplica {ppPosTimesOne}.</span>',
+                    label: 'Primer producto',
+                    solution:
+                      '<span>{ppPosTimesOne}\u00a0=\u00a0{ppPosFirst}</span>',
+                    ifMistake: {
+                      sign: 'Los dos son positivos: da positivo.',
+                      number:
+                        'Es una multiplicación: multiplica los dos números.',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished: 'Escribe solo este término.',
+                      form: 'Escribe el número y la letra.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question: '<span>Multiplica {ppPosTimesTwo}.</span>',
+                    label: 'Segundo producto',
+                    solution:
+                      '<span>{ppPosTimesTwo}\u00a0=\u00a0{ppPosSecond}</span>',
+                    ifMistake: {
+                      sign: 'Los dos son positivos: da positivo.',
+                      number:
+                        'Es una multiplicación: multiplica los dos números.',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished: 'Escribe solo este término.',
+                      form: 'Escribe el número y la letra.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe la respuesta completa.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {ppPosRight}.',
+                    ifMistake: {
+                      sign: 'Copia cada producto con su signo.',
+                      number:
+                        'El número multiplica a los dos términos: escribe los dos productos.',
+                      letter: 'Escribe los dos términos, uno de cada letra.',
+                      unfinished: 'Escribe un solo término de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Multiplica, un término a la vez.',
+              ifRight: 'El resultado es {ppPosRight}.',
+              solution: 'El resultado es {ppPosRight}.',
+            },
+            {
+              guided: {
+                product: 'negative',
+                steps: [
+                  {
+                    step: 'first',
+                    question: '<span>Multiplica {ppNegTimesOne}.</span>',
+                    label: 'Primer producto',
+                    solution:
+                      '<span>{ppNegTimesOne}\u00a0=\u00a0{ppNegFirst}</span>',
+                    ifMistake: {
+                      sign: 'Signos diferentes: da menos.',
+                      number:
+                        'Es una multiplicación: multiplica los dos números.',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished: 'Escribe solo este término.',
+                      form: 'Escribe el número y la letra.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question: '<span>Multiplica {ppNegTimesTwo}.</span>',
+                    label: 'Segundo producto',
+                    solution:
+                      '<span>{ppNegTimesTwo}\u00a0=\u00a0{ppNegSecond}</span>',
+                    ifMistake: {
+                      sign: 'El menos va con su número: menos por menos da más.',
+                      number:
+                        'Es una multiplicación: multiplica los dos números.',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished: 'Escribe solo este término.',
+                      form: 'Escribe el número y la letra.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe la respuesta completa.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {ppNegRight}.',
+                    ifMistake: {
+                      sign: 'Copia cada producto con su signo.',
+                      number:
+                        'El número multiplica a los dos términos: escribe los dos productos.',
+                      letter: 'Escribe los dos términos, uno de cada letra.',
+                      unfinished: 'Escribe un solo término de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Multiplica, un término a la vez.',
+              ifRight: 'El resultado es {ppNegRight}.',
+              solution: 'El resultado es {ppNegRight}.',
+            },
+            {
+              read: true,
+              prompt:
+                'Ahora con una fracción: también multiplica a cada término.',
+              solved: {
+                name: 'distribution',
+                bottom: '{ppHalfBottom}',
+                note: 'Se multiplica por el número de arriba y se divide entre el de abajo.',
+                result: '{ppHalfRight}',
+                terms: [
+                  {
+                    term: '{ppHalfOne}',
+                    times: '{ppHalfTimesOne}',
+                    product: '{ppHalfFirst}',
+                    why: [
+                      'Arriba:\u00a0{ppHalfOneSize}\u00a0×\u00a01\u00a0=\u00a0{ppHalfOneSize}',
+                      'Abajo:\u00a0{ppHalfOneSize}\u00a0÷\u00a0{ppHalfBottom}\u00a0=\u00a0{ppHalfFirstSize}',
+                      'Signos diferentes: da menos.',
+                    ],
+                  },
+                  {
+                    term: '{ppHalfTwo}',
+                    times: '{ppHalfTimesTwo}',
+                    product: '{ppHalfSecond}',
+                    why: [
+                      'Arriba:\u00a0{ppHalfTwoSize}\u00a0×\u00a01\u00a0=\u00a0{ppHalfTwoSize}',
+                      'Abajo:\u00a0{ppHalfTwoSize}\u00a0÷\u00a0{ppHalfBottom}\u00a0=\u00a0{ppHalfSecondSize}',
+                      'Signos iguales: da más.',
+                    ],
+                  },
+                ],
+              },
+              solution: 'Se multiplican los dos términos.',
+            },
+            {
+              guided: {
+                product: 'fraction',
+                steps: [
+                  {
+                    step: 'first',
+                    question: '<span>Multiplica {ppFracTimesOne}.</span>',
+                    label: 'Primer producto',
+                    solution:
+                      '<span>{ppFracTimesOne}\u00a0=\u00a0{ppFracFirst}</span>',
+                    ifMistake: {
+                      sign: 'Signos diferentes: da menos.',
+                      number:
+                        'Multiplica por el número de arriba y divide entre el de abajo, {ppFracBottom}.',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished: 'Escribe solo este término.',
+                      form: 'Escribe el número y la letra.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question: '<span>Multiplica {ppFracTimesTwo}.</span>',
+                    label: 'Segundo producto',
+                    solution:
+                      '<span>{ppFracTimesTwo}\u00a0=\u00a0{ppFracSecond}</span>',
+                    ifMistake: {
+                      sign: 'El menos va con su número: menos por menos da más.',
+                      number:
+                        'Multiplica por el número de arriba y divide entre el de abajo, {ppFracBottom}.',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished: 'Escribe solo este término.',
+                      form: 'Escribe el número y la letra.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe la respuesta completa.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {ppFracRight}.',
+                    ifMistake: {
+                      sign: 'Copia cada producto con su signo.',
+                      number:
+                        'El número multiplica a los dos términos: escribe los dos productos.',
+                      letter: 'Escribe los dos términos, uno de cada letra.',
+                      unfinished: 'Escribe un solo término de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Multiplica, un término a la vez.',
+              ifRight: 'El resultado es {ppFracRight}.',
+              solution: 'El resultado es {ppFracRight}.',
+            },
+            {
+              guided: {
+                product: 'alone',
+                steps: [
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe el resultado.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {ppAloneRight}.',
+                    ifMistake: {
+                      sign: 'El número de afuera es negativo: cambia el signo de los dos.',
+                      number:
+                        'El número multiplica a los dos términos: revisa cada producto.',
+                      letter: 'Escribe los dos términos, uno de cada letra.',
+                      unfinished: 'Escribe un solo término de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Calcula.',
+              ifRight: 'El resultado es {ppAloneRight}.',
+              solution: 'El resultado es {ppAloneRight}.',
+            },
+            {
+              guided: {
+                product: 'review',
+                steps: [
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe el resultado.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {ppReviewRight}.',
+                    ifMistake: {
+                      sign: 'El − delante del paréntesis cambia todos sus signos.',
+                      number:
+                        'Reduce solo los semejantes: los de la misma letra.',
+                      letter: 'Escribe los dos términos, uno de cada letra.',
+                      unfinished: 'Escribe un solo término de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Repaso: calcula.',
+              ifRight: 'El resultado es {ppReviewRight}.',
+              solution: 'El resultado es {ppReviewRight}.',
+            },
+          ],
+        },
+      },
+      // Exercise 1.9 (division) has no practice yet
+      {
+        number: 9,
+        page: 6,
+        prompt: 'Calcule.',
+        items: [
+          '(−8<i>x</i> + 6<i>y</i>) ÷ 2',
+          '(5<i>a</i> − 15<i>b</i>) ÷ (−5)',
+          '(12<i>x</i> − 9<i>y</i>) ÷ <math><mfrac><mn>3</mn><mn>2</mn></mfrac></math>',
+        ],
+      },
+    ],
+  },
 ];

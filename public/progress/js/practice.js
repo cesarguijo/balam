@@ -125,6 +125,10 @@ import {
 } from './comparison.js';
 import { keepTogether } from '../../js/utils.js';
 import { polynomialValues } from './polynomials.js';
+import {
+  polynomialProductValues,
+  productSteps,
+} from './polynomial-products.js';
 import { degreeSteps } from './degree-steps.js';
 import {
   columnSteps,
@@ -7226,6 +7230,9 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     ...(numbers.polynomials && polynomialValues(numbers.polynomials)),
     // 8th grade, classes g8-c003 and g8-c004
     ...(numbers.polynomialSums && polynomialSumValues(numbers.polynomialSums)),
+    // 8th grade, class g8-c005
+    ...(numbers.polynomialProducts &&
+      polynomialProductValues(numbers.polynomialProducts)),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
@@ -7260,6 +7267,22 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   // Solved with <guided-steps>: group the like terms and write them (ADR 0175)
   const { guided } = template.cases[caseIndex];
   if (guided) {
+    if (guided.product) {
+      return {
+        prompt: /** @type {string} */ (fill(texts.prompt)),
+        input: 'steps',
+        answer: 'right',
+        options: [],
+        ifRight: /** @type {string} */ (fill(texts.ifRight)),
+        solution: /** @type {string} */ (fill(texts.solution)),
+        illustration: '',
+        guidedSteps: productSteps(
+          fillDrawing(guided.steps),
+          numbers.polynomialProducts,
+          guided.product,
+        ),
+      };
+    }
     if (guided.typed) {
       const build = {
         opposite: oppositeSteps,

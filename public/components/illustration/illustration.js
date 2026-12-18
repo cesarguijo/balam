@@ -1619,6 +1619,153 @@ export function termBoxes({
 }
 
 /**
+ * Whether a solved example is shown one step at a time, with «Siguiente».
+ * @param {{ name: string, steps?: object[] }} drawing
+ * @returns {boolean}
+ */
+export function goesInSteps({ name, steps }) {
+  return name === 'worked-steps' || name === 'distribution' || Boolean(steps);
+}
+
+/**
+ * Where each piece is drawn: the number before the parenthesis, `3(3x + 4y)`,
+ * or a fraction behind it, `(12x − 8y) × (−¼)`. The arcs start at the number.
+ */
+const DISTRIBUTION = {
+  before: {
+    height: 80,
+    factorBox: { x: 24, width: 32, height: 34 },
+    terms: [
+      { x: 108, width: 52, arc: 'M40 36 Q74 2 106 30' },
+      { x: 200, width: 52, arc: 'M40 36 Q120 -12 198 30' },
+    ],
+    tip: (x) => `M${x} 34 L${x - 11} 29 L${x - 3} 22 Z`,
+    symbols: [
+      [66, '('],
+      [154, '+'],
+      [238, ')'],
+    ],
+  },
+  behind: {
+    height: 96,
+    factorBox: { x: 184, width: 80, height: 52 },
+    terms: [
+      { x: 50, width: 64, arc: 'M224 36 Q140 -16 54 30' },
+      { x: 120, width: 64, arc: 'M224 36 Q175 2 124 30' },
+    ],
+    tip: (x) => `M${x} 34 L${x + 11} 29 L${x + 3} 22 Z`,
+    symbols: [
+      [10, '('],
+      [160, ')'],
+      [174, '×'],
+    ],
+  },
+};
+
+/** A letter of a term, curved and in its colour, inside an SVG text. */
+const svgTerm = (term) =>
+  term.replace(
+    /<i>(.*?)<\/i>/g,
+    '<tspan class="distribution__letter">$1</tspan>',
+  );
+
+/** The number that multiplies: `3`, or `(−1/bottom)` as a fraction. */
+const svgFactor = (factor, bottom) => {
+  if (!bottom) return `<text x="40" y="62">${factor}</text>`;
+  return `<text x="204" y="62">(−</text>
+    <text x="230" y="50">1</text>
+    <path class="distribution__bar" d="M220 56 H240" />
+    <text x="230" y="78">${bottom}</text>
+    <text x="252" y="62">)</text>`;
+};
+
+/**
+ * A number that multiplies each term of a parenthesis, one term a step: an arrow
+ * shows which, and each row appears with its step.
+ * @param {{ factor?: string, bottom?: string, note: string, result: string,
+ *   terms: { term: string, times: string, product: string,
+ *   why?: string[] }[] }} data - Two
+ *   terms; `times` is «3 × 3x» and `product` is «9x». With `bottom` the number
+ *   is −1/bottom, behind the parenthesis; without it, `factor`, before. `why`
+ *   explains a product, only while its step is the current one.
+ * @returns {string} HTML with one card for each step; `showNextStep` moves on.
+ */
+export function distribution({ factor, bottom, note, result, terms }) {
+  const card = (step) => {
+    const layout = DISTRIBUTION[bottom ? 'behind' : 'before'];
+    const isEnd = step === terms.length;
+    const marked = (i) => isEnd || i === step;
+    const box = ({ x, width, height = 34 }) =>
+      `<rect class="distribution__box" x="${x}" y="${bottom ? 32 : 38}" width="${width}" height="${height}" rx="8" />`;
+    const drawing = terms
+      .map(({ term }, i) => {
+        const { x, width, arc } = layout.terms[i];
+        const arrow = marked(i)
+          ? `<path class="distribution__arc" d="${arc}" /><path class="distribution__tip" d="${layout.tip(x)}" />`
+          : '';
+        const mark = marked(i)
+          ? box({ x: x - width / 2, width, height: bottom ? 40 : 34 })
+          : '';
+        return `${mark}${arrow}<text x="${x}" y="62">${svgTerm(term)}</text>`;
+      })
+      .join('');
+    const row = (label, text, isNow, why = []) =>
+      `<li class="distribution__row${isNow ? ' distribution__row--now' : ''}"><span class="distribution__label">${label}</span><span>${text}</span>${isNow ? why.map((line) => `<span class="distribution__why">${line}</span>`).join('') : ''}</li>`;
+    return /* HTML */ `
+      <div class="distribution__step" ${step ? 'hidden' : ''}>
+        <p class="distribution__head">
+          <span class="distribution__chip"
+            >${t('illustration.step')} ${step + 1} ${t('illustration.of')}
+            ${terms.length + 1}</span
+          >
+          <span>${note}</span>
+        </p>
+        <svg
+          class="distribution__expression"
+          viewBox="0 0 270 ${layout.height}"
+          role="img"
+        >
+          ${box(layout.factorBox)}${drawing}${svgFactor(factor, bottom)}
+          ${layout.symbols
+            .map(([x, sign]) => `<text x="${x}" y="62">${sign}</text>`)
+            .join('')}
+        </svg>
+        <ul class="distribution__rows">
+          ${terms
+            .slice(0, step + 1)
+            .map(({ times, product, why }, i) =>
+              row(
+                `${t('illustration.step')} ${i + 1}`,
+                `${times}\u00a0=\u00a0${product}`,
+                i === step,
+                why,
+              ),
+            )
+            .join('')}
+          ${isEnd ? row(t('illustration.result'), result, true) : ''}
+        </ul>
+      </div>
+    `;
+  };
+  const cards = Array.from({ length: terms.length + 1 }, (_, step) =>
+    card(step),
+  );
+  return `<div class="distribution">${cards.join('')}</div>`;
+}
+
+/**
+ * @param {Element} figure - A `distribution`.
+ * @returns {boolean} True when there is still something to see.
+ */
+function showNextDistribution(figure) {
+  const steps = [...figure.querySelectorAll('.distribution__step')];
+  const next = steps.findIndex((step) => !step.hasAttribute('hidden')) + 1;
+  steps[next - 1].setAttribute('hidden', '');
+  steps[next].removeAttribute('hidden');
+  return next < steps.length - 1;
+}
+
+/**
  * Solved examples as numbered steps, one card each (ADR 0174). Only the first
  * step of the first example shows: `showNextStep` uncovers the rest, so little
  * is read at once.
@@ -1714,6 +1861,8 @@ function showNextColumn(figure) {
 export function showNextStep(root) {
   const boxes = root.querySelector('.term-boxes--steps');
   if (boxes) return showNextBox(boxes);
+  const distributed = root.querySelector('.distribution');
+  if (distributed) return showNextDistribution(distributed);
   const columns = root.querySelector('.column-steps');
   if (columns) return showNextColumn(columns);
   let example = root.querySelector('.worked-steps:not([hidden])');
@@ -2538,6 +2687,7 @@ const drawings = {
   'part-bars': (data) => partBars(data),
   'value-bar': (data) => valueBar(data),
   'term-boxes': (data) => termBoxes(data),
+  distribution: (data) => distribution(data),
   'worked-steps': (data) => workedSteps(data),
   'slot-expression': (data) => slotExpression(data),
   'column-sum': (data) => columnSum(data),

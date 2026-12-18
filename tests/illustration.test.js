@@ -9,6 +9,8 @@ import {
   getSignedMinutes,
   illustration,
   columnPanel,
+  distribution,
+  goesInSteps,
 } from '../public/components/illustration/illustration.js';
 
 describe('getHandAngle', () => {
@@ -530,7 +532,10 @@ describe('term-boxes in steps', () => {
   });
 
   test('each caption goes inside its box', () => {
-    assert.match(html, /<span>5<i>m<\/i>²<\/span><span class="term-boxes__caption">grado 2/);
+    assert.match(
+      html,
+      /<span>5<i>m<\/i>²<\/span><span class="term-boxes__caption">grado 2/,
+    );
   });
 
   test('only the first note shows', () => {
@@ -591,4 +596,34 @@ describe('columnPanel', () => {
   test('only the column in turn is marked', () => {
     assert.equal(html.match(/term-boxes__like/g).length, 3);
   });
+});
+
+test('distribution shows one card a step, each with its rows so far', () => {
+  const example = {
+    factor: '3',
+    note: '',
+    result: '9x + 12y',
+    terms: [
+      { term: '3<i>x</i>', times: '3 × 3x', product: '9x' },
+      { term: '4<i>y</i>', times: '3 × 4y', product: '12y' },
+    ],
+  };
+  const html = distribution(example);
+  const cards = html.split('distribution__step"').slice(1);
+  const [first, , last] = cards;
+  // Only the first card shows at the start
+  assert.equal(cards.length, 3);
+  assert.equal(cards.filter((card) => /^\s*hidden/.test(card)).length, 2);
+  assert.ok(!first.includes('3 × 4y'));
+  assert.ok(!first.includes('9x + 12y'));
+  assert.ok(last.includes('9x + 12y'));
+  const fraction = distribution({ ...example, factor: undefined, bottom: '4' });
+  assert.ok(fraction.includes('distribution__bar'));
+  assert.ok(!html.includes('<i>'));
+});
+
+test('a distribution goes one step at a time', () => {
+  assert.equal(goesInSteps({ name: 'distribution' }), true);
+  assert.equal(goesInSteps({ name: 'term-boxes' }), false);
+  assert.equal(goesInSteps({ name: 'term-boxes', steps: [] }), true);
 });

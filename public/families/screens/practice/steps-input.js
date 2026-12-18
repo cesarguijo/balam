@@ -68,6 +68,7 @@ import {
   groupMarks,
   openMarks,
 } from '../../../progress/js/like-terms-steps.js';
+import { checkProduct } from '../../../progress/js/polynomial-products.js';
 import {
   checkDegree,
   checkFactors,
@@ -198,12 +199,14 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     write: (tiles) => checkWritten(tiles, likeTerms),
   };
   // Class 8-4: typed one term, or one letter, at a time
-  const { parts } = question.guidedSteps;
+  // Class 8-5 also asks to write 1b as b
+  const { parts, isProduct } = question.guidedSteps;
+  const checkPart = isProduct ? checkProduct : checkOneLetter;
   const partChecks = parts && {
-    conclusion: (keys) => checkOneLetter(keys, parts.flat()),
+    conclusion: (keys) => checkPart(keys, parts.flat()),
     remove: (keys) => checkRemoved(keys, parts.flat()),
-    first: (keys) => checkOneLetter(keys, parts[0]),
-    second: (keys) => checkOneLetter(keys, parts[1]),
+    first: (keys) => checkPart(keys, parts[0]),
+    second: (keys) => checkPart(keys, parts[1]),
   };
   // Class 8-2: the letters that multiply, then the degree
   const { monomial } = question.guidedSteps;

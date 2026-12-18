@@ -639,10 +639,6 @@
   color: var(--action-default-primary-text);
 }
 
-.column-sum__cell--result.term-boxes__like i {
-  color: inherit;
-}
-
 /* A dash holds the place of a term still to come */
 .column-sum__cell--hidden {
   position: relative;
@@ -1528,6 +1524,12 @@
   color: var(--white);
 }
 
+/* On the dark maya, the purple of the letters cannot be read */
+.term-boxes--card .term-boxes__box--marked .term-boxes__caption :is(i, mi),
+.column-sum__cell--result.term-boxes__like i {
+  color: inherit;
+}
+
 /* The box under a column, where the pupil's answer goes */
 .column-sum__cell--answer.term-boxes__like {
   font-weight: var(--font-weight-bold);
@@ -1542,4 +1544,102 @@
 
 .guided-steps__step .column-sum--steps {
   margin-block: var(--space-8);
+}
+
+/* A number times a parenthesis, one term a step (class g8-c005) */
+.distribution__step {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.distribution__step[hidden] {
+  display: none;
+}
+
+.distribution__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.distribution__chip {
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-12);
+  background: var(--maya-100);
+  font-weight: var(--font-weight-bold);
+}
+
+.distribution__expression {
+  width: 100%;
+  border-radius: var(--radius-12);
+  background: var(--surface-secondary);
+  fill: currentcolor;
+  font-size: 22px;
+  font-weight: var(--font-weight-bold);
+  text-anchor: middle;
+}
+
+.distribution__letter {
+  fill: var(--purple-700);
+  font-family: math, serif;
+}
+
+.distribution__box {
+  fill: var(--maya-100);
+  stroke: var(--maya-500);
+  stroke-width: 1.5;
+}
+
+.distribution__arc {
+  fill: none;
+  stroke: var(--maya-500);
+  stroke-width: 2;
+}
+
+.distribution__rows {
+  display: grid;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.distribution__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 2px solid transparent;
+  border-radius: var(--radius-12);
+  background: var(--surface-secondary);
+}
+
+.distribution__bar {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.distribution__tip {
+  fill: var(--maya-500);
+}
+
+/* The reason of a product, on its own line */
+.distribution__why {
+  width: 100%;
+  font-weight: var(--font-weight-regular);
+  text-align: right;
+}
+
+.distribution__row--now {
+  border-color: var(--maya-500);
+  background: var(--maya-100);
+  font-weight: var(--font-weight-bold);
 }

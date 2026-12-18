@@ -12,11 +12,13 @@ import {
 } from '../../../progress/js/mediatrix.js';
 import { polynomialNumbers } from '../../../progress/js/polynomials.js';
 import { polynomialSumNumbers } from '../../../progress/js/polynomial-sums.js';
+import { polynomialProductNumbers } from '../../../progress/js/polynomial-products.js';
 import { answerOption } from '../../../components/answer-option/answer-option.js';
 import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
 import {
   illustration,
   showNextStep,
+  goesInSteps,
   signsWithWords,
 } from '../../../components/illustration/illustration.js';
 import { t } from '../../../js/i18n/es.js';
@@ -982,6 +984,7 @@ function randomNumbers(type) {
       twoGroups: twoGroupNumbers(),
       polynomials: polynomialNumbers(randomBetween),
       polynomialSums: polynomialSumNumbers(randomBetween),
+      polynomialProducts: polynomialProductNumbers(randomBetween),
     };
   }
   if (type === 'group') {
@@ -1494,8 +1497,7 @@ function drawFigureDone(question, chosen) {
 function drawAnswer(question, chosen) {
   if (question.input === 'read') {
     // A solved example that goes one step at a time
-    const { name, steps } = question.illustration;
-    const inSteps = name === 'worked-steps' || Boolean(steps);
+    const inSteps = goesInSteps(question.illustration);
     return /* HTML */ `
       ${illustration(question.illustration)}
       ${

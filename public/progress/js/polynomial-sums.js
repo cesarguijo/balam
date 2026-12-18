@@ -274,7 +274,7 @@ const secondTerms = ({ c, d, one, two }, sign = 1) =>
  * @param {string[]} letters
  * @param {string} title - The expression on top.
  */
-const typedSteps = (texts, parts, letters, title) => ({
+export const typedSteps = (texts, parts, letters, title) => ({
   parts,
   names: Object.fromEntries(letters.map((l) => [l, `<i>${l}</i>`])),
   illustration: { name: 'term-boxes', title, boxes: [] },
