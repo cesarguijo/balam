@@ -19,9 +19,10 @@ import { CLASSES as UNIT_5_LESSON_3 } from './unit-5-lesson-3.js';
 import { CLASSES as UNIT_5_EXERCISES } from './unit-5-exercises.js';
 
 /** @typedef {(typeof UNIT_1_LESSON_1)[number]} LessonClass */
+/** @typedef {{ unit: number, lesson: number, classes: LessonClass[] }} GradeLesson */
 
 // Lesson 0 is the exercise classes at the end of a unit (ADR 0128)
-/** @type {{ unit: number, lesson: number, classes: LessonClass[] }[]} */
+/** @type {GradeLesson[]} */
 export const LESSONS_7 = [
   { unit: 1, lesson: 1, classes: UNIT_1_LESSON_1 },
   { unit: 1, lesson: 2, classes: UNIT_1_LESSON_2 },

@@ -14,10 +14,8 @@ import { getAllNotes, getAllTags } from '../../../js/personality-store.js';
 import { SCHOOL_YEAR } from '../../../js/school-year.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 
-import {
-  GRADE_7_YEAR_END,
-  studentGrade,
-} from '../../../progress/js/student-grade.js';
+import { studentGrade } from '../../../progress/js/student-grade.js';
+import { yearEndOfGrade } from '../../../progress/js/year-end.js';
 import {
   readMathProgress,
   readPersonality,
@@ -279,7 +277,7 @@ export function showPersonality(app, onBack) {
         const grade =
           studentProgress &&
           studentGrade(studentProgress, {
-            yearEndPosition: GRADE_7_YEAR_END,
+            yearEndPosition: yearEndOfGrade(7),
             partial,
             classes: CLASSES,
           });

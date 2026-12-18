@@ -7,10 +7,8 @@
 import { SCHOOL_YEAR, toDay } from '../../js/school-calendar.js';
 
 import { currentPartial } from '../../progress/js/current-partial.js';
-import {
-  GRADE_7_YEAR_END,
-  studentGrade,
-} from '../../progress/js/student-grade.js';
+import { studentGrade } from '../../progress/js/student-grade.js';
+import { yearEndOfGrade } from '../../progress/js/year-end.js';
 import { CLASSES_7 as CLASSES } from '../../js/lessons/grade-7/index.js';
 
 /** The lowest grade that passes. */
@@ -33,7 +31,7 @@ export function gradesSoFar(progress, day) {
   const finished = finishedPartials(day);
   return partialsSoFar(day).flatMap((partial) => {
     const grade = studentGrade(progress, {
-      yearEndPosition: GRADE_7_YEAR_END,
+      yearEndPosition: yearEndOfGrade(7),
       partial,
       classes: CLASSES,
     });

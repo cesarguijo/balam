@@ -4,6 +4,8 @@ import { GRADE_7, UNITS_7 } from '../public/js/catalog/grade-7.js';
 import { GRADE_8, UNITS_8 } from '../public/js/catalog/grade-8.js';
 import { GRADE_9, UNITS_9 } from '../public/js/catalog/grade-9.js';
 import { LESSONS_7 } from '../public/js/lessons/grade-7/index.js';
+import { loadLessons } from '../public/js/lessons/load-lessons.js';
+import { CLASSES_PER_GRADE } from '../public/progress/js/year-end.js';
 
 // Classes already moved to lesson files (ADR 0021). The file name gives
 // their grade, unit and lesson, so they are added back here.
@@ -63,18 +65,22 @@ function sumClasses(sections) {
 }
 
 const catalogs = [
-  {
-    grade: 7,
-    units: UNITS_7,
-    classes: [...moved7, ...GRADE_7],
-    totalClasses: 115,
-  },
-  { grade: 8, units: UNITS_8, classes: GRADE_8, totalClasses: 118 },
-  { grade: 9, units: UNITS_9, classes: GRADE_9, totalClasses: 125 },
+  { grade: 7, units: UNITS_7, classes: [...moved7, ...GRADE_7] },
+  { grade: 8, units: UNITS_8, classes: GRADE_8 },
+  { grade: 9, units: UNITS_9, classes: GRADE_9 },
 ];
 
-for (const { grade, units, classes, totalClasses } of catalogs) {
+for (const { grade, units, classes } of catalogs) {
+  const totalClasses = CLASSES_PER_GRADE[grade];
+
   describe(`grade ${grade} catalog`, () => {
+    test('lesson files follow the catalog ids, in order, with no gaps', async () => {
+      const lessons = await loadLessons([grade]);
+      const ids = lessons.flatMap((lesson) => lesson.classes).map((c) => c.id);
+      const firstIds = ids.map((_, i) => classId(grade, i + 1));
+      assert.deepEqual(ids, firstIds);
+    });
+
     test(`adds up to ${totalClasses} classes, counting exercise classes`, () => {
       const total = units.reduce(
         (sum, unit) =>

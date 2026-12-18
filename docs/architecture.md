@@ -85,6 +85,18 @@ server, Firestore refuses the whole query (`not-allowed`), so the screens use
 `getRecentNoticesRetrying`: it reads the account again with the session's
 `refresh` and tries once more.
 
+## Lessons by grade (ADR 0173)
+
+- `public/js/lessons/grades-to-load.js` (pure) says which grades each app
+  needs: a family, from the grade of the child's current class to the grade of
+  the group; a teacher, the grades of their groups.
+- `public/js/lessons/load-lessons.js` is the door: `loadLessons(grades)`
+  downloads each grade with `import()` and returns its lessons in teaching
+  order. Only 7th grade has lesson files; the screens still import them
+  directly until they move to this door.
+- `public/progress/js/year-end.js` has the classes of each grade and where
+  each year ends.
+
 ## Progress (the path)
 
 ```mermaid

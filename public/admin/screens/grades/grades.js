@@ -13,10 +13,8 @@ import { icon } from '../../../js/icons.js';
 import { t } from '../../../js/i18n/es.js';
 import { escapeHtml, requireElement } from '../../../js/utils.js';
 
-import {
-  GRADE_7_YEAR_END,
-  studentGrade,
-} from '../../../progress/js/student-grade.js';
+import { studentGrade } from '../../../progress/js/student-grade.js';
+import { yearEndOfGrade } from '../../../progress/js/year-end.js';
 import {
   readGrades,
   readMathProgress,
@@ -242,7 +240,7 @@ export function showGrades(app, onBack) {
     const progress = mathProgress[studentId];
     if (subject === 'math' && progress !== undefined && !student.withdrawnOn) {
       const value = studentGrade(progress, {
-        yearEndPosition: GRADE_7_YEAR_END,
+        yearEndPosition: yearEndOfGrade(7),
         partial,
         classes: CLASSES,
       })?.total;
