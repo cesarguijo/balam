@@ -62,10 +62,16 @@ import {
 import {
   checkGroups,
   checkOpened,
+  checkOneLetter,
+  checkRemoved,
   checkWritten,
   groupMarks,
   openMarks,
 } from '../../../progress/js/like-terms-steps.js';
+import {
+  checkDegree,
+  checkFactors,
+} from '../../../progress/js/degree-steps.js';
 import '../../../components/guided-steps/guided-steps.js';
 import { drawBoard, listenBoard } from './board-input.js';
 
@@ -191,8 +197,24 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     group: (tiles) => checkGroups(tiles, likeTerms),
     write: (tiles) => checkWritten(tiles, likeTerms),
   };
+  // Class 8-4: typed one term, or one letter, at a time
+  const { parts } = question.guidedSteps;
+  const partChecks = parts && {
+    conclusion: (keys) => checkOneLetter(keys, parts.flat()),
+    remove: (keys) => checkRemoved(keys, parts.flat()),
+    first: (keys) => checkOneLetter(keys, parts[0]),
+    second: (keys) => checkOneLetter(keys, parts[1]),
+  };
+  // Class 8-2: the letters that multiply, then the degree
+  const { monomial } = question.guidedSteps;
+  const degreeChecks = monomial && {
+    factors: (keys) => checkFactors(keys, monomial.letters),
+    degree: (keys) => checkDegree(keys, monomial.letters, monomial.coefficient),
+  };
   steps.check = (step, answer) =>
-    (likeChecks ??
+    (partChecks ??
+      degreeChecks ??
+      likeChecks ??
       bisectChecks ??
       crossingChecks ??
       pairChecks ??
@@ -215,6 +237,7 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   };
   // Exercise 4 marks only its boxes: a wrong number gets its ✗
   steps.marks = (step, answer) => {
+    if (monomial || parts) return [];
     if (likeTerms) {
       if (step === 'open') return openMarks(answer, likeTerms);
       return step === 'group' ? groupMarks(answer, likeTerms) : [];

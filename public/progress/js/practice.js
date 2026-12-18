@@ -125,7 +125,17 @@ import {
 } from './comparison.js';
 import { keepTogether } from '../../js/utils.js';
 import { polynomialValues } from './polynomials.js';
-import { likeTermsSteps, polynomialSumValues } from './polynomial-sums.js';
+import { degreeSteps } from './degree-steps.js';
+import {
+  columnSteps,
+  differenceSteps,
+  mixedSteps,
+  otherColumnSteps,
+  likeTermsSteps,
+  oppositeSteps,
+  polynomialSumValues,
+  subtractionSteps,
+} from './polynomial-sums.js';
 import { longDivision } from './long-division.js';
 
 /**
@@ -7250,6 +7260,29 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   // Solved with <guided-steps>: group the like terms and write them (ADR 0175)
   const { guided } = template.cases[caseIndex];
   if (guided) {
+    if (guided.typed) {
+      const build = {
+        opposite: oppositeSteps,
+        subtraction: subtractionSteps,
+        difference: differenceSteps,
+        column: columnSteps,
+        otherColumn: otherColumnSteps,
+        mixed: mixedSteps,
+      };
+      return {
+        prompt: /** @type {string} */ (fill(texts.prompt)),
+        input: 'steps',
+        answer: 'right',
+        options: [],
+        ifRight: /** @type {string} */ (fill(texts.ifRight)),
+        solution: /** @type {string} */ (fill(texts.solution)),
+        illustration: '',
+        guidedSteps: build[guided.typed](
+          fillDrawing(guided.steps),
+          numbers.polynomialSums,
+        ),
+      };
+    }
     return {
       prompt: /** @type {string} */ (fill(texts.prompt)),
       input: 'steps',
@@ -7258,11 +7291,17 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
       ifRight: /** @type {string} */ (fill(texts.ifRight)),
       solution: /** @type {string} */ (fill(texts.solution)),
       illustration: '',
-      guidedSteps: likeTermsSteps(
-        fillDrawing(guided.steps),
-        numbers.polynomialSums,
-        guided.problem,
-      ),
+      guidedSteps: guided.monomial
+        ? degreeSteps(
+            fillDrawing(guided.steps),
+            numbers.polynomials,
+            guided.monomial,
+          )
+        : likeTermsSteps(
+            fillDrawing(guided.steps),
+            numbers.polynomialSums,
+            guided.problem,
+          ),
     };
   }
   const answered = fillDrawing(solved);
@@ -9398,6 +9437,24 @@ export function tryAgain(practice, nextNumbers) {
   const [first, ...rest] = practice;
   if (!first.question.changesOnMistake) return practice;
   return [{ ...first, question: retryQuestion(first, nextNumbers) }, ...rest];
+}
+
+/**
+ * «Ver otro ejemplo»: the same solved example with other numbers. It tries a
+ * few times, so the child does not get the one just seen.
+ * @param {PracticeItem[]} practice - The practice now, the example first.
+ * @param {NextNumbers} nextNumbers - Gives the new numbers.
+ * @returns {PracticeItem[]} A new practice; the one received does not change.
+ */
+export function anotherExample(practice, nextNumbers) {
+  const [first, ...rest] = practice;
+  const seen = JSON.stringify(first.question.illustration);
+  let question = first.question;
+  for (let tries = 0; tries < 10; tries += 1) {
+    question = retryQuestion(first, nextNumbers);
+    if (JSON.stringify(question.illustration) !== seen) break;
+  }
+  return [{ ...first, question }, ...rest];
 }
 
 /**

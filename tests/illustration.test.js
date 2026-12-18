@@ -8,6 +8,7 @@ import {
   getHandAngle,
   getSignedMinutes,
   illustration,
+  columnPanel,
 } from '../public/components/illustration/illustration.js';
 
 describe('getHandAngle', () => {
@@ -494,4 +495,100 @@ test('line-point outside: the point P is above the line m, not on it', () => {
   const line = Number(svg.match(/d="M\d+ (\d+)/)[1]);
   assert.ok(height < line - 30);
   assert.match(svg, /fuera de él|fuera de ella/);
+});
+
+describe('term-boxes as a card', () => {
+  const html = illustration({
+    name: 'term-boxes',
+    card: true,
+    boxes: ['−7'],
+    captions: ['grado ?'],
+  });
+
+  test('the caption goes inside its box, with no steps', () => {
+    assert.match(html, /<span>−7<\/span><span class="term-boxes__caption">/);
+    assert.doesNotMatch(html, /term-boxes--steps/);
+  });
+});
+
+describe('term-boxes in steps', () => {
+  const html = illustration({
+    name: 'term-boxes',
+    boxes: ['5<i>m</i>²', '+6<i>m</i>'],
+    captions: ['grado 2', 'grado 1'],
+    steps: [
+      { mark: 0, notes: ['first'] },
+      { mark: 1, notes: ['second'] },
+      { mark: 0, notes: ['biggest', 'no adding'] },
+    ],
+  });
+
+  test('only the first box is marked and captioned at the start', () => {
+    assert.equal(html.match(/term-boxes__box--marked/g).length, 1);
+    assert.match(html, /term-boxes__caption">grado 2/);
+    assert.match(html, /term-boxes__caption[^"]*--hidden">grado 1/);
+  });
+
+  test('each caption goes inside its box', () => {
+    assert.match(html, /<span>5<i>m<\/i>²<\/span><span class="term-boxes__caption">grado 2/);
+  });
+
+  test('only the first note shows', () => {
+    assert.equal(html.match(/term-boxes__step"/g).length, 3);
+    assert.equal(html.match(/term-boxes__step" [^>]*hidden/g).length, 2);
+  });
+});
+
+describe('term-boxes that change in a step', () => {
+  const html = illustration({
+    name: 'term-boxes',
+    boxes: ['8<i>m</i>', '+2<i>m</i>'],
+    after: ['', '−2<i>m</i>'],
+    captions: ['igual', 'era +2<i>m</i>'],
+    steps: [
+      { mark: [0], notes: ['same'] },
+      { mark: [1], notes: ['changes'] },
+    ],
+  });
+
+  test('the new sign waits hidden', () => {
+    assert.match(html, /term-boxes__after" hidden>−2/);
+    assert.equal(html.match(/term-boxes__before/g).length, 1);
+  });
+});
+
+describe('column-sum in steps', () => {
+  const step = (mark) => ({ name: mark, title: mark, mark, notes: [mark] });
+  const html = illustration({
+    name: 'column-sum',
+    rows: [
+      ['9<i>m</i>', '+ 6'],
+      ['4<i>m</i>', '− 2'],
+    ],
+    result: ['13<i>m</i>', '+ 4'],
+    headers: ['m', 'n'],
+    steps: ['row0', 'row1', 'col0', 'col1'].map(step),
+  });
+
+  test('only the first row is written and marked at the start', () => {
+    assert.equal(html.match(/term-boxes__like/g).length, 2);
+    assert.match(html, /data-from="0"[^>]*><span>9<i>m/);
+    assert.match(html, /--hidden" data-from="1"[^>]*><span>4<i>m/);
+  });
+});
+
+describe('columnPanel', () => {
+  const html = columnPanel({
+    headers: ['x', 'y'],
+    rows: [
+      ['8x', '− 3y'],
+      ['−2x', '+ 2y'],
+    ],
+    results: ['6x', '?'],
+    active: 0,
+  });
+
+  test('only the column in turn is marked', () => {
+    assert.equal(html.match(/term-boxes__like/g).length, 3);
+  });
 });

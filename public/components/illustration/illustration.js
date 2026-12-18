@@ -1086,7 +1086,8 @@ export function slotExpression({ title, before, slot, after, isNew, result }) {
  * @example
  * columnSum({ title: 'En columnas', rows: [['5x', '+ 3'], ['8x', '− 2']] });
  */
-export function columnSum({ title, rows, result }) {
+export function columnSum({ title, rows, result, headers, steps }) {
+  if (steps) return columnSteps({ rows, result, headers, steps });
   const cells = (row) => row.map((text) => `<span>${text}</span>`).join('');
   const [first, second] = rows;
   return /* HTML */ `
@@ -1100,6 +1101,82 @@ export function columnSum({ title, rows, result }) {
             : ''
         }
       </div>
+    </div>
+  `;
+}
+
+/**
+ * The same sum built one step at a time, as on the board: the first row, the
+ * second one and then each column. What is still to come is an empty box.
+ * @param {{ rows: string[][], result: string[], headers: string[],
+ *   steps: { name: string, title: string,
+ *   mark: 'row0' | 'row1' | 'col0' | 'col1', notes: string[],
+ *   answer?: string }[] }} data - Four steps, and the name of each column.
+ * @returns {string} HTML of the drawing.
+ */
+function columnSteps({ rows, result, headers, steps }) {
+  // `from` is the step that writes the cell
+  const cell = (text, from, places, kind = '') => {
+    const hidden = from ? ' column-sum__cell--hidden' : '';
+    const marked = places.split(' ').includes(steps[0].mark)
+      ? ' term-boxes__like'
+      : '';
+    return `<span class="column-sum__cell${kind}${hidden}${marked}" data-from="${from}" data-places="${places}"><span>${text}</span></span>`;
+  };
+  const [first, second] = rows;
+  const only = (i) => (i ? ' hidden' : '');
+  return /* HTML */ `
+    <div class="term-boxes term-boxes--card column-steps">
+      ${steps
+        .map(
+          (step, i) =>
+            `<div class="column-steps__top"${only(i)}><p class="column-steps__name">${step.name}</p><p class="term-boxes__title">${step.title}</p></div>`,
+        )
+        .join('')}
+      <div class="column-sum column-sum--steps">
+        <span></span>
+        ${headers.map((text) => `<span class="column-sum__header">${text}</span>`).join('')}
+        <span></span>
+        ${first.map((text, i) => cell(text, 0, `row0 col${i}`)).join('')}
+        <span>+)</span>
+        ${second.map((text, i) => cell(text, 1, `row1 col${i}`)).join('')}
+        <span class="column-sum__line"></span>
+        <span></span>
+        ${result.map((text, i) => cell(text, 2 + i, `col${i}`, ' column-sum__cell--result')).join('')}
+      </div>
+      ${steps
+        .map(
+          ({ mark, notes, answer }, i) =>
+            `<div class="term-boxes__step term-boxes__step--answer" data-mark="${mark}"${only(i)}>${notes.map((note) => `<p class="term-boxes__note">${note}</p>`).join('')}${answer ? `<p class="term-boxes__answer">${answer}</p>` : ''}</div>`,
+        )
+        .join('')}
+    </div>
+  `;
+}
+
+/**
+ * A sum in columns that is being answered: the column in turn is marked and
+ * its result is written in the box under it.
+ * @param {{ headers: string[], rows: string[][], results: string[],
+ *   active: number }} data - The name of each column, the two rows, what goes
+ *   under each column, and the column in turn (-1 for none).
+ * @returns {string} HTML of the panel.
+ */
+export function columnPanel({ headers, rows, results, active }) {
+  const cell = (text, col, kind = '') =>
+    `<span class="column-sum__cell${kind}${col === active ? ' term-boxes__like' : ''}">${text}</span>`;
+  const [first, second] = rows;
+  return /* HTML */ `
+    <div class="column-sum column-sum--steps">
+      <span></span>
+      ${headers.map((text) => `<span class="column-sum__header">${text}</span>`).join('')}
+      <span></span>
+      ${first.map((text, col) => cell(text, col)).join('')}
+      <span>+)</span>
+      ${second.map((text, col) => cell(text, col)).join('')}
+      <span class="column-sum__line"></span>
+      <span></span>
+      ${results.map((text, col) => cell(text, col, ' column-sum__cell--answer')).join('')}
     </div>
   `;
 }
@@ -1478,60 +1555,180 @@ export function breadHalves({ count }) {
  * @example
  * termBoxes({ boxes: ['6x²', '−5x'], captions: ['1', '2'] });
  */
-export function termBoxes({ title, boxes, captions, mark, notes = [] }) {
-  const marked = [mark].flat();
+export function termBoxes({
+  title,
+  boxes,
+  captions,
+  mark,
+  notes = [],
+  steps,
+  card,
+  after,
+}) {
+  // In steps the figure is always a card, with each caption inside its box
+  const isCard = Boolean(steps) || card;
+  const marked = [steps ? steps[0].mark : mark].flat();
+  const writeNotes = (lines) =>
+    lines.map((line) => `<p class="term-boxes__note">${line}</p>`).join('');
+  // In steps, a caption keeps its place until its box is looked at
+  const captionOf = (i) => {
+    if (!captions) return '';
+    const hidden =
+      steps && !marked.includes(i) ? ' term-boxes__caption--hidden' : '';
+    return `<span class="term-boxes__caption${hidden}">${captions[i]}</span>`;
+  };
+  const termOf = (box, i) =>
+    after?.[i]
+      ? `<span><span class="term-boxes__before">${box}</span><span class="term-boxes__after" hidden>${after[i]}</span></span>`
+      : `<span>${box}</span>`;
   // A template gives empty boxes for the letters a smaller exponent lacks
   const items = boxes
     .filter(Boolean)
     .map(
       (box, i) => `
         <li class="term-boxes__item">
-          <span class="term-boxes__box${marked.includes(i) ? ' term-boxes__box--marked' : ''}">${box}</span>
-          ${captions ? `<span>${captions[i]}</span>` : ''}
+          <span class="term-boxes__box${marked.includes(i) ? ' term-boxes__box--marked' : ''}">${isCard ? `${termOf(box, i)}${captionOf(i)}` : box}</span>
+          ${isCard ? '' : captionOf(i)}
         </li>`,
     )
     .join('');
   return /* HTML */ `
-    <div class="term-boxes">
+    <div
+      class="term-boxes${isCard ? ' term-boxes--card' : ''}${steps ? ' term-boxes--steps' : ''}"
+    >
       ${title ? `<p class="term-boxes__title">${title}</p>` : ''}
+      ${(steps ?? [])
+        .filter((step) => step.title)
+        .map(
+          (step, i) =>
+            `<p class="term-boxes__title term-boxes__title--step"${i ? ' hidden' : ''}>${step.title}</p>`,
+        )
+        .join('')}
       <ul class="term-boxes__list">
         ${items}
       </ul>
-      ${notes.map((note) => `<p class="term-boxes__note">${note}</p>`).join('')}
+      ${writeNotes(notes)}
+      ${(steps ?? [])
+        .map(
+          (step, i) =>
+            `<div class="term-boxes__step${step.answer ? ' term-boxes__step--answer' : ''}" data-mark="${step.mark}"${i ? ' hidden' : ''}>${writeNotes(step.notes)}${step.answer ? `<p class="term-boxes__answer">${step.answer}</p>` : ''}</div>`,
+        )
+        .join('')}
     </div>
   `;
 }
 
 /**
- * A solved example as numbered steps, one card each (ADR 0174). Only the first
- * one shows: the screen uncovers the next with each tap, and the ones before
- * stay, so nothing has to be remembered.
- * @param {{ expression: string, steps: { title: string, lines: string[],
- *   note?: string }[] }} data - `lines` are expressions; `note` is a remark
- *   under them. What the step talks about goes in `.worked-steps__like`.
- * @returns {string} HTML of the steps.
+ * Solved examples as numbered steps, one card each (ADR 0174). Only the first
+ * step of the first example shows: `showNextStep` uncovers the rest, so little
+ * is read at once.
+ * @param {{ expression?: string, steps?: object[], examples?: object[] }} data -
+ *   One example (`expression` and `steps`) or several in `examples`. A step
+ *   has a `title`, `lines` (expressions) and a `note`; what it talks about goes
+ *   in `.worked-steps__like`.
+ * @returns {string} HTML of the examples.
  * @example
  * workedSteps({ expression: '7m − 2m', steps: [{ title: 'Resta', lines: ['5m'] }] });
  */
-export function workedSteps({ expression, steps }) {
-  const items = steps
+export function workedSteps(data) {
+  const step = ({ title, lines, note }, index) => `
+    <li class="worked-steps__step"${index ? ' hidden' : ''}>
+      <p class="worked-steps__title">${title}</p>
+      ${lines.map((line) => `<p class="worked-steps__line">${line}</p>`).join('')}
+      ${note ? `<p class="worked-steps__note">${note}</p>` : ''}
+    </li>`;
+  return (data.examples ?? [data])
     .map(
-      ({ title, lines, note }, index) => `
-        <li class="worked-steps__step"${index ? ' hidden' : ''}>
-          <p class="worked-steps__title">${title}</p>
-          ${lines.map((line) => `<p class="worked-steps__line">${line}</p>`).join('')}
-          ${note ? `<p class="worked-steps__note">${note}</p>` : ''}
-        </li>`,
+      ({ expression, steps }, index) => /* HTML */ `
+        <div class="worked-steps" ${index ? ' hidden' : ''}>
+          ${expression ? `<p class="worked-steps__expression">${expression}</p>` : ''}
+          <ol class="worked-steps__list">
+            ${steps.map(step).join('')}
+          </ol>
+        </div>
+      `,
     )
     .join('');
-  return /* HTML */ `
-    <div class="worked-steps">
-      <p class="worked-steps__expression">${expression}</p>
-      <ol class="worked-steps__list">
-        ${items}
-      </ol>
-    </div>
-  `;
+}
+
+/**
+ * Looks at the next box: it gets marked, its caption shows and its note takes
+ * the place of the one before.
+ * @param {Element} figure - A `term-boxes` drawn in steps.
+ * @returns {boolean} True when there is still something to see.
+ */
+function showNextBox(figure) {
+  const steps = [...figure.querySelectorAll('.term-boxes__step')];
+  const next = steps.findIndex((step) => !step.hasAttribute('hidden')) + 1;
+  steps[next - 1].setAttribute('hidden', '');
+  steps[next].removeAttribute('hidden');
+  const titles = figure.querySelectorAll('.term-boxes__title--step');
+  if (titles.length) {
+    titles[next - 1].setAttribute('hidden', '');
+    titles[next].removeAttribute('hidden');
+  }
+  const marked = steps[next].getAttribute('data-mark').split(',').map(Number);
+  figure.querySelectorAll('.term-boxes__box').forEach((box, i) => {
+    const isMarked = marked.includes(i);
+    box.classList.toggle('term-boxes__box--marked', isMarked);
+    if (!isMarked) return;
+    box
+      .querySelector('.term-boxes__caption')
+      ?.classList.remove('term-boxes__caption--hidden');
+    box.querySelector('.term-boxes__before')?.setAttribute('hidden', '');
+    box.querySelector('.term-boxes__after')?.removeAttribute('hidden');
+  });
+  return next < steps.length - 1;
+}
+
+/**
+ * Writes the next part of a column sum and marks what it talks about.
+ * @param {Element} figure - A column sum drawn in steps.
+ * @returns {boolean} True when there is still something to see.
+ */
+function showNextColumn(figure) {
+  const steps = [...figure.querySelectorAll('.term-boxes__step')];
+  const next = steps.findIndex((step) => !step.hasAttribute('hidden')) + 1;
+  const titles = figure.querySelectorAll('.column-steps__top');
+  [steps, titles].forEach((list) => {
+    list[next - 1].setAttribute('hidden', '');
+    list[next].removeAttribute('hidden');
+  });
+  const mark = steps[next].getAttribute('data-mark');
+  figure.querySelectorAll('.column-sum__cell').forEach((cell) => {
+    if (Number(cell.getAttribute('data-from')) <= next) {
+      cell.classList.remove('column-sum__cell--hidden');
+    }
+    const places = cell.getAttribute('data-places').split(' ');
+    cell.classList.toggle('term-boxes__like', places.includes(mark));
+  });
+  return next < steps.length - 1;
+}
+
+/**
+ * Uncovers the next step; after the last one, the next example takes the place
+ * of this one.
+ * @param {ParentNode} root - Where the examples are.
+ * @returns {boolean} True when there is still something to see.
+ */
+export function showNextStep(root) {
+  const boxes = root.querySelector('.term-boxes--steps');
+  if (boxes) return showNextBox(boxes);
+  const columns = root.querySelector('.column-steps');
+  if (columns) return showNextColumn(columns);
+  let example = root.querySelector('.worked-steps:not([hidden])');
+  const step = example.querySelector('.worked-steps__step[hidden]');
+  if (step) {
+    step.removeAttribute('hidden');
+  } else if (example.nextElementSibling?.matches('.worked-steps')) {
+    example.setAttribute('hidden', '');
+    example = example.nextElementSibling;
+    example.removeAttribute('hidden');
+  }
+  return Boolean(
+    example.querySelector('.worked-steps__step[hidden]') ||
+    example.nextElementSibling?.matches('.worked-steps'),
+  );
 }
 
 /**

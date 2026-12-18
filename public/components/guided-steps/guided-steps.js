@@ -31,7 +31,7 @@
 import { t } from '../../js/i18n/es.js';
 import { icon } from '../../js/icons.js';
 import { answerOption } from '../answer-option/answer-option.js';
-import { illustration } from '../illustration/illustration.js';
+import { columnPanel, illustration } from '../illustration/illustration.js';
 import {
   isDrag,
   numbersLeft,
@@ -49,6 +49,7 @@ import {
   writeSolvedGroups,
   writeTyped,
 } from '../../progress/js/like-terms-steps.js';
+import { writeProduct } from '../../progress/js/degree-steps.js';
 import { figureFromDrawing } from '../../progress/js/segment-steps.js';
 
 /** The places of the segment figure, as they are drawn: two parts on top,
@@ -283,6 +284,9 @@ export class GuidedSteps extends HTMLElement {
     let figure = '';
     if (this.boardElement) {
       figure = '<div class="guided-steps__picture"></div>';
+    } else if (this.steps.columns) {
+      // Once all is answered, the finished sum stays on top
+      figure = this.current < steps.length ? '' : this.drawColumns();
     } else if (this.steps.illustration) {
       figure = `<div class="guided-steps__picture">${illustration(this.steps.illustration)}</div>`;
     } else if (!isDrawing && !isAnswerOnly) {
@@ -464,7 +468,11 @@ export class GuidedSteps extends HTMLElement {
     const canSee = !this.mistake && this.canSeeSolution();
     return /* HTML */ `
       <${tag} class="guided-steps__step guided-steps__step--current">
-        ${this.drawHead(step, index, numbered)}
+        ${
+          this.steps.columns
+            ? `<p class="guided-steps__question">${step.question}</p>${this.drawColumns(step)}`
+            : this.drawHead(step, index, numbered)
+        }
         ${step.input === 'label' ? this.drawNumbers(step) : ''}
         ${step.input === 'tiles' ? this.drawTiles(step) : ''}
         ${step.input === 'number' ? this.drawBoxes(step) : ''}
@@ -497,6 +505,28 @@ export class GuidedSteps extends HTMLElement {
       </div>
       <p class="guided-steps__question">${step.question}</p>
     `;
+  }
+
+  /**
+   * The sum in columns of a problem that has one. The first two steps answer a
+   * column each, in its own box.
+   * @param {object} [step] - The step in turn; none once all is answered.
+   * @returns {string} HTML of the panel.
+   */
+  drawColumns(step) {
+    const { letters, rows } = this.steps.columns;
+    const active = step ? ['first', 'second'].indexOf(step.step) : -1;
+    const results = letters.map((_, col) => {
+      if (col < this.current) return this.solved[col][0];
+      if (col !== active) return '?';
+      return this.tiles.length
+        ? this.drawWritten(step, this.tiles)
+        : t('steps.type-here');
+    });
+    const headers = letters.map(
+      (letter) => `${t('steps.column-with')} <i>${letter}</i>`,
+    );
+    return columnPanel({ headers, rows, results, active });
   }
 
   /** ⌫: takes back the last tile. */
@@ -684,6 +714,9 @@ export class GuidedSteps extends HTMLElement {
         marks,
       );
     }
+    if (step.isProduct) {
+      return `<span class="guided-steps__math">${writeProduct(tiles)}</span>`;
+    }
     if (step.isTyped) {
       return `<span class="guided-steps__math">${writeTyped(tiles)}</span>`;
     }
@@ -729,17 +762,22 @@ export class GuidedSteps extends HTMLElement {
     `;
     return /* HTML */ `
       ${before ? `<p class="guided-steps__solved">${this.drawEquation(before)}</p>` : ''}
-      <div
-        class="guided-steps__display${this.mistake ? ' guided-steps__display--wrong' : ''}"
-      >
-        <p
-          class="guided-steps__equation"
-          aria-label="${t('steps.equation')}: ${said}"
-        >
-          ${written}
-        </p>
-        ${this.steps.isCards ? '' : this.drawErase()}
-      </div>
+      ${
+        // A column is answered in its own box, not on a line apart
+        this.steps.columns && step.step !== 'conclusion'
+          ? ''
+          : /* HTML */ `<div
+              class="guided-steps__display${this.mistake ? ' guided-steps__display--wrong' : ''}"
+            >
+              <p
+                class="guided-steps__equation"
+                aria-label="${t('steps.equation')}: ${said}"
+              >
+                ${written}
+              </p>
+              ${this.steps.isCards ? '' : this.drawErase()}
+            </div>`
+      }
       <div
         class="guided-steps__keys"
         role="group"

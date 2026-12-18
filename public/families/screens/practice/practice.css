@@ -1049,3 +1049,19 @@
   border-radius: var(--radius-12);
   background-color: var(--surface-raised);
 }
+
+/* Under a solved example: «Entendí» and «Ver otro ejemplo» (ADR 0174) */
+/* Boxes in steps: the button stays at the bottom, in the same place */
+.practice:has(.term-boxes--steps, .column-steps)
+  :is(.practice__next-step, .practice__read-end) {
+  margin-top: auto;
+}
+
+.practice:has(.term-boxes--steps, .column-steps) .practice__skip {
+  margin-top: 0;
+}
+
+.practice__read-end:not([hidden]) {
+  display: grid;
+  gap: var(--space-8);
+}

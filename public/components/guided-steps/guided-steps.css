@@ -683,3 +683,8 @@ div.guided-steps__step--done .icon {
   min-inline-size: 0;
   padding-inline: 0;
 }
+
+/* A zero alone goes under the 8, as on a calculator */
+.guided-steps--cards .guided-steps__row .drag-chip:only-child {
+  grid-column: 2;
+}

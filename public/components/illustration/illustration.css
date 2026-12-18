@@ -590,6 +590,76 @@
   white-space: nowrap;
 }
 
+/* One step at a time: a box for each term, in a panel of its own */
+.column-steps__top {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.column-steps__top[hidden] {
+  display: none;
+}
+
+.column-steps__name {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-align: end;
+}
+
+.column-sum--steps {
+  grid-template-columns: auto repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-8);
+  border-radius: var(--radius-12);
+  background: var(--surface-secondary);
+  text-align: center;
+}
+
+.column-sum__header {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.column-sum__cell {
+  padding: var(--space-8);
+  border: 2px solid transparent;
+  border-radius: var(--space-8);
+  background: var(--surface-raised);
+  font-weight: var(--font-weight-bold);
+}
+
+.column-sum__cell.term-boxes__like {
+  border-color: var(--text-primary);
+}
+
+/* The result just found stands out the most */
+.column-sum__cell--result.term-boxes__like {
+  background: var(--action-default-primary-background);
+  color: var(--action-default-primary-text);
+}
+
+.column-sum__cell--result.term-boxes__like i {
+  color: inherit;
+}
+
+/* A dash holds the place of a term still to come */
+.column-sum__cell--hidden {
+  position: relative;
+  border: 2px dashed var(--border-subtle);
+}
+
+.column-sum__cell--hidden > span {
+  visibility: hidden;
+}
+
+.column-sum__cell--hidden::after {
+  content: '—';
+  position: absolute;
+  inset: 0;
+  align-content: center;
+}
+
 .column-sum__line {
   grid-column: 1 / -1;
   border-top: 2px solid currentcolor;
@@ -1276,6 +1346,99 @@
   text-align: start;
 }
 
+/* A card, with the caption inside each box */
+.term-boxes--card {
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-8);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  background: var(--surface-raised);
+}
+
+/* The boxes share one row, also on a 320px phone */
+.term-boxes--card .term-boxes__list {
+  flex-wrap: nowrap;
+}
+
+.term-boxes--card .term-boxes__item {
+  flex: 1;
+}
+
+.term-boxes--card .term-boxes__box {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-4);
+}
+
+.term-boxes--card .term-boxes__caption {
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-12);
+  background: var(--surface-secondary);
+  font-size: var(--font-size-label);
+}
+
+.term-boxes--card .term-boxes__box--marked .term-boxes__caption {
+  background: var(--action-default-primary-background);
+  color: var(--action-default-primary-text);
+}
+
+/* A dash holds the place of a caption still to come */
+.term-boxes__caption--hidden {
+  position: relative;
+  visibility: hidden;
+}
+
+.term-boxes__caption--hidden::after {
+  content: '—';
+  position: absolute;
+  inset: 0;
+  visibility: visible;
+}
+
+.term-boxes__step {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--surface-secondary);
+}
+
+.term-boxes__step[hidden] {
+  display: none;
+}
+
+/* The last step is the conclusion */
+.term-boxes__step:last-child {
+  border: 2px solid var(--text-primary);
+}
+
+.term-boxes__step:last-child .term-boxes__note:first-child {
+  font-weight: var(--font-weight-bold);
+}
+
+/* A line sets the final result apart from the operation before it */
+.term-boxes__step--answer:last-child .term-boxes__note:first-child {
+  font-weight: normal;
+}
+
+.term-boxes__answer {
+  text-align: start;
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* What the step talks about, marked in the expression like its box */
+.term-boxes__like {
+  border-radius: var(--space-4);
+  background: color-mix(
+    in srgb,
+    var(--illustration-clock-now) 25%,
+    var(--surface-primary)
+  );
+}
+
 /* A solved example, one card for each step (ADR 0174) */
 .worked-steps {
   display: grid;
@@ -1312,6 +1475,7 @@
 }
 
 /* `display: grid` would show a step that is still hidden */
+.worked-steps[hidden],
 .worked-steps__step[hidden] {
   display: none;
 }
@@ -1345,4 +1509,37 @@
   border: 2px solid var(--text-primary);
   border-radius: var(--space-8);
   white-space: nowrap;
+}
+
+/* In steps, what is looked at is Maya blue, apart from the navy of buttons */
+.term-boxes__like {
+  background: var(--maya-100);
+}
+
+.term-boxes--card .term-boxes__box--marked,
+.column-sum__cell.term-boxes__like {
+  border-color: var(--maya-500);
+  background: var(--maya-100);
+}
+
+.term-boxes--card .term-boxes__box--marked .term-boxes__caption,
+.column-sum__cell--result.term-boxes__like {
+  background: var(--maya-500);
+  color: var(--white);
+}
+
+/* The box under a column, where the pupil's answer goes */
+.column-sum__cell--answer.term-boxes__like {
+  font-weight: var(--font-weight-bold);
+}
+
+/* «Escribe aquí» takes two lines on a narrow phone */
+.column-sum__cell--answer {
+  white-space: normal;
+  font-size: var(--font-size-label);
+  align-content: center;
+}
+
+.guided-steps__step .column-sum--steps {
+  margin-block: var(--space-8);
 }

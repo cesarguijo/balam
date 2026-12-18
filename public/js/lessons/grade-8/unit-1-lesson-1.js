@@ -33,17 +33,79 @@ export const CLASSES = [
           cases: [
             {
               read: true,
-              prompt:
-                'Un término es un número y letras que se multiplican. Los términos se separan en + y −.',
+              prompt: 'Así se reconocen los términos de un polinomio.',
               solved: {
-                name: 'term-boxes',
-                boxes: ['{monoK}<i>a</i>²', '−{monoB}<i>a</i>', '+{monoC}'],
-                title: 'Cada caja es un término',
-                captions: ['1', '2', '3'],
-                notes: [
-                  '1 término: monomio (mono = uno)',
-                  '2 términos: binomio (bi = dos, como bicicleta)',
-                  '3 términos: trinomio (tri = tres, como triángulo)',
+                name: 'worked-steps',
+                examples: [
+                  {
+                    expression:
+                      '{monoK}<i>{monoLetter}</i>²\u00a0−\u00a0{monoB}<i>{monoLetter}</i>\u00a0+\u00a0{monoC}',
+                    steps: [
+                      {
+                        title: 'Busca los signos + y −',
+                        lines: [
+                          '{monoK}<i>{monoLetter}</i>²\u00a0<span class="worked-steps__like">−</span>\u00a0{monoB}<i>{monoLetter}</i>\u00a0<span class="worked-steps__like">+</span>\u00a0{monoC}',
+                        ],
+                      },
+                      {
+                        title: 'Separa los términos',
+                        lines: [
+                          '<span class="worked-steps__like">{monoK}<i>{monoLetter}</i>²</span>\u00a0<span class="worked-steps__like">−{monoB}<i>{monoLetter}</i></span>\u00a0<span class="worked-steps__like">+{monoC}</span>',
+                        ],
+                        note: 'El signo va con su término.',
+                      },
+                      {
+                        title: 'Cuenta los términos',
+                        lines: ['Son 3 términos: es un trinomio.'],
+                        note: 'tri = tres, como triángulo.',
+                      },
+                    ],
+                  },
+                  {
+                    expression:
+                      '{monoB}<i>{monoLetter}</i>\u00a0+\u00a0{monoK}',
+                    steps: [
+                      {
+                        title: 'Busca los signos + y −',
+                        lines: [
+                          '{monoB}<i>{monoLetter}</i>\u00a0<span class="worked-steps__like">+</span>\u00a0{monoK}',
+                        ],
+                      },
+                      {
+                        title: 'Separa los términos',
+                        lines: [
+                          '<span class="worked-steps__like">{monoB}<i>{monoLetter}</i></span>\u00a0<span class="worked-steps__like">+{monoK}</span>',
+                        ],
+                        note: 'El signo va con su término.',
+                      },
+                      {
+                        title: 'Cuenta los términos',
+                        lines: ['Son 2 términos: es un binomio.'],
+                        note: 'bi = dos, como bicicleta.',
+                      },
+                    ],
+                  },
+                  {
+                    expression: '{monoC}<i>{monoLetter}</i>²',
+                    steps: [
+                      {
+                        title: 'Busca los signos + y −',
+                        lines: ['{monoC}<i>{monoLetter}</i>²'],
+                        note: 'No hay + ni −: no se separa.',
+                      },
+                      {
+                        title: 'Separa los términos',
+                        lines: [
+                          '<span class="worked-steps__like">{monoC}<i>{monoLetter}</i>²</span>',
+                        ],
+                      },
+                      {
+                        title: 'Cuenta los términos',
+                        lines: ['Es 1 término: es un monomio.'],
+                        note: 'mono = uno.',
+                      },
+                    ],
+                  },
                 ],
               },
               solution:
@@ -170,92 +232,196 @@ export const CLASSES = [
               prompt:
                 'El grado de un monomio es cuántas letras se multiplican.',
               solved: {
-                name: 'term-boxes',
-                boxes: ['<i>a</i>', '<i>a</i>', '<i>a</i>'],
-                title:
-                  '{monoC}<i>a</i>³ = {monoC} × <i>a</i> × <i>a</i> × <i>a</i>',
-                captions: ['1', '2', '3'],
-                notes: [
-                  'Hay 3 letras: el grado es 3.',
-                  'El número {monoC} no es letra: no cuenta.',
+                name: 'worked-steps',
+                examples: [
+                  {
+                    expression: '{monoK}<i>{monoLetter}</i>{pow}',
+                    steps: [
+                      {
+                        title: 'Mira la letra y su número pequeño',
+                        lines: [
+                          '{monoK}<span class="worked-steps__like"><i>{monoLetter}</i>{pow}</span>',
+                        ],
+                      },
+                      {
+                        title: 'Escríbelo como multiplicación',
+                        lines: [
+                          '{monoK}\u00a0×\u00a0<span class="worked-steps__like">{monoProduct}</span>',
+                        ],
+                      },
+                      {
+                        title: 'Cuenta solo las letras',
+                        lines: ['Son {monoE} letras: el grado es {monoE}.'],
+                        note: 'El {monoK} no es letra: no cuenta.',
+                      },
+                    ],
+                  },
+                  {
+                    expression: '{monoB}<i>{monoLetter}</i><i>n</i>²',
+                    steps: [
+                      {
+                        title: 'Mira las letras y sus números',
+                        lines: [
+                          '{monoB}<span class="worked-steps__like"><i>{monoLetter}</i></span><span class="worked-steps__like"><i>n</i>²</span>',
+                        ],
+                        note: 'Una letra sin número pequeño cuenta 1.',
+                      },
+                      {
+                        title: 'Escríbelo como multiplicación',
+                        lines: [
+                          '{monoB}\u00a0×\u00a0<span class="worked-steps__like"><i>{monoLetter}</i>\u00a0×\u00a0<i>n</i>\u00a0×\u00a0<i>n</i></span>',
+                        ],
+                      },
+                      {
+                        title: 'Cuenta solo las letras',
+                        lines: ['Son 3 letras: el grado es 3.'],
+                      },
+                    ],
+                  },
+                  {
+                    expression: '{monoC}',
+                    steps: [
+                      {
+                        title: 'Mira las letras',
+                        lines: ['{monoC}'],
+                        note: 'Es un número solo: no tiene letras.',
+                      },
+                      {
+                        title: 'Cuenta solo las letras',
+                        lines: ['Son 0 letras: el grado es 0.'],
+                      },
+                    ],
+                  },
                 ],
               },
               solution:
                 'Se cuentan las letras que se multiplican. El número no cuenta.',
             },
             {
-              options: ['{degreeMono}', '{monoK}', '{monoSum1}'],
-              bar: {
-                name: 'term-boxes',
-                title: '{monoK}<i>x</i>{pow} = {monoK} × {xProduct}',
-                boxes: ['{xBox1}', '{xBox2}', '{xBox3}', '{xBox4}'],
+              guided: {
+                monomial: 'power',
+                steps: [
+                  {
+                    step: 'factors',
+                    question:
+                      'Toca las letras que se multiplican, una por una.',
+                    label: 'Escribe las letras',
+                    solution: 'Se escribe la <i>x</i> {monoE} veces.',
+                    ifMistake: {
+                      letter: 'Usa solo las letras de este monomio.',
+                      count:
+                        'El número pequeño de arriba dice cuántas veces va la letra. Sin número, va 1 vez.',
+                    },
+                  },
+                  {
+                    step: 'degree',
+                    question: '¿Cuál es el grado? Escribe el número.',
+                    label: 'Escribe el grado',
+                    solution:
+                      'La <i>x</i> se multiplica {monoE} veces: el grado es {degreeMono}.',
+                    ifMistake: {
+                      coefficient:
+                        'Ese es el número del monomio: no es letra, no cuenta.',
+                      exponent:
+                        'Cuenta todas las letras, también las que no tienen número pequeño.',
+                      count: 'Cuenta las letras que se multiplican.',
+                    },
+                  },
+                ],
               },
-              solved: {
-                name: 'term-boxes',
-                title: '{monoK}<i>x</i>{pow} = {monoK} × {xProduct}',
-                boxes: ['{xBox1}', '{xBox2}', '{xBox3}', '{xBox4}'],
-                captions: ['1', '2', '3', '4'],
-              },
-              mustBeRight: true,
-              prompt: 'Mira este monomio: {monoK}<i>x</i>{pow}',
-              ask: '¿Cuál es su grado?',
-              ifWrong:
-                'El número pequeño de arriba dice cuántas veces se multiplica la letra.',
+              prompt: '¿Cuál es el grado de este monomio?',
               ifRight:
-                '{monoK}<i>x</i>{pow} es {monoK} × {xProduct}: la <i>x</i> se multiplica {monoE} veces, así que el grado es {degreeMono}. El {monoK} no cuenta.',
+                'La <i>x</i> se multiplica {monoE} veces: el grado es {degreeMono}.',
               solution:
-                '{monoK}<i>x</i>{pow} es {monoK} × {xProduct}: la <i>x</i> se multiplica {monoE} veces, así que el grado es {degreeMono}. El {monoK} no cuenta.',
+                'La <i>x</i> se multiplica {monoE} veces: el grado es {degreeMono}.',
             },
             {
-              options: ['{degreeTwo}', '2', '{monoB}'],
-              bar: {
-                name: 'term-boxes',
-                title:
-                  '{monoB}<i>xy</i>² = {monoB} × <i>x</i> × <i>y</i> × <i>y</i>',
-                boxes: ['<i>x</i>', '<i>y</i>', '<i>y</i>'],
+              guided: {
+                monomial: 'two',
+                steps: [
+                  {
+                    step: 'factors',
+                    question:
+                      'Toca las letras que se multiplican, una por una.',
+                    label: 'Escribe las letras',
+                    solution:
+                      'La <i>x</i> va 1 vez y la <i>y</i> va {monoP} veces.',
+                    ifMistake: {
+                      letter: 'Usa solo las letras de este monomio.',
+                      count:
+                        'El número pequeño de arriba dice cuántas veces va la letra. Sin número, va 1 vez.',
+                    },
+                  },
+                  {
+                    step: 'degree',
+                    question: '¿Cuál es el grado? Escribe el número.',
+                    label: 'Escribe el grado',
+                    solution:
+                      'La <i>x</i> cuenta 1 y la <i>y</i> cuenta {monoP}: el grado es {degree3}.',
+                    ifMistake: {
+                      coefficient:
+                        'Ese es el número del monomio: no es letra, no cuenta.',
+                      exponent:
+                        'Cuenta todas las letras, también las que no tienen número pequeño.',
+                      count: 'Cuenta las letras que se multiplican.',
+                    },
+                  },
+                ],
               },
-              solved: {
-                name: 'term-boxes',
-                boxes: ['<i>x</i>', '<i>y</i>', '<i>y</i>'],
-                title:
-                  '{monoB}<i>xy</i>² = {monoB} × <i>x</i> × <i>y</i> × <i>y</i>',
-                captions: ['1', '2', '3'],
-              },
-              prompt: 'Mira este monomio: {monoB}<i>xy</i>²',
-              ask: '¿Cuál es su grado?',
+              prompt: '¿Cuál es el grado de este monomio?',
               ifRight:
-                'Se multiplican <i>x</i> × <i>y</i> × <i>y</i>: son {degreeTwo} letras. La <i>x</i> sin número arriba cuenta 1.',
+                'La <i>x</i> cuenta 1 y la <i>y</i> cuenta {monoP}: el grado es {degree3}.',
               solution:
-                'Se multiplican <i>x</i> × <i>y</i> × <i>y</i>: son {degreeTwo} letras. La <i>x</i> sin número arriba cuenta 1.',
+                'La <i>x</i> cuenta 1 y la <i>y</i> cuenta {monoP}: el grado es {degree3}.',
             },
             {
-              options: ['{degreeNumber}', '1', '{monoC}'],
-              solved: {
-                name: 'term-boxes',
-                boxes: ['{monoC}'],
-                captions: ['sin letras'],
+              guided: {
+                monomial: 'number',
+                steps: [
+                  {
+                    step: 'degree',
+                    question: '¿Cuál es el grado? Escribe el número.',
+                    label: 'Escribe el grado',
+                    solution: 'No tiene letras: el grado es 0.',
+                    ifMistake: {
+                      coefficient:
+                        'Ese es el número del monomio: no es letra, no cuenta.',
+                      exponent:
+                        'Cuenta todas las letras, también las que no tienen número pequeño.',
+                      count: 'Cuenta las letras que se multiplican.',
+                    },
+                  },
+                ],
               },
-              prompt: 'Mira este monomio: {monoC}',
-              ask: '¿Cuál es su grado?',
-              ifRight:
-                '{monoC} no tiene letras, así que su grado es {degreeNumber}.',
-              solution:
-                '{monoC} no tiene letras, así que su grado es {degreeNumber}.',
+              prompt: '¿Cuál es el grado de este monomio?',
+              ifRight: 'No tiene letras: el grado es 0.',
+              solution: 'No tiene letras: el grado es 0.',
             },
             {
-              options: ['{degreeAb}', '1', '{monoB}'],
-              solved: {
-                name: 'term-boxes',
-                boxes: ['<i>a</i>', '<i>b</i>'],
-                title: '{monoB}<i>ab</i>',
-                captions: ['1', '2'],
+              guided: {
+                monomial: 'pair',
+                steps: [
+                  {
+                    step: 'degree',
+                    question: '¿Cuál es el grado? Escribe el número.',
+                    label: 'Escribe el grado',
+                    solution:
+                      'La <i>a</i> cuenta {monoP} y la <i>b</i> cuenta 1: el grado es {degree3}.',
+                    ifMistake: {
+                      coefficient:
+                        'Ese es el número del monomio: no es letra, no cuenta.',
+                      exponent:
+                        'Cuenta todas las letras, también las que no tienen número pequeño.',
+                      count: 'Cuenta las letras que se multiplican.',
+                    },
+                  },
+                ],
               },
-              prompt: 'Mira este monomio: {monoB}<i>ab</i>',
-              ask: '¿Cuál es su grado?',
+              prompt: '¿Cuál es el grado de este monomio?',
               ifRight:
-                'Se multiplican <i>a</i> × <i>b</i>: son {degreeAb} letras, así que el grado es {degreeAb}.',
+                'La <i>a</i> cuenta {monoP} y la <i>b</i> cuenta 1: el grado es {degree3}.',
               solution:
-                'Se multiplican <i>a</i> × <i>b</i>: son {degreeAb} letras, así que el grado es {degreeAb}.',
+                'La <i>a</i> cuenta {monoP} y la <i>b</i> cuenta 1: el grado es {degree3}.',
             },
           ],
         },
@@ -288,10 +454,17 @@ export const CLASSES = [
                 boxes: ['{monoB}<i>m</i>²', '+{monoC}<i>m</i>', '−{monoK}'],
                 title: 'Se mira cada término',
                 captions: ['grado 2', 'grado 1', 'grado 0'],
-                mark: 0,
-                notes: [
-                  'El mayor es 2: el polinomio es de grado 2.',
-                  'Los grados no se suman.',
+                steps: [
+                  { mark: 0, notes: ['El número pequeño es 2.'] },
+                  { mark: 1, notes: ['<i>m</i> sola es <i>m</i>¹.'] },
+                  { mark: 2, notes: ['No tiene letra.'] },
+                  {
+                    mark: 0,
+                    notes: [
+                      'El mayor es 2: el polinomio es de grado 2.',
+                      'Los grados no se suman.',
+                    ],
+                  },
                 ],
               },
               solution:
@@ -301,18 +474,19 @@ export const CLASSES = [
               options: ['{degree1}', '{monoSum1}', '{monoK}'],
               bar: {
                 name: 'term-boxes',
+                card: true,
                 boxes: ['{monoK}<i>x</i>{pow}', '+{monoB}<i>x</i>', '−{monoC}'],
                 captions: ['grado ?', 'grado ?', 'grado ?'],
               },
               solved: {
                 name: 'term-boxes',
+                card: true,
                 boxes: ['{monoK}<i>x</i>{pow}', '+{monoB}<i>x</i>', '−{monoC}'],
                 captions: ['grado {monoE}', 'grado 1', 'grado 0'],
                 mark: 0,
               },
               mustBeRight: true,
-              prompt: 'Mira este polinomio: {poly1}',
-              ask: '¿Cuál es el grado del polinomio?',
+              prompt: '¿Cuál es el grado de este polinomio?',
               ifWrong:
                 'Busca el grado de cada caja y elige el mayor. No se suman.',
               ifRight:
@@ -324,16 +498,17 @@ export const CLASSES = [
               options: ['{degree1}', '{monoSum1}', '{monoK}'],
               bar: {
                 name: 'term-boxes',
+                card: true,
                 boxes: ['−<i>y</i>{pow}', '+{monoK}<i>y</i>', '+{monoC}'],
               },
               solved: {
                 name: 'term-boxes',
+                card: true,
                 boxes: ['−<i>y</i>{pow}', '+{monoK}<i>y</i>', '+{monoC}'],
                 captions: ['grado {monoE}', 'grado 1', 'grado 0'],
                 mark: 0,
               },
-              prompt: 'Mira este polinomio: {poly2}',
-              ask: '¿Cuál es el grado del polinomio?',
+              prompt: '¿Cuál es el grado de este polinomio?',
               ifRight:
                 'Los grados son {monoE}, 1 y 0. El mayor es {degree1}. El menos no cambia el grado.',
               solution:
@@ -343,6 +518,7 @@ export const CLASSES = [
               options: ['{degree3}', '{monoP}', '{monoSum3}'],
               solved: {
                 name: 'term-boxes',
+                card: true,
                 boxes: ['{monoK}<i>ab</i>{powP}', '+{monoB}<i>a</i>'],
                 captions: ['grado {degree3}', 'grado 1'],
                 mark: 0,
@@ -358,6 +534,7 @@ export const CLASSES = [
               options: ['{degree4}', '2', '{monoC}'],
               solved: {
                 name: 'term-boxes',
+                card: true,
                 boxes: ['<i>x</i>', '−<i>y</i>', '+{monoC}'],
                 captions: ['grado 1', 'grado 1', 'grado 0'],
               },
@@ -472,7 +649,7 @@ export const CLASSES = [
                 steps: [
                   {
                     step: 'write',
-                    question: 'Suma los semejantes y escribe el resultado.',
+                    question: 'Reduce los semejantes y escribe el resultado.',
                     label: 'Escribe la respuesta',
                     solution: 'El resultado es {psSecondRight}.',
                     ifMistake: {
@@ -509,7 +686,7 @@ export const CLASSES = [
           '<span class="practice__math">(2<i>m</i> + 9<i>n</i>) + (6<i>m</i> − <i>n</i>)</span>',
           '<span class="notebook__words">Quitar paréntesis:</span>',
           '<span class="practice__math">= 2<i>m</i> + 9<i>n</i> + 6<i>m</i> − <i>n</i></span>',
-          '<span class="notebook__words">Sumar los semejantes:</span>',
+          '<span class="notebook__words">Reducir los semejantes:</span>',
           '<span class="practice__math">= 8<i>m</i> + 8<i>n</i></span>',
         ],
         practiceTemplate: {
@@ -580,7 +757,7 @@ export const CLASSES = [
                   },
                   {
                     step: 'write',
-                    question: 'Suma los semejantes y escribe el resultado.',
+                    question: 'Reduce los semejantes y escribe el resultado.',
                     label: 'Escribe la respuesta',
                     solution: 'El resultado es {psSumRight}.',
                     ifMistake: {
@@ -597,9 +774,9 @@ export const CLASSES = [
               },
               prompt: 'Resuelve esta suma.',
               ifRight:
-                'Se quitan los paréntesis y se suman los semejantes: {psSumRight}.',
+                'Se quitan los paréntesis y se reducen los semejantes: {psSumRight}.',
               solution:
-                'Se quitan los paréntesis y se suman los semejantes: {psSumRight}.',
+                'Se quitan los paréntesis y se reducen los semejantes: {psSumRight}.',
             },
             {
               guided: {
@@ -607,7 +784,7 @@ export const CLASSES = [
                 steps: [
                   {
                     step: 'write',
-                    question: 'Suma los semejantes y escribe el resultado.',
+                    question: 'Reduce los semejantes y escribe el resultado.',
                     label: 'Escribe la respuesta',
                     solution: 'El resultado es {psSumSecondRight}.',
                     ifMistake: {
@@ -624,9 +801,9 @@ export const CLASSES = [
               },
               prompt: 'Ahora sin ayuda: resuelve.',
               ifRight:
-                'Se quitan los paréntesis y se suman los semejantes: {psSumSecondRight}.',
+                'Se quitan los paréntesis y se reducen los semejantes: {psSumSecondRight}.',
               solution:
-                'Se quitan los paréntesis y se suman los semejantes: {psSumSecondRight}.',
+                'Se quitan los paréntesis y se reducen los semejantes: {psSumSecondRight}.',
             },
           ],
         },
@@ -653,7 +830,7 @@ export const CLASSES = [
           '<span class="practice__math">(9<i>m</i> + 4<i>n</i>) − (6<i>m</i> − <i>n</i>)</span>',
           '<span class="notebook__words">Cambiar los signos:</span>',
           '<span class="practice__math">= 9<i>m</i> + 4<i>n</i> − 6<i>m</i> + <i>n</i></span>',
-          '<span class="notebook__words">Sumar los semejantes:</span>',
+          '<span class="notebook__words">Reducir los semejantes:</span>',
           '<span class="practice__math">= 3<i>m</i> + 5<i>n</i></span>',
         ],
         practiceTemplate: {
@@ -668,107 +845,229 @@ export const CLASSES = [
                 boxes: [
                   '{psA}<i>m</i>',
                   '+{psB}<i>n</i>',
-                  '−{psC}<i>m</i>',
-                  '+{psD}<i>n</i>',
+                  '+{psC}<i>m</i>',
+                  '−{psD}<i>n</i>',
                 ],
-                title: '{psSub6Read}',
-                captions: ['igual', 'igual', 'cambió', 'cambió'],
-                mark: [2, 3],
-                notes: [
-                  '1. Se cambian los signos: {psSub6ReadOpen}',
-                  '2. Se suman los semejantes: {psSub6ReadResult}',
+                after: ['', '', '−{psC}<i>m</i>', '+{psD}<i>n</i>'],
+                captions: [
+                  'igual',
+                  'igual',
+                  'era<br>+{psC}<i>m</i>',
+                  'era<br>−{psD}<i>n</i>',
+                ],
+                steps: [
+                  {
+                    mark: [0, 1],
+                    title:
+                      '<span class="term-boxes__like">({psA}<i>m</i>\u00a0+\u00a0{psB}<i>n</i>)</span>\u00a0−\u00a0({psC}<i>m</i>\u00a0−\u00a0{psD}<i>n</i>)',
+                    notes: ['El primer paréntesis queda igual.'],
+                  },
+                  {
+                    mark: [2, 3],
+                    title:
+                      '({psA}<i>m</i>\u00a0+\u00a0{psB}<i>n</i>)\u00a0<span class="term-boxes__like">−\u00a0({psC}<i>m</i>\u00a0−\u00a0{psD}<i>n</i>)</span>',
+                    notes: ['Se resta: el segundo cambia de signos.'],
+                  },
+                  {
+                    mark: [0, 2],
+                    title:
+                      '(<span class="term-boxes__like">{psA}<i>m</i></span>\u00a0+\u00a0{psB}<i>n</i>)\u00a0−\u00a0(<span class="term-boxes__like">{psC}<i>m</i></span>\u00a0−\u00a0{psD}<i>n</i>)',
+                    notes: [
+                      'Signos diferentes, se restan:',
+                      '{psSub6ReadM}\u00a0=\u00a0{psSub6ReadMResult}',
+                    ],
+                  },
+                  {
+                    mark: [1, 3],
+                    title:
+                      '({psA}<i>m</i>\u00a0+\u00a0<span class="term-boxes__like">{psB}<i>n</i></span>)\u00a0−\u00a0({psC}<i>m</i>\u00a0−\u00a0<span class="term-boxes__like">{psD}<i>n</i></span>)',
+                    // The m stays on screen: nobody has to remember it
+                    notes: [
+                      '{psSub6ReadM}\u00a0=\u00a0{psSub6ReadMResult}',
+                      '{psSub6ReadN}\u00a0=\u00a0{psSub6ReadNResult}',
+                    ],
+                    answer: 'Resultado: {psSub6ReadResult}',
+                  },
                 ],
               },
               solution: 'El − delante del paréntesis cambia todos sus signos.',
             },
             {
-              options: ['{psMinusRight}', '{psMinusFirst}', '{psMinusNone}'],
-              bar: {
-                name: 'term-boxes',
-                boxes: ['{psC}<i>a</i>', '−{psD}<i>b</i>'],
-                captions: ['cambia', 'cambia'],
+              guided: {
+                typed: 'opposite',
+                steps: [
+                  {
+                    step: 'first',
+                    question:
+                      'Cambia el signo de {stC}<i>{stOne}</i> y escríbelo.',
+                    label: 'Primer término',
+                    solution:
+                      '{stC}<i>{stOne}</i> era positivo: queda −{stC}<i>{stOne}</i>.',
+                    ifMistake: {
+                      sign: '{stC}<i>{stOne}</i> era positivo: queda −{stC}<i>{stOne}</i>.',
+                      number: 'El número no cambia: solo el signo.',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished: 'Escribe solo este término.',
+                      form: 'Escribe el signo, el número y la letra.',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question:
+                      'Cambia el signo de −{stD}<i>{stTwo}</i> y escríbelo.',
+                    label: 'Segundo término',
+                    solution:
+                      '−{stD}<i>{stTwo}</i> era negativo: queda +{stD}<i>{stTwo}</i>.',
+                    ifMistake: {
+                      sign: '−{stD}<i>{stTwo}</i> era negativo: queda +{stD}<i>{stTwo}</i>.',
+                      number: 'El número no cambia: solo el signo.',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished: 'Escribe solo este término.',
+                      form: 'Escribe el signo, el número y la letra.',
+                    },
+                  },
+                ],
               },
-              solved: {
-                name: 'term-boxes',
-                boxes: ['{psC}<i>a</i>', '−{psD}<i>b</i>'],
-                captions: ['queda −{psC}<i>a</i>', 'queda +{psD}<i>b</i>'],
-              },
-              mustBeRight: true,
-              prompt: 'Mira: {psMinus}',
-              ask: 'Sin paréntesis, ¿cómo queda?',
-              ifWrong:
-                'El − cambia el signo de cada caja, no solo de la primera.',
-              ifRight: 'Cambian los dos signos: {psMinusRight}.',
-              solution: 'Cambian los dos signos: {psMinusRight}.',
+              prompt: 'Quita el paréntesis, un término a la vez.',
+              ifRight: 'Cambian los dos signos: {stMinusRight}.',
+              solution: 'Cambian los dos signos: {stMinusRight}.',
             },
             {
-              options: ['{psSub6Right}', '{psSub6First}', '{psSub6None}'],
-              bar: {
-                name: 'term-boxes',
-                boxes: [
-                  '{psA}<i>a</i>',
-                  '+{psB}<i>b</i>',
-                  '−{psC}<i>a</i>',
-                  '+{psD}<i>b</i>',
+              guided: {
+                typed: 'subtraction',
+                steps: [
+                  {
+                    step: 'remove',
+                    question: 'Escríbelo sin paréntesis.',
+                    label: 'Quita los paréntesis',
+                    solution: 'Queda {stOpen}.',
+                    ifMistake: {
+                      sign: 'El primer paréntesis queda igual. Al segundo se le cambian los signos.',
+                      number:
+                        'Los números y las letras no cambian: solo los signos del segundo.',
+                      incomplete: 'Escribe los cuatro términos.',
+                      form: 'Escribe cada término con su signo, número y letra.',
+                    },
+                  },
+                  {
+                    step: 'first',
+                    question:
+                      '<span>Reduce los términos con <i>{stOne}</i>.</span>',
+                    label: 'Términos con {stOne}',
+                    solution:
+                      '{stA}<i>{stOne}</i>\u00a0−\u00a0{stC}<i>{stOne}</i>: se restan los números.',
+                    ifMistake: {
+                      sign: 'Signos diferentes: se restan y queda el signo del mayor.',
+                      number:
+                        '−{stC}<i>{stOne}</i> tiene signo menos: se resta.',
+                      letter: 'Solo esta letra: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y la letra.',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question:
+                      '<span>Reduce los términos con <i>{stTwo}</i>.</span>',
+                    label: 'Términos con {stTwo}',
+                    solution:
+                      '{stB}<i>{stTwo}</i>\u00a0+\u00a0{stD}<i>{stTwo}</i>: se suman los números.',
+                    ifMistake: {
+                      sign: 'Los dos quedan positivos: se suman.',
+                      number:
+                        '−{stD}<i>{stTwo}</i> se resta y queda +{stD}<i>{stTwo}</i>: se suman.',
+                      letter: 'Solo esta letra: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y la letra.',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe la respuesta completa.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {stRight}.',
+                    ifMistake: {
+                      sign: 'Copia cada resultado con su signo.',
+                      number: 'Copia los números que ya calculaste.',
+                      letter: 'Escribe los dos términos, uno de cada letra.',
+                      unfinished:
+                        'Escribe los términos ya reducidos: uno de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                    },
+                  },
                 ],
-                captions: [
-                  'con <i>a</i>',
-                  'con <i>b</i>',
-                  'con <i>a</i>',
-                  'con <i>b</i>',
-                ],
-                mark: [2, 3],
               },
-              solved: {
-                name: 'term-boxes',
-                boxes: [
-                  '{psA}<i>a</i>',
-                  '+{psB}<i>b</i>',
-                  '−{psC}<i>a</i>',
-                  '+{psD}<i>b</i>',
-                ],
-                captions: [
-                  'con <i>a</i>',
-                  'con <i>b</i>',
-                  'con <i>a</i>',
-                  'con <i>b</i>',
-                ],
-                mark: [2, 3],
-              },
-              mustBeRight: true,
-              prompt: 'Calcula: {psSub6}',
-              ask: '¿Cuál es el resultado?',
-              ifWrong:
-                'Las cajas marcadas ya cambiaron de signo. Suma las semejantes.',
-              ifRight:
-                'Cambian los signos de lo que se resta. Con <i>a</i>: {psA}\u00a0−\u00a0{psC}\u00a0=\u00a0{psAMinusC}. Con <i>b</i>: {psB}\u00a0+\u00a0{psD}\u00a0=\u00a0{psBPlusD}.',
-              solution:
-                'Cambian los signos de lo que se resta. Con <i>a</i>: {psA}\u00a0−\u00a0{psC}\u00a0=\u00a0{psAMinusC}. Con <i>b</i>: {psB}\u00a0+\u00a0{psD}\u00a0=\u00a0{psBPlusD}.',
+              prompt: 'Calcula, paso a paso.',
+              ifRight: 'El resultado es {stRight}.',
+              solution: 'El resultado es {stRight}.',
             },
             {
-              options: ['{psSub6xRight}', '{psSub6xFirst}', '{psSub6xNone}'],
-              solved: {
-                name: 'term-boxes',
-                boxes: [
-                  '{psA}<i>x</i>',
-                  '−{psB}<i>y</i>',
-                  '−{psC}<i>x</i>',
-                  '−{psD}<i>y</i>',
+              guided: {
+                typed: 'difference',
+                steps: [
+                  {
+                    step: 'remove',
+                    question: 'Escríbelo sin paréntesis.',
+                    label: 'Quita los paréntesis',
+                    solution: 'Queda {stOtherOpen}.',
+                    ifMistake: {
+                      sign: 'El primer paréntesis queda igual. Al segundo se le cambian los signos.',
+                      number:
+                        'Los números y las letras no cambian: solo los signos del segundo.',
+                      incomplete: 'Escribe los cuatro términos.',
+                      form: 'Escribe cada término con su signo, número y letra.',
+                    },
+                  },
+                  {
+                    step: 'first',
+                    question:
+                      '<span>Reduce los términos con <i>{stOne}</i>.</span>',
+                    label: 'Términos con {stOne}',
+                    solution:
+                      '{stA}<i>{stOne}</i>\u00a0−\u00a0{stC}<i>{stOne}</i>: se restan los números.',
+                    ifMistake: {
+                      sign: 'Signos diferentes: se restan y queda el signo del mayor.',
+                      number:
+                        '−{stC}<i>{stOne}</i> tiene signo menos: se resta.',
+                      letter: 'Solo esta letra: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y la letra.',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question:
+                      '<span>Reduce los términos con <i>{stTwo}</i>.</span>',
+                    label: 'Términos con {stTwo}',
+                    solution:
+                      'Los dos son negativos: se suman {stB} y {stD}, y queda el signo menos.',
+                    ifMistake: {
+                      sign: 'Los dos son negativos: el resultado lleva menos.',
+                      number: 'Tienen el mismo signo: se suman los números.',
+                      letter: 'Solo esta letra: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y la letra.',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe la respuesta completa.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {stOtherRight}.',
+                    ifMistake: {
+                      sign: 'Copia cada resultado con su signo.',
+                      number: 'Copia los números que ya calculaste.',
+                      letter: 'Escribe los dos términos, uno de cada letra.',
+                      unfinished:
+                        'Escribe los términos ya reducidos: uno de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                    },
+                  },
                 ],
-                captions: [
-                  'con <i>x</i>',
-                  'con <i>y</i>',
-                  'con <i>x</i>',
-                  'con <i>y</i>',
-                ],
-                mark: [2, 3],
               },
-              prompt: 'Calcula: {psSub6x}',
-              ask: '¿Cuál es el resultado?',
-              ifRight:
-                'Sin paréntesis, lo que se resta queda −{psC}<i>x</i> − {psD}<i>y</i>. Resultado: {psSub6xRight}.',
-              solution:
-                'Sin paréntesis, lo que se resta queda −{psC}<i>x</i> − {psD}<i>y</i>. Resultado: {psSub6xRight}.',
+              prompt: 'Calcula, paso a paso.',
+              ifRight: 'El resultado es {stOtherRight}.',
+              solution: 'El resultado es {stOtherRight}.',
             },
           ],
         },
@@ -779,18 +1078,47 @@ export const CLASSES = [
         prompt: 'Calcule.',
         items: [
           '(3<i>a</i> + 5) + (<i>a</i> + 4)',
-          '(-2<i>x</i> + 4) - (<i>x</i> + 1)',
-          '(3<i>m</i> + 4<i>n</i>) + (2<i>m</i> - 2<i>n</i>)',
-          '(7<i>x</i> - 3<i>y</i>) - (2<i>x</i> - 5<i>y</i>)',
-          '(2<i>x</i> - 3<i>y</i>) + (4<i>x</i> + 5<i>y</i>)',
-          '(5<i>x</i> - 2<i>y</i>) + (-<i>x</i> + 3<i>y</i>)',
+          '(−2<i>x</i> + 4) − (<i>x</i> + 1)',
+          '(3<i>m</i> + 4<i>n</i>) + (2<i>m</i> − 2<i>n</i>)',
+          '(7<i>x</i> − 3<i>y</i>) − (2<i>x</i> − 5<i>y</i>)',
+          // e) and f) are written in columns, as in the book
+          '',
+          '',
+        ],
+        itemIllustrations: [
+          '',
+          '',
+          '',
+          '',
+          {
+            name: 'column-sum',
+            rows: [
+              ['2<i>x</i>', '− 3<i>y</i>'],
+              ['4<i>x</i>', '+ 5<i>y</i>'],
+            ],
+            // Empty: it only draws the line to add under
+            result: ['', ''],
+          },
+          {
+            name: 'column-sum',
+            rows: [
+              ['5<i>x</i>', '− 2<i>y</i>'],
+              ['−<i>x</i>', '+ 3<i>y</i>'],
+            ],
+            // Empty: it only draws the line to add under
+            result: ['', ''],
+          },
         ],
         // A model to copy the form, with numbers that are not in the task
         notebookExample: [
-          '<span class="notebook__words">En columnas, semejante bajo semejante:</span>',
-          '<span class="practice__math">   6<i>m</i> − 2<i>n</i></span>',
-          '<span class="practice__math">+) 3<i>m</i> + 7<i>n</i></span>',
-          '<span class="practice__math">   9<i>m</i> + 5<i>n</i></span>',
+          '<span class="notebook__words">Suma en columnas:</span>',
+          '<span class="notebook__row"><span></span><span>6<i>m</i></span><span>− 2<i>n</i></span></span>',
+          '<span class="notebook__row"><span>+)</span><span>3<i>m</i></span><span>+ 7<i>n</i></span></span>',
+          '<span class="notebook__row notebook__row--total"><span></span><span>9<i>m</i></span><span>+ 5<i>n</i></span></span>',
+          '<span class="notebook__words">Resta en horizontal:</span>',
+          '<span class="practice__math">(8<i>m</i> + 5<i>n</i>) − (3<i>m</i> + 2<i>n</i>)</span>',
+          '<span class="practice__math">= 8<i>m</i> + 5<i>n</i> − 3<i>m</i> − 2<i>n</i></span>',
+          '<span class="practice__math">= 5<i>m</i> + 3<i>n</i></span>',
         ],
         practiceTemplate: {
           type: 'substitute',
@@ -798,84 +1126,231 @@ export const CLASSES = [
             {
               read: true,
               prompt:
-                'En columnas: cada término va debajo de su semejante y se suma cada columna.',
+                'En columnas: cada término va debajo de su semejante y se reduce cada columna.',
               solved: {
                 name: 'column-sum',
-                title: '{psAdd7Read}',
                 rows: [
                   ['{psA}<i>m</i>', '+ {psB}'],
                   ['{psC}<i>m</i>', '− {psD}'],
                 ],
                 result: ['{psAPlusC}<i>m</i>', '+ {psBMinusD}'],
+                headers: ['Con <i>m</i>', 'Números'],
+                steps: [
+                  {
+                    mark: 'row0',
+                    name: 'Primer polinomio',
+                    title:
+                      '<span class="term-boxes__like">({psA}<i>m</i>\u00a0+\u00a0{psB})</span>\u00a0+\u00a0({psC}<i>m</i>\u00a0−\u00a0{psD})',
+                    notes: ['El primer polinomio va arriba.'],
+                  },
+                  {
+                    mark: 'row1',
+                    name: 'Alinear semejantes',
+                    title:
+                      '({psA}<i>m</i>\u00a0+\u00a0{psB})\u00a0+\u00a0<span class="term-boxes__like">({psC}<i>m</i>\u00a0−\u00a0{psD})</span>',
+                    notes: ['Cada término, debajo de su semejante.'],
+                  },
+                  {
+                    mark: 'col0',
+                    name: 'Columna de <i>m</i>',
+                    title:
+                      '(<span class="term-boxes__like">{psA}<i>m</i></span>\u00a0+\u00a0{psB})\u00a0+\u00a0(<span class="term-boxes__like">{psC}<i>m</i></span>\u00a0−\u00a0{psD})',
+                    notes: [
+                      'Columna de <i>m</i>:',
+                      '{psA}<i>m</i>\u00a0+\u00a0{psC}<i>m</i>\u00a0=\u00a0{psAPlusC}<i>m</i>',
+                    ],
+                  },
+                  {
+                    mark: 'col1',
+                    name: 'Columna de números',
+                    title:
+                      '({psA}<i>m</i>\u00a0+\u00a0<span class="term-boxes__like">{psB}</span>)\u00a0+\u00a0({psC}<i>m</i>\u00a0−\u00a0<span class="term-boxes__like">{psD}</span>)',
+                    notes: [
+                      '{psA}<i>m</i>\u00a0+\u00a0{psC}<i>m</i>\u00a0=\u00a0{psAPlusC}<i>m</i>',
+                      'Signos diferentes, se restan:',
+                      '{psB}\u00a0−\u00a0{psD}\u00a0=\u00a0{psBMinusD}',
+                    ],
+                    answer:
+                      'Resultado: {psAPlusC}<i>m</i>\u00a0+\u00a0{psBMinusD}',
+                  },
+                ],
               },
-              solution: 'Cada columna se suma por separado.',
+              solution: 'Cada columna se reduce por separado.',
             },
             {
-              options: ['{psColumnRight}', '{psColumnSigns}', '{psColumnLast}'],
-              bar: {
-                name: 'column-sum',
-                rows: [
-                  ['{psA}<i>x</i>', '− {psD}<i>y</i>'],
-                  ['−{psC}<i>x</i>', '+ {psB}<i>y</i>'],
+              guided: {
+                typed: 'column',
+                steps: [
+                  {
+                    step: 'first',
+                    question:
+                      '<span>Reduce la columna de <i>{stOne}</i>.</span>',
+                    label: 'Columna de {stOne}',
+                    solution:
+                      'Se reduce de arriba hacia abajo, con sus signos.',
+                    ifMistake: {
+                      sign: 'Mira los signos: si son diferentes se restan y queda el del mayor.',
+                      number:
+                        'Signos iguales se suman; signos diferentes se restan.',
+                      letter: 'Solo esta columna: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y, si tiene, la letra.',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question:
+                      '<span>Reduce la columna de <i>{stTwo}</i>.</span>',
+                    label: 'Columna de {stTwo}',
+                    solution:
+                      'Se reduce de arriba hacia abajo, con sus signos.',
+                    ifMistake: {
+                      sign: 'Mira los signos: si son diferentes se restan y queda el del mayor.',
+                      number:
+                        'Signos iguales se suman; signos diferentes se restan.',
+                      letter: 'Solo esta columna: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y, si tiene, la letra.',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe la respuesta completa.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {stColumnRight}.',
+                    ifMistake: {
+                      sign: 'Copia cada resultado con su signo.',
+                      number: 'Copia los números que ya calculaste.',
+                      letter: 'Escribe los dos términos.',
+                      unfinished: 'Escribe los términos ya reducidos.',
+                      form: 'Falta algo: después de + o − va un término.',
+                    },
+                  },
                 ],
-                result: ['?', '?'],
               },
-              solved: {
-                name: 'column-sum',
-                rows: [
-                  ['{psA}<i>x</i>', '− {psD}<i>y</i>'],
-                  ['−{psC}<i>x</i>', '+ {psB}<i>y</i>'],
-                ],
-                result: ['{psAMinusC}<i>x</i>', '+ {psBMinusD}<i>y</i>'],
-              },
-              mustBeRight: true,
-              prompt: 'Suma en columnas:',
-              ask: '¿Cuál es el resultado?',
-              ifWrong: 'Suma cada columna con sus signos.',
-              ifRight:
-                'Columna de <i>x</i>: {psA}\u00a0−\u00a0{psC}\u00a0=\u00a0{psAMinusC}. Columna de <i>y</i>: −{psD}\u00a0+\u00a0{psB}\u00a0=\u00a0{psBMinusD}.',
-              solution:
-                'Columna de <i>x</i>: {psA}\u00a0−\u00a0{psC}\u00a0=\u00a0{psAMinusC}. Columna de <i>y</i>: −{psD}\u00a0+\u00a0{psB}\u00a0=\u00a0{psBMinusD}.',
+              prompt: 'Suma en columnas.',
+              ifRight: 'El resultado es {stColumnRight}.',
+              solution: 'El resultado es {stColumnRight}.',
             },
             {
-              options: ['{psSub7Right}', '{psSub7X}', '{psSub7Number}'],
-              bar: {
-                name: 'term-boxes',
-                boxes: ['−{psC}<i>x</i>', '+{psA}', '−<i>x</i>', '−{psB}'],
-                captions: ['con <i>x</i>', 'número', 'con <i>x</i>', 'número'],
-                mark: [2, 3],
+              guided: {
+                typed: 'mixed',
+                steps: [
+                  {
+                    step: 'remove',
+                    question: 'Escríbelo sin paréntesis.',
+                    label: 'Quita los paréntesis',
+                    solution: 'Queda {stMixedOpen}.',
+                    ifMistake: {
+                      sign: 'El primer paréntesis queda igual. Al segundo se le cambian los signos.',
+                      number:
+                        'Los números y las letras no cambian: solo los signos del segundo.',
+                      incomplete: 'Escribe los cuatro términos.',
+                      form: 'Escribe cada término con su signo.',
+                    },
+                  },
+                  {
+                    step: 'first',
+                    question:
+                      '<span>Reduce los términos con <i>{stOne}</i>.</span>',
+                    label: 'Términos con {stOne}',
+                    solution: 'La <i>{stOne}</i> sola vale 1<i>{stOne}</i>.',
+                    ifMistake: {
+                      sign: 'Mira los signos: si son diferentes se restan y queda el del mayor.',
+                      number:
+                        'Signos iguales se suman; signos diferentes se restan.',
+                      letter: 'Solo esta columna: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y, si tiene, la letra.',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question: 'Reduce los números.',
+                    label: 'Números',
+                    solution: 'Se reducen los dos números que no tienen letra.',
+                    ifMistake: {
+                      sign: 'Mira los signos: si son diferentes se restan y queda el del mayor.',
+                      number:
+                        'Signos iguales se suman; signos diferentes se restan.',
+                      letter: 'Solo esta columna: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y, si tiene, la letra.',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe la respuesta completa.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {stMixedRight}.',
+                    ifMistake: {
+                      sign: 'Copia cada resultado con su signo.',
+                      number: 'Copia los números que ya calculaste.',
+                      letter: 'Escribe los dos términos.',
+                      unfinished: 'Escribe los términos ya reducidos.',
+                      form: 'Falta algo: después de + o − va un término.',
+                    },
+                  },
+                ],
               },
-              solved: {
-                name: 'term-boxes',
-                boxes: ['−{psC}<i>x</i>', '+{psA}', '−<i>x</i>', '−{psB}'],
-                captions: ['con <i>x</i>', 'número', 'con <i>x</i>', 'número'],
-                mark: [2, 3],
-              },
-              prompt: 'Calcula: {psSub7}',
-              ask: '¿Cuál es el resultado?',
-              ifWrong:
-                'Las cajas marcadas ya cambiaron de signo. La <i>x</i> sola vale 1<i>x</i>.',
-              ifRight:
-                'Sin paréntesis: {psSub7Open}. La <i>x</i> sola vale 1<i>x</i>. Queda {psSub7Right}.',
-              solution:
-                'Sin paréntesis: {psSub7Open}. La <i>x</i> sola vale 1<i>x</i>. Queda {psSub7Right}.',
+              prompt: 'Calcula, paso a paso.',
+              ifRight: 'El resultado es {stMixedRight}.',
+              solution: 'El resultado es {stMixedRight}.',
             },
             {
-              options: ['{psColumnRight}', '{psColumnSigns}', '{psColumnLast}'],
-              solved: {
-                name: 'column-sum',
-                rows: [
-                  ['{psA}<i>x</i>', '− {psD}<i>y</i>'],
-                  ['−{psC}<i>x</i>', '+ {psB}<i>y</i>'],
+              guided: {
+                typed: 'otherColumn',
+                steps: [
+                  {
+                    step: 'first',
+                    question:
+                      '<span>Reduce la columna de <i>{stOne}</i>.</span>',
+                    label: 'Columna de {stOne}',
+                    solution:
+                      'Se reduce de arriba hacia abajo, con sus signos.',
+                    ifMistake: {
+                      sign: 'Mira los signos: si son diferentes se restan y queda el del mayor.',
+                      number:
+                        'Signos iguales se suman; signos diferentes se restan.',
+                      letter: 'Solo esta columna: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y, si tiene, la letra.',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question:
+                      '<span>Reduce la columna de <i>{stTwo}</i>.</span>',
+                    label: 'Columna de {stTwo}',
+                    solution:
+                      'Se reduce de arriba hacia abajo, con sus signos.',
+                    ifMistake: {
+                      sign: 'Mira los signos: si son diferentes se restan y queda el del mayor.',
+                      number:
+                        'Signos iguales se suman; signos diferentes se restan.',
+                      letter: 'Solo esta columna: escribe un término.',
+                      unfinished: 'Reduce los dos en un solo término.',
+                      form: 'Escribe el número y, si tiene, la letra.',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe la respuesta completa.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {stOtherColumnRight}.',
+                    ifMistake: {
+                      sign: 'Copia cada resultado con su signo.',
+                      number: 'Copia los números que ya calculaste.',
+                      letter: 'Escribe los dos términos.',
+                      unfinished: 'Escribe los términos ya reducidos.',
+                      form: 'Falta algo: después de + o − va un término.',
+                    },
+                  },
                 ],
-                result: ['{psAMinusC}<i>x</i>', '+ {psBMinusD}<i>y</i>'],
               },
-              prompt: 'Suma en columnas: {psColumn} con {psColumnSecond}',
-              ask: '¿Cuál es el resultado?',
-              ifRight:
-                'Cada columna por separado, con su signo: {psColumnRight}.',
-              solution:
-                'Cada columna por separado, con su signo: {psColumnRight}.',
+              prompt: 'Suma en columnas.',
+              ifRight: 'El resultado es {stOtherColumnRight}.',
+              solution: 'El resultado es {stOtherColumnRight}.',
             },
           ],
         },

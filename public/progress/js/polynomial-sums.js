@@ -55,7 +55,8 @@ export function writeTerms(terms) {
  * b − d are always 2 or more. `like` has the problems solved in steps.
  * @param {(min: number, max: number) => number} randomBetween
  * @returns {{ a: number, b: number, c: number, d: number,
- *   like: ReturnType<typeof likeTermsProblems> }}
+ *   like: ReturnType<typeof likeTermsProblems>,
+ *   typed: ReturnType<typeof typedNumbers> }}
  */
 export function polynomialSumNumbers(randomBetween) {
   const c = randomBetween(2, 4);
@@ -65,6 +66,34 @@ export function polynomialSumNumbers(randomBetween) {
     c,
     d: c === 2 ? 3 : 2,
     like: likeTermsProblems(randomBetween),
+    typed: typedNumbers(randomBetween),
+  };
+}
+
+const TYPED_LETTERS = [
+  ['a', 'b'],
+  ['x', 'y'],
+  ['m', 'n'],
+];
+
+/**
+ * The numbers and letters of the questions of 1.6 that are typed, so each try
+ * is a different one. a − c is 2 or more and b is never d, so no result is 0.
+ * @param {(min: number, max: number) => number} randomBetween
+ */
+function typedNumbers(randomBetween) {
+  const a = randomBetween(5, 9);
+  const [one, two] = TYPED_LETTERS[randomBetween(0, TYPED_LETTERS.length - 1)];
+  const b = randomBetween(2, 9);
+  // Any number from 2 to 9 but b
+  const other = randomBetween(2, 8);
+  return {
+    a,
+    b,
+    c: randomBetween(2, a - 2),
+    d: other < b ? other : other + 1,
+    one,
+    two,
   };
 }
 
@@ -123,7 +152,7 @@ const typingKeys = ([one, two]) => [
   [7, 8, 9, '⌫'],
   [4, 5, 6, '+'],
   [1, 2, 3, '−'],
-  [one, 0, two],
+  [one, 0, two].filter((key) => key !== undefined),
 ];
 
 /** «(8x − 5y) + (−3x + 2y)» */
@@ -202,12 +231,257 @@ export function likeTermsSteps(texts, numbers, problem) {
 }
 
 /**
+ * @typedef {{ step: 'remove' | 'first' | 'second' | 'conclusion', question: string, label: string,
+ *   solution: string, ifMistake: Record<string, string> }} TypedText
+ */
+
+/**
+ * The second parenthesis of exercise 1.6 with its signs changed.
+ * @param {ReturnType<typeof typedNumbers>} numbers
+ * @returns {Term[]}
+ */
+const oppositeTerms = ({ c, d, one, two }, sign = 1) => [
+  [-c, one],
+  [sign * d, two],
+];
+
+/**
+ * @param {ReturnType<typeof typedNumbers>} numbers
+ * @param {1 | -1} [sign] - Of the second term; the other parenthesis has the
+ *   opposite one.
+ */
+const firstTerms = ({ a, b, one, two }, sign = 1) =>
+  /** @type {Term[]} */ ([
+    [a, one],
+    [sign * b, two],
+  ]);
+
+/**
+ * @param {ReturnType<typeof typedNumbers>} numbers
+ * @param {1 | -1} [sign] - As in `firstTerms`.
+ */
+const secondTerms = ({ c, d, one, two }, sign = 1) =>
+  /** @type {Term[]} */ ([
+    [c, one],
+    [-sign * d, two],
+  ]);
+
+/**
+ * A problem typed one part at a time (ADR 0175): each step has the terms it
+ * must write.
+ * @param {TypedText[]} texts
+ * @param {Term[][]} parts - The terms of each parenthesis or letter.
+ * @param {string[]} letters
+ * @param {string} title - The expression on top.
+ */
+const typedSteps = (texts, parts, letters, title) => ({
+  parts,
+  names: Object.fromEntries(letters.map((l) => [l, `<i>${l}</i>`])),
+  illustration: { name: 'term-boxes', title, boxes: [] },
+  isWhole: false,
+  isCards: true,
+  steps: texts.map((text) => ({
+    ...text,
+    input: 'tiles',
+    keys: typingKeys(letters),
+    isTyped: true,
+  })),
+});
+
+/**
+ * A minus before a parenthesis: the pupil writes each term with its new sign.
+ * @param {TypedText[]} texts
+ * @param {{ typed: ReturnType<typeof typedNumbers> }} numbers
+ */
+export function oppositeSteps(texts, { typed }) {
+  return typedSteps(
+    texts,
+    oppositeTerms(typed).map((term) => [term]),
+    [typed.one, typed.two],
+    `−(${writeTerms(secondTerms(typed))})`,
+  );
+}
+
+/**
+ * A subtraction of exercise 1.6: the pupil removes the parentheses, reduces one
+ * letter at a time and writes the answer, as in the notebook.
+ * @param {TypedText[]} texts
+ * @param {{ typed: ReturnType<typeof typedNumbers> }} numbers
+ * @param {1 | -1} [sign] - As in `firstTerms`.
+ */
+export function subtractionSteps(texts, { typed }, sign = 1) {
+  const first = firstTerms(typed, sign);
+  const opposite = oppositeTerms(typed, sign);
+  const second = secondTerms(typed, sign);
+  return typedSteps(
+    texts,
+    [
+      [first[0], opposite[0]],
+      [first[1], opposite[1]],
+    ],
+    [typed.one, typed.two],
+    `(${writeTerms(first)})\u00a0−\u00a0(${writeTerms(second)})`,
+  );
+}
+
+/**
+ * The same with a minus in the first parenthesis: (ax − by) − (cx + dy).
+ * @param {TypedText[]} texts
+ * @param {{ typed: ReturnType<typeof typedNumbers> }} numbers
+ */
+export function differenceSteps(texts, numbers) {
+  return subtractionSteps(texts, numbers, -1);
+}
+
+/**
+ * The rows of a sum in columns, in exercise 1.7: two of them, so each question
+ * of the same try is another sum.
+ * @param {ReturnType<typeof typedNumbers>} numbers
+ * @returns {{ column: Term[][], columnOther: Term[][] }}
+ */
+const columnRows = ({ a, b, c, d, one, two }) => ({
+  column: [
+    [
+      [a, one],
+      [-d, two],
+    ],
+    [
+      [-c, one],
+      [b, two],
+    ],
+  ],
+  columnOther: [
+    [
+      [c, one],
+      [b, two],
+    ],
+    [
+      [-a, one],
+      [-d, two],
+    ],
+  ],
+});
+
+/** A term of the second column, with its sign apart, as in the notebook. */
+const signed = ([n, letter]) =>
+  `${n < 0 ? '−' : '+'}\u00a0${writeTerms([[Math.abs(n), letter]])}`;
+
+/**
+ * A sum in columns: the pupil adds each column and writes the answer.
+ * @param {TypedText[]} texts
+ * @param {Term[][]} rows - The two polynomials.
+ * @param {[string, string]} letters
+ */
+function columnTypedSteps(texts, [top, bottom], letters) {
+  const row = ([first, second]) => [writeTerms([first]), signed(second)];
+  return {
+    ...typedSteps(
+      texts,
+      [
+        [top[0], bottom[0]],
+        [top[1], bottom[1]],
+      ],
+      letters,
+      '',
+    ),
+    // The columns go inside each step, with the answer typed under its own
+    illustration: undefined,
+    columns: { letters, rows: [row(top), row(bottom)] },
+  };
+}
+
+/**
+ * @param {TypedText[]} texts
+ * @param {{ typed: ReturnType<typeof typedNumbers> }} numbers
+ */
+export function columnSteps(texts, { typed }) {
+  const { column } = columnRows(typed);
+  return columnTypedSteps(texts, column, [typed.one, typed.two]);
+}
+
+/**
+ * @param {TypedText[]} texts
+ * @param {{ typed: ReturnType<typeof typedNumbers> }} numbers
+ */
+export function otherColumnSteps(texts, { typed }) {
+  const { columnOther } = columnRows(typed);
+  return columnTypedSteps(texts, columnOther, [typed.one, typed.two]);
+}
+
+/**
+ * The parentheses of the subtraction with numbers alone: (−cx + b) − (x + d).
+ * @param {ReturnType<typeof typedNumbers>} numbers
+ * @returns {{ first: Term[], second: Term[], changed: Term[] }}
+ */
+function mixedTerms({ b, c, d, one }) {
+  return {
+    first: [
+      [-c, one],
+      [b, ''],
+    ],
+    second: [
+      [1, one],
+      [d, ''],
+    ],
+    changed: [
+      [-1, one],
+      [-d, ''],
+    ],
+  };
+}
+
+/**
+ * A subtraction with a letter and numbers alone, typed step by step.
+ * @param {TypedText[]} texts
+ * @param {{ typed: ReturnType<typeof typedNumbers> }} numbers
+ */
+export function mixedSteps(texts, { typed }) {
+  const { first, second, changed } = mixedTerms(typed);
+  return typedSteps(
+    texts,
+    [
+      [first[0], changed[0]],
+      [first[1], changed[1]],
+    ],
+    [typed.one],
+    `(${writeTerms(first)})\u00a0−\u00a0(${writeTerms(second)})`,
+  );
+}
+
+/** @param {ReturnType<typeof typedNumbers>} typed - Blanks `st…`. */
+function typedValues(typed) {
+  const { a, b, c, d, one, two } = typed;
+  const changed = [...firstTerms(typed), ...oppositeTerms(typed)];
+  const other = [...firstTerms(typed, -1), ...oppositeTerms(typed, -1)];
+  const { column, columnOther } = columnRows(typed);
+  const mixed = mixedTerms(typed);
+  const total = (terms) => writeTerms(combineLikeTerms(terms));
+  return {
+    stColumnRight: total(column.flat()),
+    stOtherColumnRight: total(columnOther.flat()),
+    stMixedOpen: writeTerms([...mixed.first, ...mixed.changed]),
+    stMixedRight: total([...mixed.first, ...mixed.changed]),
+    stA: a,
+    stB: b,
+    stC: c,
+    stD: d,
+    stOne: one,
+    stTwo: two,
+    stOpen: writeTerms(changed),
+    stRight: writeTerms(combineLikeTerms(changed)),
+    stMinusRight: writeTerms(oppositeTerms(typed)),
+    stOtherOpen: writeTerms(other),
+    stOtherRight: writeTerms(combineLikeTerms(other)),
+  };
+}
+
+/**
  * The blanks of the templates of classes g8-c003 and g8-c004. In each name,
  * "right" is the answer and "wrong" a real mistake.
  * @param {ReturnType<typeof polynomialSumNumbers>} numbers
  * @returns {Record<string, string | number>}
  */
-export function polynomialSumValues({ a, b, c, d, like }) {
+export function polynomialSumValues({ a, b, c, d, like, typed }) {
   const write = writeTerms;
   const sum = (...terms) => write(combineLikeTerms(terms));
   const group = (...terms) => `(${write(terms)})`;
@@ -228,26 +502,11 @@ export function polynomialSumValues({ a, b, c, d, like }) {
     [c, 'a'],
     [-d, 'b'],
   ];
-  const first5x = [
-    [a, 'x'],
-    [-b, 'y'],
-  ];
   // Exercise 6: subtraction
-  const second6 = [
-    [c, 'x'],
-    [d, 'y'],
-  ];
   const minus5 = changeSigns(second5);
   // Exercise 7: with numbers, and in columns
-  const first7 = [
-    [-c, 'x'],
-    [a, ''],
-  ];
-  const second7 = [
-    [1, 'x'],
-    [b, ''],
-  ];
   return {
+    ...typedValues(typed),
     psA: a,
     psB: b,
     psC: c,
@@ -288,6 +547,17 @@ export function polynomialSumValues({ a, b, c, d, like }) {
       [d, 'n'],
     ]),
     psSub6ReadResult: sum([a, 'm'], [b, 'n'], [-c, 'm'], [d, 'n']),
+    // One letter at a time, for the boxes in steps
+    psSub6ReadM: write([
+      [a, 'm'],
+      [-c, 'm'],
+    ]),
+    psSub6ReadMResult: sum([a, 'm'], [-c, 'm']),
+    psSub6ReadN: write([
+      [b, 'n'],
+      [d, 'n'],
+    ]),
+    psSub6ReadNResult: sum([b, 'n'], [d, 'n']),
     psMinus: `−${group(...second5)}`,
     psMinusRight: write(minus5),
     psMinusFirst: write([
@@ -299,28 +569,8 @@ export function polynomialSumValues({ a, b, c, d, like }) {
     psSub6Right: sum(...first5, ...minus5),
     psSub6First: sum(...first5, [-c, 'a'], [-d, 'b']),
     psSub6None: sum(...first5, ...second5),
-    psSub6x: join(group(...first5x), '−', group(...second6)),
-    psSub6xRight: sum(...first5x, ...changeSigns(second6)),
-    psSub6xFirst: sum(...first5x, [-c, 'x'], [d, 'y']),
-    psSub6xNone: sum(...first5x, ...second6),
 
     psAdd7Read: join(group([a, 'm'], [b, '']), '+', group([c, 'm'], [-d, ''])),
     psAdd7ReadResult: sum([a, 'm'], [b, ''], [c, 'm'], [-d, '']),
-    psSub7: join(group(...first7), '−', group(...second7)),
-    psSub7Open: write([...first7, ...changeSigns(second7)]),
-    psSub7Right: sum(...first7, ...changeSigns(second7)),
-    psSub7X: sum(...first7, [1, 'x'], [-b, '']),
-    psSub7Number: sum(...first7, [-1, 'x'], [b, '']),
-    psColumn: write([
-      [a, 'x'],
-      [-d, 'y'],
-    ]),
-    psColumnSecond: write([
-      [-c, 'x'],
-      [b, 'y'],
-    ]),
-    psColumnRight: sum([a, 'x'], [-d, 'y'], [-c, 'x'], [b, 'y']),
-    psColumnSigns: sum([a, 'x'], [-d, 'y'], [c, 'x'], [b, 'y']),
-    psColumnLast: sum([a, 'x'], [-d, 'y'], [-c, 'x'], [-b, 'y']),
   };
 }

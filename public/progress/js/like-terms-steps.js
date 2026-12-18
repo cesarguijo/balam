@@ -36,6 +36,40 @@ export function checkGroups(tiles, terms) {
 }
 
 /**
+ * @param {string} text - A well formed polynomial, as typed.
+ * @returns {Term[]} Its terms, in the order written.
+ */
+const readTerms = (text) =>
+  text.split(/(?=[+−])/).map((part) => {
+    const [, sign, digits, letters] = part.match(/^([+−]?)(\d*)([a-z]*)$/);
+    const size = digits === '' ? 1 : Number(digits);
+    return [sign === '−' ? -size : size, letters];
+  });
+
+/**
+ * A subtraction written without its parentheses: every term once, each with
+ * its sign, in any order.
+ * @param {(string | number)[]} keys - Digits, letters and signs.
+ * @param {Term[]} terms - With the signs already changed.
+ * @returns {'right' | 'form' | 'sign' | 'incomplete' | 'number'}
+ */
+export function checkRemoved(keys, terms) {
+  const text = keys.join('').replace(/^\+/, '');
+  if (!/^−?(\d*[a-z]|\d+)([+−](\d*[a-z]|\d+))*$/.test(text)) return 'form';
+  const written = readTerms(text);
+  if (written.length !== terms.length) return 'incomplete';
+  const sorted = (list, size) =>
+    list
+      .map(([n, l]) => `${size(n)}${l}`)
+      .sort()
+      .join();
+  if (sorted(written, Number) === sorted(terms, Number)) return 'right';
+  return sorted(written, Math.abs) === sorted(terms, Math.abs)
+    ? 'sign'
+    : 'number';
+}
+
+/**
  * Step 2: the result typed key by key.
  * @param {(string | number)[]} keys - Digits, letters and signs.
  * @param {Term[]} terms
@@ -46,12 +80,7 @@ export function checkWritten(keys, terms) {
   if (!/^−?\d*[a-z]*([+−]\d*[a-z]*)*$/.test(text) || /[+−]$/.test(text)) {
     return 'form';
   }
-  /** @type {Term[]} */
-  const written = text.split(/(?=[+−])/).map((part) => {
-    const [, sign, digits, letters] = part.match(/^([+−]?)(\d*)([a-z]*)$/);
-    const size = digits === '' ? 1 : Number(digits);
-    return [sign === '−' ? -size : size, letters];
-  });
+  const written = readTerms(text);
   const right = new Map(combineLikeTerms(terms).map(([n, l]) => [l, n]));
   if (written.some(([, letters]) => !right.has(letters))) return 'letter';
   if (new Set(written.map(([, l]) => l)).size < written.length) {
@@ -62,6 +91,16 @@ export function checkWritten(keys, terms) {
   return written.every(([n, l]) => Math.abs(right.get(l)) === Math.abs(n))
     ? 'sign'
     : 'number';
+}
+
+/**
+ * The terms of one letter, typed as one. A «+» in front is fine.
+ * @param {(string | number)[]} keys - The keys typed.
+ * @param {Term[]} terms - The ones to reduce; all with the same letter.
+ * @returns {string} 'right', or the mistake as in `checkWritten`.
+ */
+export function checkOneLetter(keys, terms) {
+  return checkWritten(keys[0] === '+' ? keys.slice(1) : keys, terms);
 }
 
 /**

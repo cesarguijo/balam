@@ -41,13 +41,16 @@ export function termCountName(count) {
  * The numbers of classes g8-c001 and g8-c002. Never the ones of the book
  * (8x², 10m², the number 8).
  * @param {(min: number, max: number) => number} randomBetween
- * @returns {{ k: number, b: number, c: number, e: number, p: number }}
+ * @returns {{ k: number, letter: string, b: number, c: number, e: number,
+ *   p: number }}
  */
 export function polynomialNumbers(randomBetween) {
   const big = [6, 7, 9];
   const k = big[randomBetween(0, 2)];
   return {
-    monoK: k,
+    k,
+    // The letter of the solved example, so another one looks different
+    letter: ['a', 'b', 'm', 'y'][randomBetween(0, 3)],
     b: randomBetween(4, 5),
     // Two equal numbers on one screen would be confusing
     c: big.filter((number) => number !== k)[randomBetween(0, 1)],
@@ -64,22 +67,19 @@ const POWERS = { 2: '²', 3: '³', 4: '⁴' };
  * @param {ReturnType<typeof polynomialNumbers>} numbers
  * @returns {Record<string, string | number>}
  */
-export function polynomialValues({ k, b, c, e, p }) {
+export function polynomialValues({ k, letter, b, c, e, p }) {
   const join = (...parts) => parts.join('\u00a0');
   return {
     monoK: k,
+    monoLetter: letter,
+    // The same letter as many times as the exponent says
+    monoProduct: Array(e).fill(`<i>${letter}</i>`).join('\u00a0×\u00a0'),
     monoB: b,
     monoC: c,
     monoE: e,
     monoP: p,
     pow: POWERS[e],
     powP: POWERS[p],
-    // One box for each x, as many as the exponent says
-    ...Object.fromEntries(
-      [1, 2, 3, 4].map((i) => [`xBox${i}`, i <= e ? '<i>x</i>' : '']),
-    ),
-    // x × x × x, as many as the exponent says
-    xProduct: Array(e).fill('<i>x</i>').join('\u00a0×\u00a0'),
     terms1: join(`${k}<i>x</i>²`, '−', `${b}<i>x</i>`, '+', c),
     terms2: join(`${k}<i>ab</i>`, '−', c),
     terms3: join('<i>a</i>', '−', `${b}<i>b</i>`, '+', c),

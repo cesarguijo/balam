@@ -117,3 +117,15 @@ th.notebook__cell {
   background: var(--amber-200);
   font-weight: var(--font-weight-bold);
 }
+
+/* A sum in columns: cells of one width, so the lines line up with each other */
+.notebook__row {
+  display: inline-grid;
+  grid-template-columns: repeat(3, var(--size-control));
+  text-align: right;
+}
+
+/* The line under the two rows that are added */
+.notebook__row--total {
+  border-top: 2px solid currentcolor;
+}

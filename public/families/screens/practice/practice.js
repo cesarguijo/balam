@@ -16,6 +16,7 @@ import { answerOption } from '../../../components/answer-option/answer-option.js
 import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
 import {
   illustration,
+  showNextStep,
   signsWithWords,
 } from '../../../components/illustration/illustration.js';
 import { t } from '../../../js/i18n/es.js';
@@ -49,6 +50,7 @@ import {
   DECIMAL_FRACTIONS,
   answerPractice,
   tryAgain,
+  anotherExample,
   firstRoundDone,
   hasPractice,
   practiceParts,
@@ -1491,15 +1493,32 @@ function drawFigureDone(question, chosen) {
  */
 function drawAnswer(question, chosen) {
   if (question.input === 'read') {
+    // A solved example that goes one step at a time
+    const { name, steps } = question.illustration;
+    const inSteps = name === 'worked-steps' || Boolean(steps);
     return /* HTML */ `
       ${illustration(question.illustration)}
-      <button class="flat-button practice__read" type="button">
-        ${t(
-          question.illustration.name === 'worked-steps'
-            ? 'practice.next-step'
-            : 'practice.next',
-        )}
-      </button>
+      ${
+        inSteps
+          ? /* HTML */ `<button
+              class="flat-button practice__next-step"
+              type="button"
+            >
+              ${t('practice.next-step')}
+            </button>`
+          : ''
+      }
+      <div class="practice__read-end" ${inSteps ? 'hidden' : ''}>
+        <button class="flat-button practice__read" type="button">
+          ${t('practice.understood')}
+        </button>
+        <button
+          class="flat-button flat-button--secondary practice__another"
+          type="button"
+        >
+          ${t('practice.another-example')}
+        </button>
+      </div>
     `;
   }
   if (question.input === 'number-line') return drawNumberLine(question, chosen);
@@ -1993,16 +2012,24 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
 
     // A step that only teaches goes on with no feedback (ADR 0174)
-    app.querySelector('.practice__read')?.addEventListener('click', (event) => {
-      // A solved example goes one step at a time (ADR 0174)
-      const hidden = app.querySelectorAll('.worked-steps__step[hidden]');
-      if (hidden.length > 0) {
+    // A solved example goes one step at a time (ADR 0174)
+    app
+      .querySelector('.practice__next-step')
+      ?.addEventListener('click', (event) => {
         const button = /** @type {HTMLElement} */ (event.currentTarget);
-        hidden[0].removeAttribute('hidden');
-        if (hidden.length === 1) button.textContent = t('practice.next');
-        button.scrollIntoView({ block: 'nearest' });
-        return;
-      }
+        if (!showNextStep(app)) {
+          button.remove();
+          app.querySelector('.practice__read-end').removeAttribute('hidden');
+        }
+        app
+          .querySelector('.practice__read-end, .practice__next-step')
+          .scrollIntoView({ block: 'nearest' });
+      });
+    app.querySelector('.practice__another')?.addEventListener('click', () => {
+      practice = anotherExample(practice, randomNumbers);
+      drawQuestion();
+    });
+    app.querySelector('.practice__read')?.addEventListener('click', () => {
       practice = answerPractice(practice, 'read', randomNumbers);
       drawQuestion();
     });

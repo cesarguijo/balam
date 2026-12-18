@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as polynomials from '../../public/progress/js/polynomials.js';
 import {
+  anotherExample,
   answerPractice,
   fillTemplate,
   startPractice,
@@ -30,7 +31,7 @@ test('termCountName names a polynomial by how many terms it has', () => {
   ]);
 });
 
-const numbers = { k: 6, b: 4, c: 7, e: 3, p: 2 };
+const numbers = { k: 6, letter: 'a', b: 4, c: 7, e: 3, p: 2 };
 const all = {
   bonus: 120,
   pays: [250, 340],
@@ -42,6 +43,7 @@ const all = {
     c: 3,
     d: 2,
     like: sums.likeTermsProblems((min) => min),
+    typed: { a: 7, b: 5, c: 3, d: 2, one: 'a', two: 'b' },
   },
 };
 const exercises = LESSONS_8[0].classes.flatMap((lesson) => lesson.exercises);
@@ -59,12 +61,12 @@ test('grade 8 practice: the right answer of every question', () => {
     ),
     [
       ['read', 'binomio', 'monomio', '6x², −4x, 7', 'trinomio', 'binomio'],
-      ['read', '3', '3', '0', '2'],
+      ['read', 'right', 'right', 'right', 'right'],
       ['read', '3', '3', '3', '1'],
       ['read', 'right', 'right'],
       ['read', 'right', 'right'],
-      ['read', '−3a + 2b', '5a + 7b', '5x − 7y'],
-      ['read', '5x + 3y', '−4x + 3', '5x + 3y'],
+      ['read', 'right', 'right', 'right'],
+      ['read', 'right', 'right', 'right'],
     ],
   );
 });
@@ -82,10 +84,8 @@ test('grade 8 practice: three different options and no blank left', () => {
 });
 
 test('grade 8 practice: an expression never breaks in two lines', () => {
-  const { terms1, terms4, poly1, xProduct } =
-    polynomials.polynomialValues(numbers);
-  for (const text of [terms1, poly1, xProduct])
-    assert.doesNotMatch(String(text), / /);
+  const { terms1, terms4, poly1 } = polynomials.polynomialValues(numbers);
+  for (const text of [terms1, poly1]) assert.doesNotMatch(String(text), / /);
   assert.doesNotMatch(String(terms4).replace(/<math>.*<\/math>/, ''), / /);
 });
 
@@ -106,22 +106,6 @@ test('grade 8 practice: no hint before answering', () => {
 test('grade 8 practice: "Continuar" leaves the step that teaches', () => {
   const practice = startPractice([exercises[0]], () => all);
   assert.equal(answerPractice(practice, 'read', () => all).length, 5);
-});
-
-test('grade 8 practice: one box for each x of the exponent', () => {
-  const [, question] = ask(exercises[1]);
-  const x = '<i>x</i>';
-  assert.deepEqual(question.illustration.boxes, [x, x, x, '']);
-});
-
-test('grade 8 practice: the boxes come with the product they stand for', () => {
-  const [, power, twoLetters] = ask(exercises[1]);
-  const plain = (text) => text.replace(/<\/?i>/g, '');
-  assert.match(plain(power.illustration.title), /^6x³ = 6\s×\sx\s×\sx\s×\sx$/);
-  assert.match(
-    plain(twoLetters.illustration.title),
-    /^4xy² = 4\s×\sx\s×\sy\s×\sy$/,
-  );
 });
 
 test('grade 8 practice: every letter is curved, so x never looks like ×', () => {
@@ -189,5 +173,33 @@ test('grade 8 practice 1.5: remove parentheses, group and write', () => {
   assert.doesNotMatch(
     JSON.stringify([steps, alone]),
     /\{[a-zA-Z]+\d?\}|undefined/,
+  );
+});
+
+// The fixed numbers above would hide a name that the generator gets wrong
+test('grade 8 practice: the generated numbers leave nothing undefined', () => {
+  for (const pick of [(min) => min, (min, max) => max]) {
+    const values = {
+      ...all,
+      polynomials: polynomials.polynomialNumbers(pick),
+      polynomialSums: sums.polynomialSumNumbers(pick),
+    };
+    for (const { practiceTemplate } of exercises)
+      for (const [index] of practiceTemplate.cases.entries()) {
+        const question = fillTemplate(practiceTemplate, values, index);
+        assert.doesNotMatch(JSON.stringify(question), /undefined|NaN/);
+      }
+  }
+});
+
+test('anotherExample: the same step with other numbers', () => {
+  const practice = startPractice([exercises[0]], () => all);
+  const other = { ...all, polynomials: { ...numbers, letter: 'm' } };
+  const changed = anotherExample(practice, () => other);
+  assert.equal(changed.length, practice.length);
+  assert.equal(changed[0].question.input, 'read');
+  assert.notDeepEqual(
+    changed[0].question.illustration,
+    practice[0].question.illustration,
   );
 });

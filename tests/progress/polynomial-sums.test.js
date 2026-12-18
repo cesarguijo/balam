@@ -1,4 +1,8 @@
-import { test } from 'node:test';
+import {
+  checkOneLetter,
+  checkRemoved,
+} from '../../public/progress/js/like-terms-steps.js';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as sums from '../../public/progress/js/polynomial-sums.js';
 
@@ -81,4 +85,52 @@ test('likeTermsProblems: two pairs, a minus, no 0 and other letters', () => {
     assert.notEqual(first[0][1], second[0][1]);
   }
   assert.ok(shapes.size > 10);
+});
+
+describe('checkOneLetter', () => {
+  const term = /** @type {[number, string][]} */ ([[3, 'b']]);
+
+  test('the term is right with or without its «+»', () => {
+    assert.equal(checkOneLetter(['+', 3, 'b'], term), 'right');
+    assert.equal(checkOneLetter([3, 'b'], term), 'right');
+  });
+
+  test('a sign that did not change is told apart', () => {
+    assert.equal(checkOneLetter(['−', 3, 'b'], term), 'sign');
+  });
+
+  test('two terms of one letter are reduced', () => {
+    assert.equal(
+      checkOneLetter(
+        [7, 'b'],
+        [
+          [5, 'b'],
+          [2, 'b'],
+        ],
+      ),
+      'right',
+    );
+  });
+});
+
+describe('checkRemoved', () => {
+  const terms = /** @type {[number, string][]} */ ([
+    [8, 'a'],
+    [6, 'b'],
+    [-4, 'a'],
+    [2, 'b'],
+  ]);
+  const type = (text) => checkRemoved([...text], terms);
+
+  test('every term with its sign is right', () => {
+    assert.equal(type('8a+6b−4a+2b'), 'right');
+  });
+
+  test('a sign that did not change is told apart', () => {
+    assert.equal(type('8a+6b−4a−2b'), 'sign');
+  });
+
+  test('a missing term is told apart', () => {
+    assert.equal(type('8a+6b−4a'), 'incomplete');
+  });
 });
