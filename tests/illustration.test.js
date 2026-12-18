@@ -478,3 +478,11 @@ describe('angle pair figure', () => {
     assert.match(html, /illustration--angle/);
   });
 });
+
+test('line-point: the line m of the book with the point F on it', () => {
+  const svg = illustration({ name: 'line-point', line: 'm', point: 'F' });
+  assert.match(svg, /<circle class="illustration__vertex"/);
+  assert.match(svg, />F<\/text>/);
+  assert.match(svg, />m<\/text>/);
+  assert.match(svg, /aria-label="Recta m con el punto F"/);
+});

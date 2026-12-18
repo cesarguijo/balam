@@ -23,6 +23,8 @@
  * - familia16: Nora (7-1), with exercise 1.12 of unit 2 as the task.
  * - familia19: Irene (7-1), alone, with class 75 in progress.
  * - familia20: Marta (7-1), alone, with class 76 in progress (exercise 1.2: draw).
+ * - familia21: Olga (7-1), alone, with class 77 in progress (bisector).
+ * - familia22: Pablo (7-1), alone, with class 78 in progress (perpendicular).
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -326,6 +328,24 @@ await db.doc('families/family-20').set({
   username: 'familia20',
   children: [
     { id: 'practice-u5-1-3', name: 'Marta', grade: 7, groupId: '7-1' },
+  ],
+  groupIds: ['7-1'],
+});
+
+// To try the bisector with the compass, class 77 (ADR 0167): one pupil too
+await createUser('family-21', 'familia21');
+await db.doc('families/family-21').set({
+  username: 'familia21',
+  children: [{ id: 'practice-u5-2-1', name: 'Olga', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
+// To try the perpendicular with the compass, class 78: one pupil too
+await createUser('family-22', 'familia22');
+await db.doc('families/family-22').set({
+  username: 'familia22',
+  children: [
+    { id: 'practice-u5-3-1', name: 'Pablo', grade: 7, groupId: '7-1' },
   ],
   groupIds: ['7-1'],
 });
@@ -922,6 +942,28 @@ const progress = [
     familyUid: 'family-20',
     markedUpTo: 75,
     reviewedUpTo: 'g7-c075',
+    wrongExercises: [],
+  },
+  {
+    // To try class 77 (ADR 0167): class 76 is done, and class 77 is in progress
+    // because the family has not marked it yet (the bisector with the compass)
+    childId: 'practice-u5-2-1',
+    name: 'Olga',
+    groupId: '7-1',
+    familyUid: 'family-21',
+    markedUpTo: 76,
+    reviewedUpTo: 'g7-c076',
+    wrongExercises: [],
+  },
+  {
+    // To try class 78: class 77 is done, and class 78 is in progress because
+    // the family has not marked it yet (the perpendicular with the compass)
+    childId: 'practice-u5-3-1',
+    name: 'Pablo',
+    groupId: '7-1',
+    familyUid: 'family-22',
+    markedUpTo: 77,
+    reviewedUpTo: 'g7-c077',
     wrongExercises: [],
   },
   {

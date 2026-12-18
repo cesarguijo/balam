@@ -1946,6 +1946,30 @@ export function angleFigure({
 }
 
 /**
+ * A line with a point on it, as the book draws it for a perpendicular (class
+ * 78): the line's letter past its right end and the point's letter under it.
+ * @param {{ line: string, point: string }} data - The two letters.
+ * @returns {string} SVG.
+ * @example
+ * linePointFigure({ line: 'm', point: 'F' });
+ */
+export function linePointFigure({ line, point }) {
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment illustration--angle"
+      viewBox="0 0 240 60"
+      role="img"
+      aria-label="Recta ${line} con el punto ${point}"
+    >
+      <path class="illustration__line" d="M20 25 L205 25" />
+      <circle class="illustration__vertex" cx="112" cy="25" r="5" />
+      <text x="112" y="44">${point}</text>
+      <text x="221" y="25">${line}</text>
+    </svg>
+  `;
+}
+
+/**
  * Two angles side by side that share a side: together they make a square
  * corner (90°) or a straight line (180°). One carries its number, the other
  * is marked `x`. The pupil sees why they add up to 90 or 180.
@@ -2137,6 +2161,7 @@ const drawings = {
   'loose-points': (data) => loosePoints(data),
   angle: (data) => angleFigure(data),
   'angle-pair': (data) => anglePairFigure(data),
+  'line-point': (data) => linePointFigure(data),
   'crossing-lines': (data) => crossingLines(data),
   balance: (data) => balanceDrawing(data),
   'balance-steps': (data) => balanceSteps(data),

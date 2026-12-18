@@ -730,6 +730,13 @@ balam-board[adjustable] .board__halo {
   stroke: var(--maya-500);
 }
 
+/* The square of a right angle (class 78): the color of the new line */
+.board__right-angle {
+  fill: none;
+  stroke: var(--maya-500);
+  stroke-width: 2;
+}
+
 /* What «Trazar arco» would draw: faint and dotted, not an arc yet */
 .board__arc--ghost {
   stroke-opacity: 0.5;

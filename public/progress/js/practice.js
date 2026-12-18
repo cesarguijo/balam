@@ -8594,6 +8594,33 @@ export function fillAngleBisectTemplate(template, numbers, caseIndex) {
 }
 
 /**
+ * A perpendicular through a point of a line with ruler and compass (class 78,
+ * exercise 1). It is the bisector of the straight angle at F, so the board,
+ * the step and the check are those of `fillAngleBisectTemplate`.
+ * @param {AngleBisectTemplate} template - The template to fill; its type is
+ *   'perpendicular'.
+ * @param {{ slant: number, position: number }} numbers - From `perpendicularNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillPerpendicularTemplate(template, numbers, caseIndex) {
+  const { slant, position } = numbers;
+  const question = fillAngleBisectTemplate(
+    template,
+    { degrees: 180, slant },
+    caseIndex,
+  );
+  question.guidedSteps.bisect = {
+    degrees: 180,
+    slant,
+    position,
+    line: true,
+    letters: ['', 'F', ''],
+  };
+  return question;
+}
+
+/**
  * Complement and supplement as a proof of three lines (class 76, exercise 4,
  * ADR 0166): the sum and its reason, the rest and its reason, the result.
  * `tasks` says what each task adds up to; `steps` has the texts of each step.
@@ -8817,6 +8844,8 @@ const FILLERS = {
   'angle-draw': fillAngleDrawTemplate,
   // Class 77, exercise 1: the bisector with ruler and compass
   'angle-bisect': fillAngleBisectTemplate,
+  // Class 78, exercise 1: a perpendicular through a point of a line
+  perpendicular: fillPerpendicularTemplate,
   // Exercise 4 of class 76 (ADR 0166): complement and supplement, three lines
   'angle-pair': fillAnglePairTemplate,
   // Exercise 5 of class 76 (ADR 0166): crossing lines, one angle per screen

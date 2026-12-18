@@ -257,17 +257,37 @@ function markLetters(slot, answer, letters, why) {
  * - `watch`: `demo`, the compass plays the construction with «Siguiente»;
  * - `steps`: the pill tells the next move, and the next point pulses;
  * - `task`: no hints, only the task.
- * @param {{ degrees: number, slant: number, letters: [string, string, string] }} bisect
+ * With `line` (class 78) the angle is straight: a line m with the point F on it,
+ * `position` steps left or right of the centre.
+ * @param {{ degrees: number, slant: number, letters: [string, string, string], line?: boolean, position?: number }} bisect
  * @param {'watch' | 'steps' | 'task'} help - From `compassHelp`.
  * @returns {HTMLElement}
  */
-function compassBoard({ degrees, slant, letters }, help) {
+function compassBoard(bisect, help) {
+  const { degrees, slant, letters, line, position } = bisect;
   const element = document.createElement('balam-board');
   element.setAttribute('compass', '');
   if (help === 'watch') element.setAttribute('demo', '');
   // The size is known only when the board is on the page
   /** @type {any} */ (element).angle = (size) => {
-    const length = Math.round(Math.min(size.width, size.height) * 0.38);
+    const short = Math.min(size.width, size.height);
+    if (line) {
+      // Low on the board: the arcs cross above the line
+      const vertex = {
+        name: letters[1],
+        x: Math.round(size.width * (0.5 + 0.05 * position)),
+        y: Math.round(size.height * 0.62),
+      };
+      const length = Math.round(short * 0.42);
+      return {
+        vertex,
+        // The left end of the line first, so A is on the left
+        sides: measureSides(vertex, degrees, slant + 180, length, ['', '']),
+        help: help !== 'task',
+        line: true,
+      };
+    }
+    const length = Math.round(short * 0.38);
     const names = [letters[0], letters[2]];
     // The angle is centred by its own size, so it leaves no empty half
     const corner = { x: 0, y: 0 };

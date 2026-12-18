@@ -380,6 +380,24 @@ export function bisectAngleNumbers(randomBetween) {
 }
 
 /**
+ * The line and the point of a perpendicular (class 78, exercise 1). The line
+ * leans from −30° to 30° in steps of 10°, so the perpendicular goes up the
+ * board. `position` says how far F is from the centre of the board, −2 to 2
+ * (negative is left).
+ * @param {(from: number, to: number) => number} randomBetween - A random
+ *   whole number, both ends included.
+ * @returns {{ slant: number, position: number }}
+ * @example
+ * perpendicularNumbers((from) => from); // { slant: -30, position: -2 }
+ */
+export function perpendicularNumbers(randomBetween) {
+  return {
+    slant: 10 * randomBetween(-3, 3),
+    position: randomBetween(-2, 2),
+  };
+}
+
+/**
  * How much help the pupil gets with the compass (ADR 0151, ADR 0130): the
  * help fades over three screens.
  * @param {number} level - The level of guidance, 1 to 3.

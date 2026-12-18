@@ -461,6 +461,9 @@ export class BalamBoard extends HTMLElement {
     const marker = this.querySelector('marker');
     marker.setAttribute('markerWidth', String(arrow));
     marker.setAttribute('markerHeight', String(arrow));
+    // The compass places its drawing by the size: the card's padding has to be
+    // there before measuring
+    if (this.hasAttribute('compass')) this.setAttribute('card', '');
     const { width, height } = this.svg.getBoundingClientRect();
     this.size = { width, height };
     // Angles (ADR 0165): slanted sides make a grid a distraction
@@ -747,7 +750,14 @@ export class BalamBoard extends HTMLElement {
   biggestOpening() {
     const { vertex, sides } = this.angle;
     const side = Math.hypot(sides[0].x - vertex.x, sides[0].y - vertex.y);
-    return Math.round(Math.min(this.size.width * 0.6, side * 0.95));
+    const widest = Math.min(this.size.width * 0.6, side * 0.95);
+    // On a line the cuts are two radii apart: a wider first arc would leave
+    // no room to open more for the arcs of A and B
+    const { needle } = this.compass;
+    const onVertex = Math.hypot(needle.x - vertex.x, needle.y - vertex.y) < 1;
+    return Math.round(
+      this.angle.line && onVertex ? Math.min(widest, side * 0.6) : widest,
+    );
   }
 
   /** The buttons and the slider of the compass. */
@@ -1130,7 +1140,11 @@ export class BalamBoard extends HTMLElement {
     const label = this.querySelector('.board__opening');
     if (label) label.hidden = !choosing;
     const slider = this.querySelector('.board__opening-slider');
-    if (slider) slider.value = String(Math.round(opening));
+    if (slider) {
+      // The limit changes with where the needle is (see `biggestOpening`)
+      slider.max = String(this.biggestOpening());
+      slider.value = String(Math.round(opening));
+    }
     // The opening is too small: what opens the compass calls the eye. The
     // slider if it shows; if not, «Abrir»
     const mustOpen =
@@ -1183,11 +1197,16 @@ export class BalamBoard extends HTMLElement {
   drawBisector() {
     const { rayThrough } = this.compass;
     if (!rayThrough) return;
-    const { start, end } = rayAcrossBoard(
-      this.angle.vertex,
-      rayThrough,
-      this.size,
-    );
+    const { vertex } = this.angle;
+    let { start, end } = rayAcrossBoard(vertex, rayThrough, this.size);
+    // The perpendicular is a line: it goes on below F too
+    if (this.angle.line) {
+      const behind = {
+        x: 2 * vertex.x - rayThrough.x,
+        y: 2 * vertex.y - rayThrough.y,
+      };
+      start = rayAcrossBoard(vertex, behind, this.size).end;
+    }
     const ray = svgElement('line', {
       x1: start.x,
       y1: start.y,
@@ -1196,6 +1215,39 @@ export class BalamBoard extends HTMLElement {
     });
     ray.classList.add('board__line', 'board__line--bisector');
     this.querySelector('.board__arcs').append(ray);
+    if (this.angle.line) this.drawRightAngle(rayThrough);
+  }
+
+  /**
+   * The little square at F that marks a right angle (class 78), between line m
+   * and the perpendicular, with the name of the new line.
+   * @param {Point} through - A point of the perpendicular, above F.
+   */
+  drawRightAngle(through) {
+    const { vertex, sides } = this.angle;
+    const side = 14;
+    const step = (to) => {
+      const length = Math.hypot(to.x - vertex.x, to.y - vertex.y);
+      return {
+        x: ((to.x - vertex.x) * side) / length,
+        y: ((to.y - vertex.y) * side) / length,
+      };
+    };
+    const along = step(sides[1]);
+    const up = step(through);
+    const square = svgElement('path', {
+      d: `M ${vertex.x + along.x} ${vertex.y + along.y} l ${up.x} ${up.y} l ${-along.x} ${-along.y}`,
+    });
+    square.classList.add('board__right-angle');
+    // Past the crossing, so the letter does not cover it
+    const name = svgElement('text', {
+      x: vertex.x + (through.x - vertex.x) * 1.3,
+      y: vertex.y + (through.y - vertex.y) * 1.3,
+      dx: this.pointRadius,
+    });
+    name.classList.add('board__letter');
+    name.textContent = 'n';
+    this.querySelector('.board__arcs').append(square, name);
   }
 
   /**
@@ -1236,11 +1288,16 @@ export class BalamBoard extends HTMLElement {
     if (rayThrough) {
       state = 'done';
       iconName = 'circle-check';
-      sentence = t('board.compass-ray-drawn');
+      sentence = t(
+        this.angle.line
+          ? 'board.compass-perpendicular-drawn'
+          : 'board.compass-ray-drawn',
+      );
     } else if (this.arcsAreDone()) {
+      const kind = this.angle.line ? 'perpendicular' : 'ray';
       sentence = this.rayStarted
-        ? t('board.compass-ray')
-        : t('board.compass-ray-start').replace('{name}', vertex.name ?? '');
+        ? t(`board.compass-${kind}`)
+        : t(`board.compass-${kind}-start`).replace('{name}', vertex.name ?? '');
     } else if (cuts.length > 0) {
       state = 'done';
       iconName = 'circle-check';
@@ -1257,7 +1314,11 @@ export class BalamBoard extends HTMLElement {
     }
     if (this.hasAttribute('demo')) {
       sentence = rayThrough
-        ? t('board.compass-ray-drawn')
+        ? t(
+            this.angle.line
+              ? 'board.compass-perpendicular-drawn'
+              : 'board.compass-ray-drawn',
+          )
         : t('board.compass-watch');
     }
     // Without help (level 3) the pill is empty: only the task is left. The
@@ -1298,8 +1359,13 @@ export class BalamBoard extends HTMLElement {
   drawAngle() {
     const layer = this.querySelector('.board__angle');
     layer.replaceChildren();
-    const { vertex } = this.angle;
-    const ends = this.sideEnds();
+    const { vertex, line } = this.angle;
+    // A line runs edge to edge; the sides of an angle stop at their ends
+    const ends = line
+      ? this.angle.sides.map(
+          (side) => rayAcrossBoard(vertex, side, this.size).end,
+        )
+      : this.sideEnds();
     for (const end of ends) {
       const side = svgElement('line', {
         x1: vertex.x,
@@ -1316,10 +1382,49 @@ export class BalamBoard extends HTMLElement {
       halo.classList.add('board__halo');
       layer.append(halo);
     }
-    [vertex, ...ends].forEach((point) =>
-      this.drawPoint(point, '.board__angle'),
-    );
+    // On a line, F's letter goes below: the perpendicular crosses above it
+    const points = line ? [{ ...vertex, name: '' }] : [vertex, ...ends];
+    points.forEach((point) => this.drawPoint(point, '.board__angle'));
+    if (line) {
+      this.drawBaseName();
+      this.drawPointName();
+    }
     this.showStatus();
+  }
+
+  /**
+   * The letter of F (class 78), below it and on the side the perpendicular
+   * does not take: it leans with line m, the right end up or down.
+   */
+  drawPointName() {
+    const { vertex, sides } = this.angle;
+    const goesUp = sides[1].y <= vertex.y;
+    const name = svgElement('text', {
+      x: vertex.x,
+      y: vertex.y,
+      dx: this.pointRadius * (goesUp ? -3 : 1),
+      dy: this.pointRadius * 4,
+    });
+    name.classList.add('board__letter');
+    name.textContent = vertex.name;
+    this.querySelector('.board__angle').append(name);
+  }
+
+  /** The letter of line m, under its right end (class 78). */
+  drawBaseName() {
+    const { vertex, sides } = this.angle;
+    const name = svgElement('text', {
+      // Never past the right edge of the board
+      x: Math.min(
+        vertex.x + (sides[1].x - vertex.x) * 0.9,
+        this.size.width - this.pointRadius * 4,
+      ),
+      y: vertex.y + (sides[1].y - vertex.y) * 0.9,
+      dy: this.pointRadius * 4,
+    });
+    name.classList.add('board__letter');
+    name.textContent = 'm';
+    this.querySelector('.board__angle').append(name);
   }
 
   /** What the pupil does next, in the pill above the board. */

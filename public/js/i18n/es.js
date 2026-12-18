@@ -852,6 +852,11 @@ export const messages = {
     'Toca el punto donde se cruzan los arcos para trazar la bisectriz.',
   'board.compass-ray-start': 'Toca {name} para empezar la bisectriz.',
   'board.compass-ray-drawn': 'Bisectriz trazada.',
+  'board.compass-perpendicular':
+    'Toca el punto donde se cruzan los arcos para trazar la perpendicular.',
+  'board.compass-perpendicular-start':
+    'Toca {name} para empezar la perpendicular.',
+  'board.compass-perpendicular-drawn': 'Perpendicular trazada.',
   'board.compass-open-more': 'Abre más el compás.',
   'board.compass-watch': 'Mira cómo se hace. Toca «Siguiente».',
   'board.compass-next': 'Siguiente',

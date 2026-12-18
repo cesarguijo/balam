@@ -86,6 +86,8 @@ export function rayPassesNear(from, through, target, tolerance) {
  * book's property) and the bisector is its diagonal. The arcs also cross on
  * the other side of the cuts; the crossing the angle holds is the one farther
  * from the vertex (with the same opening the other one is the vertex itself).
+ * On a straight angle (a line, class 78) both crossings are equally far: the
+ * upper one on the screen is taken.
  * Example: sides going right and up, openings 10 and 10 → (10, −10).
  * @param {{ x: number, y: number }} vertex - Where the two sides meet.
  * @param {[{ x: number, y: number }, { x: number, y: number }]} sides - A
@@ -94,8 +96,8 @@ export function rayPassesNear(from, through, target, tolerance) {
  * @param {number} [crossOpening] - Radius of the arcs centred on the cuts;
  *   the same as `cutsOpening` if left out.
  * @returns {{ x: number, y: number } | null} The point, or `null` if there is
- *   none (a side is the vertex, the angle is straight, or the arcs from the
- *   cuts do not reach each other).
+ *   none (a side is the vertex or the arcs from the cuts do not reach each
+ *   other).
  */
 export function bisectorApex(
   vertex,
@@ -113,9 +115,12 @@ export function bisectorApex(
     (point) => fromVertex(point) >= cutsOpening / 1000,
   );
   if (inside.length === 0) return null;
-  return inside.reduce((far, point) =>
-    fromVertex(point) > fromVertex(far) ? point : far,
-  );
+  return inside.reduce((far, point) => {
+    const further = fromVertex(point) - fromVertex(far);
+    // Equally far, give or take the rounding: the upper one
+    if (Math.abs(further) < 1) return point.y < far.y ? point : far;
+    return further > 0 ? point : far;
+  });
 }
 
 /**
@@ -363,11 +368,20 @@ export function autoArc(compass, vertex, sides) {
     const turn = angleTo(vertex, sides[1]) - first;
     // The short way round, between −π and π
     const short = Math.atan2(Math.sin(turn), Math.cos(turn));
-    const low = short >= 0 ? first : first + short;
+    // A straight angle has two short ways: take the one that goes up
+    const isStraight = Math.PI - Math.abs(short) < 0.05;
+    const goesUp = Math.sin(first + Math.PI / 2) < 0;
+    const low = isStraight
+      ? goesUp
+        ? first
+        : first - Math.PI
+      : short >= 0
+        ? first
+        : first + short;
     return {
       ...base,
       from: low - arcPadding,
-      to: low + Math.abs(short) + arcPadding,
+      to: low + (isStraight ? Math.PI : Math.abs(short)) + arcPadding,
     };
   }
   const onVertex = compass.arcs.find(

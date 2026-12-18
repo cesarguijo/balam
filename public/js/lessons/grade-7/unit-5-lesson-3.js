@@ -17,6 +17,40 @@ export const CLASSES = [
         prompt:
           'Construya la perpendicular a la recta m y que pase por el punto F.',
         items: [],
+        inClass: true,
+        // The book's figure, so the family sees what the homework is about
+        illustration: { name: 'line-point', line: 'm', point: 'F' },
+        // It is the bisector of the straight angle at F (class 77)
+        practiceTemplate: {
+          type: 'perpendicular',
+          step: {
+            question: 'Construya la perpendicular a la recta m que pasa por F.',
+            label: 'Perpendicular',
+            solution:
+              'La perpendicular pasa por F y por donde se cruzan los arcos: n\u00a0⊥\u00a0m.',
+            equation: ['n\u00a0⊥\u00a0m'],
+            ifMistake: {
+              wrong:
+                'La recta sale de F y pasa por donde se cruzan los dos últimos arcos.',
+            },
+          },
+          cases: [
+            {
+              prompt: 'Construya la perpendicular con el compás.',
+              ifRight:
+                '¡Bien! La recta n forma ángulos rectos con m: n\u00a0⊥\u00a0m.',
+              solution:
+                'Arco desde F, arcos desde A y B, y la recta por F y por el cruce.',
+            },
+            {
+              prompt: 'Construya la perpendicular con el compás.',
+              ifRight:
+                '¡Bien! La recta n forma ángulos rectos con m: n\u00a0⊥\u00a0m.',
+              solution:
+                'Arco desde F, arcos desde A y B, y la recta por F y por el cruce.',
+            },
+          ],
+        },
       },
     ],
   },

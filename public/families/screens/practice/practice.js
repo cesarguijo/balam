@@ -66,6 +66,7 @@ import {
   angleNumbers,
   measureNumbers,
   bisectAngleNumbers,
+  perpendicularNumbers,
   drawNumbers,
   nameLetters,
   crossingNumbers,
@@ -865,6 +866,8 @@ function randomNumbers(type) {
   if (type === 'angle-draw') return drawNumbers(randomBetween);
   // Class 77, exercise 1: the angle to bisect, in steps of 10°
   if (type === 'angle-bisect') return bisectAngleNumbers(randomBetween);
+  // Class 78, exercise 1: the line and the point F
+  if (type === 'perpendicular') return perpendicularNumbers(randomBetween);
   // Exercise 4 of class 76: the given angle of a complement and of a supplement
   if (type === 'angle-pair') return pairNumbers(randomBetween);
   // Exercise 5 of class 76: the given angle of each kind of screen
