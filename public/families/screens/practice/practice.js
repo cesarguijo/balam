@@ -1583,6 +1583,8 @@ function drawFeedback(question, chosen, isRetry, name, canSee) {
   turn += 1;
   // Changing parts has a hint for each kind of mistake
   let hint = question.ifWrong || (question.solution ?? '');
+  // The exam has its own line for each typical mistake (ADR 0172)
+  hint = question.ifMistake?.[String(chosen)] ?? hint;
   if (isMissedByOne(question, chosen)) hint = question.ifOffByOne;
   if (question.boardPlay?.goal === 'figure')
     hint = figureHint(question, chosen);
@@ -1609,6 +1611,7 @@ function drawFeedback(question, chosen, isRetry, name, canSee) {
   // A right step or drawing already says its result in its card, by the figure
   const isInCard =
     isRight &&
+    !question.isExam &&
     (question.input === 'steps' ||
       question.boardPlay?.goal === 'figure' ||
       question.stepHelp);

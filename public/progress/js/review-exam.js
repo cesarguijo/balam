@@ -793,12 +793,12 @@ const PRODUCED_TOPICS = {
   }),
   complement: ({ complement: degrees }) => ({
     kind: 'number',
-    values: { degrees },
+    values: { degrees, result: 90 - degrees },
     check: (answer) => checkPairResult(answer, 'complement', degrees),
   }),
   supplement: ({ supplement: degrees }) => ({
     kind: 'number',
-    values: { degrees },
+    values: { degrees, result: 180 - degrees },
     check: (answer) =>
       answer === 90 - degrees
         ? 'used-90'
@@ -807,16 +807,19 @@ const PRODUCED_TOPICS = {
   // Asks for the angle opposite to the first one
   verticalAngle: ({ oppositeLines: { first, second } }) => ({
     kind: 'number',
-    values: { first, second },
+    values: { first, second, result: first },
     check: (answer) => checkCrossingResult(answer, 'opposite', [first]),
   }),
   // Two angles are given; the third one completes 180°
   straightAngle: ({ straightLines: { first, second } }) => ({
     kind: 'number',
-    values: { first, second },
+    values: { first, second, result: 180 - first - second },
     check: (answer) => checkCrossingResult(answer, 'three', [first, second]),
   }),
 };
+
+/** Whether the pupil produces the answer of this topic. */
+export const isProducedTopic = (topic) => topic in PRODUCED_TOPICS;
 
 /**
  * One question of the exam whose answer the pupil produces.

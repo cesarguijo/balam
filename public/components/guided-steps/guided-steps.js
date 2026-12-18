@@ -442,57 +442,71 @@ export class GuidedSteps extends HTMLElement {
         </${tag}>
       `;
     }
+    // An exam drawing already answered: the board says it all
+    if (this.isDone && step.input === 'trace') return '';
     const tries = this.tries[index];
     const canSee = !this.mistake && this.canSeeSolution();
     return /* HTML */ `
       <${tag} class="guided-steps__step guided-steps__step--current">
-        ${this.level === 2 ? '' : `<span class="guided-steps__tag">${step.label}</span>`}
-        <p class="guided-steps__question">${numbered}</p>
+        ${this.level === 2 || !step.label ? '' : `<span class="guided-steps__tag">${step.label}</span>`}
+        ${numbered ? `<p class="guided-steps__question">${numbered}</p>` : ''}
         ${step.input === 'label' ? this.drawNumbers(step) : ''}
         ${step.input === 'tiles' ? this.drawTiles(step) : ''}
         ${step.input === 'number' ? this.drawBoxes(step) : ''}
         ${step.input === 'choice' ? this.drawChoices(step) : ''}
-        <div class="guided-steps__actions">
-          ${
-            // An option is checked when tapped, as in any practice question
-            step.input === 'choice'
-              ? ''
-              : /* HTML */ `<button
-                  class="flat-button guided-steps__check"
-                  type="button"
-                  data-key="check"
-                  data-action="check"
-                  ${this.hasAnswer(step) ? '' : 'disabled'}
-                >
-                  ${t('practice.check')}
-                </button>`
-          }
-          <button
-            class="guided-steps__text-button guided-steps__dont-know"
-            type="button"
-            data-key="dont-know"
-            data-action="dont-know"
-          >
-            ${t('steps.dont-know')}
-          </button>
-          ${
-            canSee
-              ? /* HTML */ `<button
-                  class="guided-steps__text-button"
-                  type="button"
-                  data-key="solution"
-                  data-action="solution"
-                >
-                  ${t('steps.see-solution')}
-                </button>`
-              : ''
-          }
-        </div>
+        ${this.isDone ? '' : this.drawActions(step, canSee)}
         <div class="guided-steps__feedback" role="status">
           ${this.feedback ? `<p>${this.feedback}</p>` : ''}
           ${tries.shown ? `<p class="guided-steps__solution">${step.solution}</p>` : ''}
         </div>
       </${tag}>
+    `;
+  }
+
+  /** The buttons under the current step: check, «no sé» and the solution. */
+  drawActions(step, canSee) {
+    return /* HTML */ `
+      <div class="guided-steps__actions">
+        ${
+          // An option is checked when tapped, as in any practice question
+          step.input === 'choice'
+            ? ''
+            : /* HTML */ `<button
+                class="flat-button guided-steps__check"
+                type="button"
+                data-key="check"
+                data-action="check"
+                ${this.hasAnswer(step) ? '' : 'disabled'}
+              >
+                ${t('practice.check')}
+              </button>`
+        }
+        ${
+          // An exam gives no help (ADR 0129)
+          this.steps.oneTry
+            ? ''
+            : /* HTML */ `<button
+                class="guided-steps__text-button guided-steps__dont-know"
+                type="button"
+                data-key="dont-know"
+                data-action="dont-know"
+              >
+                ${t('steps.dont-know')}
+              </button>`
+        }
+        ${
+          canSee
+            ? /* HTML */ `<button
+                class="guided-steps__text-button"
+                type="button"
+                data-key="solution"
+                data-action="solution"
+              >
+                ${t('steps.see-solution')}
+              </button>`
+            : ''
+        }
+      </div>
     `;
   }
 
@@ -998,6 +1012,14 @@ export class GuidedSteps extends HTMLElement {
     tries.attempts += 1;
     const answer = this.answerOf(step);
     const result = this.check(step.step, answer);
+    // Right or wrong, it is over: what was answered stays, but cannot change
+    if (this.steps.oneTry) {
+      this.isDone = true;
+      this.inert = true;
+      this.render();
+      this.dispatchEvent(new CustomEvent('steps-done', { detail: { result } }));
+      return;
+    }
     const marks = this.marks(step.step, answer);
     if (step.input === 'tiles') this.tileMarks = marks;
     else if (step.input === 'number') this.valueMarks = marks;

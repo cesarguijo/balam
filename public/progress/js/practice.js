@@ -30,7 +30,11 @@ import {
   nameChoices,
   reasonChoices,
 } from './angle-practice.js';
-import { examValues } from './review-exam.js';
+import {
+  examValues,
+  isProducedTopic,
+  producedQuestion,
+} from './review-exam.js';
 import {
   asAddition,
   markChanges,
@@ -8167,6 +8171,9 @@ export function fillDivideFractionTemplate(template, numbers, caseIndex) {
  */
 export function fillExamTemplate(template, numbers, caseIndex) {
   const { topic, classId, name, ...texts } = template.cases[caseIndex];
+  if (isProducedTopic(topic)) {
+    return fillProducedExam(template.cases[caseIndex], numbers);
+  }
   const { values, options, optionKinds, illustration, boardFigure } =
     examValues(topic, numbers);
   const seed = numbers.turn + caseIndex;
@@ -8188,6 +8195,109 @@ export function fillExamTemplate(template, numbers, caseIndex) {
     isExam: true,
     // The class to go back to if this one was wrong
     review: { classId, name },
+  };
+}
+
+/** The figure of each topic of the exam that the pupil answers with a number. */
+const PRODUCED_FIGURES = {
+  complement: ({ degrees }) => anglePair(degrees, 90),
+  supplement: ({ degrees }) => anglePair(degrees, 180),
+  // The angle opposite to the first one is the fourth of the six
+  verticalAngle: ({ first, second }) =>
+    examLines(
+      [first, second],
+      [
+        [0, `${first}°`, 'given'],
+        [3, 'x', 'asked'],
+      ],
+    ),
+  straightAngle: ({ first, second }) =>
+    examLines(
+      [first, second],
+      [
+        [0, `${first}°`, 'given'],
+        [1, `${second}°`, 'given'],
+        [2, 'x', 'asked'],
+      ],
+    ),
+};
+
+const anglePair = (given, total) => ({
+  name: 'angle-pair',
+  given,
+  total,
+  label: `${given}°`,
+});
+
+const examLines = (angles, marks) => ({
+  name: 'crossing-lines',
+  slants: crossingSlants(angles),
+  marks,
+});
+
+/**
+ * A question of the exam whose answer the pupil makes: draws it on the
+ * protractor or types it (ADR 0172). It has one try.
+ * @param {Record<string, any>} one - The case of the template.
+ * @param {any} numbers - From `examNumbers`.
+ * @returns {PracticeQuestion}
+ */
+function fillProducedExam(one, numbers) {
+  const { topic, classId, name, ifMistake = {} } = one;
+  const { kind, values, drawing, check } = producedQuestion(topic, numbers);
+  const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
+  const isDrawing = kind === 'draw';
+  const letters = ['P', 'Q', 'R'];
+  return {
+    prompt: fill(one.prompt),
+    ifRight: fill(one.ifRight),
+    ifWrong: fill(one.ifWrong),
+    // What to say for each typical mistake
+    ifMistake: Object.fromEntries(
+      Object.entries(ifMistake).map(([key, text]) => [key, fill(text)]),
+    ),
+    answer: 'right',
+    input: 'steps',
+    isExam: true,
+    review: { classId, name },
+    guidedSteps: {
+      oneTry: true,
+      isWhole: false,
+      names: {},
+      check,
+      illustration: isDrawing ? undefined : PRODUCED_FIGURES[topic](values),
+      board: isDrawing
+        ? {
+            ...drawing,
+            letters,
+            target: drawing.degrees,
+            // No row of the protractor stands out: the pupil chooses it
+            noHelp: true,
+          }
+        : undefined,
+      traceStart: drawing?.start,
+      steps: [
+        {
+          step: 'exam',
+          question: '',
+          label: '',
+          solution: '',
+          ifMistake: {},
+          input: isDrawing ? 'trace' : 'number',
+          line: {
+            boxes: ['result'],
+            bare: true,
+            equation: [
+              isDrawing ? `m∠${letters.join('')}` : 'x',
+              '=',
+              'result',
+              '°',
+            ],
+            said: 'x',
+          },
+        },
+      ],
+    },
   };
 }
 

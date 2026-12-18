@@ -205,6 +205,9 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
     return step in marks ? marks[step](answer) : {};
   };
   steps.draw = (slot, send) => drawFigureStep(slot, question, send);
+  // The exam brings its own check (ADR 0172)
+  const { oneTry, check } = question.guidedSteps;
+  if (oneTry) steps.check = (step, { result }) => check(result);
   if (question.guidedSteps.board) {
     steps.boardElement = protractorBoard(
       question.guidedSteps.board,
@@ -224,7 +227,9 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   steps.addEventListener('steps-done', (event) => {
     if (isWhole) guide.save(/** @type {CustomEvent} */ (event).detail);
     finished.set(question, steps);
-    onCheck(question.answer);
+    // With one try the answer may be wrong: the event says what it was
+    const { result } = /** @type {CustomEvent} */ (event).detail;
+    onCheck(oneTry ? result : question.answer);
   });
   place.append(steps);
 }
@@ -378,11 +383,14 @@ function compassBoard(bisect, help) {
  * The board with the angle to measure and the protractor to place (class 75,
  * ADR 0165). The vertex is at the centre, where the half circle of the
  * protractor fits on either side. It is made once and the steps keep it.
- * @param {{ degrees: number, slant: number, letters: [string, string, string], start?: number, target?: number }} board
+ * @param {{ degrees: number, slant: number, letters: [string, string, string], start?: number, target?: number, noHelp?: boolean }} board
  * @param {number} level - The level of guidance of the pupil.
  * @returns {HTMLElement}
  */
-function protractorBoard({ degrees, slant, letters, start, target }, level) {
+function protractorBoard(
+  { degrees, slant, letters, start, target, noHelp },
+  level,
+) {
   const element = document.createElement('balam-board');
   element.setAttribute('protractor', '');
   // The size is known only when the board is on the page, so the board asks
@@ -404,7 +412,7 @@ function protractorBoard({ degrees, slant, letters, start, target }, level) {
         [letters[0], letters[2]],
       ),
       // Drawing keeps the help; measuring loses it as the level rises
-      help: target !== undefined || measureHelp(level),
+      help: !noHelp && (target !== undefined || measureHelp(level)),
       target,
     };
   };

@@ -626,7 +626,8 @@ export class BalamBoard extends HTMLElement {
     if (target !== undefined) {
       this.placement = { step: 'placed', side: 0 };
       this.laidProtractor = this.protractorOn(0);
-      this.traceMark = markUnderFinger(
+      // Only the first time: put back on the page, what was drawn stays
+      this.traceMark ??= markUnderFinger(
         vertex,
         this.laidProtractor.turn,
         sides[1],

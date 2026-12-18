@@ -18,6 +18,7 @@ import { CLASSES as UNIT_1 } from '../../public/js/lessons/grade-7/unit-1-exerci
 import { CLASSES as UNIT_2 } from '../../public/js/lessons/grade-7/unit-2-exercises.js';
 import { CLASSES as UNIT_3 } from '../../public/js/lessons/grade-7/unit-3-exercises.js';
 import { CLASSES as UNIT_4 } from '../../public/js/lessons/grade-7/unit-4-exercises.js';
+import { CLASSES as UNIT_5 } from '../../public/js/lessons/grade-7/unit-5-exercises.js';
 import { CLASSES_7 } from '../../public/js/lessons/grade-7/index.js';
 
 const CLASSES = [...UNIT_1, ...UNIT_2, ...UNIT_3, ...UNIT_4];
@@ -591,5 +592,31 @@ test('review exam: unit 5 completes the straight angle', () => {
     assert.equal(question.check(180 - first - second), 'right');
     // The typical slip: forgetting one of the two angles
     assert.equal(question.check(180 - first), 'wrong');
+  }
+});
+
+test('review exam: unit 5 builds five one-try questions with no blanks', () => {
+  const [exam] = UNIT_5;
+  for (let seed = 1; seed <= 100; seed += 1) {
+    const questions = startExam(exam, seed).map(({ question }) => question);
+    assert.equal(questions.length, 5);
+    for (const question of questions) {
+      assert.ok(question.isExam);
+      assert.equal(question.input, 'steps');
+      assert.ok(question.guidedSteps.oneTry);
+      assert.doesNotMatch(JSON.stringify(question), /\{[a-zA-Z]+\}/);
+    }
+  }
+});
+
+test('review exam: unit 5 is in the lessons and reviews real classes', () => {
+  const [exam] = UNIT_5;
+  assert.ok(CLASSES_7.some(({ id }) => id === exam.id));
+  for (const { classId, name } of exam.introPractice.practiceTemplate.cases) {
+    assert.equal(
+      name,
+      CLASSES_7.find(({ id }) => id === classId).shortName,
+      classId,
+    );
   }
 });
