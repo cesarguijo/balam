@@ -32,7 +32,9 @@ import {
 } from '../../js/personality.js';
 import { getStudents } from '../../js/students-list.js';
 import { listGroups } from '../../js/students.js';
-import { CLASSES_7 as CLASSES } from '../../../js/lessons/grade-7/index.js';
+import { loadClasses } from '../../../js/lessons/load-lessons.js';
+
+const CLASSES = await loadClasses([7]);
 
 /**
  * The app bar with the back arrow and the title of the step.

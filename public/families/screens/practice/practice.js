@@ -82,7 +82,7 @@ import { bisectorNumbers } from '../../../progress/js/bisectors.js';
 import { congruentNumbers } from '../../../progress/js/congruent-choice.js';
 import { rayNumbers } from '../../../progress/js/rays.js';
 import { collinearNumbers } from '../../../progress/js/collinear.js';
-import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
+import { loadLessons } from '../../../js/lessons/load-lessons.js';
 import {
   canMarkDone,
   countDoneClasses,
@@ -154,6 +154,8 @@ import {
   smallComparisonNumbers,
 } from '../../../progress/js/comparison.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
+
+const LESSONS = await loadLessons([7]);
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -1737,7 +1739,7 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     playSound('task');
 
-    const exams = LESSONS_7.find(({ classes }) =>
+    const exams = LESSONS.find(({ classes }) =>
       classes.some(({ id }) => id === classId),
     ).classes.map(({ id }) => id);
     const score =

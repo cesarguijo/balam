@@ -30,7 +30,9 @@ import {
 import { today } from '../../../js/today.js';
 import { getTopicsToReview } from '../../js/saved-steps.js';
 import { buildTasks, findChild, TOTAL_CLASSES } from '../../js/child-task.js';
-import { CLASSES_7 as CLASSES } from '../../../js/lessons/grade-7/index.js';
+import { loadClasses } from '../../../js/lessons/load-lessons.js';
+
+const CLASSES = await loadClasses([7]);
 
 /**
  * @typedef {import('../../../progress/js/task-state.js').ClassTask} ClassTask
@@ -215,7 +217,7 @@ function drawPanel({ title, value, max, unit = '', top = '', detail = '' }) {
  */
 function drawGrade(progress) {
   const partials = partialsSoFar(today());
-  const graded = gradesSoFar(progress, today());
+  const graded = gradesSoFar(progress, today(), CLASSES);
   if (graded.length === 0) {
     return `<p class="progress__detail">${t('progress.grade-later')}</p>`;
   }

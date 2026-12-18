@@ -28,10 +28,10 @@ import {
   reviewedExercises,
 } from './learn.js';
 import { getSteps } from './saved-steps.js';
-import {
-  CLASSES_7 as CLASSES,
-  LESSONS_7,
-} from '../../js/lessons/grade-7/index.js';
+import { loadLessons } from '../../js/lessons/load-lessons.js';
+
+const LESSONS = await loadLessons([7]);
+const CLASSES = LESSONS.flatMap(({ classes }) => classes);
 
 /**
  * @typedef {import('../../progress/js/task-state.js').ClassTask} ClassTask
@@ -48,7 +48,7 @@ export const TOTAL_CLASSES = 115;
  * @returns {number} E.g. `2`.
  */
 export function lessonOf(classId) {
-  return lessonOfClass(LESSONS_7, classId);
+  return lessonOfClass(LESSONS, classId);
 }
 
 /**

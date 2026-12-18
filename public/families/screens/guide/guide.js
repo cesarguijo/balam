@@ -11,8 +11,10 @@ import {
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { bookNumber, classNumber } from '../../../js/lessons.js';
-import { LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
+import { loadLessons } from '../../../js/lessons/load-lessons.js';
 import { findChild } from '../../js/child-task.js';
+
+const LESSONS = await loadLessons([7]);
 
 /**
  * Draws one exercise, with the number it has in the book.
@@ -60,11 +62,11 @@ export async function showGuide(app, params = new URLSearchParams()) {
     unit,
     lesson,
     classes: lessonClasses,
-  } = LESSONS_7.find(
+  } = LESSONS.find(
     (item) =>
       item.unit === Number(params.get('unit') ?? 1) &&
       item.lesson === Number(params.get('lesson')),
-  ) ?? LESSONS_7[0];
+  ) ?? LESSONS[0];
   const title = lessonTitle(unit, lesson);
   const place = placeText(unit, lesson);
   const classes = lessonClasses

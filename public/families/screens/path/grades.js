@@ -9,6 +9,7 @@ import { percentRing } from '../../../components/progress-ring/progress-ring.js'
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { today } from '../../../js/today.js';
+import { loadClasses } from '../../../js/lessons/load-lessons.js';
 import {
   accumulatedPoints,
   gradesSoFar,
@@ -17,6 +18,8 @@ import {
   PASSING_POINTS,
   YEAR_POINTS,
 } from '../../js/family-grades.js';
+
+const CLASSES = await loadClasses([7]);
 
 /** @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress */
 
@@ -56,7 +59,7 @@ function drawPanel({ title, value, max, passing, text }) {
  * @returns {string} HTML of the panel's content.
  */
 function drawPartial(progress) {
-  const grade = gradesSoFar(progress, today()).at(-1);
+  const grade = gradesSoFar(progress, today(), CLASSES).at(-1);
   if (!grade) return `<p>${t('progress.grade-later')}</p>`;
   return drawPanel({
     title: `${t('progress.grade')} ${grade.partial} ${grade.open ? t('progress.so-far') : ''}`,
@@ -82,7 +85,7 @@ function drawPartial(progress) {
  * @returns {string} HTML of the panel's content.
  */
 function drawYear(progress) {
-  const grades = gradesSoFar(progress, today());
+  const grades = gradesSoFar(progress, today(), CLASSES);
   if (grades.length === 0) return `<p>${t('progress.grade-later')}</p>`;
   const points = accumulatedPoints(grades);
   const left = PASSING_POINTS - points;
@@ -114,7 +117,7 @@ const panels = { partial: drawPartial, year: drawYear };
  * @returns {string} HTML of the grades.
  */
 export function drawGrades(progress) {
-  const grades = gradesSoFar(progress, today());
+  const grades = gradesSoFar(progress, today(), CLASSES);
   const points = accumulatedPoints(grades);
   const last = grades.at(-1);
 

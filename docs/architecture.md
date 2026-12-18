@@ -92,8 +92,8 @@ server, Firestore refuses the whole query (`not-allowed`), so the screens use
   the group; a teacher, the grades of their groups.
 - `public/js/lessons/load-lessons.js` is the door: `loadLessons(grades)`
   downloads each grade with `import()` and returns its lessons in teaching
-  order. Only 7th grade has lesson files; the screens still import them
-  directly until they move to this door.
+  order; `loadClasses(grades)` returns their classes as one list. The screens
+  get the lessons only through this door. Only 7th grade has lesson files.
 - `public/progress/js/year-end.js` has the classes of each grade and where
   each year ends.
 

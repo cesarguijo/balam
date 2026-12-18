@@ -6,7 +6,7 @@
 
 import { bookNumber } from '../../js/lessons.js';
 
-import { LESSONS_7 } from '../../js/lessons/grade-7/index.js';
+import { loadLessons } from '../../js/lessons/load-lessons.js';
 
 /** @typedef {import('../../js/lessons/grade-7/index.js').LessonClass} LessonClass */
 
@@ -16,7 +16,7 @@ import { LESSONS_7 } from '../../js/lessons/grade-7/index.js';
  * @type {Record<string, { lesson: number, classes: LessonClass[] }[]>}
  */
 const LESSONS_BY_GRADE = {
-  7: LESSONS_7,
+  7: await loadLessons([7]),
 };
 
 /**

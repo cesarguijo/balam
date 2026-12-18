@@ -9,7 +9,6 @@ import { SCHOOL_YEAR, toDay } from '../../js/school-calendar.js';
 import { currentPartial } from '../../progress/js/current-partial.js';
 import { studentGrade } from '../../progress/js/student-grade.js';
 import { yearEndOfGrade } from '../../progress/js/year-end.js';
-import { CLASSES_7 as CLASSES } from '../../js/lessons/grade-7/index.js';
 
 /** The lowest grade that passes. */
 export const PASSING_GRADE = 70;
@@ -24,16 +23,17 @@ export const PASSING_POINTS = 4 * PASSING_GRADE;
  * Gives the grade of each finished partial and of the open one.
  * @param {import('../../progress/js/task-state.js').TaskProgress} progress
  * @param {Date} day - E.g. today.
+ * @param {import('../../js/lessons/grade-7/index.js').LessonClass[]} classes - The classes of the grade, e.g. `CLASSES_7`.
  * @returns {{ partial: number, open: boolean, total: number, homework: number, mastery: number }[]}
  *   A late student has no grade for the partials before entering (ADR 0048).
  */
-export function gradesSoFar(progress, day) {
+export function gradesSoFar(progress, day, classes) {
   const finished = finishedPartials(day);
   return partialsSoFar(day).flatMap((partial) => {
     const grade = studentGrade(progress, {
       yearEndPosition: yearEndOfGrade(7),
       partial,
-      classes: CLASSES,
+      classes,
     });
     const open = !finished.includes(partial);
     return grade ? [{ partial, open, ...grade }] : [];

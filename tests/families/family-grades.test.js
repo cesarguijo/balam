@@ -6,6 +6,7 @@ import {
   partialsSoFar,
 } from '../../public/families/js/family-grades.js';
 import { SCHOOL_YEAR } from '../../public/js/school-year.js';
+import { CLASSES_7 } from '../../public/js/lessons/grade-7/index.js';
 
 /**
  * A day some days after another one.
@@ -38,14 +39,22 @@ describe('gradesSoFar', () => {
   test('divides by every class of the open partial', () => {
     // 2 clean classes of the 29 of partial 1: 2 ÷ 29 × 50
     const reviewed = { ...progress, reviewedUpTo: 'g7-c002' };
-    const grades = gradesSoFar(reviewed, daysAfter(exams[0].monday, 0));
+    const grades = gradesSoFar(
+      reviewed,
+      daysAfter(exams[0].monday, 0),
+      CLASSES_7,
+    );
     assert.deepEqual(grades, [
       { partial: 1, open: true, homework: 3, mastery: 0, total: 3 },
     ]);
   });
 
   test('says which partial is still open', () => {
-    const grades = gradesSoFar(progress, daysAfter(exams[0].monday, 7));
+    const grades = gradesSoFar(
+      progress,
+      daysAfter(exams[0].monday, 7),
+      CLASSES_7,
+    );
     assert.deepEqual(
       grades.map(({ partial, open }) => [partial, open]),
       [

@@ -34,7 +34,9 @@ import {
   fillEnrolledToday,
   showFieldErrors,
 } from '../enroll/student-fields.js';
-import { CLASSES_7 as CLASSES } from '../../../js/lessons/grade-7/index.js';
+import { loadClasses } from '../../../js/lessons/load-lessons.js';
+
+const CLASSES = await loadClasses([7]);
 
 /** @typedef {import('../../js/students.js').Student} Student */
 /** @typedef {import('../../js/re-enroll-adapter.js').ReEnrollRecord} ReEnrollRecord */

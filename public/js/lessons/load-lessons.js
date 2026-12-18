@@ -30,3 +30,13 @@ export async function loadLessons(grades) {
   );
   return loaded.flat();
 }
+
+/**
+ * Loads the classes of some grades as one list, in teaching order.
+ * @param {number[]} grades - E.g. `[7, 8]`.
+ * @returns {Promise<import('./grade-7/index.js').LessonClass[]>}
+ */
+export async function loadClasses(grades) {
+  const lessons = await loadLessons(grades);
+  return lessons.flatMap(({ classes }) => classes);
+}

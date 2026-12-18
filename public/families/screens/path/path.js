@@ -18,7 +18,6 @@ import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
 import { UNITS_7 } from '../../../js/catalog/grade-7.js';
-import { CLASSES_7, LESSONS_7 } from '../../../js/lessons/grade-7/index.js';
 import {
   findToFix,
   oldestPendingTask,
@@ -41,6 +40,7 @@ import { hasPractice, practiceParts } from '../../../progress/js/practice.js';
 import { listenBubbles } from './bubble.js';
 import { animateRings } from './animate-rings.js';
 import { drawGrades, listenGrades } from './grades.js';
+import { loadLessons } from '../../../js/lessons/load-lessons.js';
 
 /**
  * @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress
@@ -115,10 +115,11 @@ function learnedCount(childId, { id, exercises }) {
  * @param {TaskProgress} progress - The child's progress.
  * @param {Child} child - The selected child.
  * @param {string} classId - e.g. "g7-c009".
+ * @param {import('../../../js/lessons/grade-7/index.js').LessonClass[]} classes - The classes of the grade, e.g. `CLASSES_7`.
  * @returns {import('./bubble.js').Bubble}
  */
-function bubbleOf(progress, child, classId) {
-  const lessonClass = CLASSES_7.find((value) => value.id === classId);
+function bubbleOf(progress, child, classId, classes) {
+  const lessonClass = classes.find((value) => value.id === classId);
   const { id, exercises, shortName } = lessonClass;
   const tasks = buildTasks(progress);
   const task = tasks.find((value) => value.classId === id) ?? null;
@@ -163,75 +164,78 @@ function bubbleOf(progress, child, classId) {
  * open; the ones after it are locked (ADR 0050, ADR 0058).
  * @param {TaskProgress} progress - The child's progress.
  * @param {Child} child - The selected child.
+ * @param {import('../../../js/lessons/grade-7/index.js').GradeLesson[]} lessons - The lessons of the grade.
  * @returns {string} HTML of the lesson block.
  */
-function drawLesson(progress, child) {
+function drawLesson(progress, child, lessons) {
   const tasks = buildTasks(progress);
   const currentId = oldestPendingTask(tasks)?.classId ?? null;
 
-  const lessons = LESSONS_7.map(({ unit, lesson, classes }, index) => {
-    const title = lessonTitle(unit, lesson);
-    // A new unit says so; the banner already names the first lesson
-    const place =
-      lesson === 1
-        ? `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`
-        : `${t('lesson-block.lesson')} ${lesson}`;
-    // The review of the unit has no lesson: only its title
-    const heading = lesson === 0 ? title : `${place}: ${title}`;
-    const name =
-      index === 0 ? '' : `<h2 class="path__lesson-name">${heading}</h2>`;
-    const nodes = classes
-      .map((lessonClass) => {
-        const { id, exercises } = lessonClass;
-        const task = tasks.find((value) => value.classId === id) ?? null;
-        const state = pathState(
-          rowState({
-            task,
-            currentId,
-            isPracticeOnly: Boolean(lessonClass.introPractice),
-          }),
-        );
-        const done = ringCount({
-          state,
-          total: ringPieces(exercises),
-          learned:
-            state === 'current' ? learnedCount(child.id, lessonClass) : 0,
-          wrong: wrongPieces(
-            findToFix(lessonClass, progress.wrongExercises).map(
-              ({ exercise }) => exercise,
+  const lessonBlocks = lessons
+    .map(({ unit, lesson, classes }, index) => {
+      const title = lessonTitle(unit, lesson);
+      // A new unit says so; the banner already names the first lesson
+      const place =
+        lesson === 1
+          ? `${t('lesson-block.unit')} ${unit}, ${t('lesson-block.lesson')} ${lesson}`
+          : `${t('lesson-block.lesson')} ${lesson}`;
+      // The review of the unit has no lesson: only its title
+      const heading = lesson === 0 ? title : `${place}: ${title}`;
+      const name =
+        index === 0 ? '' : `<h2 class="path__lesson-name">${heading}</h2>`;
+      const nodes = classes
+        .map((lessonClass) => {
+          const { id, exercises } = lessonClass;
+          const task = tasks.find((value) => value.classId === id) ?? null;
+          const state = pathState(
+            rowState({
+              task,
+              currentId,
+              isPracticeOnly: Boolean(lessonClass.introPractice),
+            }),
+          );
+          const done = ringCount({
+            state,
+            total: ringPieces(exercises),
+            learned:
+              state === 'current' ? learnedCount(child.id, lessonClass) : 0,
+            wrong: wrongPieces(
+              findToFix(lessonClass, progress.wrongExercises).map(
+                ({ exercise }) => exercise,
+              ),
             ),
-          ),
-        });
-        return /* HTML */ `
-          <balam-path-node
-            data-class="${id}"
-            state="${state}"
-            number="${classNumber(id)}"
-            name="${lessonClass.shortName}"
-            exercises="${ringPieces(exercises)}"
-            done="${done}"
-            href="${state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`}"
-          ></balam-path-node>
-        `;
-      })
-      .join('');
+          });
+          return /* HTML */ `
+            <balam-path-node
+              data-class="${id}"
+              state="${state}"
+              number="${classNumber(id)}"
+              name="${lessonClass.shortName}"
+              exercises="${ringPieces(exercises)}"
+              done="${done}"
+              href="${state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`}"
+            ></balam-path-node>
+          `;
+        })
+        .join('');
 
-    return /* HTML */ `
-      <div
-        class="path__lesson"
-        data-unit="${unit}"
-        data-lesson="${lesson}"
-        data-title="${title}"
-      >
-        ${name} ${nodes}
-      </div>
-    `;
-  }).join('');
+      return /* HTML */ `
+        <div
+          class="path__lesson"
+          data-unit="${unit}"
+          data-lesson="${lesson}"
+          data-title="${title}"
+        >
+          ${name} ${nodes}
+        </div>
+      `;
+    })
+    .join('');
 
   // One banner for the whole path: it changes while scrolling (ADR 0068)
   const first = UNITS_7[0].lessons[0];
   // The lesson after the last one the app has, in the same unit or the next
-  const last = LESSONS_7.at(-1);
+  const last = lessons.at(-1);
   // After the review of a unit (lesson 0) comes the next unit
   const sameUnit =
     last.lesson === 0 ? undefined : UNITS_7[last.unit - 1].lessons[last.lesson];
@@ -246,7 +250,7 @@ function drawLesson(progress, child) {
       guide="#/guide?child=${child.id}"
       next="${next?.title ?? ''}"
     >
-      ${lessons}
+      ${lessonBlocks}
     </balam-lesson-block>
   `;
 }
@@ -359,7 +363,10 @@ export async function showPath(
   let html;
   /** @type {TaskProgress | null} */
   let shown = null;
+  /** @type {import('../../../js/lessons/grade-7/index.js').GradeLesson[]}  */
+  let lessons;
   try {
+    lessons = await loadLessons([7]);
     const [{ progress, offline }] = await Promise.all([
       readProgress(child.id, useSaved),
       // A fast answer still lets the family see the arrows turn
@@ -372,7 +379,7 @@ export async function showPath(
     html = /* HTML */ `
       ${drawTop(family, child, progress)}
       <div class="path">
-        ${warning} ${drawLesson(progress, child)}
+        ${warning} ${drawLesson(progress, child, lessons)}
         <button
           class="path__current ripple"
           aria-label="${t('path.current')}"
@@ -421,7 +428,14 @@ export async function showPath(
     .forEach((classes) => drawPathLine(classes, '.path-node__button'));
   if (path && shown) {
     const progress = shown;
-    listenBubbles(path, (classId) => bubbleOf(progress, child, classId));
+    listenBubbles(path, (classId) =>
+      bubbleOf(
+        progress,
+        child,
+        classId,
+        lessons.flatMap(({ classes }) => classes),
+      ),
+    );
   }
   container
     .querySelector('.path__retry')
