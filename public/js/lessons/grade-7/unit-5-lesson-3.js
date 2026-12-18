@@ -69,6 +69,45 @@ export const CLASSES = [
         prompt:
           'Construya la recta perpendicular a la recta m que pasa por el punto P fuera de ella.',
         items: [],
+        illustration: {
+          name: 'line-point',
+          line: 'm',
+          point: 'P',
+          outside: true,
+        },
+        // ADR 0169: one arc from P cuts m twice; then the bisector of those cuts
+        practiceTemplate: {
+          type: 'perpendicular-point',
+          step: {
+            question: 'Construya la recta perpendicular a m que pasa por {p}.',
+            label: 'Perpendicular',
+            solution:
+              'El arco desde {p} corta m en {a} y en {b}. Los arcos desde {a} y desde {b}, con la misma abertura, se cruzan: la recta por {p} y ese cruce es perpendicular a m.',
+            equation: ['Perpendicular\u00a0a\u00a0m\u00a0por\u00a0{p}'],
+            ifMistake: {
+              wrong:
+                'La recta debe pasar por {p} y por el cruce de los arcos de {a} y de {b}.',
+              'wrong-opening':
+                'Los dos arcos, desde {a} y desde {b}, necesitan la misma abertura.',
+            },
+          },
+          cases: [
+            {
+              prompt: 'Construya la perpendicular con el compás.',
+              ifRight:
+                '¡Bien! La recta pasa por {p} y forma un ángulo recto con m.',
+              solution:
+                'Un arco desde {p} para cortar m; luego arcos desde {a} y {b} con la misma abertura.',
+            },
+            {
+              prompt: 'Construya la perpendicular con el compás.',
+              ifRight:
+                '¡Bien! La recta pasa por {p} y forma un ángulo recto con m.',
+              solution:
+                'Un arco desde {p} para cortar m; luego arcos desde {a} y {b} con la misma abertura.',
+            },
+          ],
+        },
       },
       // Figure in the book: Triangle ABC.
       {
@@ -77,6 +116,43 @@ export const CLASSES = [
         prompt:
           'Utilizando regla y compás trace la mediatriz del segmento BC del triángulo ABC.',
         items: [],
+        inClass: true,
+        // The book's figure, so the family sees what the homework is about
+        illustration: { name: 'triangle', letters: ['A', 'B', 'C'] },
+        practiceTemplate: {
+          type: 'mediatrix',
+          step: {
+            question:
+              'Construya la mediatriz del lado {side} del triángulo {name}.',
+            label: 'Mediatriz',
+            solution:
+              'Cada cruce está a igual distancia de {a} y de {b}: la recta por los dos cruces es la mediatriz de {side}.',
+            equation: ['Mediatriz\u00a0de\u00a0{side}'],
+            ifMistake: {
+              wrong: 'La recta pasa por los dos cruces de los arcos.',
+              'wrong-side':
+                'Se pide el lado {side}: la aguja va en {a} y en {b}.',
+              'wrong-opening':
+                'Los dos arcos necesitan la misma abertura. Así cada cruce está a igual distancia de {a} y de {b}.',
+            },
+          },
+          cases: [
+            {
+              prompt: 'Construya la mediatriz con el compás.',
+              ifRight:
+                '¡Bien! La recta pasa por el punto medio de {side} y es perpendicular a {side}.',
+              solution:
+                'Un arco desde {a}, otro desde {b} con la misma abertura, y la recta por los dos cruces.',
+            },
+            {
+              prompt: 'Construya la mediatriz con el compás.',
+              ifRight:
+                '¡Bien! La recta pasa por el punto medio de {side} y es perpendicular a {side}.',
+              solution:
+                'Un arco desde {a}, otro desde {b} con la misma abertura, y la recta por los dos cruces.',
+            },
+          ],
+        },
       },
       // Figure in the book: Three points A, B and C.
       {
@@ -85,6 +161,38 @@ export const CLASSES = [
         prompt:
           'Encuentre el punto O que dista lo mismo de los 3 puntos A, B y C. Sugerencia: Trace los segmentos AB y BC y construya sus mediatrices.',
         items: [],
+        // The book's figure; each family draws its own three points
+        illustration: { name: 'three-points', letters: ['A', 'B', 'C'] },
+        practiceTemplate: {
+          type: 'circumcentre',
+          step: {
+            question:
+              'Trace las mediatrices de {a}{b} y de {b}{c}. Donde se cortan está O.',
+            label: 'Punto O',
+            solution:
+              'En la mediatriz de {a}{b}, O está igual de lejos de {a} y de {b}. En la de {b}{c}, de {b} y de {c}. Donde se cortan, está igual de lejos de los tres.',
+            equation: ['O{a}\u00a0=\u00a0O{b}\u00a0=\u00a0O{c}'],
+            ifMistake: {
+              wrong: 'O está donde se cortan las dos mediatrices.',
+              'wrong-opening':
+                'Los dos arcos de un segmento necesitan la misma abertura. Así cada cruce está a igual distancia de sus extremos.',
+            },
+          },
+          cases: [
+            {
+              prompt: 'Encuentre el punto O, que está igual de lejos de {a}, {b} y {c}.',
+              ifRight: '¡Bien! O está a la misma distancia de {a}, {b} y {c}.',
+              solution:
+                'La mediatriz de {a}{b}, la mediatriz de {b}{c}, y O donde se cortan.',
+            },
+            {
+              prompt: 'Encuentre el punto O, que está igual de lejos de {a}, {b} y {c}.',
+              ifRight: '¡Bien! O está a la misma distancia de {a}, {b} y {c}.',
+              solution:
+                'La mediatriz de {a}{b}, la mediatriz de {b}{c}, y O donde se cortan.',
+            },
+          ],
+        },
       },
     ],
   },
@@ -103,6 +211,52 @@ export const CLASSES = [
         prompt:
           'Encuentre el punto O en la recta m tal que la longitud del segmento PO sea la distancia entre el punto P y la recta m.',
         items: [],
+        // The book's two cases: a) P above m, b) P below m
+        illustration: {
+          name: 'line-point',
+          line: 'm',
+          point: 'P',
+          outside: true,
+          both: true,
+        },
+        // The perpendicular of 3.2, then one tap on O
+        practiceTemplate: {
+          type: 'point-distance',
+          step: {
+            question:
+              'Trace la perpendicular a m por {p} y toque O, donde corta m.',
+            label: 'Distancia',
+            solution:
+              'PO\u00a0es perpendicular a m. Los otros segmentos de {p} a m, como PA y PB, son inclinados y más largos.',
+            equation: ['Distancia\u00a0=\u00a0PO'],
+            ifMistake: {
+              wrong:
+                'La recta debe pasar por {p} y por el cruce de los arcos de {a} y de {b}.',
+              'wrong-opening':
+                'Los dos arcos, desde {a} y desde {b}, necesitan la misma abertura.',
+              oblique:
+                'Ese segmento es inclinado: es más largo que PO. O está donde la perpendicular corta m.',
+            },
+          },
+          cases: [
+            {
+              prompt:
+                'Busque la distancia de {p} a m: el camino más corto de {p} hasta m.',
+              ifRight:
+                '¡Bien! PO\u00a0es perpendicular a m: es la distancia de {p} a m.',
+              solution:
+                'La perpendicular a m por {p}; O donde corta m. PO\u00a0es la distancia.',
+            },
+            {
+              prompt:
+                'Busque la distancia de {p} a m: el camino más corto de {p} hasta m.',
+              ifRight:
+                '¡Bien! PO\u00a0es perpendicular a m: es la distancia de {p} a m.',
+              solution:
+                'La perpendicular a m por {p}; O donde corta m. PO\u00a0es la distancia.',
+            },
+          ],
+        },
       },
     ],
   },

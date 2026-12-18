@@ -7,3 +7,5 @@ grabbable
 centimetre
 millimetre
 millimetres
+mediatrix
+circumcentre

@@ -795,7 +795,7 @@ export class GuidedSteps extends HTMLElement {
     }
     // The compass: the ray has to be drawn
     if (step.input === 'bisect') {
-      return this.boardElement?.drawnBisector !== undefined;
+      return this.boardElement?.drawnConstruction !== undefined;
     }
     return false;
   }
@@ -956,7 +956,7 @@ export class GuidedSteps extends HTMLElement {
       return { result: this.boardElement.tracedDegrees };
     }
     // The compass: the angle, the arcs' openings and the ray, as the board saw them
-    if (step.input === 'bisect') return this.boardElement.drawnBisector;
+    if (step.input === 'bisect') return this.boardElement.drawnConstruction;
     const { boxes } = lineOf(step);
     return Object.fromEntries(
       boxes.map((box) => [box, Number(this.values[box])]),

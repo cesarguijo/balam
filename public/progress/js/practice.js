@@ -1,6 +1,7 @@
 // The practice of a class: questions made from templates (ADR 0022) or written
 // in the lesson file (ADR 0051).
 
+import { askedEnds } from './mediatrix.js';
 import {
   boardGoalMet,
   isOnLine,
@@ -8549,11 +8550,16 @@ export function fillAngleDrawTemplate(template, numbers, caseIndex) {
  * @param {number} caseIndex - Position of the case in template.cases.
  * @returns {PracticeQuestion} The question.
  */
-export function fillAngleBisectTemplate(template, numbers, caseIndex) {
+export function fillAngleBisectTemplate(
+  template,
+  numbers,
+  caseIndex,
+  blanks = {},
+) {
   const one = template.cases[caseIndex];
   const { degrees, slant } = numbers;
   const letters = /** @type {[string, string, string]} */ (['P', 'Q', 'R']);
-  const values = { name: letters.join('') };
+  const values = { name: letters.join(''), ...blanks };
   const fill = (text) => /** @type {string} */ (fillBlanks(text, values));
   const { step } = template;
   return {
@@ -8617,6 +8623,88 @@ export function fillPerpendicularTemplate(template, numbers, caseIndex) {
     line: true,
     letters: ['', 'F', ''],
   };
+  return question;
+}
+
+/**
+ * The perpendicular bisector of a side of a triangle (class 79, exercise 3.3,
+ * ADR 0168): the same step as `fillAngleBisectTemplate`, on a triangle. The
+ * blanks are {side}, {a} and {b}, the asked side and its ends.
+ * @param {AngleBisectTemplate} template - The template to fill; its type is
+ *   'mediatrix'.
+ * @param {import('./mediatrix.js').MediatrixNumbers} numbers
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillMediatrixTemplate(template, numbers, caseIndex) {
+  const [a, b] = askedEnds(numbers.top).map((place) => numbers.letters[place]);
+  const question = fillAngleBisectTemplate(
+    template,
+    { degrees: 0, slant: 0 },
+    caseIndex,
+    { a, b, side: `${a}${b}` },
+  );
+  question.guidedSteps.bisect = { ...numbers, triangle: true };
+  return question;
+}
+
+/**
+ * The perpendicular from a point P to the line m (class 79, exercise 3.2,
+ * ADR 0169). The board, the steps and the check are those of the bisector
+ * (3.3); only the figure changes: `point` tells the board to draw P and m.
+ * @param {AngleBisectTemplate} template - The template to fill; its type is
+ *   'perpendicular-point'.
+ * @param {{ slant: number, shift: number }} numbers - From `pointLineNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillPerpendicularPointTemplate(template, numbers, caseIndex) {
+  const question = fillAngleBisectTemplate(
+    template,
+    { degrees: 0, slant: 0 },
+    caseIndex,
+    { p: 'P', a: 'A', b: 'B' },
+  );
+  question.guidedSteps.bisect = { ...numbers, point: true };
+  return question;
+}
+
+/**
+ * The distance from P to the line m (class 80, exercise 5): the construction
+ * of `fillPerpendicularPointTemplate`; `distance` asks for one more tap, on O.
+ * @param {AngleBisectTemplate} template - The template to fill; its type is
+ *   'point-distance'.
+ * @param {{ slant: number, shift: number, below: boolean }} numbers - From
+ *   `distanceNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillPointDistanceTemplate(template, numbers, caseIndex) {
+  const question = fillPerpendicularPointTemplate(template, numbers, caseIndex);
+  question.guidedSteps.bisect.distance = true;
+  return question;
+}
+
+/**
+ * The point O at the same distance from three points (class 79, exercise 3.4,
+ * ADR 0170). The board is the one of the bisector; `three` tells it to draw
+ * only the points. The blanks are {a}, {b} and {c}.
+ * @param {AngleBisectTemplate} template - The template to fill; its type is
+ *   'circumcentre'.
+ * @param {{ letters: string, angles: number[] }} numbers - From
+ *   `threePointNumbers`.
+ * @param {number} caseIndex - Position of the case in template.cases.
+ * @returns {PracticeQuestion} The question.
+ */
+export function fillCircumcentreTemplate(template, numbers, caseIndex) {
+  const [a, b, c] = numbers.letters;
+  const question = fillAngleBisectTemplate(
+    template,
+    { degrees: 0, slant: 0 },
+    caseIndex,
+    { a, b, c },
+  );
+  question.guidedSteps.bisect = { ...numbers, three: true };
   return question;
 }
 
@@ -8846,6 +8934,12 @@ const FILLERS = {
   'angle-bisect': fillAngleBisectTemplate,
   // Class 78, exercise 1: a perpendicular through a point of a line
   perpendicular: fillPerpendicularTemplate,
+  // Class 79, exercise 3.3: the perpendicular bisector of a side
+  mediatrix: fillMediatrixTemplate,
+  circumcentre: fillCircumcentreTemplate,
+  // Class 79, exercise 3.2 (ADR 0169): the perpendicular from a point P
+  'perpendicular-point': fillPerpendicularPointTemplate,
+  'point-distance': fillPointDistanceTemplate,
   // Exercise 4 of class 76 (ADR 0166): complement and supplement, three lines
   'angle-pair': fillAnglePairTemplate,
   // Exercise 5 of class 76 (ADR 0166): crossing lines, one angle per screen

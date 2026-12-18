@@ -486,3 +486,12 @@ test('line-point: the line m of the book with the point F on it', () => {
   assert.match(svg, />m<\/text>/);
   assert.match(svg, /aria-label="Recta m con el punto F"/);
 });
+
+test('line-point outside: the point P is above the line m, not on it', () => {
+  const data = { name: 'line-point', line: 'm', point: 'P', outside: true };
+  const svg = illustration(data);
+  const height = Number(svg.match(/<circle[^>]*cy="(\d+)"/)[1]);
+  const line = Number(svg.match(/d="M\d+ (\d+)/)[1]);
+  assert.ok(height < line - 30);
+  assert.match(svg, /fuera de él|fuera de ella/);
+});

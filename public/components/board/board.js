@@ -864,9 +864,8 @@ export class BalamBoard extends HTMLElement {
     if (this.compassMode !== 'move') return;
     const spot = pointNear(this.compassSpots(), finger, this.touchRadius);
     if (!spot) return;
-    const { vertex, sides } = this.angle;
     const start = this.compass;
-    const target = placeNeedle(start, spot, vertex, sides);
+    const target = this.needleOn(spot);
     this.compassHistory.push(start);
     this.busy = true;
     // Slow at the start and at the end, like a hand
@@ -890,15 +889,22 @@ export class BalamBoard extends HTMLElement {
   }
 
   /**
+   * The compass with its needle moved to a point.
+   * @param {Point} spot
+   */
+  needleOn(spot) {
+    const { vertex, sides } = this.angle;
+    return placeNeedle(this.compass, spot, vertex, sides);
+  }
+
+  /**
    * «Trazar arco»: the pencil goes to the start of the arc and turns, and the
    * arc is drawn as it passes. Then the needle waits to be moved.
    */
   async drawArc() {
-    const { vertex, sides } = this.angle;
-    if (this.busy || !canDrawArc(this.compass, vertex, sides)) return;
-    if (this.openingIsTooSmall()) return;
+    if (this.busy || !this.canDraw() || this.openingIsTooSmall()) return;
     const start = this.compass;
-    const arc = autoArc(start, vertex, sides);
+    const arc = this.nextArc();
     this.compassHistory.push(start);
     this.busy = true;
     // The hinge side the compass will have at the end, so it does not jump
@@ -927,6 +933,22 @@ export class BalamBoard extends HTMLElement {
     this.compassMode = this.restingMode();
     this.dispatchEvent(new CustomEvent('board-change'));
     this.drawCompassBoard();
+  }
+
+  /**
+   * Whether «Trazar arco» can work where the needle is. A board with another
+   * construction (mediatrix-board.js) has its own rule.
+   * @returns {boolean}
+   */
+  canDraw() {
+    const { vertex, sides } = this.angle;
+    return canDrawArc(this.compass, vertex, sides);
+  }
+
+  /** The arc «Trazar arco» draws now. */
+  nextArc() {
+    const { vertex, sides } = this.angle;
+    return autoArc(this.compass, vertex, sides);
   }
 
   /**
@@ -983,7 +1005,7 @@ export class BalamBoard extends HTMLElement {
    * @returns {{ vertex: Point, sides: [Point, Point], opening: number, crossOpening: number, through: Point } | undefined}
    *   `undefined` until the ray is drawn.
    */
-  get drawnBisector() {
+  get drawnConstruction() {
     const { rayThrough, arcs } = this.compass ?? {};
     if (!rayThrough) return undefined;
     return {
@@ -1090,7 +1112,6 @@ export class BalamBoard extends HTMLElement {
    * @param {object | null} [moving.growing]
    */
   drawCompassBoard(moving = {}) {
-    const { vertex, sides } = this.angle;
     const { opening, arcs } = this.compass;
     const needle = moving.needle ?? this.compass.needle;
     const direction = moving.direction ?? this.compass.direction;
@@ -1106,10 +1127,9 @@ export class BalamBoard extends HTMLElement {
       moving.turn ?? this.restingHingeTurn(needle, pencil),
     );
     const choosing = this.compassMode === 'open' && !this.busy;
-    const canDraw = canDrawArc(this.compass, vertex, sides);
+    const canDraw = this.canDraw();
     // While the opening is chosen, a faint arc shows what «Trazar arco» draws
-    const ghost =
-      choosing && canDraw ? autoArc(this.compass, vertex, sides) : null;
+    const ghost = choosing && canDraw ? this.nextArc() : null;
     const layer = this.querySelector('.board__arcs');
     drawArcs(layer, moving.growing ? [...arcs, moving.growing] : arcs, ghost);
     this.drawCuts();

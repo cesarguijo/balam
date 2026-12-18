@@ -4,6 +4,12 @@
  * and comes back at the end (ADR 0022). At the end it opens the exercise.
  */
 
+import {
+  mediatrixNumbers,
+  pointLineNumbers,
+  distanceNumbers,
+  threePointNumbers,
+} from '../../../progress/js/mediatrix.js';
 import { answerOption } from '../../../components/answer-option/answer-option.js';
 import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
 import {
@@ -868,6 +874,12 @@ function randomNumbers(type) {
   if (type === 'angle-bisect') return bisectAngleNumbers(randomBetween);
   // Class 78, exercise 1: the line and the point F
   if (type === 'perpendicular') return perpendicularNumbers(randomBetween);
+  if (type === 'mediatrix') return mediatrixNumbers(randomBetween);
+  if (type === 'circumcentre') return threePointNumbers(randomBetween);
+  // Class 79, exercise 3.2 (ADR 0169): the point P and the line m
+  if (type === 'perpendicular-point') return pointLineNumbers(randomBetween);
+  // Class 80, exercise 5: the same figure, with P above or below m
+  if (type === 'point-distance') return distanceNumbers(randomBetween);
   // Exercise 4 of class 76: the given angle of a complement and of a supplement
   if (type === 'angle-pair') return pairNumbers(randomBetween);
   // Exercise 5 of class 76: the given angle of each kind of screen

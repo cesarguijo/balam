@@ -4,6 +4,18 @@
  * of class 76.
  */
 
+import '../../../components/board/mediatrix-board.js';
+import {
+  askedEnds,
+  checkCircumcentre,
+  checkMediatrix,
+  checkPerpendicular,
+  checkDistance,
+  isPointBelow,
+  pointLineCorners,
+  threeCorners,
+  triangleCorners,
+} from '../../../progress/js/mediatrix.js';
 import {
   answerMarks,
   checkAnswer,
@@ -151,8 +163,19 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
       checkCrossingResult(result, crossing.task, crossing.given),
   };
   // Class 77: the ray drawn after the compass, checked as the board saw it
-  const bisectChecks = question.guidedSteps.bisect && {
-    bisect: (drawn) => checkBisector(drawn),
+  // Class 79: the side of a triangle (3.3), the point P and its line (3.2)
+  // or three points (3.4)
+  const { bisect } = question.guidedSteps;
+  const bisectChecks = bisect && {
+    bisect: bisect.triangle
+      ? (drawn) => checkMediatrix(drawn)
+      : bisect.distance
+        ? (drawn) => checkDistance(drawn)
+        : bisect.point
+          ? (drawn) => checkPerpendicular(drawn)
+          : bisect.three
+            ? (drawn) => checkCircumcentre(drawn)
+            : (drawn) => checkBisector(drawn),
   };
   steps.check = (step, answer) =>
     (bisectChecks ??
@@ -265,12 +288,55 @@ function markLetters(slot, answer, letters, why) {
  */
 function compassBoard(bisect, help) {
   const { degrees, slant, letters, line, position } = bisect;
-  const element = document.createElement('balam-board');
+  const { triangle, point, three, distance } = bisect;
+  const element = document.createElement(
+    triangle || point || three ? 'balam-mediatrix-board' : 'balam-board',
+  );
   element.setAttribute('compass', '');
   if (help === 'watch') element.setAttribute('demo', '');
   // The size is known only when the board is on the page
   /** @type {any} */ (element).angle = (size) => {
     const short = Math.min(size.width, size.height);
+    if (point) {
+      // Exercise 3.2 (ADR 0169): P above the line m; the compass starts at the bottom right
+      // Class 80: P above or below m
+      const below = distance === true && isPointBelow(help, bisect.below);
+      const figure = pointLineCorners(size, { ...bisect, below });
+      // With P below, the compass goes to the other side, to stay clear of it
+      const isLeft = below && figure.point.x > size.width / 2;
+      return {
+        kind: 'point',
+        distance,
+        ...figure,
+        compassAt: {
+          x: size.width * (isLeft ? 0.12 : 0.68),
+          y: size.height * 0.86,
+        },
+        help: help !== 'task',
+        keepsOpening: help === 'steps',
+      };
+    }
+    if (three) {
+      // Exercise 3.4 (ADR 0170): the compass starts below, between the points
+      return {
+        kind: 'three',
+        triangle: threeCorners(size, bisect),
+        compassAt: { x: size.width * 0.5, y: size.height * 0.88 },
+        help: help !== 'task',
+        keepsOpening: help === 'steps',
+      };
+    }
+    if (triangle) {
+      return {
+        triangle: triangleCorners(size, bisect),
+        asked: askedEnds(bisect.top),
+        // Starts away from the triangle
+        compassAt: { x: size.width * 0.72, y: size.height * 0.86 },
+        help: help !== 'task',
+        // With steps, the second arc keeps the opening of the first
+        keepsOpening: help === 'steps',
+      };
+    }
     if (line) {
       // Low on the board: the arcs cross above the line
       const vertex = {

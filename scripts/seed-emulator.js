@@ -25,6 +25,11 @@
  * - familia20: Marta (7-1), alone, with class 76 in progress (exercise 1.2: draw).
  * - familia21: Olga (7-1), alone, with class 77 in progress (bisector).
  * - familia22: Pablo (7-1), alone, with class 78 in progress (perpendicular).
+ * - familia23: Rita (7-1), alone, with class 79 in progress: exercise 3.2
+ *   (the perpendicular from P, ADR 0169) first, then 3.3 (mediatriz) and 3.4
+ *   (the point O, ADR 0170).
+ * - familia24: Saúl (7-1), alone, with class 80 in progress: the distance from
+ *   P to the line m, P above and below it.
  * - 5 `students` records for Balam Admin (Ana, Luis, Sofía, Mateo, Carlos).
  * - 20 more students in each group, with progress and a `students` record,
  *   to see the teacher's list full and the attendance report.
@@ -346,6 +351,24 @@ await db.doc('families/family-22').set({
   username: 'familia22',
   children: [
     { id: 'practice-u5-3-1', name: 'Pablo', grade: 7, groupId: '7-1' },
+  ],
+  groupIds: ['7-1'],
+});
+
+// To try class 79 with the compass: 3.2 (perpendicular from P), 3.3 (mediatriz) and 3.4 (O)
+await createUser('family-23', 'familia23');
+await db.doc('families/family-23').set({
+  username: 'familia23',
+  children: [{ id: 'practice-u5-3-2', name: 'Rita', grade: 7, groupId: '7-1' }],
+  groupIds: ['7-1'],
+});
+
+// To try class 80: the distance from P to the line m, with P above and below
+await createUser('family-24', 'familia24');
+await db.doc('families/family-24').set({
+  username: 'familia24',
+  children: [
+    { id: 'practice-u5-3-5', name: 'Saúl', grade: 7, groupId: '7-1' },
   ],
   groupIds: ['7-1'],
 });
@@ -964,6 +987,28 @@ const progress = [
     familyUid: 'family-22',
     markedUpTo: 77,
     reviewedUpTo: 'g7-c077',
+    wrongExercises: [],
+  },
+  {
+    // To try class 79: class 78 is done, and class 79 is in progress because
+    // the family has not marked it yet. Its first exercise is 3.2 (the
+    // perpendicular from P), so its practice opens first; 3.3 comes after it
+    childId: 'practice-u5-3-2',
+    name: 'Rita',
+    groupId: '7-1',
+    familyUid: 'family-23',
+    markedUpTo: 78,
+    reviewedUpTo: 'g7-c078',
+    wrongExercises: [],
+  },
+  {
+    // To try class 80: class 79 is done, so exercise 5 opens (the distance)
+    childId: 'practice-u5-3-5',
+    name: 'Saúl',
+    groupId: '7-1',
+    familyUid: 'family-24',
+    markedUpTo: 79,
+    reviewedUpTo: 'g7-c079',
     wrongExercises: [],
   },
   {

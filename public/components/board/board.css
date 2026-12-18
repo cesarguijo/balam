@@ -1,13 +1,13 @@
 /* Geometry board (ADR 0149). Square, as wide as the screen allows: 272 px on
    a 320 px phone, 8 squares of the grid. */
-balam-board {
+:is(balam-board, balam-mediatrix-board) {
   display: block;
   max-inline-size: var(--size-reading-width);
 }
 
 /* The board of the straightedge is a white card: the pill, the grid and its
    two buttons together (ADR 0157) */
-balam-board[card] {
+:is(balam-board, balam-mediatrix-board)[card] {
   display: block;
   padding: var(--space-12);
   border: thin solid var(--border-subtle);
@@ -30,6 +30,11 @@ balam-board[card] {
   color: var(--text-primary);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-bold);
+}
+
+/* `display: flex` above would win over the `hidden` attribute */
+.board__status[hidden] {
+  display: none;
 }
 
 .board__status[data-state='laid'],
@@ -68,17 +73,17 @@ balam-board[card] {
 }
 
 /* «Girar regla» in a card: light blue, the whole row, neutral in every state */
-balam-board[card] .board__turn {
+:is(balam-board, balam-mediatrix-board)[card] .board__turn {
   inline-size: 100%;
 }
 
-balam-board[card] .board__turn:not(:disabled) {
+:is(balam-board, balam-mediatrix-board)[card] .board__turn:not(:disabled) {
   --_border: var(--maya-100);
   --_background: var(--maya-100);
   --_text: var(--text-primary);
 }
 
-balam-board[card] .board__turn .button__icon {
+:is(balam-board, balam-mediatrix-board)[card] .board__turn .button__icon {
   color: inherit;
   stroke: currentColor;
 }
@@ -652,25 +657,25 @@ balam-board[card] .board__turn .button__icon {
 /* A board that lets the pupil correct their lines (class 72): what the pupil
    draws is maya blue, what the question gave stays deep blue. One colour,
    one meaning (ADR 0130, ADR 0160). The arrow takes the colour of its line. */
-balam-board[adjustable] .board__line--yours {
+:is(balam-board, balam-mediatrix-board)[adjustable] .board__line--yours {
   stroke: var(--maya-500);
 }
 
-balam-board[adjustable] .board__arrow {
+:is(balam-board, balam-mediatrix-board)[adjustable] .board__arrow {
   fill: context-stroke;
 }
 
 /* A point the pupil added can be dragged */
-balam-board[adjustable] .board__point--yours {
+:is(balam-board, balam-mediatrix-board)[adjustable] .board__point--yours {
   fill: var(--maya-500);
   cursor: grab;
 }
 
-balam-board[adjustable] .board__letter--line {
+:is(balam-board, balam-mediatrix-board)[adjustable] .board__letter--line {
   fill: var(--maya-700);
 }
 
-balam-board[adjustable] .board__halo {
+:is(balam-board, balam-mediatrix-board)[adjustable] .board__halo {
   fill: var(--maya-100);
 }
 
@@ -812,4 +817,20 @@ balam-board[adjustable] .board__halo {
   min-inline-size: 0;
   block-size: var(--board-touch-size);
   accent-color: var(--maya-500);
+}
+
+/* The side the pupil chose for the perpendicular bisector (class 79) */
+.board__line--chosen {
+  stroke-width: 4;
+}
+
+/* The three equal distances from O (class 79, exercise 3.4) */
+.board__line--equal {
+  stroke-dasharray: var(--space-8) var(--space-4);
+}
+
+/* PO, the distance from P to the line (class 80, exercise 5) */
+.board__line--distance {
+  stroke: var(--maya-500);
+  stroke-width: var(--space-8);
 }

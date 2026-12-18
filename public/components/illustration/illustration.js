@@ -1948,12 +1948,57 @@ export function angleFigure({
 /**
  * A line with a point on it, as the book draws it for a perpendicular (class
  * 78): the line's letter past its right end and the point's letter under it.
- * @param {{ line: string, point: string }} data - The two letters.
+ * With `outside` (class 79, exercise 3.2) the point is above the line; with
+ * `both` (class 80) there are two drawings, a) above and b) below.
+ * @param {{ line: string, point: string, outside?: boolean, both?: boolean }} data - The two
+ *   letters, and whether the point is off the line.
  * @returns {string} SVG.
  * @example
  * linePointFigure({ line: 'm', point: 'F' });
  */
-export function linePointFigure({ line, point }) {
+export function linePointFigure({
+  line,
+  point,
+  outside = false,
+  both = false,
+}) {
+  if (both) {
+    // Class 80: a) the point above the line, b) below it
+    return /* HTML */ `
+      <svg
+        class="illustration illustration--segment illustration--angle"
+        viewBox="0 0 260 110"
+        role="img"
+        aria-label="Dos casos: a) ${point} arriba de la recta ${line}; b) ${point} abajo"
+      >
+        <text x="12" y="14">a)</text>
+        <path class="illustration__line" d="M10 80 L100 80" />
+        <circle class="illustration__vertex" cx="45" cy="30" r="5" />
+        <text x="63" y="34">${point}</text>
+        <text x="112" y="80">${line}</text>
+        <text x="146" y="14">b)</text>
+        <path class="illustration__line" d="M144 45 L234 45" />
+        <circle class="illustration__vertex" cx="180" cy="90" r="5" />
+        <text x="198" y="94">${point}</text>
+        <text x="248" y="45">${line}</text>
+      </svg>
+    `;
+  }
+  if (outside) {
+    return /* HTML */ `
+      <svg
+        class="illustration illustration--segment illustration--angle"
+        viewBox="0 0 240 100"
+        role="img"
+        aria-label="Recta ${line} y el punto ${point} fuera de ella"
+      >
+        <path class="illustration__line" d="M20 78 L205 78" />
+        <circle class="illustration__vertex" cx="85" cy="18" r="5" />
+        <text x="104" y="24">${point}</text>
+        <text x="221" y="78">${line}</text>
+      </svg>
+    `;
+  }
   return /* HTML */ `
     <svg
       class="illustration illustration--segment illustration--angle"
@@ -1965,6 +2010,58 @@ export function linePointFigure({ line, point }) {
       <circle class="illustration__vertex" cx="112" cy="25" r="5" />
       <text x="112" y="44">${point}</text>
       <text x="221" y="25">${line}</text>
+    </svg>
+  `;
+}
+
+/**
+ * A triangle with its three letters, as in the book (class 79, exercise 3.3):
+ * the first one above, then left and right below.
+ * @param {{ letters: [string, string, string] }} data
+ * @returns {string} SVG.
+ * @example
+ * triangleFigure({ letters: ['A', 'B', 'C'] });
+ */
+export function triangleFigure({ letters }) {
+  const [top, left, right] = letters;
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment illustration--angle"
+      viewBox="0 0 240 130"
+      role="img"
+      aria-label="Triángulo ${letters.join('')}"
+    >
+      <path class="illustration__line" d="M90 22 L45 105 L195 105 Z" />
+      <text x="90" y="12">${top}</text>
+      <text x="28" y="112">${left}</text>
+      <text x="212" y="112">${right}</text>
+    </svg>
+  `;
+}
+
+/**
+ * Three loose points with their letters, as in the book (class 79, exercise
+ * 3.4): the first one lower right, then top and lower left.
+ * @param {{ letters: [string, string, string] }} data
+ * @returns {string} SVG.
+ * @example
+ * threePointsFigure({ letters: ['A', 'B', 'C'] });
+ */
+export function threePointsFigure({ letters }) {
+  const [right, top, left] = letters;
+  return /* HTML */ `
+    <svg
+      class="illustration illustration--segment illustration--angle"
+      viewBox="0 0 240 110"
+      role="img"
+      aria-label="Puntos ${letters.join(', ')}"
+    >
+      <circle class="illustration__vertex" cx="210" cy="93" r="4" />
+      <circle class="illustration__vertex" cx="118" cy="25" r="4" />
+      <circle class="illustration__vertex" cx="32" cy="76" r="4" />
+      <text x="218" y="78">${right}</text>
+      <text x="118" y="11">${top}</text>
+      <text x="24" y="62">${left}</text>
     </svg>
   `;
 }
@@ -2162,6 +2259,8 @@ const drawings = {
   angle: (data) => angleFigure(data),
   'angle-pair': (data) => anglePairFigure(data),
   'line-point': (data) => linePointFigure(data),
+  triangle: (data) => triangleFigure(data),
+  'three-points': (data) => threePointsFigure(data),
   'crossing-lines': (data) => crossingLines(data),
   balance: (data) => balanceDrawing(data),
   'balance-steps': (data) => balanceSteps(data),
