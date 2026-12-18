@@ -6,6 +6,7 @@ import {
   examScore,
   reviewScore,
   examValues,
+  producedQuestion,
 } from '../../public/progress/js/review-exam.js';
 import { isOnLine } from '../../public/progress/js/geometry.js';
 import {
@@ -535,4 +536,60 @@ test('review exam: unit 4 questions say their numbers', () => {
   assert.match(text(4), /AB = \d+ cm/);
   assert.match(text(4), /AC = \d+ cm/);
   assert.match(text(6), /PO = \d+ cm/);
+});
+
+test('review exam: unit 5 draws an angle that is not in the book task', () => {
+  for (let seed = 1; seed <= 500; seed += 1) {
+    const question = producedQuestion('drawAngle', examNumbers(seeded(seed)));
+    const { degrees } = question.values;
+    assert.equal(question.kind, 'draw');
+    assert.ok(![55, 135, 170].includes(degrees), `${degrees}`);
+    assert.equal(question.check(degrees), 'right');
+    assert.equal(
+      question.check(180 - degrees),
+      degrees === 90 ? 'right' : 'wrong-scale',
+    );
+  }
+});
+
+test('review exam: unit 5 asks the complement and catches 180', () => {
+  for (let seed = 1; seed <= 500; seed += 1) {
+    const question = producedQuestion('complement', examNumbers(seeded(seed)));
+    const { degrees } = question.values;
+    assert.equal(question.kind, 'number');
+    assert.equal(question.check(90 - degrees), 'right');
+    assert.equal(question.check(180 - degrees), 'used-180');
+  }
+});
+
+test('review exam: unit 5 asks the supplement and catches 90', () => {
+  for (let seed = 1; seed <= 500; seed += 1) {
+    const question = producedQuestion('supplement', examNumbers(seeded(seed)));
+    const { degrees } = question.values;
+    assert.ok(degrees < 90, `${degrees}`);
+    assert.equal(question.check(180 - degrees), 'right');
+    assert.equal(question.check(90 - degrees), 'used-90');
+    assert.equal(question.check(1), 'wrong');
+  }
+});
+
+test('review exam: unit 5 asks the vertical angle and catches 180 minus', () => {
+  for (let seed = 1; seed <= 500; seed += 1) {
+    const numbers = examNumbers(seeded(seed));
+    const question = producedQuestion('verticalAngle', numbers);
+    const { first } = question.values;
+    assert.equal(question.check(first), 'right');
+    assert.equal(question.check(180 - first), 'added-to-180');
+  }
+});
+
+test('review exam: unit 5 completes the straight angle', () => {
+  for (let seed = 1; seed <= 500; seed += 1) {
+    const numbers = examNumbers(seeded(seed));
+    const question = producedQuestion('straightAngle', numbers);
+    const { first, second } = question.values;
+    assert.equal(question.check(180 - first - second), 'right');
+    // The typical slip: forgetting one of the two angles
+    assert.equal(question.check(180 - first), 'wrong');
+  }
 });

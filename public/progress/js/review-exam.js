@@ -6,6 +6,14 @@
 import { congruentNumbers, placeSegments } from './congruent-choice.js';
 import { rayNumbers } from './rays.js';
 import { groupsNumbers, inLineNumbers, pairsNumbers } from './collinear.js';
+import {
+  checkCrossingResult,
+  checkMeasure,
+  checkPairResult,
+  crossingNumbers,
+  drawNumbers,
+  pairNumbers,
+} from './angle-practice.js';
 
 /** @typedef {(from: number, to: number) => number} RandomBetween */
 
@@ -463,7 +471,28 @@ export function examNumbers(random) {
     order: orderNumbers(random),
     // [hours East, hours West, speed]
     car: [hoursEast, hoursWest, 10 * random(4, 9)],
+    // Unit 5: the angle to draw and where the protractor board starts
+    drawing: examDrawing(random),
+    complement: pairNumbers(random).complement,
+    supplement: examSupplement(random),
+    // Three lines: the two angles the figure shows
+    oppositeLines: crossingNumbers(random).three,
+    straightLines: crossingNumbers(random).three,
   };
+}
+
+/** Like class 76, but never an angle of the book's exam task. */
+function examDrawing(random) {
+  const drawing = drawNumbers(random);
+  return [55, 135, 170].includes(drawing.degrees)
+    ? examDrawing(random)
+    : drawing;
+}
+
+/** Acute, so that taking it from 90° (the typical mistake) can be done. */
+function examSupplement(random) {
+  const { supplement } = pairNumbers(random);
+  return supplement < 90 ? supplement : examSupplement(random);
 }
 
 /** For each topic: the blanks of its texts, its options and its drawing. */
@@ -749,6 +778,55 @@ export const EXAM_TOPICS = Object.keys(ALL_TOPICS);
  */
 export function examValues(topic, numbers) {
   return ALL_TOPICS[topic](numbers);
+}
+
+/**
+ * Unit 5 (angles, ADR 0172): the pupil makes the answer instead of choosing
+ * it. `check` says 'right', the name of a typical mistake, or 'wrong'.
+ */
+const PRODUCED_TOPICS = {
+  drawAngle: ({ drawing }) => ({
+    kind: 'draw',
+    values: { degrees: drawing.degrees },
+    drawing,
+    check: (answer) => checkMeasure(answer, drawing.degrees),
+  }),
+  complement: ({ complement: degrees }) => ({
+    kind: 'number',
+    values: { degrees },
+    check: (answer) => checkPairResult(answer, 'complement', degrees),
+  }),
+  supplement: ({ supplement: degrees }) => ({
+    kind: 'number',
+    values: { degrees },
+    check: (answer) =>
+      answer === 90 - degrees
+        ? 'used-90'
+        : checkPairResult(answer, 'supplement', degrees),
+  }),
+  // Asks for the angle opposite to the first one
+  verticalAngle: ({ oppositeLines: { first, second } }) => ({
+    kind: 'number',
+    values: { first, second },
+    check: (answer) => checkCrossingResult(answer, 'opposite', [first]),
+  }),
+  // Two angles are given; the third one completes 180°
+  straightAngle: ({ straightLines: { first, second } }) => ({
+    kind: 'number',
+    values: { first, second },
+    check: (answer) => checkCrossingResult(answer, 'three', [first, second]),
+  }),
+};
+
+/**
+ * One question of the exam whose answer the pupil produces.
+ * @param {keyof typeof PRODUCED_TOPICS} topic
+ * @param {ReturnType<typeof examNumbers>} numbers
+ * @returns {{ kind: 'draw' | 'number', values: Record<string, number>,
+ *   drawing?: object, check: (answer: number) => string }}
+ */
+export function producedQuestion(topic, numbers) {
+  return PRODUCED_TOPICS[topic](numbers);
 }
 
 /**
