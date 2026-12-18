@@ -70,3 +70,20 @@ var {
 .no-break {
   white-space: nowrap;
 }
+
+/* A letter of algebra, curved as in the book, so x never looks like × */
+i {
+  font-family: math, serif;
+}
+
+/* One colour for every letter: it says "this is a variable", not ×. Contrast
+   6.7:1 on cream */
+i,
+mi.letter {
+  color: var(--purple-700);
+}
+
+/* On a dark button or on a highlight, the colour around it wins */
+:is(.flat-button, mark) :is(i, mi.letter) {
+  color: inherit;
+}

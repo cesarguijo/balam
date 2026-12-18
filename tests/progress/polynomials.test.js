@@ -1,0 +1,193 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as polynomials from '../../public/progress/js/polynomials.js';
+import {
+  answerPractice,
+  fillTemplate,
+  startPractice,
+} from '../../public/progress/js/practice.js';
+import * as sums from '../../public/progress/js/polynomial-sums.js';
+import { loadClasses } from '../../public/js/lessons/load-lessons.js';
+import { LESSONS_8 } from '../../public/js/lessons/grade-8/index.js';
+
+test('monomialDegree adds the exponents; a number alone has degree 0', () => {
+  assert.equal(polynomials.monomialDegree({ x: 2 }), 2);
+  assert.equal(polynomials.monomialDegree({ a: 1, b: 2 }), 3);
+  assert.equal(polynomials.monomialDegree({}), 0);
+});
+
+test('polynomialDegree is the highest degree of its terms, not their sum', () => {
+  assert.equal(polynomials.polynomialDegree([{ x: 2 }, { x: 1 }, {}]), 2);
+  assert.equal(polynomials.polynomialDegree([{ a: 1 }, { a: 1, b: 2 }]), 3);
+});
+
+test('termCountName names a polynomial by how many terms it has', () => {
+  assert.deepEqual([1, 2, 3, 4].map(polynomials.termCountName), [
+    'monomial',
+    'binomial',
+    'trinomial',
+    'polynomial',
+  ]);
+});
+
+const numbers = { k: 6, b: 4, c: 7, e: 3, p: 2 };
+const all = {
+  bonus: 120,
+  pays: [250, 340],
+  expense: 80,
+  polynomials: numbers,
+  polynomialSums: {
+    a: 8,
+    b: 5,
+    c: 3,
+    d: 2,
+    like: sums.likeTermsProblems((min) => min),
+  },
+};
+const exercises = LESSONS_8[0].classes.flatMap((lesson) => lesson.exercises);
+const ask = ({ practiceTemplate }) =>
+  practiceTemplate.cases.map((_, index) =>
+    fillTemplate(practiceTemplate, all, index),
+  );
+
+test('grade 8 practice: the right answer of every question', () => {
+  assert.deepEqual(
+    exercises.map((exercise) =>
+      ask(exercise).map(({ answer }) =>
+        answer.replace(/<\/?i>/g, '').replaceAll('\u00a0', ' '),
+      ),
+    ),
+    [
+      ['read', 'binomio', 'monomio', '6x², −4x, 7', 'trinomio', 'binomio'],
+      ['read', '3', '3', '0', '2'],
+      ['read', '3', '3', '3', '1'],
+      ['read', 'right', 'right'],
+      ['read', 'right', 'right'],
+      ['read', '−3a + 2b', '5a + 7b', '5x − 7y'],
+      ['read', '5x + 3y', '−4x + 3', '5x + 3y'],
+    ],
+  );
+});
+
+test('grade 8 practice: three different options and no blank left', () => {
+  for (const question of exercises.flatMap(ask)) {
+    if (['read', 'steps'].includes(question.input)) continue;
+    assert.equal(new Set(question.options).size, 3);
+    assert.ok(question.options.includes(question.answer));
+    assert.doesNotMatch(
+      JSON.stringify(question),
+      /\{[a-zA-Z]+\d?\}|undefined|NaN/,
+    );
+  }
+});
+
+test('grade 8 practice: an expression never breaks in two lines', () => {
+  const { terms1, terms4, poly1, xProduct } =
+    polynomials.polynomialValues(numbers);
+  for (const text of [terms1, poly1, xProduct])
+    assert.doesNotMatch(String(text), / /);
+  assert.doesNotMatch(String(terms4).replace(/<math>.*<\/math>/, ''), / /);
+});
+
+// ADR 0174: teach first, then ask with less help each time
+test('grade 8 practice: each exercise teaches before it asks', () => {
+  for (const [first, ...rest] of exercises.map(ask)) {
+    assert.equal(first.input, 'read');
+    assert.equal(rest.at(-1).illustration, '');
+  }
+});
+
+test('grade 8 practice: no hint before answering', () => {
+  for (const question of exercises.flatMap(ask)) {
+    assert.equal(question.hint, undefined);
+  }
+});
+
+test('grade 8 practice: "Continuar" leaves the step that teaches', () => {
+  const practice = startPractice([exercises[0]], () => all);
+  assert.equal(answerPractice(practice, 'read', () => all).length, 5);
+});
+
+test('grade 8 practice: one box for each x of the exponent', () => {
+  const [, question] = ask(exercises[1]);
+  const x = '<i>x</i>';
+  assert.deepEqual(question.illustration.boxes, [x, x, x, '']);
+});
+
+test('grade 8 practice: the boxes come with the product they stand for', () => {
+  const [, power, twoLetters] = ask(exercises[1]);
+  const plain = (text) => text.replace(/<\/?i>/g, '');
+  assert.match(plain(power.illustration.title), /^6x³ = 6\s×\sx\s×\sx\s×\sx$/);
+  assert.match(
+    plain(twoLetters.illustration.title),
+    /^4xy² = 4\s×\sx\s×\sy\s×\sy$/,
+  );
+});
+
+test('grade 8 practice: every letter is curved, so x never looks like ×', () => {
+  const seen = JSON.stringify(exercises.flatMap(ask)).replace(
+    /<i>[a-z]+<\/i>|<math>.*?<\/math>|"name":"[\w-]+"/g,
+    '',
+  );
+  assert.doesNotMatch(seen, /\d(x|y|ab|a|b|m)(?![a-z])/);
+});
+
+test('grade 8 practice: any numbers give three different options', () => {
+  for (const pick of [(min) => min, (min, max) => max]) {
+    const values = {
+      ...all,
+      polynomialSums: sums.polynomialSumNumbers(pick),
+    };
+    for (const { practiceTemplate } of exercises.slice(3))
+      for (const [index] of practiceTemplate.cases.entries()) {
+        const question = fillTemplate(practiceTemplate, values, index);
+        if (['read', 'steps'].includes(question.input)) continue;
+        assert.equal(new Set(question.options).size, 3, question.prompt);
+      }
+  }
+});
+
+test('grade 8 practice: no sum breaks in two lines', () => {
+  const seen = JSON.stringify(exercises.slice(3).flatMap(ask));
+  assert.doesNotMatch(seen, /(<\/i>|\d\)?) [+−=] (\d|<i>|[(−])/);
+});
+
+// Both grades fill their blanks from one list, so a shared name would win
+test('grade 8 blanks never replace the ones of a 7th grade practice', async () => {
+  const names = Object.keys({
+    ...polynomials.polynomialValues(numbers),
+    ...sums.polynomialSumValues(all.polynomialSums),
+  });
+  const templates = JSON.stringify(await loadClasses([7]));
+  assert.deepEqual(
+    names.filter((name) => templates.includes(`{${name}}`)),
+    [],
+  );
+});
+
+test('grade 8 notebook: every letter of an expression is curved', () => {
+  const lines = JSON.stringify(
+    exercises.slice(3).map((one) => one.notebookExample),
+  );
+  for (const [, math] of lines.matchAll(/practice__math[^>]*>(.*?)<\/span>/g))
+    assert.doesNotMatch(math.replace(/<i>[a-z]+<\/i>/g, ''), /[a-z]/, math);
+});
+
+test('grade 8 practice 1.4: group and write, then only write', () => {
+  const [group, alone] = ask(exercises[3]).slice(-2);
+  const names = ({ guidedSteps }) => guidedSteps.steps.map(({ step }) => step);
+  assert.deepEqual(names(group), ['group', 'write']);
+  assert.deepEqual(names(alone), ['write']);
+  assert.doesNotMatch(JSON.stringify([group, alone]), /\{[a-zA-Z]+\d?\}/);
+});
+
+test('grade 8 practice 1.5: remove parentheses, group and write', () => {
+  const [steps, alone] = ask(exercises[4]).slice(-2);
+  const names = ({ guidedSteps }) => guidedSteps.steps.map(({ step }) => step);
+  assert.deepEqual(names(steps), ['open', 'group', 'write']);
+  assert.deepEqual(names(alone), ['write']);
+  assert.doesNotMatch(
+    JSON.stringify([steps, alone]),
+    /\{[a-zA-Z]+\d?\}|undefined/,
+  );
+});

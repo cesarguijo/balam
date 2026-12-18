@@ -22,6 +22,10 @@
  *   unit 3 is next, then unit 4.
  * - familia16: Nora (7-1), with exercise 1.12 of unit 2 as the task.
  * - familia19: Irene (7-1), alone, with class 75 in progress.
+ * - familia25: Carlos (8-1), with class g8-c001 next.
+ * - familia26: Dulce (8-1), with class g8-c002 next.
+ * - familia27: Erick (8-1), with class g8-c003 next (addition).
+ * - familia28: Fanny (8-1), with class g8-c004 next (subtraction).
  * - familia20: Marta (7-1), alone, with class 76 in progress (exercise 1.2: draw).
  * - familia21: Olga (7-1), alone, with class 77 in progress (bisector).
  * - familia22: Pablo (7-1), alone, with class 78 in progress (perpendicular).
@@ -381,6 +385,21 @@ await db.doc('families/family-9').set({
   groupIds: ['7-1'],
 });
 
+// To try the first classes of 8th grade (ADR 0173): each pupil finished 7th
+for (const [number, name, id] of [
+  [25, 'Carlos', 'practice-g8-1'],
+  [26, 'Dulce', 'practice-g8-2'],
+  [27, 'Erick', 'practice-g8-3'],
+  [28, 'Fanny', 'practice-g8-4'],
+]) {
+  await createUser(`family-${number}`, `familia${number}`);
+  await db.doc(`families/family-${number}`).set({
+    username: `familia${number}`,
+    children: [{ id, name, grade: 8, groupId: '8-1' }],
+    groupIds: ['8-1'],
+  });
+}
+
 // Progress of each child (ADR 0028), one case each. Lesson 1 of 7th grade:
 // class 1 has exercise 1 (items a–d); class 2 starts with exercise 2.
 // - Ana: the family marked up to class 2; the teacher reviewed class 1 with
@@ -392,6 +411,42 @@ await db.doc('families/family-9').set({
 const LATE_ENTRY = `${new Date().getFullYear()}-08-17`;
 
 const progress = [
+  {
+    childId: 'practice-g8-1',
+    name: 'Carlos',
+    groupId: '8-1',
+    familyUid: 'family-25',
+    markedUpTo: 115,
+    reviewedUpTo: 'g7-c115',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-g8-2',
+    name: 'Dulce',
+    groupId: '8-1',
+    familyUid: 'family-26',
+    markedUpTo: 116,
+    reviewedUpTo: 'g8-c001',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-g8-3',
+    name: 'Erick',
+    groupId: '8-1',
+    familyUid: 'family-27',
+    markedUpTo: 117,
+    reviewedUpTo: 'g8-c002',
+    wrongExercises: [],
+  },
+  {
+    childId: 'practice-g8-4',
+    name: 'Fanny',
+    groupId: '8-1',
+    familyUid: 'family-28',
+    markedUpTo: 118,
+    reviewedUpTo: 'g8-c003',
+    wrongExercises: [],
+  },
   {
     childId: 'not-done',
     name: 'Elena',

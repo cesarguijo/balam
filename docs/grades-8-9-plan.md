@@ -50,6 +50,8 @@ Families: `loadChildPath(child, progress)` (uses `earliestOpenClass` + `familyGr
 Order for each topic: research → pure logic with tests → Stitch design if there is a new screen (wait for the teacher's confirmation) → screen.
 
 - Unit 1 complete (`g8-c001` to `g8-c010`), plus `g8-c011` and `g8-c012`.
+- ✅ `g8-c001` and `g8-c002` (pure logic in `public/progress/js/polynomials.js`).
+- ✅ `g8-c003` and `g8-c004` (pure logic in `public/progress/js/polynomial-sums.js`).
 
 ## Step 5: grade 9 lessons (February 2027)
 

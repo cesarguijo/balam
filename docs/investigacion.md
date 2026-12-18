@@ -75,7 +75,7 @@ De los principios de Richard Mayer, los que reducen la carga extrínseca:
 - **Coherencia:** quitar lo que no es esencial (18 de 19 experimentos lo confirman).
 - **Señalización:** resaltar lo importante.
 - **Redundancia:** no repetir lo mismo en texto y en audio a la vez.
-- **Segmentación:** dividir en partes cortas que el alumno avanza a su ritmo.
+- **Segmentación:** dividir en partes cortas que el alumno avanza a su ritmo. El metaanálisis de [Rey et al. (2019)](https://doi.org/10.1007/S10648-018-9456-4) halló efectos de pequeños a medianos en retención y transferencia, y menos carga cognitiva, a cambio de más tiempo. En retención ayudó más a quienes ya sabían algo del tema, así que no garantiza más a los principiantes. En Balam: el ejemplo resuelto muestra un paso por toque y los anteriores quedan a la vista (información pasajera).
 
 **Para Balam:** nada de decoración que distraiga. Una idea por pantalla. El alumno controla cuándo avanza.
 
@@ -594,7 +594,7 @@ Fuentes: [Smith y Karpicke (2014)](https://learninglab.psych.purdue.edu/download
 | Términos semejantes | 5x + 4 = 9x; x² + x² = x⁴ | Juntar todo lo que está escrito junto | Sustituir un número y ver que no da lo mismo |
 | La letra como objeto (Küchemann, 1981) | 3a + 2b son «3 manzanas y 2 bananos» | Leer la letra como una cosa, no como un número | Evitar las frutas; decir «3 por un número» y sustituir |
 | Signo menos delante del paréntesis | −(5a − 2b) = −5a − 2b | Cambiar solo el primer signo | Ver el menos como −1 que multiplica a cada término |
-| Multiplicar monomios | x · x = 2x; (−2a)² = −4a² | Sumar en vez de multiplicar; el exponente 1 que no se escribe | Escribir la multiplicación repetida: x · x, (−2a) · (−2a) |
+| Multiplicar monomios | x · x = 2x; (−2a)² = −4a² | Sumar en vez de multiplicar; el exponente 1 que no se escribe | Escribir la multiplicación repetida: x × x, (−2a) × (−2a) |
 | Cuadrado de un binomio | (a + b)² = a² + b² | Repartir la potencia como si fuera una multiplicación | El rectángulo dividido en 4 partes, que usa la guía |
 | Factorización | Sacar un factor que no es el mayor; olvidar el 1 | Detenerse antes de terminar | Comprobar multiplicando de vuelta |
 | Despeje | Dividir solo un término; «cambia de lado, cambia de signo» mal aplicado | El signo igual leído como «da»; la regla sin la razón | Hacer lo mismo a los dos lados (la balanza) |

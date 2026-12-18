@@ -4,6 +4,7 @@ import { GRADE_7, UNITS_7 } from '../public/js/catalog/grade-7.js';
 import { GRADE_8, UNITS_8 } from '../public/js/catalog/grade-8.js';
 import { GRADE_9, UNITS_9 } from '../public/js/catalog/grade-9.js';
 import { LESSONS_7 } from '../public/js/lessons/grade-7/index.js';
+import { LESSONS_8 } from '../public/js/lessons/grade-8/index.js';
 import { loadLessons } from '../public/js/lessons/load-lessons.js';
 import { CLASSES_PER_GRADE } from '../public/progress/js/year-end.js';
 
@@ -11,6 +12,10 @@ import { CLASSES_PER_GRADE } from '../public/progress/js/year-end.js';
 // their grade, unit and lesson, so they are added back here.
 const moved7 = LESSONS_7.flatMap(({ unit, lesson, classes }) =>
   classes.map((c) => ({ ...c, grade: 7, unit, lesson })),
+);
+
+const moved8 = LESSONS_8.flatMap(({ unit, lesson, classes }) =>
+  classes.map((c) => ({ ...c, grade: 8, unit, lesson })),
 );
 
 /**
@@ -66,7 +71,7 @@ function sumClasses(sections) {
 
 const catalogs = [
   { grade: 7, units: UNITS_7, classes: [...moved7, ...GRADE_7] },
-  { grade: 8, units: UNITS_8, classes: GRADE_8 },
+  { grade: 8, units: UNITS_8, classes: [...moved8, ...GRADE_8] },
   { grade: 9, units: UNITS_9, classes: GRADE_9 },
 ];
 

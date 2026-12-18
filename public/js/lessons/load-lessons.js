@@ -22,6 +22,7 @@
  */
 const LOADERS = {
   7: async () => (await import('./grade-7/index.js')).LESSONS_7,
+  8: async () => (await import('./grade-8/index.js')).LESSONS_8,
 };
 
 /**

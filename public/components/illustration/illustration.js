@@ -1469,6 +1469,72 @@ export function breadHalves({ count }) {
 }
 
 /**
+ * The parts of an expression, one box each, so they can be seen and counted
+ * (ADR 0174): terms, or the letters a monomial multiplies.
+ * @param {{ title?: string, boxes: string[], captions?: string[], mark?: number | number[], notes?: string[] }} data -
+ *   `captions` go under each box, `mark` is the box, or boxes, the text names
+ *   (from 0) and `notes` are the rule, under the drawing.
+ * @returns {string} HTML of the boxes.
+ * @example
+ * termBoxes({ boxes: ['6x²', '−5x'], captions: ['1', '2'] });
+ */
+export function termBoxes({ title, boxes, captions, mark, notes = [] }) {
+  const marked = [mark].flat();
+  // A template gives empty boxes for the letters a smaller exponent lacks
+  const items = boxes
+    .filter(Boolean)
+    .map(
+      (box, i) => `
+        <li class="term-boxes__item">
+          <span class="term-boxes__box${marked.includes(i) ? ' term-boxes__box--marked' : ''}">${box}</span>
+          ${captions ? `<span>${captions[i]}</span>` : ''}
+        </li>`,
+    )
+    .join('');
+  return /* HTML */ `
+    <div class="term-boxes">
+      ${title ? `<p class="term-boxes__title">${title}</p>` : ''}
+      <ul class="term-boxes__list">
+        ${items}
+      </ul>
+      ${notes.map((note) => `<p class="term-boxes__note">${note}</p>`).join('')}
+    </div>
+  `;
+}
+
+/**
+ * A solved example as numbered steps, one card each (ADR 0174). Only the first
+ * one shows: the screen uncovers the next with each tap, and the ones before
+ * stay, so nothing has to be remembered.
+ * @param {{ expression: string, steps: { title: string, lines: string[],
+ *   note?: string }[] }} data - `lines` are expressions; `note` is a remark
+ *   under them. What the step talks about goes in `.worked-steps__like`.
+ * @returns {string} HTML of the steps.
+ * @example
+ * workedSteps({ expression: '7m − 2m', steps: [{ title: 'Resta', lines: ['5m'] }] });
+ */
+export function workedSteps({ expression, steps }) {
+  const items = steps
+    .map(
+      ({ title, lines, note }, index) => `
+        <li class="worked-steps__step"${index ? ' hidden' : ''}>
+          <p class="worked-steps__title">${title}</p>
+          ${lines.map((line) => `<p class="worked-steps__line">${line}</p>`).join('')}
+          ${note ? `<p class="worked-steps__note">${note}</p>` : ''}
+        </li>`,
+    )
+    .join('');
+  return /* HTML */ `
+    <div class="worked-steps">
+      <p class="worked-steps__expression">${expression}</p>
+      <ol class="worked-steps__list">
+        ${items}
+      </ol>
+    </div>
+  `;
+}
+
+/**
  * The expression does not change, only the number that goes in (exercise 1.17).
  * @param {{ headers: string[], rows: string[][] }} data - The two columns.
  * @returns {string} HTML of the table.
@@ -2274,6 +2340,8 @@ const drawings = {
   'seat-tables': (data) => seatTables(data),
   'part-bars': (data) => partBars(data),
   'value-bar': (data) => valueBar(data),
+  'term-boxes': (data) => termBoxes(data),
+  'worked-steps': (data) => workedSteps(data),
   'slot-expression': (data) => slotExpression(data),
   'column-sum': (data) => columnSum(data),
   'slot-fraction': (data) => slotFraction(data),

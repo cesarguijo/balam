@@ -124,6 +124,8 @@ import {
   comparisonWidths,
 } from './comparison.js';
 import { keepTogether } from '../../js/utils.js';
+import { polynomialValues } from './polynomials.js';
+import { likeTermsSteps, polynomialSumValues } from './polynomial-sums.js';
 import { longDivision } from './long-division.js';
 
 /**
@@ -739,7 +741,7 @@ import { longDivision } from './long-division.js';
  * two parts, the expression with its letter marked, or a table of the values.
  * @typedef {object} SubstituteTemplate
  * @property {'substitute'} type
- * @property {{ options: string[], bar: object, solved: object, mustBeRight?: boolean, prompt: string, ask: string, hint?: string, ifWrong?: string, ifRight: string, solution: string }[]} cases
+ * @property {{ read?: boolean, options?: string[], bar?: object, solved: object, mustBeRight?: boolean, prompt: string, ask?: string, hint?: string, ifWrong?: string, ifRight?: string, solution: string }[]} cases
  */
 
 /**
@@ -7210,6 +7212,10 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     twoReview: pair(twGQuo * twGX, twGQuo * twGN),
     twoReviewFirst: pair(twGQuo * twGX, twGN),
     twoReviewWhole: pair(twGBottom * twGQuo * twGX, twGBottom * twGQuo * twGN),
+    // 8th grade, classes g8-c001 and g8-c002
+    ...(numbers.polynomials && polynomialValues(numbers.polynomials)),
+    // 8th grade, classes g8-c003 and g8-c004
+    ...(numbers.polynomialSums && polynomialSumValues(numbers.polynomialSums)),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
@@ -7241,9 +7247,40 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
       answer: writeDivisor(asProduct(divisor)),
     };
   }
-  const written = options.map(fill);
-  const drawing = fillDrawing(bar);
+  // Solved with <guided-steps>: group the like terms and write them (ADR 0175)
+  const { guided } = template.cases[caseIndex];
+  if (guided) {
+    return {
+      prompt: /** @type {string} */ (fill(texts.prompt)),
+      input: 'steps',
+      answer: 'right',
+      options: [],
+      ifRight: /** @type {string} */ (fill(texts.ifRight)),
+      solution: /** @type {string} */ (fill(texts.solution)),
+      illustration: '',
+      guidedSteps: likeTermsSteps(
+        fillDrawing(guided.steps),
+        numbers.polynomialSums,
+        guided.problem,
+      ),
+    };
+  }
   const answered = fillDrawing(solved);
+  // A step that only teaches: a solved example and "Continuar" (ADR 0174)
+  if (template.cases[caseIndex].read) {
+    return {
+      prompt: /** @type {string} */ (fill(texts.prompt)),
+      input: 'read',
+      answer: 'read',
+      options: [],
+      ifRight: '',
+      solution: /** @type {string} */ (fill(texts.solution)),
+      illustration: answered,
+    };
+  }
+  const written = options.map(fill);
+  // With no `bar`, nothing is drawn until the answer: the help fades
+  const drawing = bar ? fillDrawing(bar) : '';
   return {
     prompt: /** @type {string} */ (fill(texts.prompt)),
     ask: fill(texts.ask),

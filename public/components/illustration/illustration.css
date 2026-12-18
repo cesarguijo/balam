@@ -1229,3 +1229,120 @@
   fill: var(--amber-700);
   stroke: none;
 }
+
+/* One box for each part of an expression (ADR 0174) */
+.term-boxes {
+  display: grid;
+  gap: var(--space-8);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.term-boxes__title {
+  font-weight: var(--font-weight-bold);
+}
+
+.term-boxes__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.term-boxes__item {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.term-boxes__box {
+  padding: var(--space-12);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--space-8);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.term-boxes__box--marked {
+  background: color-mix(
+    in srgb,
+    var(--illustration-clock-now) 25%,
+    var(--surface-primary)
+  );
+}
+
+.term-boxes__note {
+  text-align: start;
+}
+
+/* A solved example, one card for each step (ADR 0174) */
+.worked-steps {
+  display: grid;
+  gap: var(--space-12);
+  color: var(--text-primary);
+}
+
+.worked-steps__expression,
+.worked-steps__step {
+  background: var(--surface-raised);
+  padding: var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.worked-steps__expression {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.worked-steps__list {
+  display: grid;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+  counter-reset: worked-step;
+}
+
+.worked-steps__step {
+  display: grid;
+  gap: var(--space-8);
+  counter-increment: worked-step;
+}
+
+/* `display: grid` would show a step that is still hidden */
+.worked-steps__step[hidden] {
+  display: none;
+}
+
+.worked-steps__title {
+  font-weight: var(--font-weight-bold);
+}
+
+.worked-steps__title::before {
+  content: counter(worked-step) '. ';
+}
+
+.worked-steps__line {
+  font-weight: var(--font-weight-bold);
+}
+
+.worked-steps__note {
+  padding-block-start: var(--space-8);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+/* The like terms, the same mark as a marked box; the border says it too */
+.worked-steps__like {
+  display: inline-block;
+  background: color-mix(
+    in srgb,
+    var(--illustration-clock-now) 25%,
+    var(--surface-primary)
+  );
+  padding-inline: var(--space-4);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--space-8);
+  white-space: nowrap;
+}

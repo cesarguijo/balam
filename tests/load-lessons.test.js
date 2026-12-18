@@ -39,8 +39,14 @@ describe('loadLessons', () => {
   });
 
   test('skips the grades that have no lesson files yet', async () => {
-    const lessons = await loadLessons([8, 7]);
+    const lessons = await loadLessons([9, 7]);
     assert.deepEqual(lessons, await loadLessons([7]));
+  });
+
+  test('loads the grades in teaching order', async () => {
+    const grades = (await loadLessons([8, 7])).map(({ grade }) => grade);
+    assert.equal(grades.at(0), 7);
+    assert.equal(grades.at(-1), 8);
   });
 });
 

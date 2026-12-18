@@ -1071,7 +1071,9 @@ export const CLASSES = [
           'Si tenemos n huevos y cada uno cuesta 3 lempiras. ¿Cómo se expresaría el costo total?',
         items: [],
         // A model to copy the form, with numbers and letters that are not in the task
-        notebookExample: ['Precio de m mangos a 5 lempiras: 5 × m = 5m'],
+        notebookExample: [
+          '<span class="notebook__words">Precio de m mangos a 5 lempiras: 5 × m = 5m</span>',
+        ],
         practiceTemplate: {
           type: 'expression',
           plain: true,
@@ -1140,7 +1142,8 @@ export const CLASSES = [
         items: [],
         // A model to copy the form, with numbers and letters that are not in the task
         notebookExample: [
-          '<span class="practice__math">y lempiras entre 4 niños: y ÷ 4 = <math><mfrac><mi>y</mi><mn>4</mn></mfrac></math></span>',
+          '<span class="notebook__words">y lempiras entre 4 niños:</span>',
+          '<span class="practice__math">y ÷ 4 = <math><mfrac><mi>y</mi><mn>4</mn></mfrac></math></span>',
         ],
         practiceTemplate: {
           type: 'share',
@@ -2240,7 +2243,8 @@ export const CLASSES = [
         // A model to copy the form, with numbers that are not in the task
         notebookExample: [
           'Si x = 3, y = −5:',
-          '2x + y = 2 × 3 + (−5) = 6 + (−5) = 1',
+          '2x + y = 2 × 3 + (−5)',
+          '= 6 + (−5) = 1',
         ],
         practiceTemplate: {
           type: 'substitute',
@@ -2426,7 +2430,8 @@ export const CLASSES = [
         // A model to copy the form, with numbers that are not in the task
         notebookExample: [
           'Si x = 4, y = −5:',
-          'x − y = 4 + (−1) × (−5) = 4 + 5 = 9',
+          'x − y = 4 + (−1) × (−5)',
+          '= 4 + 5 = 9',
         ],
         practiceTemplate: {
           type: 'substitute',

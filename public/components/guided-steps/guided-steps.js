@@ -42,6 +42,13 @@ import {
   stepsForLevel,
   writeLabel,
 } from '../../progress/js/guided-steps.js';
+import {
+  writeGroups,
+  writeOpened,
+  writeSolvedOpened,
+  writeSolvedGroups,
+  writeTyped,
+} from '../../progress/js/like-terms-steps.js';
 import { figureFromDrawing } from '../../progress/js/segment-steps.js';
 
 /** The places of the segment figure, as they are drawn: two parts on top,
@@ -281,6 +288,7 @@ export class GuidedSteps extends HTMLElement {
     } else if (!isDrawing && !isAnswerOnly) {
       figure = this.drawFigure();
     }
+    this.classList?.toggle('guided-steps--cards', Boolean(this.steps.isCards));
     this.innerHTML = /* HTML */ `
       ${figure} ${list} ${seeSteps} ${this.mistake ? this.drawMistake() : ''}
     `;
@@ -427,6 +435,14 @@ export class GuidedSteps extends HTMLElement {
     if (index < this.current) return this.drawDone(step, index, tag);
     const numbered = tag === 'li' ? `${index + 1}. ${title}` : title;
     if (index > this.current) {
+      if (this.steps.isCards) {
+        return /* HTML */ `
+          <${tag} class="guided-steps__step guided-steps__step--next">
+            <span class="guided-steps__number">${index + 1}</span>
+            <p class="guided-steps__question">${title}</p>
+          </${tag}>
+        `;
+      }
       return /* HTML */ `
         <${tag} class="guided-steps__step">
           <p class="guided-steps__question">${numbered}</p>
@@ -448,8 +464,7 @@ export class GuidedSteps extends HTMLElement {
     const canSee = !this.mistake && this.canSeeSolution();
     return /* HTML */ `
       <${tag} class="guided-steps__step guided-steps__step--current">
-        ${this.level === 2 || !step.label ? '' : `<span class="guided-steps__tag">${step.label}</span>`}
-        ${numbered ? `<p class="guided-steps__question">${numbered}</p>` : ''}
+        ${this.drawHead(step, index, numbered)}
         ${step.input === 'label' ? this.drawNumbers(step) : ''}
         ${step.input === 'tiles' ? this.drawTiles(step) : ''}
         ${step.input === 'number' ? this.drawBoxes(step) : ''}
@@ -460,6 +475,43 @@ export class GuidedSteps extends HTMLElement {
           ${tries.shown ? `<p class="guided-steps__solution">${step.solution}</p>` : ''}
         </div>
       </${tag}>
+    `;
+  }
+
+  /**
+   * What goes on top of the current step: its tag and question. A card has its
+   * number there.
+   */
+  drawHead(step, index, numbered) {
+    const tag =
+      this.level === 2 || !step.label
+        ? ''
+        : `<span class="guided-steps__tag">${step.label}</span>`;
+    if (!this.steps.isCards) {
+      return `${tag} ${numbered ? `<p class="guided-steps__question">${numbered}</p>` : ''}`;
+    }
+    return /* HTML */ `
+      <div class="guided-steps__head">
+        <span class="guided-steps__number">${index + 1}</span>
+        ${tag}
+      </div>
+      <p class="guided-steps__question">${step.question}</p>
+    `;
+  }
+
+  /** ⌫: takes back the last tile. */
+  drawErase() {
+    return /* HTML */ `
+      <button
+        class="guided-steps__erase"
+        type="button"
+        data-key="erase"
+        data-action="erase"
+        aria-label="${t('steps.erase')}"
+        ${this.tiles.length ? '' : 'disabled'}
+      >
+        ${icon('backspace')}
+      </button>
     `;
   }
 
@@ -606,6 +658,38 @@ export class GuidedSteps extends HTMLElement {
     return `<span class="guided-steps__math">${terms}</span>`;
   }
 
+  /** The line a right step of tiles leaves under its name. */
+  solvedLine(step) {
+    const written = this.tiles.map((tile) => this.tileText(tile));
+    if (step.groups) return writeSolvedGroups(written);
+    if (step.given) return writeSolvedOpened(step.given, written);
+    return step.isTyped ? this.drawWritten(step, this.tiles) : this.tiles;
+  }
+
+  /**
+   * What the tiles say: two parentheses to fill (`groups`), a result typed
+   * key by key (`isTyped`) or an equation, tile by tile.
+   */
+  drawWritten(step, tiles, marks = []) {
+    if (step.groups) {
+      return writeGroups(
+        tiles.map((tile) => this.tileText(tile)),
+        marks,
+      );
+    }
+    if (step.given) {
+      return writeOpened(
+        step.given,
+        tiles.map((tile) => this.tileText(tile)),
+        marks,
+      );
+    }
+    if (step.isTyped) {
+      return `<span class="guided-steps__math">${writeTyped(tiles)}</span>`;
+    }
+    return this.drawEquation(tiles, marks);
+  }
+
   /**
    * The equation being written, like the screen of a calculator, with ⌫ to
    * erase the last tile; below it, a key for each tile. A tile used once is
@@ -621,13 +705,17 @@ export class GuidedSteps extends HTMLElement {
     const given = isAlone ? WRITTEN[step.step] : undefined;
     const before = given?.map((tile) => this.tileValue(step, tile));
     const said = this.tiles.map((tile) => this.tileText(tile)).join(' ');
-    const written = this.tiles.length
-      ? this.drawEquation(this.tiles, this.tileMarks)
-      : `<span class="guided-steps__placeholder">${t('steps.tiles-how')}</span>`;
+    // The empty parentheses already say what to do
+    const written =
+      this.tiles.length || step.groups || step.given
+        ? this.drawWritten(step, this.tiles, this.tileMarks)
+        : `<span class="guided-steps__placeholder">${t(step.isTyped ? 'steps.type-how' : 'steps.tiles-how')}</span>`;
     const isGone = (tile) => step.moves && this.tiles.includes(tile);
     // A sum of three parts needs «+» twice: a step with its own keys allows it
     const isUsed = (tile) =>
-      this.tiles.includes(tile) && !(step.keys && tile === '+');
+      !step.isTyped &&
+      this.tiles.includes(tile) &&
+      !(step.keys && tile === '+');
     const key = (tile) => /* HTML */ `
       <button
         class="drag-chip guided-steps__key${isGone(tile) ? ' guided-steps__key--gone' : ''}"
@@ -650,16 +738,7 @@ export class GuidedSteps extends HTMLElement {
         >
           ${written}
         </p>
-        <button
-          class="guided-steps__erase"
-          type="button"
-          data-key="erase"
-          data-action="erase"
-          aria-label="${t('steps.erase')}"
-          ${this.tiles.length ? '' : 'disabled'}
-        >
-          ${icon('backspace')}
-        </button>
+        ${this.steps.isCards ? '' : this.drawErase()}
       </div>
       <div
         class="guided-steps__keys"
@@ -667,10 +746,12 @@ export class GuidedSteps extends HTMLElement {
         aria-label="${t('steps.tiles')}"
       >
         ${rows
-          .map(
-            (row) =>
-              `<div class="guided-steps__row">${row.map(key).join('')}</div>`,
-          )
+          .map((row) => {
+            const keys = row.map((one) =>
+              one === '⌫' ? this.drawErase() : key(one),
+            );
+            return `<div class="guided-steps__row">${keys.join('')}</div>`;
+          })
           .join('')}
       </div>
     `;
@@ -1036,7 +1117,7 @@ export class GuidedSteps extends HTMLElement {
     this.mistake = '';
     // The equation stays written under its step, like in the notebook
     if (step.input === 'tiles') {
-      this.solved[this.current] = [this.tiles];
+      this.solved[this.current] = [this.solvedLine(step)];
       this.setTiles([]);
     } else if (step.input === 'choice') {
       // The option chosen stays, as a line of the notebook

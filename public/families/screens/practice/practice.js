@@ -10,6 +10,8 @@ import {
   distanceNumbers,
   threePointNumbers,
 } from '../../../progress/js/mediatrix.js';
+import { polynomialNumbers } from '../../../progress/js/polynomials.js';
+import { polynomialSumNumbers } from '../../../progress/js/polynomial-sums.js';
 import { answerOption } from '../../../components/answer-option/answer-option.js';
 import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
 import {
@@ -976,6 +978,8 @@ function randomNumbers(type) {
       split: splitNumbers(),
       over: overNumbers(),
       twoGroups: twoGroupNumbers(),
+      polynomials: polynomialNumbers(randomBetween),
+      polynomialSums: polynomialSumNumbers(randomBetween),
     };
   }
   if (type === 'group') {
@@ -1486,6 +1490,18 @@ function drawFigureDone(question, chosen) {
  * @returns {string} HTML.
  */
 function drawAnswer(question, chosen) {
+  if (question.input === 'read') {
+    return /* HTML */ `
+      ${illustration(question.illustration)}
+      <button class="flat-button practice__read" type="button">
+        ${t(
+          question.illustration.name === 'worked-steps'
+            ? 'practice.next-step'
+            : 'practice.next',
+        )}
+      </button>
+    `;
+  }
   if (question.input === 'number-line') return drawNumberLine(question, chosen);
   if (question.input === 'jumps') return drawJumps(question, chosen);
   if (question.input === 'balance') return drawBalance(question, chosen);
@@ -1976,6 +1992,20 @@ export async function showPractice(app, params = new URLSearchParams()) {
       drawQuestion(choice);
     }
 
+    // A step that only teaches goes on with no feedback (ADR 0174)
+    app.querySelector('.practice__read')?.addEventListener('click', (event) => {
+      // A solved example goes one step at a time (ADR 0174)
+      const hidden = app.querySelectorAll('.worked-steps__step[hidden]');
+      if (hidden.length > 0) {
+        const button = /** @type {HTMLElement} */ (event.currentTarget);
+        hidden[0].removeAttribute('hidden');
+        if (hidden.length === 1) button.textContent = t('practice.next');
+        button.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      practice = answerPractice(practice, 'read', randomNumbers);
+      drawQuestion();
+    });
     app
       .querySelector('.practice__dont-know')
       ?.addEventListener('click', () => check('dont-know'));

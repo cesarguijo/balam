@@ -59,6 +59,13 @@ import {
   checkSide,
   checkSideSum,
 } from '../../../progress/js/midpoint-choice.js';
+import {
+  checkGroups,
+  checkOpened,
+  checkWritten,
+  groupMarks,
+  openMarks,
+} from '../../../progress/js/like-terms-steps.js';
 import '../../../components/guided-steps/guided-steps.js';
 import { drawBoard, listenBoard } from './board-input.js';
 
@@ -177,8 +184,16 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
             ? (drawn) => checkCircumcentre(drawn)
             : (drawn) => checkBisector(drawn),
   };
+  // Class 8-3: like terms grouped, then written
+  const { likeTerms } = question.guidedSteps;
+  const likeChecks = likeTerms && {
+    open: (tiles) => checkOpened(tiles, likeTerms),
+    group: (tiles) => checkGroups(tiles, likeTerms),
+    write: (tiles) => checkWritten(tiles, likeTerms),
+  };
   steps.check = (step, answer) =>
-    (bisectChecks ??
+    (likeChecks ??
+      bisectChecks ??
       crossingChecks ??
       pairChecks ??
       nameChecks ??
@@ -200,6 +215,10 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   };
   // Exercise 4 marks only its boxes: a wrong number gets its ✗
   steps.marks = (step, answer) => {
+    if (likeTerms) {
+      if (step === 'open') return openMarks(answer, likeTerms);
+      return step === 'group' ? groupMarks(answer, likeTerms) : [];
+    }
     if (problem || pair || crossing)
       return answer?.result === undefined ? {} : { result: 'wrong' };
     return step in marks ? marks[step](answer) : {};
