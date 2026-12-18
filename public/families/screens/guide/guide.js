@@ -12,9 +12,8 @@ import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { bookNumber, classNumber } from '../../../js/lessons.js';
 import { loadLessons } from '../../../js/lessons/load-lessons.js';
+import { gradeOfGroup } from '../../../js/lessons/grades-to-load.js';
 import { findChild } from '../../js/child-task.js';
-
-const LESSONS = await loadLessons([7]);
 
 /**
  * Draws one exercise, with the number it has in the book.
@@ -45,10 +44,12 @@ function showPlaceOnScroll(app) {
 }
 
 /**
- * Shows the guide of one lesson: `#/guide?child=ana-123&unit=1&lesson=2`. An X on top closes it, like the
- * other lesson screens.
+ * Shows the guide of one lesson:
+ * `#/guide?child=ana-123&grade=7&unit=1&lesson=2`. An X on top closes it,
+ * like the other lesson screens.
  * @param {HTMLElement} app - Container where the screen is drawn.
- * @param {URLSearchParams} [params] - `child`, to go back to its path, `unit` (1 if missing) and `lesson`.
+ * @param {URLSearchParams} [params] - `child`, to go back to its path,
+ *   `grade` (the group's if missing), `unit` (1 if missing) and `lesson`.
  */
 export async function showGuide(app, params = new URLSearchParams()) {
   const child = await findChild(params);
@@ -57,17 +58,21 @@ export async function showGuide(app, params = new URLSearchParams()) {
     return;
   }
 
+  const grade = Number(params.get('grade')) || gradeOfGroup(child.groupId);
+  const lessons = await loadLessons([grade]);
+  if (lessons.length === 0) {
+    location.replace(`#/path?child=${child.id}`);
+    return;
+  }
   // An unknown unit or lesson in the route shows the first lesson
-  const {
-    unit,
-    lesson,
-    classes: lessonClasses,
-  } = LESSONS.find(
-    (item) =>
-      item.unit === Number(params.get('unit') ?? 1) &&
-      item.lesson === Number(params.get('lesson')),
-  ) ?? LESSONS[0];
-  const title = lessonTitle(unit, lesson);
+  const shown =
+    lessons.find(
+      (item) =>
+        item.unit === Number(params.get('unit') ?? 1) &&
+        item.lesson === Number(params.get('lesson')),
+    ) ?? lessons[0];
+  const { unit, lesson, classes: lessonClasses } = shown;
+  const title = lessonTitle(shown);
   const place = placeText(unit, lesson);
   const classes = lessonClasses
     .map(

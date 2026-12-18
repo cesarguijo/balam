@@ -94,6 +94,17 @@ server, Firestore refuses the whole query (`not-allowed`), so the screens use
   downloads each grade with `import()` and returns its lessons in teaching
   order; `loadClasses(grades)` returns their classes as one list. The screens
   get the lessons only through this door. Only 7th grade has lesson files.
+  Each lesson brings its titles from the grade's catalog (`loadUnits`).
+- No screen loads lessons when its file opens. Families: each screen calls
+  `loadChildPath(child, progress)` (`families/js/child-task.js`) and passes
+  the result to `buildTasks`, `findLearn`, `markClassDone`… Teachers: each
+  screen reads the group and then calls `loadGroupLessons(groupId, students)`
+  (`teachers/js/grade-classes.js`), which adds the earlier grades only if a
+  student is still there.
+- The progress counts **positions in the whole path** (`markedUpTo`,
+  `expected`): 8th grade starts at 116. A class's position comes from its id
+  (`pathPositionOf`), never from its place in the loaded list, so a grade
+  that is not complete leaves no wrong count.
 - `public/progress/js/year-end.js` has the classes of each grade and where
   each year ends.
 
@@ -288,9 +299,9 @@ The grades screen (`#/finals?group=7-1`) reuses the group tabs and the
 carousel of attendance. It reads the same copy of the group, so the grade
 costs no reads (ADR 0032). The partial is the one whose exam week has not
 ended yet; after the third exam week it is the 4th. Each student's grade
-comes from `masteredClasses` and `yearStartMastered`, which live inside
-`student.progress` (`toProgress` reads them); a copy without them counts
-as 0. Students are sorted by name, like the report card.
+comes from `masteredClasses`, `yearStartMastered` and `yearStartReviewed`,
+which live inside `student.progress` (`toProgress` reads them); a copy
+without them counts as 0. Students are sorted by name, like the report card.
 
 A late student is expected less (ADR 0048): `student.progress.enrolledOn`
 makes `entryPoint` lower the grade's expected classes, and makes

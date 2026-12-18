@@ -285,9 +285,30 @@ describe('toEnrollmentDocs', () => {
       wrongExercises: [],
       masteredClasses: [],
       yearStartMastered: 0,
+      yearStartReviewed: 0,
       lastQuizReviewedUpTo: null,
       deletedAt: null,
     });
+  });
+});
+
+describe('toChildDocs for a new student in 8.º or 9.º (ADR 0049)', () => {
+  const child = {
+    childName: 'Ana López',
+    idNumber: null,
+    grade: 9,
+    section: 1,
+    sex: /** @type {const} */ ('F'),
+    birthDate: '2012-03-09',
+    enrolledOn: '2027-02-08',
+  };
+  const { progress } = toChildDocs(child, null, 'kid1', null, '2027-10-30');
+
+  test('every class of 7.º and 8.º counts as known: mastered and reviewed', () => {
+    assert.equal(progress.masteredClasses.length, 233);
+    assert.equal(progress.reviewedUpTo, 'g8-c118');
+    assert.equal(progress.yearStartMastered, 233);
+    assert.equal(progress.yearStartReviewed, 233);
   });
 });
 

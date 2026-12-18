@@ -1433,6 +1433,7 @@ describe('enrolling again (ADR 0049)', () => {
     wrongExercises: ['g7-c001'],
     masteredClasses: ['g7-c001'],
     yearStartMastered: 1,
+    yearStartReviewed: 1,
     updatedAt: serverTimestamp(),
   };
 
@@ -1518,6 +1519,7 @@ describe('enrolling again (ADR 0049)', () => {
     ['change the families', { familyUids: ['ana', 'luis'] }],
     ['lose a mastered class', { masteredClasses: [], yearStartMastered: 0 }],
     ['count the mastered classes wrong', { yearStartMastered: 0 }],
+    ['count the reviewed classes below zero', { yearStartReviewed: -1 }],
     ['keep the student withdrawn', { withdrawnOn: '2027-06-15' }],
     ['leave the student without a group', { groupId: null }],
     ['skip updatedAt', { updatedAt: new Date(0) }],

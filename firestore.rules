@@ -197,7 +197,7 @@ service cloud.firestore {
       isAdmin() &&
       after.diff(before).affectedKeys().hasOnly(['groupId', 'enrolledOn',
         'withdrawnOn', 'reviewedUpTo', 'wrongExercises', 'notDone', 'masteredClasses',
-        'yearStartMastered', 'updatedAt']) &&
+        'yearStartMastered', 'yearStartReviewed', 'updatedAt']) &&
       after.groupId is string &&
       after.enrolledOn is string &&
       after.withdrawnOn == null &&
@@ -208,6 +208,8 @@ service cloud.firestore {
       after.masteredClasses.hasAll(before.get('masteredClasses', [])) &&
       after.masteredClasses.toSet().size() == after.masteredClasses.size() &&
       after.yearStartMastered == after.masteredClasses.size() &&
+      after.yearStartReviewed is int &&
+      after.yearStartReviewed >= 0 &&
       stampsUpdate()
       );
     }

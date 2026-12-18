@@ -87,6 +87,28 @@ describe('reviewedCount with lessons the app does not have yet', () => {
   });
 });
 
+describe('reviewedCount across grades (ADR 0173)', () => {
+  const POINTS_8 = ['g8-c001-e1', 'g8-c012-e1', 'g8-c012-e2'];
+
+  test('a marker in an earlier grade reviews none of the points', () => {
+    // Class 110 is after class 12, but 7th grade comes before 8th
+    assert.equal(reviewedCount(POINTS_8, 'g7-c110-e1'), 0);
+  });
+
+  test('a marker in a later grade reviews every point', () => {
+    assert.equal(reviewedCount(POINTS_8, 'g9-c001'), POINTS_8.length);
+  });
+
+  test('a marker on a missing class of 7th counts the points before it', () => {
+    const points = ['g7-c001-e1', ...POINTS_8];
+    assert.equal(reviewedCount(points, 'g7-c115'), 1);
+  });
+
+  test('a marker in a later class of the same grade reviews every point', () => {
+    assert.equal(reviewedCount(POINTS_8, 'g8-c013'), POINTS_8.length);
+  });
+});
+
 /**
  * Tasks with the given states, as `classTasks` gives them.
  * @param {...import('../../public/progress/js/task-state.js').TaskState} taskStates
@@ -292,6 +314,17 @@ describe('cleanReviewedClasses', () => {
         wrongExercises: ['g7-c001-e1', 'g7-c001-e2', 'g7-c004'],
       }),
       8,
+    );
+  });
+
+  test('counts positions in the whole path, so 8th grade comes after the 115 of 7th (ADR 0173)', () => {
+    assert.equal(
+      cleanReviewedClasses({
+        classes: [],
+        reviewedUpTo: 'g8-c005',
+        wrongExercises: ['g7-c100-e1', 'g8-c002-e1'],
+      }),
+      118,
     );
   });
 });

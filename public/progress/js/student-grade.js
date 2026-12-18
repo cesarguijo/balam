@@ -10,7 +10,7 @@ import { yearPath } from './year-path.js';
 /**
  * Report-card grade of one student for one partial (ADR 0032, ADR 0045).
  * A student with nothing reviewed or mastered gets 0.
- * @param {{ masteredClasses?: string[], yearStartMastered?: number, reviewedUpTo?: string | null, wrongExercises?: string[], notDone?: string[], enrolledOn?: string | null }} student
+ * @param {{ masteredClasses?: string[], yearStartMastered?: number, yearStartReviewed?: number, reviewedUpTo?: string | null, wrongExercises?: string[], notDone?: string[], enrolledOn?: string | null }} student
  * @param {{ yearEndPosition: number, partial: number, classes: ReviewClass[], schoolYear?: import('../../js/school-calendar.js').SchoolYear }} options
  *   yearEndPosition: position of the last class of the current year, e.g.
  *   115 in 7.º (see `yearEndOfGrade`).
@@ -36,7 +36,8 @@ export function studentGrade(
     notDone: student.notDone ?? [],
   });
   return partialGrade({
-    homework: cleanReviewed - masteredAtStart,
+    // Documents saved before the field existed use the mastered count
+    homework: cleanReviewed - (student.yearStartReviewed ?? masteredAtStart),
     mastery: path.finished,
     pathLength: path.pathLength,
     partial,

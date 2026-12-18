@@ -4,8 +4,13 @@
  * Firebase or the screen.
  */
 
-import { classOfPoint, classPoints } from '../../progress/js/review-state.js';
+import {
+  classOfPoint,
+  classPoints,
+  cleanReviewedClasses,
+} from '../../progress/js/review-state.js';
 import { schoolYearOf, toGroupId } from './enroll.js';
+import { classIdsBeforeClass } from '../../progress/js/year-end.js';
 
 /** @typedef {import('../../progress/js/review-state.js').ReviewClass} ReviewClass */
 
@@ -62,7 +67,13 @@ export function suggestGroup(last, newYear) {
  */
 export function suggestFirstClass(classes, reviewedUpTo) {
   if (reviewedUpTo === null) return classes[0].id;
-  const index = positionOf(classes, classOfPoint(reviewedUpTo));
+  const classId = classOfPoint(reviewedUpTo);
+  // A class with no lesson yet: the first one after it
+  const isMissing = !classes.some((each) => each.id === classId);
+  if (isMissing && classIdsBeforeClass(classes.at(-1).id).includes(classId)) {
+    return classes.find((each) => each.id > classId).id;
+  }
+  const index = positionOf(classes, classId);
   const current = classes[index];
   // A marker on a class id means the whole class
   const isWhole =
@@ -93,7 +104,7 @@ export function firstClassChoices(classes, reviewedUpTo) {
  * @param {MathProgress} progress - It is not changed.
  * @param {ReviewClass[]} classes - Every class of every grade, in teaching order.
  * @param {string | null} firstClass - The class the admin chose, or `null` to keep the suggested one.
- * @returns {MathProgress & { yearStartMastered: number }}
+ * @returns {MathProgress & { yearStartMastered: number, yearStartReviewed: number }}
  * @throws {TypeError} If the class does not exist.
  * @throws {RangeError} If the class is before the suggested one.
  */
@@ -110,7 +121,7 @@ export function startYearAt(progress, classes, firstClass) {
     if (suggested === null || start < positionOf(classes, suggested)) {
       throw new RangeError(`${firstClass} is before where the student stopped`);
     }
-    const known = classes.slice(0, start).map(({ id }) => id);
+    const known = classIdsBeforeClass(firstClass);
     marks.reviewedUpTo = known.at(-1);
     marks.wrongExercises = marks.wrongExercises.filter(
       (point) => !known.includes(classOfPoint(point)),
@@ -121,7 +132,12 @@ export function startYearAt(progress, classes, firstClass) {
     // The Set drops the repeated ones
     marks.masteredClasses = [...new Set([...marks.masteredClasses, ...known])];
   }
-  return { ...marks, yearStartMastered: marks.masteredClasses.length };
+  return {
+    ...marks,
+    yearStartMastered: marks.masteredClasses.length,
+    // Homework starts from here: reviewed classes are not always mastered
+    yearStartReviewed: cleanReviewedClasses({ classes, ...marks }),
+  };
 }
 
 /**

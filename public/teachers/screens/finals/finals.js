@@ -14,7 +14,8 @@ import { requireElement } from '../../../js/utils.js';
 import { currentPartial } from '../../../progress/js/current-partial.js';
 import { teacherSession } from '../../js/teacher-session.js';
 import { getGroup } from '../../js/teacher-progress.js';
-import { classesForGroup } from '../../js/grade-classes.js';
+import { loadGroupLessons } from '../../js/grade-classes.js';
+import { gradeOfGroup } from '../../../js/lessons/grades-to-load.js';
 import { studentGrade } from '../../../progress/js/student-grade.js';
 import { yearEndOfGrade } from '../../../progress/js/year-end.js';
 import { drawTabs, listenCarousel } from '../progress/progress.js';
@@ -75,12 +76,6 @@ export async function showFinals(container, params = new URLSearchParams()) {
  * @returns {Promise<void>}
  */
 async function fillList(box, groupId, partial) {
-  const classes = classesForGroup(groupId);
-  if (!classes) {
-    box.innerHTML = drawMessage(t('teachers.progress.no-classes'));
-    return;
-  }
-
   let students;
   try {
     ({ students } = await getGroup(groupId));
@@ -105,8 +100,17 @@ async function fillList(box, groupId, partial) {
     box.innerHTML = drawMessage(t('teachers.progress.empty'));
     return;
   }
-  // Only 7.º for now; the loaded classes tell where each class ends
-  const options = { yearEndPosition: yearEndOfGrade(7), partial, classes };
+  const group = await loadGroupLessons(groupId, students);
+  if (!group) {
+    box.innerHTML = drawMessage(t('teachers.progress.no-classes'));
+    return;
+  }
+  // The loaded classes tell where each class ends
+  const options = {
+    yearEndPosition: yearEndOfGrade(gradeOfGroup(groupId)),
+    partial,
+    classes: group.classes,
+  };
   const rows = [...students]
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
     .map((student) => {

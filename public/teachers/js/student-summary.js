@@ -4,8 +4,14 @@
  * whether the teacher already saw them today. Pure, tested in Node.
  */
 
+import { gradeOfGroup } from '../../js/lessons/grades-to-load.js';
 import { classTasks } from '../../progress/js/task-state.js';
 import { classesAhead, classesBehind } from '../../progress/js/review-state.js';
+import {
+  classesUpTo,
+  pathPositionOf,
+  yearEndOfGrade,
+} from '../../progress/js/year-end.js';
 
 /**
  * @typedef {import('./to-student.js').Student} Student
@@ -27,19 +33,27 @@ import { classesAhead, classesBehind } from '../../progress/js/review-state.js';
  * Sums up one student for the group list.
  * @param {Student} student - From `getGroup`.
  * @param {object} context
- * @param {ReviewClass[]} context.classes - The classes the app has for the grade, in order.
- * @param {number} context.expected - Classes due by today, from `expectedLesson`.
+ * @param {ReviewClass[]} context.classes - From `loadGroupLessons`, in order.
+ * @param {number} context.expected - Classes of this year due by today, from
+ *   `expectedLesson`.
  * @param {string[]} context.seenIds - Ids of the students seen today.
  * @returns {StudentSummary}
  */
 export function summarize(student, { classes, expected, seenIds }) {
-  // The app only has some classes of the grade yet: count against those,
-  // or every student would look a whole year behind
-  const due = Math.min(expected, classes.length);
+  // Position in the whole path to be at today: the years before plus this
+  // one's classes. The app may not have them all yet: count against those it
+  // has, or every student would look a whole year behind
+  const yearStart = yearEndOfGrade(gradeOfGroup(student.groupId) - 1);
+  const target = Math.min(
+    yearStart + expected,
+    pathPositionOf(classes.at(-1).id),
+  );
+  // Loaded classes due by today
+  const due = classesUpTo(classes, target).length;
   const tasks = classTasks({
     classes,
     progress: student.progress,
-    expected: due,
+    expected: target,
   });
   return {
     id: student.id,

@@ -11,7 +11,7 @@ import '../../../components/progress-bar/progress-bar.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { getSavedProgress } from '../../../js/progress.js';
-import { UNITS_7 } from '../../../js/catalog/grade-7.js';
+import { lessonTitle } from '../../../components/lesson-block/lesson-block.js';
 
 import {
   countDoneClasses,
@@ -29,22 +29,20 @@ import {
 } from '../../js/family-grades.js';
 import { today } from '../../../js/today.js';
 import { getTopicsToReview } from '../../js/saved-steps.js';
-import { buildTasks, findChild, TOTAL_CLASSES } from '../../js/child-task.js';
-import { loadClasses } from '../../../js/lessons/load-lessons.js';
-
-const CLASSES = await loadClasses([7]);
+import { buildTasks, findChild, loadChildPath } from '../../js/child-task.js';
 
 /**
  * @typedef {import('../../../progress/js/task-state.js').ClassTask} ClassTask
  * @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress
  * @typedef {import('../../js/family-session.js').Child} Child
+ * @typedef {import('../../js/child-task.js').ChildPath} ChildPath
  */
 
 /**
  * Draws the box under a task to fix: the skills of the exercises that went
  * wrong and a link to the help of the first one. Nothing if the teacher did
  * not say which exercises went wrong.
- * @param {(typeof CLASSES)[number]} lessonClass - The class of the task.
+ * @param {ChildPath['classes'][number]} lessonClass - The class of the task.
  * @param {string[]} wrongExercises - From the progress, e.g. ["g7-c003-e2"].
  * @param {Child} child - The selected child.
  * @returns {string} HTML of the box, or an empty text.
@@ -80,10 +78,11 @@ function drawHelp(lessonClass, wrongExercises, child) {
  * @param {ClassTask} task - The task to draw.
  * @param {TaskProgress} progress - The child's progress, for the wrong exercises.
  * @param {Child} child - The selected child.
+ * @param {ChildPath} path - From `loadChildPath`.
  * @returns {string} HTML of the card.
  */
-function drawCard(task, progress, child) {
-  const lessonClass = CLASSES.find((value) => value.id === task.classId);
+function drawCard(task, progress, child, path) {
+  const lessonClass = path.classes.find((value) => value.id === task.classId);
   if (!lessonClass) return '';
   const help =
     task.state === 'needsFixing'
@@ -114,12 +113,15 @@ function drawCard(task, progress, child) {
  * @param {ClassTask[]} tasks - The child's tasks.
  * @param {TaskProgress} progress - The child's progress.
  * @param {Child} child - The selected child.
+ * @param {ChildPath} path - From `loadChildPath`.
  * @returns {string} HTML of the section, or an empty text.
  */
-function drawNotDone(tasks, progress, child) {
+function drawNotDone(tasks, progress, child, path) {
   const notDone = tasksNotDone(tasks);
   if (notDone.length === 0) return '';
-  const cards = notDone.map((task) => drawCard(task, progress, child)).join('');
+  const cards = notDone
+    .map((task) => drawCard(task, progress, child, path))
+    .join('');
 
   return /* HTML */ `
     <section class="progress__now">
@@ -135,12 +137,15 @@ function drawNotDone(tasks, progress, child) {
  * @param {ClassTask[]} tasks - The child's tasks.
  * @param {TaskProgress} progress - The child's progress.
  * @param {Child} child - The selected child.
+ * @param {ChildPath} path - From `loadChildPath`.
  * @returns {string} HTML of the section, or an empty text.
  */
-function drawToFix(tasks, progress, child) {
+function drawToFix(tasks, progress, child, path) {
   const toFix = tasksToFix(tasks);
   if (toFix.length === 0) return '';
-  const cards = toFix.map((task) => drawCard(task, progress, child)).join('');
+  const cards = toFix
+    .map((task) => drawCard(task, progress, child, path))
+    .join('');
 
   return /* HTML */ `
     <section class="progress__now">
@@ -213,11 +218,12 @@ function drawPanel({ title, value, max, unit = '', top = '', detail = '' }) {
  * Draws the grades: each finished partial and the open one "so far"
  * (ADR 0055), with their two halves, homework and mastery (ADR 0045).
  * @param {TaskProgress} progress - The child's progress.
+ * @param {ChildPath} path - From `loadChildPath`.
  * @returns {string} HTML of the cards.
  */
-function drawGrade(progress) {
+function drawGrade(progress, path) {
   const partials = partialsSoFar(today());
-  const graded = gradesSoFar(progress, today(), CLASSES);
+  const graded = gradesSoFar(progress, today(), path);
   if (graded.length === 0) {
     return `<p class="progress__detail">${t('progress.grade-later')}</p>`;
   }
@@ -267,9 +273,15 @@ export async function showProgress(app, params = new URLSearchParams()) {
     return;
   }
 
-  const tasks = buildTasks(progress);
+  const path = await loadChildPath(child, progress);
+  // A grade with no lessons yet has nothing to show: the path says so
+  if (path.lessons.length === 0) {
+    location.replace(`#/path?child=${child.id}`);
+    return;
+  }
+  const tasks = buildTasks(path, progress);
   const done = countDoneClasses(tasks);
-  const { unit, lessons } = UNITS_7[0];
+  const [first] = path.lessons;
   app.innerHTML = /* HTML */ `
     <header class="progress__top">
       <a
@@ -283,19 +295,19 @@ export async function showProgress(app, params = new URLSearchParams()) {
     </header>
     <main class="progress">
       ${drawPanel({
-        title: `${t('lesson-block.unit')} ${unit}`,
+        title: `${t('lesson-block.unit')} ${first.unit}`,
         value: done,
-        max: TOTAL_CLASSES,
+        max: path.total,
         unit: t('progress.classes'),
         top: /* HTML */ `<div class="progress__scene">
           <p class="progress__bubble">
             ${child.name} ${t('summary.learning')}
-            <strong>${lessons[0].title}</strong>
+            <strong>${lessonTitle(first)}</strong>
           </p>
         </div>`,
       })}
-      ${drawGrade(progress)} ${drawNotDone(tasks, progress, child)}
-      ${drawToFix(tasks, progress, child)} ${drawToReview(child)}
+      ${drawGrade(progress, path)} ${drawNotDone(tasks, progress, child, path)}
+      ${drawToFix(tasks, progress, child, path)} ${drawToReview(child)}
     </main>
   `;
   window.scrollTo(0, 0);

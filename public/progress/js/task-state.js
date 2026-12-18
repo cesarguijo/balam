@@ -1,6 +1,7 @@
 // The state of each class task and which task the family sees (ADR 0019,
 // ADR 0028). Shared by the families' and the teacher's app.
 
+import { classesUpTo, pathPositionOf } from './year-end.js';
 import { classOfPoint, classPoints, reviewedCount } from './review-state.js';
 
 /** Item letters in book order: position 0 is a), 1 is b)… */
@@ -30,6 +31,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
  * @property {string[]} [notDone] - Classes the teacher saw not done (ADR 0078), e.g. ["g7-c002"]. Missing in a copy saved before it existed.
  * @property {string[]} [masteredClasses] - Classes remembered in a weekly quiz (ADR 0032), e.g. ["g7-c001"]. Missing in a copy saved before the grade existed.
  * @property {number} [yearStartMastered] - Classes mastered at enrollment (ADR 0032). Missing in a copy saved before the grade existed.
+ * @property {number} [yearStartReviewed] - Classes reviewed with nothing wrong at enrollment (ADR 0045). Missing in older documents.
  * @property {string[]} [absences] - Days the child missed class, as `YYYY-MM-DD` (ADR 0031). Only the families read it here; the teachers' app uses `Student.absences`. Missing in a copy saved before the families saw absences.
  * @property {string | null} [enrolledOn] - First day in the group, `YYYY-MM-DD` (ADR 0048). `null` or missing counts from the start of the year.
  */
@@ -48,7 +50,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
  * 5. `pending`: nothing yet.
  * @param {object} input
  * @param {string} input.classId - e.g. "g7-c003".
- * @param {number} input.classNumber - Its place in the grade, from 1.
+ * @param {number} input.classNumber - Its position in the whole path, from 1.
  * @param {string[]} input.points - Its points, from `classPoints`.
  * @param {Set<string>} input.reviewed - Every reviewed point of the student.
  * @param {TaskProgress} input.progress - The student's marks.
@@ -74,7 +76,7 @@ function stateOfClass({ classId, classNumber, points, reviewed, progress }) {
  * @param {object} input - The classes, the progress and the calendar.
  * @param {ReviewClass[]} input.classes - The grade's classes, in class order.
  * @param {TaskProgress} input.progress - The student's saved progress.
- * @param {number} input.expected - Classes the group should have finished by today, from `expectedLesson`.
+ * @param {number} input.expected - Position in the path the group should have finished by today, from `expectedLesson`.
  * @returns {ClassTask[]} The tasks, in class order, e.g. [{ classId: "g7-c001", state: "pending" }].
  */
 export function classTasks({ classes, progress, expected }) {
@@ -86,20 +88,25 @@ export function classTasks({ classes, progress, expected }) {
   const lastReviewed = pointsByClass.findLastIndex((points) =>
     points.some((id) => reviewed.has(id)),
   );
-  const shown = Math.max(expected, progress.markedUpTo, lastReviewed + 1);
+  const lastShown = Math.max(
+    expected,
+    progress.markedUpTo,
+    lastReviewed === -1 ? 0 : pathPositionOf(classes[lastReviewed].id),
+  );
 
-  return classes.slice(0, shown).map((lessonClass, index) => {
+  return classesUpTo(classes, lastShown).map((lessonClass, index) => {
     const points = pointsByClass[index];
+    const position = pathPositionOf(lessonClass.id);
     const state = stateOfClass({
       classId: lessonClass.id,
-      classNumber: index + 1,
+      classNumber: position,
       points,
       reviewed,
       progress,
     });
     const unfinished =
       state === 'needsFixing' &&
-      index + 1 > progress.markedUpTo &&
+      position > progress.markedUpTo &&
       points.some((id) => !reviewed.has(id));
     return {
       classId: lessonClass.id,

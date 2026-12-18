@@ -259,6 +259,7 @@ describe('getSavedProgress (progress.js)', () => {
       wrongExercises: ['g7-c001-e1-a'],
       masteredClasses: ['g7-c001'],
       yearStartMastered: 0,
+      yearStartReviewed: 0,
     };
     globalThis.localStorage.setItem(
       PROGRESS_KEY,

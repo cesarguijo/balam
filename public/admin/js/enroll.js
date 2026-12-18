@@ -8,6 +8,7 @@
 
 import { dayFromText, isRealDay } from '../../js/dates.js';
 import { SCHOOL_YEAR } from '../../js/school-year.js';
+import { classIdsBefore } from '../../progress/js/year-end.js';
 
 /**
  * The form as `FormData` gives it: every value is text, and a field nobody
@@ -337,6 +338,8 @@ export function toChildDocs(
 ) {
   const { childName, grade, section } = child;
   const groupId = toGroupId(grade, section);
+  // Enrolled straight into 8.º or 9.º: the classes before count as known (ADR 0049)
+  const known = classIdsBefore(grade);
   return {
     groupId,
     familyChild: uid ? { id: childId, name: childName, grade, groupId } : null,
@@ -352,17 +355,18 @@ export function toChildDocs(
       guardian,
       deletedAt: null,
     },
-    // Starts empty, like scripts/create-family.js (ADR 0028, ADR 0032, ADR 0033)
+    // Starts empty in 7.º, like scripts/create-family.js (ADR 0028, ADR 0032, ADR 0033)
     progress: {
       groupId,
       familyUids: uid ? [uid] : [],
       name: childName,
       enrolledOn: child.enrolledOn,
       markedUpTo: 0,
-      reviewedUpTo: null,
+      reviewedUpTo: known.at(-1) ?? null,
       wrongExercises: [],
-      masteredClasses: [],
-      yearStartMastered: 0,
+      masteredClasses: known,
+      yearStartMastered: known.length,
+      yearStartReviewed: known.length,
       lastQuizReviewedUpTo: null,
       deletedAt: null,
     },

@@ -136,6 +136,7 @@ await getFirestore()
     // How many classes were mastered at enrollment: the start of the
     // year's path for the partial grade (ADR 0032)
     yearStartMastered: 0,
+    yearStartReviewed: 0,
     // reviewedUpTo on the day of the last weekly quiz (ADR 0033)
     lastQuizReviewedUpTo: null,
     // Set by the server, so the teacher's phone downloads it (ADR 0030)

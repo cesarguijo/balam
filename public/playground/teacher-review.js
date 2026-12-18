@@ -10,7 +10,7 @@ import '../components/page-title/page-title.js';
 import '../components/button/button.js';
 import { listenRipples } from '../components/ripple/ripple.js';
 import { classPoints } from '../progress/js/review-state.js';
-import { classesForGroup } from '../teachers/js/grade-classes.js';
+import { loadGroupLessons } from '../teachers/js/grade-classes.js';
 import {
   countChanges,
   tapPoint,
@@ -20,7 +20,7 @@ import { drawBody } from '../teachers/screens/review/review-draw.js';
 
 listenRipples();
 const groupId = '7-1';
-const classes = classesForGroup(groupId) ?? [];
+const { lessons = [], classes = [] } = (await loadGroupLessons(groupId)) ?? {};
 const points = classes.flatMap(classPoints);
 const isStart = new URLSearchParams(location.search).has('start');
 const saved = isStart
@@ -47,7 +47,7 @@ const save = app.querySelector('[data-save]');
 
 function update() {
   if (!(body instanceof HTMLElement) || !save) return;
-  body.innerHTML = drawBody({ groupId, classes, points, saved, draft });
+  body.innerHTML = drawBody({ lessons, classes, points, saved, draft });
   const changes = countChanges(saved, draft, points);
   // @ts-ignore: BalamButton setters
   save.text = changes > 0 ? `Guardar (${changes})` : 'Guardar';

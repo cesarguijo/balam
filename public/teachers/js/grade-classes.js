@@ -1,43 +1,52 @@
 /**
- * @file The classes the app has for each grade, for the teacher's screens.
- * Only lesson 1 of 7th grade so far; each new lesson file is added here
- * with its lesson number from the catalog (ADR 0021).
+ * @file The lessons the app has for a group, for the teacher's screens. Each
+ * screen loads its group's grade, plus the earlier ones a student is still
+ * working on (ADR 0173); a grade already downloaded comes from the browser.
  */
 
 import { bookNumber } from '../../js/lessons.js';
-
 import { loadLessons } from '../../js/lessons/load-lessons.js';
-
-/** @typedef {import('../../js/lessons/grade-7/index.js').LessonClass} LessonClass */
+import { teacherGroupGradesToLoad } from '../../js/lessons/grades-to-load.js';
 
 /**
- * The lesson files of each grade, in teaching order, each with its lesson
- * number (the classes do not carry it).
- * @type {Record<string, { lesson: number, classes: LessonClass[] }[]>}
+ * @typedef {import('../../js/lessons/grade-7/index.js').LessonClass} LessonClass
+ * @typedef {import('../../js/lessons/load-lessons.js').LoadedLesson} LoadedLesson
  */
-const LESSONS_BY_GRADE = {
-  7: await loadLessons([7]),
-};
 
 /**
- * Gives the classes the app has for a group's grade, in order.
+ * What the app has for a group's grade.
+ * @typedef {object} GroupLessons
+ * @property {LoadedLesson[]} lessons - In teaching order, each with its lesson number.
+ * @property {LessonClass[]} classes - Their classes, in order.
+ */
+
+/**
+ * Loads the lessons a group needs.
  * @param {string} groupId - E.g. `'7-1'`.
- * @returns {LessonClass[] | null} `null` if the app has no classes of that grade yet.
+ * @param {{ progress: import('../../progress/js/task-state.js').TaskProgress }[]} [students]
+ *   From `getGroup`.
+ * @returns {Promise<GroupLessons | null>} `null` if the app has no classes of
+ *   that grade yet.
  */
-export function classesForGroup(groupId) {
-  const lessons = LESSONS_BY_GRADE[groupId.split('-')[0]];
-  return lessons ? lessons.flatMap((item) => item.classes) : null;
+export async function loadGroupLessons(groupId, students = []) {
+  const progresses = students.map(({ progress }) => progress);
+  const grades = teacherGroupGradesToLoad(groupId, progresses);
+  const lessons = await loadLessons(grades);
+  if (lessons.length === 0) return null;
+  return {
+    lessons,
+    classes: lessons.flatMap(({ classes }) => classes),
+  };
 }
 
 /**
  * Gives an exercise's number as the book prints it, e.g. `'1.2'`.
- * @param {string} groupId - E.g. `'7-1'`.
+ * @param {LoadedLesson[]} lessons - From `loadGroupLessons`.
  * @param {string} classId - E.g. `'g7-c002'`.
  * @param {number} exercise - The exercise number, e.g. `2`.
  * @returns {string}
  */
-export function exerciseNumber(groupId, classId, exercise) {
-  const lessons = LESSONS_BY_GRADE[groupId.split('-')[0]] ?? [];
+export function exerciseNumber(lessons, classId, exercise) {
   const found = lessons.find((item) =>
     item.classes.some((lessonClass) => lessonClass.id === classId),
   );

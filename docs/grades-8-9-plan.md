@@ -32,9 +32,18 @@ Pending for step 3: the screens ask for `[7]`, most of them once when the file l
 - [public/review/review.js](../public/review/review.js) ✅
 - [public/components/lesson-block/lesson-block.js](../public/components/lesson-block/lesson-block.js) ✅
 
-## Step 3: each app loads only its grades
+## Step 3: each app loads only its grades ✅
 
-Use `familyGradesToLoad` (families) and `teacherGradesToLoad` (teachers) before showing the path.
+Families: `loadChildPath(child, progress)` (uses `earliestOpenClass` + `familyGradesToLoad`). Teachers: `loadGroupLessons(groupId, students)` (uses `teacherGroupGradesToLoad`). Positions in the whole path with `offset` (`pathStart`). `reviewedCount` compares the grade too. Titles come from the catalog of each grade (`loadUnits`), so `UNITS_7` left `path.js` and `lesson-block.js`.
+
+## Step 3b: what step 3 found (before February)
+
+- ✅ **Admin** loads the grades on screen. Grades and personality: `groupGradesToLoad` (the group's grade plus the grades of its students' markers); the year's end is the group's grade, not 7. Re-enroll: `reEnrollGradesToLoad` (from the marker's grade to the grade after the last group).
+- ✅ **Positions when a grade is not complete.** 7.º has lesson files for 82 of its 115 classes. Positions now come from the id (`pathPositionOf`, `classesUpTo`) and the known classes of a re-enrollment from the counts (`classIdsBeforeClass`), never from the place in the loaded list.
+- ✅ **Grades (notas) in 8.º and 9.º**: `cleanReviewedClasses` now counts path positions (`pathPositionOf`, ADR 0173 point 10). Before: `cleanReviewedClasses` counts by the class number inside its grade (`g8-c005` → 5), while `yearStartMastered` counts every class of the path. A pupil who comes from 7.º would get a wrong homework half. Fix the pure logic with tests.
+- ✅ **New pupil enrolled straight into 8.º or 9.º**: earlier classes are written as mastered and reviewed (ADR 0173 point 9). Before: `enroll.js` saves `yearStartMastered: 0` and nothing known, so the mastery half divides by 233 or 358 classes. ADR 0049 says the earlier classes count as known: decide how (Opus).
+- ✅ **Teacher with a pupil behind** (in 8-1, still on 7.º): the group screens load the grade before only in that case (`teacherGroupGradesToLoad`, ADR 0173 point 12).
+- ✅ **Homework of earlier years**: `yearStartReviewed` (ADR 0173 point 11). Needs `firebase deploy` of the rules.
 
 ## Step 4: grade 8 lessons (February 2027)
 

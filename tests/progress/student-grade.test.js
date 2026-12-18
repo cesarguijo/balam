@@ -1,6 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { studentGrade } from '../../public/progress/js/student-grade.js';
+import { classIdsBefore } from '../../public/progress/js/year-end.js';
 
 /** @param {number} count @returns {string[]} */
 const classIds = (count) =>
@@ -52,6 +53,39 @@ describe('studentGrade', () => {
     assert.deepEqual(
       studentGrade(student, { ...options, yearEndPosition: 233 }),
       { homework: 50, mastery: 40, total: 90 },
+    );
+  });
+
+  test('classes reviewed last year and not mastered give no homework', () => {
+    // Finished 7.º: 115 reviewed, 100 mastered. Now 8 classes of 8.º
+    const student = {
+      reviewedUpTo: 'g8-c008',
+      wrongExercises: [],
+      masteredClasses: classIds(100),
+      yearStartMastered: 100,
+      yearStartReviewed: 115,
+    };
+    const { homework } = studentGrade(student, {
+      ...options,
+      yearEndPosition: 233,
+    });
+    // Path of 133 classes, 33 expected: 8 ÷ 33 × 50 = 12.1 → 12
+    assert.equal(homework, 12);
+  });
+
+  test('a new student in 9.º counts only the 125 classes of 9.º (ADR 0049, ADR 0173)', () => {
+    // Ana: enrolled in 9-1, the 233 classes of 7.º and 8.º count as known
+    const known = classIdsBefore(9);
+    const student = {
+      reviewedUpTo: 'g9-c010',
+      wrongExercises: [],
+      masteredClasses: [...known, 'g9-c001', 'g9-c002'],
+      yearStartMastered: known.length,
+    };
+    // Expected by partial 1: 125 ÷ 4 = 31. 10 ÷ 31 × 50 = 16.1 → 16; 2 ÷ 31 × 50 = 3.2 → 3
+    assert.deepEqual(
+      studentGrade(student, { ...options, yearEndPosition: 358 }),
+      { homework: 16, mastery: 3, total: 19 },
     );
   });
 });

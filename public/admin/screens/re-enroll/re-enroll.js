@@ -35,10 +35,10 @@ import {
   showFieldErrors,
 } from '../enroll/student-fields.js';
 import { loadClasses } from '../../../js/lessons/load-lessons.js';
-
-const CLASSES = await loadClasses([7]);
+import { reEnrollGradesToLoad } from '../../../js/lessons/grades-to-load.js';
 
 /** @typedef {import('../../js/students.js').Student} Student */
+/** @typedef {import('../../../js/lessons/grade-7/index.js').LessonClass} LessonClass */
 /** @typedef {import('../../js/re-enroll-adapter.js').ReEnrollRecord} ReEnrollRecord */
 
 /**
@@ -64,7 +64,9 @@ export function showReEnroll(app, student, { onBack, onSaved }) {
   back.addEventListener('click', onBack);
 
   readReEnroll(student.id)
-    .then((record) => {
+    .then(async (record) => {
+      // Only the grades this student can start the new year in (ADR 0173)
+      const classes = await loadClasses(reEnrollGradesToLoad(record));
       // The admin may have gone back while it was loading
       if (!back.isConnected) return;
       const newYear = schoolYearOf(dayFromDate(today()), SCHOOL_YEAR.lastDay);
@@ -76,7 +78,7 @@ export function showReEnroll(app, student, { onBack, onSaved }) {
         ).textContent = `${t('admin.re-enroll.already')} ${newYear}.`;
         return;
       }
-      showForm(app, student, record, newYear, { onBack, onSaved });
+      showForm(app, student, record, classes, newYear, { onBack, onSaved });
     })
     .catch((error) => {
       if (!back.isConnected) return;
@@ -114,7 +116,7 @@ function errorText(error) {
 
 /**
  * The choice of the first math class: the suggested one is already selected.
- * @param {typeof CLASSES} choices - From `firstClassChoices`.
+ * @param {LessonClass[]} choices - From `firstClassChoices`.
  * @returns {string} HTML.
  */
 function firstClassField(choices) {
@@ -146,12 +148,13 @@ function firstClassField(choices) {
  * @param {HTMLElement} app
  * @param {Student} student
  * @param {ReEnrollRecord} record
+ * @param {LessonClass[]} classes - Of the grades from `reEnrollGradesToLoad`.
  * @param {number} newYear - The school year to enroll in.
  * @param {{ onBack: () => void, onSaved: (groupId: string) => void }} actions
  */
-function showForm(app, student, record, newYear, { onBack, onSaved }) {
+function showForm(app, student, record, classes, newYear, { onBack, onSaved }) {
   const suggestion = suggestGroup(record, newYear);
-  const choices = firstClassChoices(CLASSES, record.reviewedUpTo);
+  const choices = firstClassChoices(classes, record.reviewedUpTo);
   const lastEnrollment = [record.groupId, record.schoolYear]
     .filter(Boolean)
     .join(' · ');
@@ -239,7 +242,7 @@ function showForm(app, student, record, newYear, { onBack, onSaved }) {
       studentId: student.id,
       placement: check.placement,
       firstClass: isChanged ? values.firstClass : null,
-      classes: CLASSES,
+      classes,
     })
       .then(() => {
         if (form.isConnected) onSaved(toGroupId(grade, section));

@@ -28,6 +28,9 @@
  *   enrollment (ADR 0032). The scripts and Balam Admin write it.
  *   Enrolling again (`admin/js/re-enroll-adapter.js`, ADR 0049) also writes
  *   the group and the teacher's fields above.
+ * - `yearStartReviewed` (number): classes reviewed with nothing wrong at
+ *   enrollment, so this year's homework starts from there (ADR 0045). Balam
+ *   Admin writes it.
  * - `lastQuizReviewedUpTo` (string | null): the `reviewedUpTo` on the day of
  *   the last weekly quiz (ADR 0033). Only the teacher writes it.
  *

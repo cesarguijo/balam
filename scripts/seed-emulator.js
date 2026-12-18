@@ -123,9 +123,10 @@ await db.doc('teachers/teacher-1').set({
   classes: [
     { id: 'math-7-1', subject: 'math', groupId: '7-1' },
     { id: 'math-7-2', subject: 'math', groupId: '7-2' },
+    { id: 'math-8-1', subject: 'math', groupId: '8-1' },
   ],
   homeroomGroupId: '7-1',
-  groupIds: ['7-1', '7-2'],
+  groupIds: ['7-1', '7-2', '8-1'],
 });
 
 // Admin (ADR 0038)
@@ -368,9 +369,7 @@ await db.doc('families/family-23').set({
 await createUser('family-24', 'familia24');
 await db.doc('families/family-24').set({
   username: 'familia24',
-  children: [
-    { id: 'practice-u5-3-5', name: 'Saúl', grade: 7, groupId: '7-1' },
-  ],
+  children: [{ id: 'practice-u5-3-5', name: 'Saúl', grade: 7, groupId: '7-1' }],
   groupIds: ['7-1'],
 });
 
@@ -1573,6 +1572,8 @@ for (const [id, name, groupId, familyUids, reviewedUpTo, markedUpTo = 0] of [
     lastEquationClass + 1,
   ],
   ['closed-year', 'Pedro Núñez', null, [], classTwoEnd],
+  // In 8th grade and still on 7th: the 8-1 list loads 7th grade (ADR 0173)
+  ['behind', 'Kevin Paz', '8-1', [], 'g7-c050'],
 ]) {
   await db.doc(`progress/${id}`).set({
     ...(id === 'no-family' && { enrolledOn: LATE_ENTRY }),

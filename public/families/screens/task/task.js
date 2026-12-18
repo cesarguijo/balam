@@ -33,8 +33,8 @@ import {
   findClassWithoutExercises,
   findLearn,
   lessonOf,
+  loadChildPath,
   markClassDone,
-  TOTAL_CLASSES,
 } from '../../js/child-task.js';
 import {
   countDone,
@@ -230,8 +230,10 @@ export async function showTask(app, params = new URLSearchParams()) {
 
   showMessage(t('task.loading'), loader());
   let progress;
+  let path;
   try {
     progress = await readProgress(child.id, isBack);
+    path = await loadChildPath(child, progress);
   } catch (error) {
     // The screen only says "it failed"; the console keeps the real cause
     console.warn(error.cause ?? error);
@@ -239,7 +241,7 @@ export async function showTask(app, params = new URLSearchParams()) {
     return;
   }
 
-  const tasks = buildTasks(progress);
+  const tasks = buildTasks(path, progress);
   const task =
     tasks.find((value) => value.classId === params.get('class')) ??
     oldestPendingTask(tasks);
@@ -248,12 +250,12 @@ export async function showTask(app, params = new URLSearchParams()) {
     return;
   }
   const { classId } = task;
-  const noExercises = findClassWithoutExercises(classId);
+  const noExercises = findClassWithoutExercises(path, classId);
   if (noExercises) {
     showWithoutExercises(noExercises);
     return;
   }
-  const learn = findLearn(child.id, classId);
+  const learn = findLearn(path, child.id, classId);
   if (!learn) {
     showMessage(t('task.error'));
     return;
@@ -344,7 +346,10 @@ export async function showTask(app, params = new URLSearchParams()) {
         <span>${index + 1} ${t('practice.of')} ${steps.length}</span>
       </p>
       ${exerciseBlock(
-        { ...exercise, number: bookNumber(lessonOf(classId), exercise.number) },
+        {
+          ...exercise,
+          number: bookNumber(lessonOf(path, classId), exercise.number),
+        },
         items.length > 0 ? items : undefined,
       )}
       ${exercise.illustration && !exercise.inClass ? `<p class="task__copy">${t('task.copy-figure')}</p>` : ''}
@@ -377,14 +382,14 @@ export async function showTask(app, params = new URLSearchParams()) {
   });
   listenMarkDone(app, async () => {
     // The last one saves the task first: if it fails, it can be tapped again
-    if (finishes) await markClassDone(child.id, classId);
+    if (finishes) await markClassDone(path, child.id, classId);
     saveStep('done', child.id, id);
     playSound(finishes ? 'task' : 'exercise');
     if (finishes) {
       // The copy on the phone already has this class as done
       const now = getSavedProgress(child.id) ?? progress;
-      const classesDone = countDoneClasses(buildTasks(now));
-      showEnd(drawComplete(steps.length, classesDone, TOTAL_CLASSES));
+      const classesDone = countDoneClasses(buildTasks(path, now));
+      showEnd(drawComplete(steps.length, classesDone, path.total));
     } else {
       const done = countDone(steps, [...doneIds, id]);
       showEnd(drawExerciseDone(done, steps.length));
@@ -455,14 +460,14 @@ export async function showTask(app, params = new URLSearchParams()) {
       location.hash = practiceRoute;
     });
     listenMarkDone(app, async () => {
-      await markClassDone(child.id, classId);
+      await markClassDone(path, child.id, classId);
       playSound('task');
       const now = getSavedProgress(child.id) ?? progress;
       showEnd(
         drawComplete(
           0,
-          countDoneClasses(buildTasks(now)),
-          TOTAL_CLASSES,
+          countDoneClasses(buildTasks(path, now)),
+          path.total,
           Boolean(introPractice),
         ),
       );

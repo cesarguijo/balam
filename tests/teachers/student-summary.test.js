@@ -75,6 +75,45 @@ describe('summarize', () => {
     });
     assert.equal(summary.seen, true);
   });
+
+  test('in 8th grade the marks count from the classes of 7th (ADR 0173)', () => {
+    const CLASSES_8 = CLASSES.map((lessonClass) => ({
+      ...lessonClass,
+      id: lessonClass.id.replace('g7', 'g8'),
+    }));
+    // 115 + 1: the family marked the first class of 8th grade
+    const pupil = { ...student({ markedUpTo: 116 }), groupId: '8-1' };
+    const summary = summarize(pupil, {
+      classes: CLASSES_8,
+      expected: 2,
+      seenIds: [],
+    });
+    assert.equal(summary.behind, 2);
+    assert.equal(summary.ahead, 0);
+  });
+
+  test('a pupil of 8-1 still on 7th grade is behind from there (Luis)', () => {
+    const CLASSES_8 = CLASSES.map((lessonClass) => ({
+      ...lessonClass,
+      id: lessonClass.id.replace('g7', 'g8'),
+    }));
+    // Stands for 7th grade complete (115 classes) plus 3 of 8th
+    const filler = Array.from({ length: 112 }, (_, i) => ({
+      id: `g7-c${String(i + 4).padStart(3, '0')}`,
+    }));
+    const pupil = {
+      ...student({ reviewedUpTo: 'g7-c002-e2-b' }),
+      groupId: '8-1',
+    };
+    const summary = summarize(pupil, {
+      classes: [...CLASSES, ...filler, ...CLASSES_8],
+      expected: 2,
+      seenIds: [],
+    });
+    // 115 of 7th + 2 of 8th − 2 reviewed
+    assert.equal(summary.behind, 115);
+    assert.equal(summary.ahead, 0);
+  });
 });
 
 describe('initials', () => {

@@ -29,7 +29,9 @@ import {
   takeRefreshResult,
 } from '../../js/teacher-progress.js';
 import { initials, summarize } from '../../js/student-summary.js';
-import { classesForGroup } from '../../js/grade-classes.js';
+import { loadGroupLessons } from '../../js/grade-classes.js';
+import { gradeOfGroup } from '../../../js/lessons/grades-to-load.js';
+import { CLASSES_PER_GRADE } from '../../../progress/js/year-end.js';
 import { panelIndex } from '../../js/group-carousel.js';
 import { idToText } from '../groups/groups.js';
 import { absentIds } from '../../js/attendance.js';
@@ -246,11 +248,6 @@ function drawMessage(text, extra = '') {
  * @returns {Promise<void>}
  */
 async function fillPanel(panel, groupId) {
-  const classes = classesForGroup(groupId);
-  if (!classes) {
-    panel.innerHTML = drawMessage(t('teachers.progress.no-classes'));
-    return;
-  }
   panel.innerHTML = drawSkeleton();
 
   let students;
@@ -273,6 +270,12 @@ async function fillPanel(panel, groupId) {
     return;
   }
 
+  const group = await loadGroupLessons(groupId, students);
+  if (!group) {
+    panel.innerHTML = drawMessage(t('teachers.progress.no-classes'));
+    return;
+  }
+  const { classes } = group;
   const seenIds = getSeenToday();
   /** @param {import('../../js/to-student.js').Student} student */
   const toSummary = (student) => {
@@ -280,7 +283,7 @@ async function fillPanel(panel, groupId) {
     const expected = expectedLesson({
       ...SCHOOL_CALENDAR,
       today: today(),
-      totalLessons: classes.length,
+      totalLessons: CLASSES_PER_GRADE[gradeOfGroup(groupId)],
       enrolledOn: student.progress.enrolledOn,
     });
     return summarize(student, { classes, expected, seenIds });

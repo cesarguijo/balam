@@ -25,8 +25,10 @@ import { EnrollError } from '../../js/enroll.js';
 import { getStudents } from '../../js/students-list.js';
 import { listGroups } from '../../js/students.js';
 import { loadClasses } from '../../../js/lessons/load-lessons.js';
-
-const CLASSES = await loadClasses([7]);
+import {
+  gradeOfGroup,
+  groupGradesToLoad,
+} from '../../../js/lessons/grades-to-load.js';
 
 /**
  * The app bar with the back arrow and the title of the step.
@@ -77,6 +79,11 @@ export function showGrades(app, onBack) {
   let grades = {};
   /** @type {Record<string, import('../../js/grades-adapter.js').MathProgress>} */
   let mathProgress = {};
+  /**
+   * The classes of the grades the group needs, for the math suggestion.
+   * @type {import('../../../progress/js/review-state.js').ReviewClass[]}
+   */
+  let classes = [];
   let position = 0;
 
   /**
@@ -221,6 +228,12 @@ export function showGrades(app, onBack) {
         .sort((a, b) => a.name.localeCompare(b.name, 'es'));
       grades = await readGrades(groupId, year);
       mathProgress = subject === 'math' ? await readMathProgress(groupId) : {};
+      // A student still on an earlier grade needs that grade too (ADR 0173)
+      const markers = Object.values(mathProgress).map((p) => p.reviewedUpTo);
+      classes =
+        subject === 'math'
+          ? await loadClasses(groupGradesToLoad(groupId, markers))
+          : [];
       position = 0;
       if (students.length === 0) drawMessage(t('admin.grades.empty'));
       else drawStudent(groups);
@@ -242,9 +255,9 @@ export function showGrades(app, onBack) {
     const progress = mathProgress[studentId];
     if (subject === 'math' && progress !== undefined && !student.withdrawnOn) {
       const value = studentGrade(progress, {
-        yearEndPosition: yearEndOfGrade(7),
+        yearEndPosition: yearEndOfGrade(gradeOfGroup(groupId)),
         partial,
-        classes: CLASSES,
+        classes,
       })?.total;
       // No grade if the partial ended before they entered (ADR 0048)
       if (value !== undefined) return { value, suggested: true };

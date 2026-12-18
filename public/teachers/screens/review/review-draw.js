@@ -21,6 +21,7 @@ import {
 
 /**
  * @typedef {import('../../js/grade-classes.js').LessonClass} LessonClass
+ * @typedef {import('../../js/grade-classes.js').LoadedLesson} LoadedLesson
  * @typedef {import('../../js/review-view.js').PointState} PointState
  * @typedef {import('../../../progress/js/review-state.js').Review} Review
  */
@@ -230,13 +231,13 @@ function drawSolutions(exercise) {
 /**
  * Draws the card of one exercise (or of a class with no exercises yet) with
  * its rows.
- * @param {string} groupId
+ * @param {LoadedLesson[]} lessons - To number the exercises as the book.
  * @param {LessonClass} lessonClass
  * @param {number | null} number - The exercise number; `null` for a whole class.
  * @param {string} rows - HTML of the rows.
  * @returns {string}
  */
-function drawExercise(groupId, lessonClass, number, rows) {
+function drawExercise(lessons, lessonClass, number, rows) {
   const exercise = lessonClass.exercises?.find(
     (value) => value.number === number,
   );
@@ -264,7 +265,7 @@ function drawExercise(groupId, lessonClass, number, rows) {
       <header class="review-exercise__header">
         <p class="review-exercise__number">
           ${t('teachers.review.exercise')}
-          ${exerciseNumber(groupId, lessonClass.id, exercise.number)} ·
+          ${exerciseNumber(lessons, lessonClass.id, exercise.number)} ·
           ${t('teachers.review.page')} ${exercise.page}
         </p>
         <h3 class="review-exercise__prompt">${exercise.prompt}</h3>
@@ -299,7 +300,7 @@ function drawNotDone(classId, isNotDone) {
 /**
  * Draws the body: what to fix, the classes not done, then the next exercises.
  * @param {object} input
- * @param {string} input.groupId
+ * @param {LoadedLesson[]} input.lessons - From `loadGroupLessons`.
  * @param {LessonClass[]} input.classes
  * @param {string[]} input.points - Every point of the grade.
  * @param {Review} input.saved - Decides which exercises are shown.
@@ -308,7 +309,7 @@ function drawNotDone(classId, isNotDone) {
  * @returns {string}
  */
 export function drawBody({
-  groupId,
+  lessons,
   classes,
   points,
   saved,
@@ -319,7 +320,7 @@ export function drawBody({
     .flatMap(({ lessonClass, points: classPart }) =>
       byExercise(classPart).map(({ exercise, points: exercisePart }) =>
         drawExercise(
-          groupId,
+          lessons,
           lessonClass,
           exercise,
           exercisePart
@@ -342,7 +343,7 @@ export function drawBody({
       const exercises = byExercise(shown)
         .map(({ exercise, points: exercisePart }) =>
           drawExercise(
-            groupId,
+            lessons,
             lessonClass,
             exercise,
             exercisePart
@@ -385,7 +386,7 @@ export function drawBody({
       const exercises = byExercise(isNotDone(lessonClass.id) ? [] : classPart)
         .map(({ exercise, points: exercisePart }) =>
           drawExercise(
-            groupId,
+            lessons,
             lessonClass,
             exercise,
             exercisePart

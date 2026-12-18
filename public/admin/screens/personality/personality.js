@@ -33,8 +33,10 @@ import {
 import { getStudents } from '../../js/students-list.js';
 import { listGroups } from '../../js/students.js';
 import { loadClasses } from '../../../js/lessons/load-lessons.js';
-
-const CLASSES = await loadClasses([7]);
+import {
+  gradeOfGroup,
+  groupGradesToLoad,
+} from '../../../js/lessons/grades-to-load.js';
 
 /**
  * The app bar with the back arrow and the title of the step.
@@ -259,6 +261,9 @@ export function showPersonality(app, onBack) {
         getAllTags(),
         getAllNotes(),
       ]);
+      // A student still on an earlier grade needs that grade too (ADR 0173)
+      const markers = Object.values(progress).map((p) => p.reviewedUpTo);
+      const classes = await loadClasses(groupGradesToLoad(groupId, markers));
       const offWeeks = SCHOOL_YEAR.offWeeks;
       choices = {};
       notesOf = {};
@@ -279,9 +284,9 @@ export function showPersonality(app, onBack) {
         const grade =
           studentProgress &&
           studentGrade(studentProgress, {
-            yearEndPosition: yearEndOfGrade(7),
+            yearEndPosition: yearEndOfGrade(gradeOfGroup(groupId)),
             partial,
-            classes: CLASSES,
+            classes,
           });
         const suggestions = suggestTraits({
           absences: countInPartial(

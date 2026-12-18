@@ -6,6 +6,8 @@
  * of each class is calculated in `task-state.js`, shared with the families.
  */
 
+import { pathPositionOf } from './year-end.js';
+
 /** Item letters in book order: position 0 is a), 1 is b)… */
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -57,20 +59,12 @@ export function classOfPoint(pointId) {
 }
 
 /**
- * Gives the number of the class a point belongs to.
- * @param {string} pointId - e.g. "g7-c042-e1-b".
- * @returns {number} e.g. 42; `NaN` if the id has no class number.
- */
-export function classNumberOf(pointId) {
-  return Number(classOfPoint(pointId).split('-c')[1]);
-}
-
-/**
  * Gives how many points are reviewed: the marker's position plus one.
  * - A marker on a class id means the whole class, even if its exercises
  *   were loaded later.
  * - A marker in a class after the given ones (the app does not have that
  *   lesson yet) means every given point is reviewed.
+ * - A marker in a grade before the given classes means none is reviewed.
  * @param {string[]} points - The points of the classes, in book order.
  * @param {string | null} marker - The `reviewedUpTo` of the student.
  * @returns {number} How many points from the start are reviewed; 0 if none.
@@ -83,9 +77,12 @@ export function reviewedCount(points, marker) {
   if (index !== -1) return index + 1;
   const last = points.findLastIndex((id) => classOfPoint(id) === marker);
   if (last !== -1) return last + 1;
-  const lastPoint = points.at(-1);
-  if (lastPoint && classNumberOf(marker) > classNumberOf(lastPoint)) {
-    return points.length;
+  // A class with no points here: before the list, after it, or in a gap of a
+  // grade that is not complete (ADR 0173). Count the points of earlier classes.
+  // Class ids compare as text, grade first: 'g7-c110' < 'g8-c012'
+  const markerClass = classOfPoint(marker);
+  if (!points.some((id) => classOfPoint(id) === markerClass)) {
+    return points.filter((id) => classOfPoint(id) < markerClass).length;
   }
   throw new TypeError(`The marker ${marker} is not a point of the grade`);
 }
@@ -94,7 +91,8 @@ export function reviewedCount(points, marker) {
  * Counts the classes reviewed with nothing wrong, the homework half of the
  * grade (ADR 0045). A class is reviewed when the marker passed all its
  * points; it is wrong while one of its points is in `wrongExercises`.
- * Classes are counted by number, so classes not loaded yet count too.
+ * Classes are counted by their position in the whole path (ADR 0173), so
+ * 8.º starts after the 115 classes of 7.º, and classes not loaded yet count too.
  * @param {object} input
  * @param {ReviewClass[]} input.classes - The loaded classes, to know a class's last point.
  * @param {string | null} input.reviewedUpTo - The teacher's marker, e.g. "g7-c005-e3-b".
@@ -117,10 +115,10 @@ export function cleanReviewedClasses({
     reviewedUpTo === classId ||
     loaded === undefined ||
     classPoints(loaded).at(-1) === reviewedUpTo;
-  const reviewed = classNumberOf(reviewedUpTo) - (isWhole ? 0 : 1);
+  const reviewed = pathPositionOf(reviewedUpTo) - (isWhole ? 0 : 1);
   const wrongClasses = new Set(
     [...wrongExercises.map(classOfPoint), ...notDone].filter(
-      (id) => classNumberOf(id) <= reviewed,
+      (id) => pathPositionOf(id) <= reviewed,
     ),
   );
   return reviewed - wrongClasses.size;

@@ -1,19 +1,17 @@
 // public/components/lesson-block/lesson-block.js
 import { t } from '../../js/i18n/es.js';
 import { icon } from '../../js/icons.js';
-import { UNITS_7 } from '../../js/catalog/grade-7.js';
 
 /**
  * Gives the title of a lesson, or "Repaso: <unit title>" for the review at the
  * end of the unit.
- * @param {number} unit - E.g. `1`.
- * @param {number} lesson - E.g. `2`; `0` for the review of the unit.
+ * @param {{ lesson: number, title: string, unitTitle: string }} lesson - From
+ *   `loadLessons`; `lesson` is `0` for the review of the unit.
  * @returns {string}
  */
-export function lessonTitle(unit, lesson) {
-  const { title, lessons } = UNITS_7[unit - 1];
-  if (lesson === 0) return `${t('lesson-block.review')} ${title}`;
-  return lessons[lesson - 1].title;
+export function lessonTitle({ lesson, title, unitTitle }) {
+  if (lesson === 0) return `${t('lesson-block.review')} ${unitTitle}`;
+  return title;
 }
 
 /**

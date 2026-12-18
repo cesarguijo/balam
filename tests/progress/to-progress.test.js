@@ -23,6 +23,7 @@ describe('toProgress', () => {
       notDone: [],
       masteredClasses: ['g7-c001'],
       yearStartMastered: 0,
+      yearStartReviewed: 0,
       absences: ['2026-12-02'],
       enrolledOn: '2026-12-01',
     });
@@ -42,6 +43,7 @@ describe('toProgress', () => {
       notDone: [],
       masteredClasses: [],
       yearStartMastered: 0,
+      yearStartReviewed: 0,
       absences: [],
       enrolledOn: null,
     });
@@ -60,6 +62,7 @@ describe('toProgress', () => {
       'notDone',
       'masteredClasses',
       'yearStartMastered',
+      'yearStartReviewed',
       'absences',
       'enrolledOn',
     ]);
@@ -102,6 +105,20 @@ describe('toProgress', () => {
     for (const yearStartMastered of ['4', 2.5, -1]) {
       assert.throws(
         () => toProgress({ markedUpTo: 1, yearStartMastered }),
+        TypeError,
+      );
+    }
+  });
+
+  test('an old document counts the mastered classes as reviewed at the start', () => {
+    const data = { markedUpTo: 1, yearStartMastered: 4 };
+    assert.equal(toProgress(data).yearStartReviewed, 4);
+  });
+
+  test('fails if yearStartReviewed is not a whole number from 0 up', () => {
+    for (const yearStartReviewed of ['4', 2.5, -1]) {
+      assert.throws(
+        () => toProgress({ markedUpTo: 1, yearStartReviewed }),
         TypeError,
       );
     }

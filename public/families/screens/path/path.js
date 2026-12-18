@@ -17,7 +17,6 @@ import { drawPathLine } from '../../../components/path-line/path-line.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { getChildProgress, getSavedProgress } from '../../../js/progress.js';
-import { UNITS_7 } from '../../../js/catalog/grade-7.js';
 import {
   findToFix,
   oldestPendingTask,
@@ -25,7 +24,7 @@ import {
 import { arrowDirection } from '../../../progress/js/arrow-direction.js';
 import { lessonOnTop } from '../../../progress/js/lesson-on-top.js';
 import { rowState } from '../../../progress/js/row-state.js';
-import { buildTasks, findLearn } from '../../js/child-task.js';
+import { buildTasks, findLearn, loadChildPath } from '../../js/child-task.js';
 import {
   bubbleKind,
   pathState,
@@ -40,12 +39,14 @@ import { hasPractice, practiceParts } from '../../../progress/js/practice.js';
 import { listenBubbles } from './bubble.js';
 import { animateRings } from './animate-rings.js';
 import { drawGrades, listenGrades } from './grades.js';
-import { loadLessons } from '../../../js/lessons/load-lessons.js';
+import { loadUnits } from '../../../js/lessons/load-lessons.js';
 
 /**
  * @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress
  * @typedef {import('../../js/family-session.js').Family} Family
  * @typedef {import('../../js/family-session.js').Child} Child
+ * @typedef {import('../../js/child-task.js').ChildPath} ChildPath
+ * @typedef {import('../../../js/lessons/load-lessons.js').LoadedLesson} LoadedLesson
  */
 
 /**
@@ -54,9 +55,10 @@ import { loadLessons } from '../../../js/lessons/load-lessons.js';
  * @param {Family} family - The session's family.
  * @param {Child} child - The selected child.
  * @param {TaskProgress | null} progress - `null` while loading.
+ * @param {ChildPath | null} path - `null` while loading.
  * @returns {string} HTML of the top.
  */
-function drawTop(family, child, progress) {
+function drawTop(family, child, progress, path) {
   const order = family.children.indexOf(child) + 1;
   const swap =
     family.children.length > 1
@@ -87,7 +89,7 @@ function drawTop(family, child, progress) {
         ${avatar({ text: getInitial(child.name), order })}
         <span class="path__name">${child.name}</span>
       </a>
-      ${progress ? drawGrades(progress) : ''} ${refresh} ${swap}
+      ${progress && path ? drawGrades(progress, path) : ''} ${refresh} ${swap}
     </header>
   `;
 }
@@ -95,12 +97,13 @@ function drawTop(family, child, progress) {
 /**
  * Counts the pieces of the ring of the current class that are done: the
  * practices finished and the exercises done in the notebook or reviewed.
+ * @param {ChildPath} path - From `loadChildPath`.
  * @param {string} childId
  * @param {import('../../../js/lessons/grade-7/index.js').LessonClass} lessonClass
  * @returns {number}
  */
-function learnedCount(childId, { id, exercises }) {
-  const learn = findLearn(childId, id);
+function learnedCount(path, childId, { id, exercises }) {
+  const learn = findLearn(path, childId, id);
   if (!learn) return 0;
   return learnedPieces({
     classId: id,
@@ -115,13 +118,13 @@ function learnedCount(childId, { id, exercises }) {
  * @param {TaskProgress} progress - The child's progress.
  * @param {Child} child - The selected child.
  * @param {string} classId - e.g. "g7-c009".
- * @param {import('../../../js/lessons/grade-7/index.js').LessonClass[]} classes - The classes of the grade, e.g. `CLASSES_7`.
+ * @param {ChildPath} path - From `loadChildPath`.
  * @returns {import('./bubble.js').Bubble}
  */
-function bubbleOf(progress, child, classId, classes) {
-  const lessonClass = classes.find((value) => value.id === classId);
+function bubbleOf(progress, child, classId, path) {
+  const lessonClass = path.classes.find((value) => value.id === classId);
   const { id, exercises, shortName } = lessonClass;
-  const tasks = buildTasks(progress);
+  const tasks = buildTasks(path, progress);
   const task = tasks.find((value) => value.classId === id) ?? null;
   const currentId = oldestPendingTask(tasks)?.classId ?? null;
   const state = pathState(
@@ -152,7 +155,7 @@ function bubbleOf(progress, child, classId, classes) {
       wrong: findToFix(lessonClass, progress.wrongExercises).length,
       allPracticed,
     }),
-    done: learnedCount(child.id, lessonClass),
+    done: learnedCount(path, child.id, lessonClass),
     total: ringPieces(exercises),
     onlyPractice: Boolean(introPractice),
     href: state === 'future' ? '' : `#/task?child=${child.id}&class=${id}`,
@@ -164,16 +167,19 @@ function bubbleOf(progress, child, classId, classes) {
  * open; the ones after it are locked (ADR 0050, ADR 0058).
  * @param {TaskProgress} progress - The child's progress.
  * @param {Child} child - The selected child.
- * @param {import('../../../js/lessons/grade-7/index.js').GradeLesson[]} lessons - The lessons of the grade.
+ * @param {ChildPath} path - From `loadChildPath`.
+ * @param {string} next - Title of the lesson after the last one loaded.
  * @returns {string} HTML of the lesson block.
  */
-function drawLesson(progress, child, lessons) {
-  const tasks = buildTasks(progress);
+function drawLesson(progress, child, path, next) {
+  const { lessons } = path;
+  const tasks = buildTasks(path, progress);
   const currentId = oldestPendingTask(tasks)?.classId ?? null;
 
   const lessonBlocks = lessons
-    .map(({ unit, lesson, classes }, index) => {
-      const title = lessonTitle(unit, lesson);
+    .map((loaded, index) => {
+      const { grade, unit, lesson, classes } = loaded;
+      const title = lessonTitle(loaded);
       // A new unit says so; the banner already names the first lesson
       const place =
         lesson === 1
@@ -198,7 +204,9 @@ function drawLesson(progress, child, lessons) {
             state,
             total: ringPieces(exercises),
             learned:
-              state === 'current' ? learnedCount(child.id, lessonClass) : 0,
+              state === 'current'
+                ? learnedCount(path, child.id, lessonClass)
+                : 0,
             wrong: wrongPieces(
               findToFix(lessonClass, progress.wrongExercises).map(
                 ({ exercise }) => exercise,
@@ -222,6 +230,7 @@ function drawLesson(progress, child, lessons) {
       return /* HTML */ `
         <div
           class="path__lesson"
+          data-grade="${grade}"
           data-unit="${unit}"
           data-lesson="${lesson}"
           data-title="${title}"
@@ -233,22 +242,16 @@ function drawLesson(progress, child, lessons) {
     .join('');
 
   // One banner for the whole path: it changes while scrolling (ADR 0068)
-  const first = UNITS_7[0].lessons[0];
-  // The lesson after the last one the app has, in the same unit or the next
-  const last = lessons.at(-1);
-  // After the review of a unit (lesson 0) comes the next unit
-  const sameUnit =
-    last.lesson === 0 ? undefined : UNITS_7[last.unit - 1].lessons[last.lesson];
-  const next = sameUnit ?? UNITS_7[last.unit]?.lessons[0];
+  const [first] = lessons;
   return /* HTML */ `
     <balam-lesson-block
       state="open"
-      unit="${UNITS_7[0].unit}"
+      unit="${first.unit}"
       lesson="${first.lesson}"
-      name="${first.title}"
+      name="${lessonTitle(first)}"
       href="#/progress?child=${child.id}"
       guide="#/guide?child=${child.id}"
-      next="${next?.title ?? ''}"
+      next="${next}"
     >
       ${lessonBlocks}
     </balam-lesson-block>
@@ -292,7 +295,7 @@ function followScroll(container) {
       lessons.map((lesson) => lesson.getBoundingClientRect().top),
       box.top + tallest,
     );
-    const { unit, lesson, title } = lessons[index].dataset;
+    const { grade, unit, lesson, title } = lessons[index].dataset;
     block.querySelector('.lesson-block__unit').textContent = placeText(
       Number(unit),
       Number(lesson),
@@ -301,8 +304,11 @@ function followScroll(container) {
     block.classList.toggle('path__block_alternate', index % 2 === 1);
     // The book opens the guide of that lesson
     const guide = block.querySelector('.lesson-block__guide');
-    const route = guide.getAttribute('href').split('&unit=')[0];
-    guide.setAttribute('href', `${route}&unit=${unit}&lesson=${lesson}`);
+    const route = guide.getAttribute('href').split('&grade=')[0];
+    guide.setAttribute(
+      'href',
+      `${route}&grade=${grade}&unit=${unit}&lesson=${lesson}`,
+    );
   };
   // Not addEventListener: drawing the path again must not add another one
   scroller.onscroll = update;
@@ -320,6 +326,22 @@ async function readProgress(childId, useSaved) {
   return saved
     ? { progress: saved, offline: false }
     : getChildProgress(childId);
+}
+
+/**
+ * Gives the title of the lesson after the last one the app has, in the same
+ * unit or the next one. It comes from the catalog: the lesson has no files
+ * yet, so the path shows its name, closed.
+ * @param {LoadedLesson} last - The last loaded lesson.
+ * @returns {Promise<string>} `''` after the last unit of the grade.
+ */
+async function nextLessonTitle(last) {
+  const units = await loadUnits(last.grade);
+  // After the review of a unit (lesson 0) comes the next unit
+  const sameUnit =
+    last.lesson === 0 ? undefined : units[last.unit - 1].lessons[last.lesson];
+  const next = sameUnit ?? units[last.unit]?.lessons[0];
+  return next?.title ?? '';
 }
 
 /** What each container shows now, to know if a refresh changes something. */
@@ -351,7 +373,7 @@ export async function showPath(
     button?.setAttribute('disabled', '');
   } else {
     container.innerHTML = /* HTML */ `
-      ${drawTop(family, child, null)}
+      ${drawTop(family, child, null, null)}
       <div class="path path_centered" role="status">
         ${loader()}
         <p class="path__message">${t('progress.loading')}</p>
@@ -363,23 +385,33 @@ export async function showPath(
   let html;
   /** @type {TaskProgress | null} */
   let shown = null;
-  /** @type {import('../../../js/lessons/grade-7/index.js').GradeLesson[]}  */
-  let lessons;
+  /** @type {ChildPath | null} */
+  let childPath = null;
   try {
-    lessons = await loadLessons([7]);
     const [{ progress, offline }] = await Promise.all([
       readProgress(child.id, useSaved),
       // A fast answer still lets the family see the arrows turn
       new Promise((done) => setTimeout(done, refresh ? 600 : 0)),
     ]);
+    // The progress says which grades the child needs (ADR 0173)
+    childPath = await loadChildPath(child, progress);
     shown = progress;
     const warning = offline
       ? `<p class="path__warning" role="status">${t('progress.cached')}</p>`
       : '';
+    const lessonsHtml =
+      childPath.lessons.length === 0
+        ? `<p class="path__message">${t('lesson-block.coming-soon')}</p>`
+        : drawLesson(
+            progress,
+            child,
+            childPath,
+            await nextLessonTitle(childPath.lessons.at(-1)),
+          );
     html = /* HTML */ `
-      ${drawTop(family, child, progress)}
+      ${drawTop(family, child, progress, childPath)}
       <div class="path">
-        ${warning} ${drawLesson(progress, child, lessons)}
+        ${warning} ${lessonsHtml}
         <button
           class="path__current ripple"
           aria-label="${t('path.current')}"
@@ -393,7 +425,7 @@ export async function showPath(
     // The screen only says "it failed"; the console keeps the real cause
     console.warn(error.cause ?? error);
     html = /* HTML */ `
-      ${drawTop(family, child, null)}
+      ${drawTop(family, child, null, null)}
       <div class="path path_centered">
         <p class="path__message">
           ${t(error.type === 'offline' ? 'progress.offline' : 'progress.error')}
@@ -421,20 +453,18 @@ export async function showPath(
   container.innerHTML = html;
   listenTop();
   const top = container.querySelector('.path__top');
-  if (top instanceof HTMLElement && shown) listenGrades(top, shown);
+  if (top instanceof HTMLElement && shown && childPath) {
+    listenGrades(top, shown, childPath);
+  }
   const path = container.querySelector('.path');
   container
     .querySelectorAll('.path__lesson')
     .forEach((classes) => drawPathLine(classes, '.path-node__button'));
-  if (path && shown) {
+  if (path && shown && childPath) {
     const progress = shown;
+    const loaded = childPath;
     listenBubbles(path, (classId) =>
-      bubbleOf(
-        progress,
-        child,
-        classId,
-        lessons.flatMap(({ classes }) => classes),
-      ),
+      bubbleOf(progress, child, classId, loaded),
     );
   }
   container

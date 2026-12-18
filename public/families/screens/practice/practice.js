@@ -26,8 +26,8 @@ import {
   findClassWithoutExercises,
   buildTasks,
   findLearn,
+  loadChildPath,
   markClassDone,
-  TOTAL_CLASSES,
 } from '../../js/child-task.js';
 import { messageAt, momentOf } from '../../js/balam-messages.js';
 import { exerciseId, nextPart, practiceId } from '../../js/learn.js';
@@ -82,7 +82,6 @@ import { bisectorNumbers } from '../../../progress/js/bisectors.js';
 import { congruentNumbers } from '../../../progress/js/congruent-choice.js';
 import { rayNumbers } from '../../../progress/js/rays.js';
 import { collinearNumbers } from '../../../progress/js/collinear.js';
-import { loadLessons } from '../../../js/lessons/load-lessons.js';
 import {
   canMarkDone,
   countDoneClasses,
@@ -154,8 +153,6 @@ import {
   smallComparisonNumbers,
 } from '../../../progress/js/comparison.js';
 import { isBringDown } from '../../../progress/js/long-division.js';
-
-const LESSONS = await loadLessons([7]);
 
 /**
  * @typedef {import('../../../progress/js/practice.js').PracticeQuestion} PracticeQuestion
@@ -1683,10 +1680,11 @@ export async function showPractice(app, params = new URLSearchParams()) {
   const classId = params.get('class') ?? '';
   const number = Number(params.get('exercise'));
   const back = `#/path?child=${childId}`;
+  const path = await loadChildPath(child, getSavedProgress(childId));
   // A class with no exercises may have a practice of its own (ADR 0080)
   const exercise =
-    findClassWithoutExercises(classId)?.introPractice ??
-    findLearn(childId, classId)?.steps.find(
+    findClassWithoutExercises(path, classId)?.introPractice ??
+    findLearn(path, childId, classId)?.steps.find(
       (step) => step.exercise.number === number,
     )?.exercise;
   if (!exercise || !hasPractice(exercise)) {
@@ -1728,9 +1726,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
 
     // Without internet the class cannot be marked: say it and try again
     const saved = getSavedProgress(childId);
-    if (saved && canMarkDone(buildTasks(saved), classId)) {
+    if (saved && canMarkDone(buildTasks(path, saved), classId)) {
       try {
-        await markClassDone(childId, classId);
+        await markClassDone(path, childId, classId);
       } catch (error) {
         console.warn(error.cause ?? error);
         showExamNotSaved(error.type === 'offline');
@@ -1739,9 +1737,9 @@ export async function showPractice(app, params = new URLSearchParams()) {
     }
     playSound('task');
 
-    const exams = LESSONS.find(({ classes }) =>
-      classes.some(({ id }) => id === classId),
-    ).classes.map(({ id }) => id);
+    const exams = path.lessons
+      .find(({ classes }) => classes.some(({ id }) => id === classId))
+      .classes.map(({ id }) => id);
     const score =
       classId === exams.at(-1)
         ? reviewScore(getExamResults(childId), exams)
@@ -1749,8 +1747,8 @@ export async function showPractice(app, params = new URLSearchParams()) {
     const now = getSavedProgress(childId);
     app.innerHTML = drawComplete(
       0,
-      countDoneClasses(buildTasks(now)),
-      TOTAL_CLASSES,
+      countDoneClasses(buildTasks(path, now)),
+      path.total,
       true,
       score === null
         ? undefined

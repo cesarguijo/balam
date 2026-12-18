@@ -23,20 +23,22 @@ export const PASSING_POINTS = 4 * PASSING_GRADE;
  * Gives the grade of each finished partial and of the open one.
  * @param {import('../../progress/js/task-state.js').TaskProgress} progress
  * @param {Date} day - E.g. today.
- * @param {import('../../js/lessons/grade-7/index.js').LessonClass[]} classes - The classes of the grade, e.g. `CLASSES_7`.
+ * @param {object} loaded - What the phone loaded, e.g. a `ChildPath`.
+ * @param {import('../../js/lessons/grade-7/index.js').LessonClass[]} loaded.classes - The loaded classes.
+ * @param {number} loaded.grade - Grade of the child's group, e.g. `7`.
  * @returns {{ partial: number, open: boolean, total: number, homework: number, mastery: number }[]}
  *   A late student has no grade for the partials before entering (ADR 0048).
  */
-export function gradesSoFar(progress, day, classes) {
+export function gradesSoFar(progress, day, { classes, grade }) {
   const finished = finishedPartials(day);
   return partialsSoFar(day).flatMap((partial) => {
-    const grade = studentGrade(progress, {
-      yearEndPosition: yearEndOfGrade(7),
+    const parts = studentGrade(progress, {
+      yearEndPosition: yearEndOfGrade(grade),
       partial,
       classes,
     });
     const open = !finished.includes(partial);
-    return grade ? [{ partial, open, ...grade }] : [];
+    return parts ? [{ partial, open, ...parts }] : [];
   });
 }
 

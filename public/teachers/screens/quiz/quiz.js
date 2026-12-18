@@ -15,7 +15,7 @@ import { BalamButton } from '../../../components/button/button.js';
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { requireElement } from '../../../js/utils.js';
-import { classesForGroup } from '../../js/grade-classes.js';
+import { loadGroupLessons } from '../../js/grade-classes.js';
 import {
   getGroup,
   getQuizzedToday,
@@ -49,8 +49,8 @@ let savedOffline = null;
 export async function showQuiz(box, params = new URLSearchParams()) {
   const groupId = params.get('group') ?? '';
   const back = `#/progress?group=${groupId}`;
-  const classes = classesForGroup(groupId);
   const { students } = await getGroup(groupId).catch(() => ({ students: [] }));
+  const classes = (await loadGroupLessons(groupId, students))?.classes;
   // Withdrawn students take no quiz (ADR 0048)
   const ordered = students
     .filter((item) => !item.withdrawnOn)

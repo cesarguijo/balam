@@ -118,6 +118,70 @@ describe('classTasks', () => {
   });
 });
 
+describe('classTasks with classes that start later in the path', () => {
+  // The same classes, as the first three of 8th grade: 115 classes come before
+  const classes = CLASSES.map((lessonClass) => ({
+    ...lessonClass,
+    id: lessonClass.id.replace('g7', 'g8'),
+  }));
+
+  /**
+   * @param {Partial<TaskProgress>} fields
+   * @param {number} expected - Position in the whole path, e.g. 116.
+   */
+  const statesFrom = (fields, expected) =>
+    classTasks({
+      classes,
+      progress: progressWith(fields),
+      expected,
+    }).map((task) => task.state);
+
+  test('the expected position counts the classes before', () => {
+    // 116 is the first class of the list
+    assert.deepEqual(statesFrom({}, 116), ['pending']);
+  });
+
+  test('markedUpTo is a position in the whole path', () => {
+    assert.deepEqual(statesFrom({ markedUpTo: 116 }, 117), [
+      'notReviewed',
+      'pending',
+    ]);
+  });
+
+  test('a mark before the list does not mark its classes', () => {
+    // Marked in 7th grade only: nothing of the list is marked
+    assert.deepEqual(statesFrom({ markedUpTo: 60 }, 116), ['pending']);
+  });
+
+  test('a position before the list shows no task', () => {
+    assert.deepEqual(statesFrom({}, 0), []);
+  });
+});
+
+describe('classTasks with a grade that is not complete', () => {
+  // g7-c002 to g7-c115 have no lesson, as if only one class of 7th was loaded
+  const classes = [
+    { ...CLASSES[0], id: 'g7-c001' },
+    { ...CLASSES[0], id: 'g8-c001' },
+  ];
+  const shown = (/** @type {Partial<TaskProgress>} */ fields, expected) =>
+    classTasks({ classes, progress: progressWith(fields), expected }).map(
+      (task) => task.state,
+    );
+
+  test('a class of 8th is at its position, not at its place in the list', () => {
+    assert.deepEqual(shown({}, 2), ['pending']);
+    assert.deepEqual(shown({}, 116), ['pending', 'pending']);
+  });
+
+  test('markedUpTo does not mark a class after the gap', () => {
+    assert.deepEqual(shown({ markedUpTo: 115 }, 116), [
+      'notReviewed',
+      'pending',
+    ]);
+  });
+});
+
 describe('oldestPendingTask', () => {
   test('gives the first pending class', () => {
     /** @type {ClassTask[]} */

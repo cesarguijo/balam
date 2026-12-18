@@ -9,7 +9,6 @@ import { percentRing } from '../../../components/progress-ring/progress-ring.js'
 import { t } from '../../../js/i18n/es.js';
 import { icon } from '../../../js/icons.js';
 import { today } from '../../../js/today.js';
-import { loadClasses } from '../../../js/lessons/load-lessons.js';
 import {
   accumulatedPoints,
   gradesSoFar,
@@ -19,9 +18,11 @@ import {
   YEAR_POINTS,
 } from '../../js/family-grades.js';
 
-const CLASSES = await loadClasses([7]);
-
-/** @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress */
+/**
+ * @typedef {import('../../../progress/js/task-state.js').TaskProgress} TaskProgress
+ * @typedef {import('../../js/child-task.js').ChildPath} ChildPath
+ * @typedef {ReturnType<typeof gradesSoFar>} Graded
+ */
 
 /**
  * Draws what a panel says: a title, the number, its bar with a mark at the
@@ -55,11 +56,11 @@ function drawPanel({ title, value, max, passing, text }) {
 
 /**
  * Explains the grade of the open partial and its two halves.
- * @param {TaskProgress} progress
+ * @param {Graded} grades - From `gradesSoFar`.
  * @returns {string} HTML of the panel's content.
  */
-function drawPartial(progress) {
-  const grade = gradesSoFar(progress, today(), CLASSES).at(-1);
+function drawPartial(grades) {
+  const grade = grades.at(-1);
   if (!grade) return `<p>${t('progress.grade-later')}</p>`;
   return drawPanel({
     title: `${t('progress.grade')} ${grade.partial} ${grade.open ? t('progress.so-far') : ''}`,
@@ -81,11 +82,10 @@ function drawPartial(progress) {
 
 /**
  * Explains the points of the year and how many are left to pass.
- * @param {TaskProgress} progress
+ * @param {Graded} grades - From `gradesSoFar`.
  * @returns {string} HTML of the panel's content.
  */
-function drawYear(progress) {
-  const grades = gradesSoFar(progress, today(), CLASSES);
+function drawYear(grades) {
   if (grades.length === 0) return `<p>${t('progress.grade-later')}</p>`;
   const points = accumulatedPoints(grades);
   const left = PASSING_POINTS - points;
@@ -107,17 +107,18 @@ function drawYear(progress) {
   });
 }
 
-/** What draws each panel. @type {Record<string, (progress: TaskProgress) => string>} */
+/** What draws each panel. @type {Record<string, (grades: Graded) => string>} */
 const panels = { partial: drawPartial, year: drawYear };
 
 /**
  * Draws the two grades, as buttons, and their panel, closed. A dash when
  * there is no grade.
  * @param {TaskProgress} progress - The child's progress.
+ * @param {ChildPath} path - From `loadChildPath`.
  * @returns {string} HTML of the grades.
  */
-export function drawGrades(progress) {
-  const grades = gradesSoFar(progress, today(), CLASSES);
+export function drawGrades(progress, path) {
+  const grades = gradesSoFar(progress, today(), path);
   const points = accumulatedPoints(grades);
   const last = grades.at(-1);
 
@@ -152,8 +153,10 @@ export function drawGrades(progress) {
  * Escape close it; the other number changes what it says.
  * @param {HTMLElement} top - The top of the path, with the grades inside.
  * @param {TaskProgress} progress - The child's progress.
+ * @param {ChildPath} path - From `loadChildPath`.
  */
-export function listenGrades(top, progress) {
+export function listenGrades(top, progress, path) {
+  const grades = gradesSoFar(progress, today(), path);
   const cover = top.querySelector('.grades__cover');
   const panel = top.querySelector('.grades__panel');
   const buttons = [...top.querySelectorAll('[data-grade]')];
@@ -166,7 +169,7 @@ export function listenGrades(top, progress) {
       button.setAttribute('aria-expanded', String(button === active));
     }
     const name = active?.getAttribute('data-grade') ?? '';
-    panel.innerHTML = panels[name]?.(progress) ?? '';
+    panel.innerHTML = panels[name]?.(grades) ?? '';
   };
 
   for (const button of buttons) {

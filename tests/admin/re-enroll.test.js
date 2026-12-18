@@ -10,8 +10,10 @@ import {
   suggestGroup,
   toReEnrollUpdates,
 } from '../../public/admin/js/re-enroll.js';
+import { classIdsBefore } from '../../public/progress/js/year-end.js';
 
 // A tiny school: two classes in 7.º and two in 8.º
+
 const classes = [
   { id: 'g7-c001', exercises: [{ number: 1, items: ['x', 'y'] }] },
   { id: 'g7-c002', exercises: [{ number: 1, items: ['x', 'y'] }] },
@@ -88,7 +90,7 @@ describe('suggestFirstClass', () => {
   }
 
   test('fails if the class of the marker does not exist', () => {
-    assert.throws(() => suggestFirstClass(classes, 'g7-c099'), TypeError);
+    assert.throws(() => suggestFirstClass(classes, 'g7-c999'), TypeError);
   });
 });
 
@@ -100,17 +102,24 @@ describe('startYearAt', () => {
   };
 
   test('only counts the mastered classes if the suggestion is kept', () => {
-    const expected = { ...progress, yearStartMastered: 1 };
+    // Class 1 has a wrong item, so no class is clean yet
+    const expected = {
+      ...progress,
+      yearStartMastered: 1,
+      yearStartReviewed: 0,
+    };
     assert.deepEqual(startYearAt(progress, classes, null), expected);
     assert.deepEqual(startYearAt(progress, classes, 'g7-c002'), expected);
   });
 
   test('counts the classes before a later one as known (Ana)', () => {
     assert.deepEqual(startYearAt(progress, classes, 'g8-c001'), {
-      reviewedUpTo: 'g7-c002',
+      reviewedUpTo: 'g7-c115',
       wrongExercises: [],
-      masteredClasses: ['g7-c001', 'g7-c002'],
-      yearStartMastered: 2,
+      // All of 7th grade, also the classes with no lesson yet
+      masteredClasses: classIdsBefore(8),
+      yearStartMastered: 115,
+      yearStartReviewed: 115,
     });
   });
 
@@ -120,7 +129,18 @@ describe('startYearAt', () => {
       wrongExercises: [],
       masteredClasses: [],
     };
-    assert.equal(startYearAt(empty, classes, 'g8-c002').yearStartMastered, 3);
+    assert.equal(startYearAt(empty, classes, 'g8-c002').yearStartMastered, 116);
+  });
+
+  test('counts the reviewed classes even if they are not mastered', () => {
+    const reviewed = {
+      reviewedUpTo: 'g7-c002',
+      wrongExercises: [],
+      masteredClasses: [],
+    };
+    const started = startYearAt(reviewed, classes, null);
+    assert.equal(started.yearStartMastered, 0);
+    assert.equal(started.yearStartReviewed, 2);
   });
 
   test('does not change the progress it gets', () => {
@@ -137,6 +157,22 @@ describe('startYearAt', () => {
 
   test('fails if the class does not exist', () => {
     assert.throws(() => startYearAt(progress, classes, 'g9-c999'), TypeError);
+  });
+});
+
+describe('a class without a lesson yet', () => {
+  const progress = {
+    reviewedUpTo: 'g7-c115',
+    wrongExercises: [],
+    masteredClasses: [],
+  };
+
+  test('suggests the next loaded class', () => {
+    assert.equal(suggestFirstClass(classes, 'g7-c115'), 'g8-c001');
+  });
+
+  test('keeps the classes of the gap in the reviewed count', () => {
+    assert.equal(startYearAt(progress, classes, null).yearStartReviewed, 115);
   });
 });
 
@@ -209,6 +245,7 @@ describe('toReEnrollUpdates', () => {
         ...enrollment,
         ...input.progress,
         yearStartMastered: 1,
+        yearStartReviewed: 1,
       },
       familyUpdate: {
         children: [{ id: 'luis', name: 'Luis', grade: 8, groupId: '8-1' }],

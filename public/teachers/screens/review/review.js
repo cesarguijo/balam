@@ -27,7 +27,9 @@ import {
   classPoints,
   toggleNotDone,
 } from '../../../progress/js/review-state.js';
-import { classesForGroup } from '../../js/grade-classes.js';
+import { loadGroupLessons } from '../../js/grade-classes.js';
+import { gradeOfGroup } from '../../../js/lessons/grades-to-load.js';
+import { CLASSES_PER_GRADE } from '../../../progress/js/year-end.js';
 import { summarize } from '../../js/student-summary.js';
 import {
   getGroup,
@@ -51,11 +53,11 @@ export async function showReview(box, params = new URLSearchParams()) {
   const groupId = params.get('group') ?? '';
   const childId = params.get('child') ?? '';
   const back = `#/progress?group=${groupId}`;
-  const classes = classesForGroup(groupId);
   const { students } = await getGroup(groupId).catch(() => ({ students: [] }));
+  const group = await loadGroupLessons(groupId, students);
   const student = students.find((item) => item.id === childId);
 
-  if (!classes || !student) {
+  if (!group || !student) {
     box.innerHTML = /* HTML */ `
       ${drawAppBar(`<balam-page-title text="" back="${back}"></balam-page-title>`)}
       <p class="review__message">${t('teachers.review.not-found')}</p>
@@ -63,6 +65,7 @@ export async function showReview(box, params = new URLSearchParams()) {
     return;
   }
 
+  const { lessons, classes } = group;
   const points = classes.flatMap(classPoints);
   /** @type {Review} */
   const saved = {
@@ -77,7 +80,7 @@ export async function showReview(box, params = new URLSearchParams()) {
   const expected = expectedLesson({
     ...SCHOOL_CALENDAR,
     today: today(),
-    totalLessons: classes.length,
+    totalLessons: CLASSES_PER_GRADE[gradeOfGroup(groupId)],
     enrolledOn: student.progress.enrolledOn,
   });
   const summary = summarize(student, { classes, expected, seenIds: [] });
@@ -92,7 +95,7 @@ export async function showReview(box, params = new URLSearchParams()) {
         ></balam-page-title>
       `)}
       <div class="review__body" data-review-body>
-        ${drawBody({ groupId, classes, points, saved, draft })}
+        ${drawBody({ lessons, classes, points, saved, draft })}
       </div>
       <div data-mastered>${drawMastered(classes, student.progress)}</div>
       <p class="review__message" role="status" data-mastered-status></p>
@@ -113,7 +116,7 @@ export async function showReview(box, params = new URLSearchParams()) {
 
   /** Draws the body again and updates "Guardar (n)". */
   function update() {
-    body.innerHTML = drawBody({ groupId, classes, points, saved, draft, tags });
+    body.innerHTML = drawBody({ lessons, classes, points, saved, draft, tags });
     const changes = countChanges(saved, draft, points);
     save.text =
       changes > 0

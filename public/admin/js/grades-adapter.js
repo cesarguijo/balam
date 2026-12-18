@@ -29,6 +29,7 @@ const MAX_STUDENTS = 100;
  * @typedef {object} MathProgress
  * @property {string[]} masteredClasses
  * @property {number} yearStartMastered
+ * @property {number} yearStartReviewed
  * @property {string | null} reviewedUpTo - The teacher's marker (ADR 0028).
  * @property {string[]} wrongExercises - Wrong points (ADR 0027).
  * @property {string[]} absences - Days missed, 'YYYY-MM-DD' (ADR 0031); the personality suggestion needs them (ADR 0046).
@@ -172,6 +173,8 @@ export async function readMathProgress(groupId) {
       byStudent[document.id] = {
         masteredClasses: data.masteredClasses ?? [],
         yearStartMastered: data.yearStartMastered ?? 0,
+        yearStartReviewed:
+          data.yearStartReviewed ?? data.yearStartMastered ?? 0,
         reviewedUpTo: data.reviewedUpTo ?? null,
         wrongExercises: data.wrongExercises ?? [],
         notDone: data.notDone ?? [],

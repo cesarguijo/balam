@@ -59,6 +59,14 @@ export function toProgress(data) {
   if (yearStartMastered < 0) {
     throw new TypeError('The progress has a negative yearStartMastered');
   }
+  const yearStartReviewed = data.yearStartReviewed ?? yearStartMastered;
+  assertInteger(
+    yearStartReviewed,
+    'The progress has no whole-number yearStartReviewed',
+  );
+  if (yearStartReviewed < 0) {
+    throw new TypeError('The progress has a negative yearStartReviewed');
+  }
   const absences = data.absences ?? [];
   assertTexts(absences, 'The progress has a bad absences list');
 
@@ -74,6 +82,7 @@ export function toProgress(data) {
     notDone: [...notDone],
     masteredClasses: [...masteredClasses],
     yearStartMastered,
+    yearStartReviewed,
     absences: [...absences],
     enrolledOn,
   };
