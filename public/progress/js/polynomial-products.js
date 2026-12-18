@@ -130,49 +130,56 @@ export function checkProduct(keys, terms) {
 }
 
 /** «−⅓» as the book writes it; a whole number stays as it is. */
-const writeFactor = ([top, bottom]) => {
+export const writeFactor = ([top, bottom]) => {
   if (bottom === 1) return `${top < 0 ? '−' : ''}${Math.abs(top)}`;
   return `${top < 0 ? '−' : ''}<math><mfrac><mn>${Math.abs(top)}</mn><mn>${bottom}</mn></mfrac></math>`;
 };
 
 /** A negative number goes in parentheses after ×. */
-const inParentheses = (text) => (text.startsWith('−') ? `(${text})` : text);
+export const inParentheses = (text) => (text.startsWith('−') ? `(${text})` : text);
 
 /**
  * The blanks of one problem: `{ppPosFactor}`, `{ppPosOne}`, `{ppPosTimesOne}`…
- * @param {string} name - E.g. `'Pos'`.
+ * @param {string} prefix - E.g. `'ppPos'`.
  * @param {Product} product
+ * @param {boolean} isBehind - As in the book: the number behind the
+ *   parenthesis is written after, `(2a − 3) × (−3)`.
  */
-function productValues(name, product) {
+export function productValues(prefix, product, isBehind) {
   const factor = writeFactor(product.factor);
   const [one, two] = product.terms.map((term) => writeTerms([term]));
   const [first, second] = productTerms(product).map((term) =>
     writeTerms([term]),
   );
-  // As in the book: the number behind the parenthesis is written after
-  const isBehind = product.factor[1] > 1 || name === 'Alone';
   const times = (term) => {
     const pair = [inParentheses(factor), inParentheses(term)];
     return (isBehind ? pair.reverse() : pair).join('\u00a0×\u00a0');
   };
+  const top = Math.abs(product.factor[0]);
   return {
-    [`pp${name}Factor`]: factor,
-    [`pp${name}Bottom`]: product.factor[1],
-    [`pp${name}Polynomial`]: `(${writeTerms(product.terms)})`,
-    [`pp${name}One`]: one,
-    [`pp${name}Two`]: two,
-    [`pp${name}TimesOne`]: times(one),
-    [`pp${name}TimesTwo`]: times(two),
-    [`pp${name}First`]: first,
-    [`pp${name}Second`]: second,
-    [`pp${name}Right`]: writeTerms(productTerms(product)),
+    [`${prefix}Factor`]: factor,
+    [`${prefix}Top`]: top,
+    [`${prefix}Bottom`]: product.factor[1],
+    [`${prefix}Polynomial`]: `(${writeTerms(product.terms)})`,
+    [`${prefix}One`]: one,
+    [`${prefix}Two`]: two,
+    [`${prefix}TimesOne`]: times(one),
+    [`${prefix}TimesTwo`]: times(two),
+    [`${prefix}First`]: first,
+    [`${prefix}Second`]: second,
+    [`${prefix}Right`]: writeTerms(productTerms(product)),
     // The numbers without sign, to say what is multiplied and divided
-    [`pp${name}OneSize`]: Math.abs(product.terms[0][0]),
-    [`pp${name}TwoSize`]: Math.abs(product.terms[1][0]),
-    [`pp${name}FirstSize`]: Math.abs(productTerms(product)[0][0]),
-    [`pp${name}SecondSize`]: Math.abs(productTerms(product)[1][0]),
+    [`${prefix}OneSize`]: Math.abs(product.terms[0][0]),
+    [`${prefix}TwoSize`]: Math.abs(product.terms[1][0]),
+    [`${prefix}OneUp`]: Math.abs(product.terms[0][0]) * top,
+    [`${prefix}TwoUp`]: Math.abs(product.terms[1][0]) * top,
+    [`${prefix}FirstSize`]: Math.abs(productTerms(product)[0][0]),
+    [`${prefix}SecondSize`]: Math.abs(productTerms(product)[1][0]),
   };
 }
+
+/** Whether a 1.8 problem writes its number behind the parenthesis. */
+const isBehind = (name, product) => product.factor[1] > 1 || name === 'Alone';
 
 /**
  * The blanks of the templates of class g8-c005.
@@ -183,13 +190,21 @@ export function polynomialProductValues(numbers) {
   const { example, exampleFraction, positive, negative } = numbers;
   const { fraction, alone, review } = numbers;
   const [first, second] = [review.first, review.second].map(writeTerms);
+  const problems = {
+    Ex: example,
+    Half: exampleFraction,
+    Pos: positive,
+    Neg: negative,
+    Frac: fraction,
+    Alone: alone,
+  };
+  const values = {};
+  for (const [name, product] of Object.entries(problems)) {
+    const behind = isBehind(name, product);
+    Object.assign(values, productValues(`pp${name}`, product, behind));
+  }
   return {
-    ...productValues('Ex', example),
-    ...productValues('Half', exampleFraction),
-    ...productValues('Pos', positive),
-    ...productValues('Neg', negative),
-    ...productValues('Frac', fraction),
-    ...productValues('Alone', alone),
+    ...values,
     ppReview: `(${first})\u00a0−\u00a0(${second})`,
     ppReviewRight: writeTerms(reviewTerms(review)),
   };

@@ -13,6 +13,7 @@ import {
 import { polynomialNumbers } from '../../../progress/js/polynomials.js';
 import { polynomialSumNumbers } from '../../../progress/js/polynomial-sums.js';
 import { polynomialProductNumbers } from '../../../progress/js/polynomial-products.js';
+import { polynomialDivisionNumbers } from '../../../progress/js/polynomial-divisions.js';
 import { answerOption } from '../../../components/answer-option/answer-option.js';
 import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
 import {
@@ -985,6 +986,7 @@ function randomNumbers(type) {
       polynomials: polynomialNumbers(randomBetween),
       polynomialSums: polynomialSumNumbers(randomBetween),
       polynomialProducts: polynomialProductNumbers(randomBetween),
+      polynomialDivisions: polynomialDivisionNumbers(randomBetween),
     };
   }
   if (type === 'group') {

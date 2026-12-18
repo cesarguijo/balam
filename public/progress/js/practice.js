@@ -129,6 +129,10 @@ import {
   polynomialProductValues,
   productSteps,
 } from './polynomial-products.js';
+import {
+  divisionSteps,
+  polynomialDivisionValues,
+} from './polynomial-divisions.js';
 import { degreeSteps } from './degree-steps.js';
 import {
   columnSteps,
@@ -7233,6 +7237,8 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
     // 8th grade, class g8-c005
     ...(numbers.polynomialProducts &&
       polynomialProductValues(numbers.polynomialProducts)),
+    ...(numbers.polynomialDivisions &&
+      polynomialDivisionValues(numbers.polynomialDivisions)),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
@@ -7267,7 +7273,8 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   // Solved with <guided-steps>: group the like terms and write them (ADR 0175)
   const { guided } = template.cases[caseIndex];
   if (guided) {
-    if (guided.product) {
+    // Class g8-c005: exercise 1.8 (product) and 1.9 (division)
+    if (guided.product || guided.division) {
       return {
         prompt: /** @type {string} */ (fill(texts.prompt)),
         input: 'steps',
@@ -7276,11 +7283,17 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
         ifRight: /** @type {string} */ (fill(texts.ifRight)),
         solution: /** @type {string} */ (fill(texts.solution)),
         illustration: '',
-        guidedSteps: productSteps(
-          fillDrawing(guided.steps),
-          numbers.polynomialProducts,
-          guided.product,
-        ),
+        guidedSteps: guided.product
+          ? productSteps(
+              fillDrawing(guided.steps),
+              numbers.polynomialProducts,
+              guided.product,
+            )
+          : divisionSteps(
+              fillDrawing(guided.steps),
+              numbers.polynomialDivisions,
+              guided.division,
+            ),
       };
     }
     if (guided.typed) {

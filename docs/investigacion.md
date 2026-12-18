@@ -631,6 +631,22 @@ Fuentes: [Sweller y Cooper (1985), en Wikipedia](https://en.wikipedia.com/wiki/W
 
 Fuentes del 1.8: [Ayres (2001)](https://doi.org/10.1006/ceps.2000.1051) · [Ayres (2006)](https://doi.org/10.1002/acp.1245) · [Virginia DOE: aplicar la distributiva](https://www.doe.virginia.gov/home/showpublisheddocument/63749/638893731789300000) · [CPALMS: distribuir a un solo término](https://cpalms.org/PreviewStandard/Preview/15497) · [Paul Dawkins: errores comunes de álgebra](https://tutorial.math.lamar.edu/extras/commonerrors/AlgebraErrors.aspx) · [Anderson: errores al simplificar polinomios (MUN)](https://research.library.mun.ca/7640/3/Anderson_AnnGladys.pdf) · [Kirshner y Awtry: saliencia visual](https://lchc.ucsd.edu/MCA/Paper/KA5formatted.pdf)
 
+### Polinomio entre un número (8.º, clase 120, ejercicio 1.9)
+
+- **Lo que pide la guía** (Guía del Docente, 8.º, pág. 6, Ejemplo 1.9): convertir la división en multiplicación por el recíproco y luego distribuir: `(6y + 2) ÷ 2 = (6y + 2) × ½ = 6y × ½ + 2 × ½ = 3y + 1`, y `(4m − 6n + 2) ÷ ⅔ = (4m − 6n + 2) × 3/2 = 6m − 9n + 3`. Al margen da «otra forma»: escribir la fracción `(6y + 2)/2` y simplificar. El ejercicio pide `(−8x + 6y) ÷ 2`, `(5a − 15b) ÷ (−5)` y `(12x − 9y) ÷ 3/2` (respuestas `−4x + 3y`, `−a + 3b`, `8x − 6y`).
+- **Un solo camino: el recíproco.** Es el método principal de la guía, sirve igual para los tres incisos (también para dividir entre una fracción, donde la raya de fracción daría una fracción dentro de otra) y reutiliza lo que el alumno acaba de practicar en el 1.8: `(12x − 16y) × (−¼)` ya era dividir entre −4. Enseñar dos métodos a la vez suma carga sin necesidad (Sweller). La «otra forma» no se enseña aquí.
+- **Lo nuevo es un solo paso:** cambiar `÷ n` por `× 1/n`, y con una fracción, voltearla (`÷ 3/2` → `× 2/3`). Lo demás es la distributiva del 1.8. Por la inversión de la pericia (Kalyuga), el ejemplo resuelto puede ser corto y centrarse en ese paso.
+- **El recíproco sin razón falla.** Tirosh (2000) encontró que muchos saben «voltear y multiplicar» pero no saben por qué, y un error típico es voltear el número equivocado (el dividendo en vez del divisor). La razón en una línea: dividir entre 2 es sacar la mitad, y la mitad es multiplicar por ½.
+- **La raya de fracción invita a tachar mal.** Con `(6y + 2)/2` aparece la cancelación ilegal (`(x + 2)/2 = x`), causada por la saliencia visual y por no distinguir términos de factores (Ruhl y otros, 2011; Kirshner). Otra razón para no usar la «otra forma» todavía.
+- **Errores que la práctica debe reconocer**, cada uno con su línea que dice por qué:
+  1. Dividir solo el primer término: `(−8x + 6y) ÷ 2` → `−4x + 6y`. Es el mismo error del 1.8 con otra cara.
+  2. Voltear mal o no voltear: `÷ 3/2` → `× 3/2` (`18x − 27/2 y`). Si aparecen fracciones donde no debería haber, algo se volteó mal.
+  3. Perder el signo al dividir entre un negativo: `(5a − 15b) ÷ (−5)` → `a − 3b` o `−a − 15b`. El recíproco de −5 es −⅕: el signo se queda.
+  4. Escribir `−1a` en vez de `−a`.
+- **Para Balam:** ejemplo resuelto con la línea del recíproco resaltada (lo que cambia, ADR 0130), luego preguntas con ayuda («¿Por qué número se multiplica?») y después sin ella (ADR 0174). Plantillas con divisores que dividen exacto y distintos de 2, −5 y 3/2.
+
+Fuentes del 1.9: [Tirosh (2000), JRME](https://www.nctm.org/Publications/journal-for-research-in-mathematics-education/2000/Vol31/Issue1/Enhancing-Prospective-Teachers_-Knowledge-of-Children_s-Conceptions_-The-Case-of-Division-of-Fractions/) · [Ruhl, Belward y Balatti (2011): cancelación](https://researchonline.jcu.edu.au/21097/1/Volcanic_Delta_2011_Proceedings_ruhl_belward_balatti.pdf) · [Lumen: dividir un polinomio entre un monomio](https://courses.lumenlearning.com/uvu-introductoryalgebra/chapter/9-5-dividing-polynomials-by-a-monomial/) · [Bhanzu: dividir solo el primer término](https://bhanzu.com/math/algebra/dividing-polynomials-by-monomials) · [UNG: cancelar partes de una suma](https://ung.edu/learning-support/video-transcripts/mistake-3-cancelling-parts-of-a-sum.php)
+
 ## 3. Comunicación entre la escuela y las familias
 
 - **Kraft y Rogers:** mensajes personalizados del maestro a las familias mejoraron la permanencia de los alumnos. Kraft considera los mensajes cortos el canal **menos usado y con más potencial**.

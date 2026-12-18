@@ -9,6 +9,7 @@ import {
 } from '../../public/progress/js/practice.js';
 import * as sums from '../../public/progress/js/polynomial-sums.js';
 import * as products from '../../public/progress/js/polynomial-products.js';
+import * as divisions from '../../public/progress/js/polynomial-divisions.js';
 import { loadClasses } from '../../public/js/lessons/load-lessons.js';
 import { LESSONS_8 } from '../../public/js/lessons/grade-8/index.js';
 
@@ -39,6 +40,7 @@ const all = {
   expense: 80,
   polynomials: numbers,
   polynomialProducts: products.polynomialProductNumbers((min) => min),
+  polynomialDivisions: divisions.polynomialDivisionNumbers((min) => min),
   polynomialSums: {
     a: 8,
     b: 5,
@@ -72,6 +74,8 @@ test('grade 8 practice: the right answer of every question', () => {
       ['read', 'right', 'right'],
       ['read', 'right', 'right', 'right'],
       ['read', 'right', 'right', 'right'],
+      ['read', 'right', 'right', 'read', 'right', 'right', 'right'],
+      // Exercise 1.9: divided by a number
       ['read', 'right', 'right', 'read', 'right', 'right', 'right'],
     ],
   );
@@ -128,6 +132,7 @@ test('grade 8 practice: any numbers give three different options', () => {
       ...all,
       polynomialSums: sums.polynomialSumNumbers(pick),
       polynomialProducts: products.polynomialProductNumbers(pick),
+      polynomialDivisions: divisions.polynomialDivisionNumbers(pick),
     };
     for (const { practiceTemplate } of exercises.slice(3))
       for (const [index] of practiceTemplate.cases.entries()) {
@@ -149,6 +154,7 @@ test('grade 8 blanks never replace the ones of a 7th grade practice', async () =
     ...polynomials.polynomialValues(numbers),
     ...sums.polynomialSumValues(all.polynomialSums),
     ...products.polynomialProductValues(all.polynomialProducts),
+    ...divisions.polynomialDivisionValues(all.polynomialDivisions),
   });
   const templates = JSON.stringify(await loadClasses([7]));
   assert.deepEqual(
@@ -197,6 +203,7 @@ test('grade 8 practice: the generated numbers leave nothing undefined', () => {
       polynomials: polynomials.polynomialNumbers(pick),
       polynomialSums: sums.polynomialSumNumbers(pick),
       polynomialProducts: products.polynomialProductNumbers(pick),
+      polynomialDivisions: divisions.polynomialDivisionNumbers(pick),
     };
     for (const { practiceTemplate } of exercises)
       for (const [index] of practiceTemplate.cases.entries()) {

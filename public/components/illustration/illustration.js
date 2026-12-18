@@ -1669,28 +1669,42 @@ const svgTerm = (term) =>
     '<tspan class="distribution__letter">$1</tspan>',
   );
 
-/** The number that multiplies: `3`, or `(−1/bottom)` as a fraction. */
-const svgFactor = (factor, bottom) => {
+/**
+ * The number that multiplies: `3`, or a fraction like `(−1/3)`. Without a sign
+ * the fraction has no parenthesis, `× 3/4`, as in the book.
+ */
+const svgFactor = (factor, bottom, top, sign) => {
   if (!bottom) return `<text x="40" y="62">${factor}</text>`;
-  return `<text x="204" y="62">(−</text>
-    <text x="230" y="50">1</text>
+  const open = sign ? `<text x="204" y="62">(${sign}</text>` : '';
+  const close = sign ? '<text x="252" y="62">)</text>' : '';
+  return `${open}
+    <text x="230" y="50">${top}</text>
     <path class="distribution__bar" d="M220 56 H240" />
     <text x="230" y="78">${bottom}</text>
-    <text x="252" y="62">)</text>`;
+    ${close}`;
 };
 
 /**
  * A number that multiplies each term of a parenthesis, one term a step: an arrow
  * shows which, and each row appears with its step.
- * @param {{ factor?: string, bottom?: string, note: string, result: string,
- *   terms: { term: string, times: string, product: string,
- *   why?: string[] }[] }} data - Two
+ * @param {{ factor?: string, bottom?: string, top?: string, sign?: string,
+ *   note: string, result: string, terms: { term: string, times: string,
+ *   product: string, why?: string[] }[] }} data - Two
  *   terms; `times` is «3 × 3x» and `product` is «9x». With `bottom` the number
- *   is −1/bottom, behind the parenthesis; without it, `factor`, before. `why`
- *   explains a product, only while its step is the current one.
+ *   is a fraction behind the parenthesis, −1/bottom unless `top` and `sign`
+ *   say otherwise (`sign: ''` for a positive one); without it, `factor`,
+ *   before. `why` explains a product, only while its step is the current one.
  * @returns {string} HTML with one card for each step; `showNextStep` moves on.
  */
-export function distribution({ factor, bottom, note, result, terms }) {
+export function distribution({
+  factor,
+  bottom,
+  top = '1',
+  sign = '−',
+  note,
+  result,
+  terms,
+}) {
   const card = (step) => {
     const layout = DISTRIBUTION[bottom ? 'behind' : 'before'];
     const isEnd = step === terms.length;
@@ -1725,9 +1739,9 @@ export function distribution({ factor, bottom, note, result, terms }) {
           viewBox="0 0 270 ${layout.height}"
           role="img"
         >
-          ${box(layout.factorBox)}${drawing}${svgFactor(factor, bottom)}
+          ${box(layout.factorBox)}${drawing}${svgFactor(factor, bottom, top, sign)}
           ${layout.symbols
-            .map(([x, sign]) => `<text x="${x}" y="62">${sign}</text>`)
+            .map(([x, symbol]) => `<text x="${x}" y="62">${symbol}</text>`)
             .join('')}
         </svg>
         <ul class="distribution__rows">
