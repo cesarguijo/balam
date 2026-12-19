@@ -1507,6 +1507,161 @@
   white-space: nowrap;
 }
 
+/* The other kind of like term: its own box, told apart without a new colour */
+.worked-steps__like--second {
+  background: var(--surface-primary);
+  border-style: dashed;
+}
+
+/* The multiplications of a step, one under the other */
+.worked-steps__calc {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  background: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--space-8);
+  font-weight: var(--font-weight-regular);
+}
+
+/* One step per page (exercise 1.11): what came before is one line on top */
+.worked-steps__page {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.worked-steps__page[hidden] {
+  display: none;
+}
+
+.worked-steps__count {
+  justify-self: start;
+  padding: var(--space-4) var(--space-8);
+  background: var(--maya-100);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+/* «Lo que ya hiciste»: a short tag for each step before, side by side to
+   take little room, so the page says where it comes from */
+.worked-steps__done {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-12);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--space-8);
+  font-size: var(--font-size-label);
+}
+
+.worked-steps__done-title {
+  font-weight: var(--font-weight-bold);
+}
+
+.worked-steps__done-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.worked-steps__done-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  white-space: nowrap;
+}
+
+.worked-steps__done-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  background: var(--maya-100);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-bold);
+}
+
+/* «Paso 4 de 6» already numbers the page: a «1.» on the card would be wrong,
+   since hidden pages are not counted */
+.worked-steps--paged .worked-steps__title::before {
+  content: none;
+}
+
+.worked-steps__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+/* The division of the step, «15 ÷ 5 = 3», apart from the title */
+.worked-steps__badge {
+  padding: 0 var(--space-8);
+  background: var(--surface-primary);
+  border: 1px solid var(--maya-500);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+/* The expressions of the step, on white, so they stand apart from the note */
+.worked-steps__box {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--space-8);
+}
+
+.worked-steps__result {
+  padding: var(--space-12);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-12);
+  font-weight: var(--font-weight-bold);
+}
+
+/* What the step looks at: a number in both lists, a bottom or a fraction.
+   Maya blue, like everything that is looked at in a step */
+.worked-steps mark,
+.worked-steps mn.worked-steps__mark,
+.worked-steps__frame {
+  padding: 0 var(--space-4);
+  color: inherit;
+  background: var(--maya-100);
+  border: 2px solid var(--maya-500);
+  border-radius: var(--space-4);
+}
+
+.worked-steps__frame {
+  display: inline-block;
+  padding: var(--space-4);
+}
+
+/* The step being read: the last one shown, in the same Maya blue */
+.worked-steps--focus
+  .worked-steps__step:not([hidden]):not(
+    :has(~ .worked-steps__step:not([hidden]))
+  ) {
+  padding: var(--space-8);
+  background: var(--maya-100);
+  border: 2px solid var(--maya-500);
+  border-radius: var(--space-8);
+}
+
+.worked-steps--focus .worked-steps__like {
+  background: var(--maya-100);
+  border-color: var(--maya-500);
+}
+
+.worked-steps--focus .worked-steps__like--second {
+  background: var(--surface-primary);
+  border-color: var(--text-primary);
+}
+
 /* In steps, what is looked at is Maya blue, apart from the navy of buttons */
 .term-boxes__like {
   background: var(--maya-100);

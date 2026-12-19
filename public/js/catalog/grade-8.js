@@ -441,38 +441,6 @@ export const UNITS_8 = [
 export const GRADE_8 = [
   // Unit 1: Polinomios
   {
-    id: 'g8-c006',
-    grade: 8,
-    unit: 1,
-    lesson: 1,
-    number: 6,
-    shortName: 'Sumas con productos',
-    objective: 'Sumar y restar productos de un número por polinomio.',
-    bookPage: 7,
-    exercises: [
-      {
-        number: 10,
-        page: 7,
-        prompt: 'Calcule.',
-        items: [
-          '4(a + b) + 2(2a + b)',
-          '2(3x - y) + 3(x + 2y)',
-          '6(4x + y) - 7(x - 2y)',
-          '3(5a - b) - 2(2a - 2b)',
-        ],
-      },
-      {
-        number: 11,
-        page: 7,
-        prompt: 'Calcule.',
-        items: [
-          '<math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>5</mn><mi>y</mi></mrow><mn>2</mn></mfrac></math> + <math><mfrac><mrow><mn>4</mn><mi>x</mi><mo>-</mo><mn>3</mn><mi>y</mi></mrow><mn>5</mn></mfrac></math>',
-          '<math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi></mrow><mn>3</mn></mfrac></math> - <math><mfrac><mrow><mn>2</mn><mi>x</mi><mo>-</mo><mi>y</mi></mrow><mn>2</mn></mfrac></math>',
-        ],
-      },
-    ],
-  },
-  {
     id: 'g8-c007',
     grade: 8,
     unit: 1,

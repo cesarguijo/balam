@@ -645,7 +645,57 @@ Fuentes del 1.8: [Ayres (2001)](https://doi.org/10.1006/ceps.2000.1051) · [Ayre
   4. Escribir `−1a` en vez de `−a`.
 - **Para Balam:** ejemplo resuelto con la línea del recíproco resaltada (lo que cambia, ADR 0130), luego preguntas con ayuda («¿Por qué número se multiplica?») y después sin ella (ADR 0174). Plantillas con divisores que dividen exacto y distintos de 2, −5 y 3/2.
 
+### Dos paréntesis y reducir (8.º, clase 121, ejercicio 1.10)
+
+- **Lo que pide la guía** (Guía del Docente, 8.º, pág. 6, Ejemplo 1.10): `2(−8a + b) − 3(2a − 4b) = −16a + 2b − 6a + 12b = −16a − 6a + 2b + 12b = −22a + 14b`. Tres líneas: quitar los dos paréntesis, juntar los semejantes y reducir. Al margen recuerda `a(b + c) = a × b + a × c`. El ejercicio pide `4(a + b) + 2(2a + b)`, `2(3x − y) + 3(x + 2y)`, `6(4x + y) − 7(x − 2y)` y `3(5a − b) − 2(2a − 2b)` (respuestas `8a + 6b`, `9x + 4y`, `17x + 20y`, `11a + b`).
+- **No hay nada nuevo, hay más cosas juntas.** Cada pieza ya se practicó: la distributiva (1.8), el menos de afuera (1.6 y 1.8) y reducir semejantes (1.5 y 1.6). Lo difícil es que todas van en un mismo problema, así que hay muchos elementos que interactúan (Sweller). Cuando pasa eso, conviene presentar las piezas **por separado y luego juntas** (Pollock, Chandler y Sweller, 2002). Es lo mismo que funcionó en el 1.14 de 7.º (`4(x − 2) + 1 = −5(x − 5) − 5`), que tiene la misma estructura.
+- **Un orden fijo, el de la guía:** primero quitar cada paréntesis, después juntar y al final reducir. Los materiales de práctica (Albert, Lumen, NCETM) enseñan el mismo orden: «primero distribuye, después reduce». Por la inversión de la pericia (Kalyuga), en este punto el alumno ya domina cada paréntesis, así que basta con un paso por paréntesis, no un paso por cada multiplicación.
+- **El menos de en medio es el número de afuera:** en `− 3(2a − 4b)` el que multiplica es `−3`, no `3`. Es la regla de Balam de que el menos va con su número: `(−3) × (−4b) = +12b`. Herscovics y Linchevski (1991) llaman a este error *separar el signo del término*. Vlassis (2004) explica que aquí el menos hace dos papeles a la vez: restar y ser negativo.
+- **Dónde se equivocan** (Ayres, 1995 y 2001): los errores de signo se juntan en el **segundo** paréntesis y en su **segunda** multiplicación. Ahí se satura la memoria de trabajo, aunque el alumno sepa la regla. Por eso la ayuda va sobre todo en el segundo paréntesis.
+- **Errores que la práctica debe reconocer**, cada uno con su línea que dice por qué:
+  1. El negativo multiplica solo al primer término: `−3(2a − 4b)` → `−6a − 4b`. Anderson (MUN) lo registra como «distribuir parcialmente un negativo».
+  2. Separar el menos de su número: `− 3(2a − 4b)` → `− 6a − 12b`. Aquí se multiplicó por `3` y el menos se puso solo al principio.
+  3. Restar antes de multiplicar: `2(−8a + b) − 3(…)` → `−1(…)`. Es leer de izquierda a derecha (Linchevski y Livneh, 1999).
+  4. Juntar términos que no son semejantes: `−16a + 2b` → `−14ab` o `−14a`. Ya era un error del 1.5.
+  5. Perder el signo al juntar: al mover `−6a` junto a `−16a` se escribe `+6a`. El término se mueve con su signo.
+  6. Escribir `1b`: el inciso d da `11a + b`.
+- **Para Balam:**
+  - Un ejemplo resuelto con una tarjeta por línea de la guía. En cada una se resalta solo lo que cambia: el primer paréntesis, el segundo con su `−3` marcado, y luego los semejantes del mismo color (ADR 0130).
+  - Después, preguntas con ayuda que piden escribir cada paréntesis por separado, luego el resultado reducido, y la ayuda se va retirando. Al final, un problema sin pasos (ADR 0174).
+  - Plantillas con un caso de `+` entre paréntesis y otro de `−` (ahí está la dificultad). Algunos casos dejan coeficiente 1. Ninguno usa los números de la tarea.
+  - Repaso del 1.9.
+
+Fuentes del 1.10: [Ayres (2001)](https://doi.org/10.1006/ceps.2000.1051) · [Pollock, Chandler y Sweller (2002)](https://doi.org/10.1016/S0959-4752(01)00005-6) · [Anderson: errores al simplificar polinomios (MUN)](https://research.library.mun.ca/7640/3/Anderson_AnnGladys.pdf) · [Theba, Pournara y Takker (2024), Pythagoras: paréntesis](https://scielo.org.za/pdf/pythagoras/v45n1/04.pdf) · [Wits: errores con paréntesis en 10.º](https://wiredspace.wits.ac.za/bitstreams/4a8b863a-53bd-44a9-9f29-e83caafa3a59/download) · [Paul Dawkins: errores comunes de álgebra](https://tutorial.math.lamar.edu/Extras/CommonErrors/AlgebraErrors.aspx) · [Albert: distribuir y luego reducir](https://www.albert.io/blog/?p=115501) · [NCETM KS3 1.4](https://www.ncetm.org.uk/media/zeeniedj/ncetm_ks3_cc_1_4.pdf)
+
 Fuentes del 1.9: [Tirosh (2000), JRME](https://www.nctm.org/Publications/journal-for-research-in-mathematics-education/2000/Vol31/Issue1/Enhancing-Prospective-Teachers_-Knowledge-of-Children_s-Conceptions_-The-Case-of-Division-of-Fractions/) · [Ruhl, Belward y Balatti (2011): cancelación](https://researchonline.jcu.edu.au/21097/1/Volcanic_Delta_2011_Proceedings_ruhl_belward_balatti.pdf) · [Lumen: dividir un polinomio entre un monomio](https://courses.lumenlearning.com/uvu-introductoryalgebra/chapter/9-5-dividing-polynomials-by-a-monomial/) · [Bhanzu: dividir solo el primer término](https://bhanzu.com/math/algebra/dividing-polynomials-by-monomials) · [UNG: cancelar partes de una suma](https://ung.edu/learning-support/video-transcripts/mistake-3-cancelling-parts-of-a-sum.php)
+
+### Polinomios en fracción (8.º, clase 121, ejercicio 1.11)
+
+- **Lo que pide la guía** (Guía del Docente, 8.º, pág. 7, Ejemplo 1.11): `(3x + 2y)/2 − (2x − y)/3 = 3(3x + 2y)/6 − 2(2x − y)/6 = (3(3x + 2y) − 2(2x − y))/6 = (9x + 6y − 4x + 2y)/6 = (5x + 8y)/6`. Al margen muestra cada fracción convertida y una «otra forma»: `5/6 x + 4/3 y`. El ejercicio pide `(x + 5y)/2 + (4x − 3y)/5` y `(x + 2y)/3 − (2x − y)/2` (respuestas `(13x + 19y)/10` y `(−4x + 7y)/6`). Ejercicios adicionales: `(2a + 2b)/3 + (a + b)/4` y `(a − b)/2 − (2a + b)/3`.
+- **Es el ejercicio con más elementos que interactúan hasta ahora.** Junta cinco piezas: m.c.m. (7.º), fracción equivalente (7.º), distributiva (1.8), el menos de afuera (1.10) y reducir semejantes (1.5). Además hay que sostener el denominador mientras se trabaja arriba. Por eso conviene **separar las piezas y después juntarlas** (Pollock, Chandler y Sweller, 2002), igual que en el 1.10.
+- **Lo único nuevo:** el numerador es un polinomio, así que el número que agranda la fracción multiplica **a todo el numerador**. La raya de la fracción agrupa como un paréntesis. La guía lo hace visible escribiendo `3(3x + 2y)`: se conserva el paréntesis.
+- **El m.c.m. como en 7.º, no una analogía nueva.** Se probó empezar con `1/3 − 1/4` y el profesor lo descartó: los alumnos no ven la relación y la tarjeta se vuelve una cosa más que recordar. En su lugar se usa el procedimiento que ya conocen (ADR 0141): escribir 6 múltiplos de cada denominador, marcar los que se repiten y tomar el más pequeño. Después, dividir el m.c.m. entre cada denominador y poner ese número arriba. Para bajar la carga:
+  - **Una fracción por tarjeta** (*segmenting*, Mayer): la primera fracción y la segunda van en pasos separados, cada una con su división `12 ÷ 3 = 4`.
+  - **Marcar solo lo que se busca** (*signaling*, ADR 0130): en las listas solo se marcan los comunes. Con estos denominadores casi siempre hay uno solo.
+  - **Siempre los mismos pasos, en el mismo orden.** Se escriben igual en el ejemplo, en las preguntas y en el cuaderno.
+  - **La ayuda se retira poco a poco:** las preguntas guiadas muestran las dos listas y después ya no. Si se equivoca, las listas aparecen junto a la retroalimentación.
+- **Nombres para los pasos** (Catrambone, *subgoal labels*): un título corto y general en cada paso del ejemplo resuelto ayuda a ver la estructura y a transferirla. Cuatro pasos, como las líneas de la guía: *busca el m.c.m.*, *la primera fracción*, *la segunda fracción*, *una sola fracción*, *quitar paréntesis*, *reducir*.
+- **La «otra forma»** (`5/6 x + 4/3 y`) agrega una idea más sin que la tarea la pida. Por redundancia (Sweller) queda fuera de la práctica.
+- **Errores que la práctica debe reconocer**, con el ejemplo de la guía:
+  1. Sumar arriba con arriba y abajo con abajo: en el inciso a, `(5x + 2y)/7`. Es el error más común con fracciones numéricas y pasa igual a las algebraicas.
+  2. Cambiar solo el denominador: `(3x + 2y)/6 − (2x − y)/6`.
+  3. Multiplicar solo el primer término del numerador: `3(3x + 2y)` → `9x + 2y`.
+  4. El menos solo al primer término del segundo numerador: `− 2(2x − y)` → `− 4x − 2y`, que da `(5x + 4y)/6`. Es el error del 1.10; los materiales coinciden en que es el más frecuente al restar fracciones algebraicas.
+  5. Quitar el denominador como si fuera ecuación: `5x + 8y`. La literatura lo llama *equationalization* o *de-fractionalization*: con una ecuación se puede multiplicar todo por 6, con una expresión no.
+  6. Tachar términos: `(9x + 6y …)/6` → tachar el `6` de abajo con el de `6y`. Solo se tachan factores, no términos (Ruhl, Belward y Balatti, 2011).
+- **Para Balam:**
+  - Un ejemplo resuelto con tarjetas, cada una con su nombre de paso. La primera busca el m.c.m. con listas de múltiplos.
+  - Piezas por separado: una pregunta que solo convierte una fracción, otra con el mismo denominador que solo junta y resta. Después, las dos juntas con ayuda, y al final sin ella (ADR 0174).
+  - Plantillas con un caso de `+` y otro de `−`; denominadores pequeños (2, 3, 4, 5), primos entre sí, para que el m.c.m. sea el producto y no se vuelva otro problema. Ninguno usa los números de la tarea ni deja una fracción que se pueda simplificar.
+  - Reutilizar el m.c.m. y las fracciones de 7.º (`unlike-fractions.js`).
+  - Repaso del 1.10.
+
+Fuentes del 1.11: [Pollock, Chandler y Sweller (2002)](https://doi.org/10.1016/S0959-4752(01)00005-6) · [Catrambone: aprendizaje por submetas](https://mrbartonmaths.com/resourcesnew/8.%20Research/Problem%20Solving/The%20Subgoal%20Learning%20Model.pdf) · [Rudolph: fracciones algebraicas por analogía (Delaware)](https://www1.udel.edu/artsci/DTI/units/2015/03/Units/15.03.09.pdf) · [Ruhl, Belward y Balatti (2011): cancelación](https://researchonline.jcu.edu.au/21097/1/Volcanic_Delta_2011_Proceedings_ruhl_belward_balatti.pdf) · [Errores al simplificar fracciones algebraicas en 10.º](https://www.researchgate.net/publication/331299570_Dealing_With_Grade_10_Learners'_Misconceptions_and_Errors_When_Simplifying_Algebraic_Fractions) · [Errores al sumar fracciones en 7.º (EJMSTE)](https://www.ejmste.com/download/misconception-on-addition-and-subtraction-of-fractions-in-seventh-grade-middle-school-students-12070.pdf) · [Expresión o ecuación (SBCC)](https://209-129-54-249.sbcc.edu/mathematics/mathlab/docs/worksheets/mix_of_rational_expressions_and_equations.pdf) · [Paul Dawkins: expresiones racionales](https://tutorial.math.lamar.edu/classes/alg/RationalExpressions.aspx)
 
 ## 3. Comunicación entre la escuela y las familias
 

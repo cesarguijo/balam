@@ -622,6 +622,8 @@ export const messages = {
   'exercise-block.in-class': 'Esta tarea se hace en el aula.',
   'exercise-block.to-fix-title': 'Lo que hay que corregir',
   'worked-example.title': 'Ejemplo resuelto',
+  'worked-example.step': 'Paso',
+  'worked-example.done': 'Lo que ya hiciste',
   'help.fix-title': 'Lo que hay que corregir',
   'practice.example': 'Ver un ejemplo',
   'practice.close-example': 'Cerrar ejemplo',
@@ -769,7 +771,7 @@ export const messages = {
   'practice.squares': 'Sí, tiene cuadrícula',
   'practice.plain': 'No tiene cuadrícula',
   'practice.ruler-off':
-    'Casi. El borde de arriba de la regla va sobre la raya azul.',
+    'Casi. El borde de arriba de la regla va sobre la línea azul.',
   'practice.marks-missing': 'Van bien. Faltan marcas hasta el 7.',
   'practice.marks-uneven':
     'Revisen: la distancia entre las marcas debe ser igual.',
@@ -792,6 +794,7 @@ export const messages = {
   'steps.numbers': 'Números del problema',
   'steps.label-how': 'Arrastra cada número a su lugar en la figura.',
   'steps.dont-know': 'No sé',
+  'steps.down': 'Abajo ↓',
   'steps.dont-know-help': 'Está bien. Ya puedes ver el paso resuelto.',
   'steps.see-steps': 'Ver los pasos',
   'steps.see-solution': 'Ver el paso resuelto',

@@ -10,6 +10,8 @@ import {
 import * as sums from '../../public/progress/js/polynomial-sums.js';
 import * as products from '../../public/progress/js/polynomial-products.js';
 import * as divisions from '../../public/progress/js/polynomial-divisions.js';
+import * as combinations from '../../public/progress/js/polynomial-combinations.js';
+import * as fractions from '../../public/progress/js/polynomial-fractions.js';
 import { loadClasses } from '../../public/js/lessons/load-lessons.js';
 import { LESSONS_8 } from '../../public/js/lessons/grade-8/index.js';
 
@@ -41,6 +43,10 @@ const all = {
   polynomials: numbers,
   polynomialProducts: products.polynomialProductNumbers((min) => min),
   polynomialDivisions: divisions.polynomialDivisionNumbers((min) => min),
+  polynomialCombinations: combinations.polynomialCombinationNumbers(
+    (min) => min,
+  ),
+  polynomialFractions: fractions.polynomialFractionNumbers((min) => min),
   polynomialSums: {
     a: 8,
     b: 5,
@@ -54,10 +60,11 @@ const all = {
 const exercises = LESSONS_8[0].classes
   .flatMap((lesson) => lesson.exercises)
   .filter((exercise) => exercise.practiceTemplate);
-const ask = ({ practiceTemplate }) =>
-  practiceTemplate.cases.map((_, index) =>
-    fillTemplate(practiceTemplate, all, index),
-  );
+/** An exercise may have several practices (`part`): one template each. */
+const templates = ({ practiceTemplate }) => [practiceTemplate].flat();
+const askTemplate = (template) =>
+  template.cases.map((_, index) => fillTemplate(template, all, index));
+const ask = (exercise) => templates(exercise).flatMap(askTemplate);
 
 test('grade 8 practice: the right answer of every question', () => {
   assert.deepEqual(
@@ -77,6 +84,14 @@ test('grade 8 practice: the right answer of every question', () => {
       ['read', 'right', 'right', 'read', 'right', 'right', 'right'],
       // Exercise 1.9: divided by a number
       ['read', 'right', 'right', 'read', 'right', 'right', 'right'],
+      // Exercise 1.10: two products, then reduce
+      ['read', 'right', 'right', 'right', 'right', 'right'],
+      // Exercise 1.11: polynomials over numbers
+      // two practices: the pieces, then all together
+      [
+        ...['read', 'right', 'right', 'right'],
+        ...['read', 'right', 'right', 'right', 'right'],
+      ],
     ],
   );
 });
@@ -101,7 +116,10 @@ test('grade 8 practice: an expression never breaks in two lines', () => {
 
 // ADR 0174: teach first, then ask with less help each time
 test('grade 8 practice: each exercise teaches before it asks', () => {
-  for (const [first, ...rest] of exercises.map(ask)) {
+  // Each practice of an exercise starts with its own worked example
+  for (const [first, ...rest] of exercises
+    .flatMap(templates)
+    .map(askTemplate)) {
     assert.equal(first.input, 'read');
     assert.equal(rest.at(-1).illustration, '');
   }
@@ -133,8 +151,10 @@ test('grade 8 practice: any numbers give three different options', () => {
       polynomialSums: sums.polynomialSumNumbers(pick),
       polynomialProducts: products.polynomialProductNumbers(pick),
       polynomialDivisions: divisions.polynomialDivisionNumbers(pick),
+      polynomialCombinations: combinations.polynomialCombinationNumbers(pick),
+      polynomialFractions: fractions.polynomialFractionNumbers(pick),
     };
-    for (const { practiceTemplate } of exercises.slice(3))
+    for (const practiceTemplate of exercises.slice(3).flatMap(templates))
       for (const [index] of practiceTemplate.cases.entries()) {
         const question = fillTemplate(practiceTemplate, values, index);
         if (['read', 'steps'].includes(question.input)) continue;
@@ -155,6 +175,8 @@ test('grade 8 blanks never replace the ones of a 7th grade practice', async () =
     ...sums.polynomialSumValues(all.polynomialSums),
     ...products.polynomialProductValues(all.polynomialProducts),
     ...divisions.polynomialDivisionValues(all.polynomialDivisions),
+    ...combinations.polynomialCombinationValues(all.polynomialCombinations),
+    ...fractions.polynomialFractionValues(all.polynomialFractions),
   });
   const templates = JSON.stringify(await loadClasses([7]));
   assert.deepEqual(
@@ -168,9 +190,13 @@ test('grade 8 notebook: every letter of an expression is curved', () => {
     exercises.slice(3).map((one) => one.notebookExample),
   );
   for (const [, math] of lines.matchAll(/practice__math[^>]*>(.*?)<\/span>/g))
-    // A fraction is MathML with numbers only: its tags are not letters
+    // A fraction is MathML: its tags are not letters, and a letter in it is
+    // an <mi class="letter">, curved and coloured like <i>
     assert.doesNotMatch(
-      math.replace(/<i>[a-z]+<\/i>|<\/?m[a-z]*>/g, ''),
+      math.replace(
+        /<i>[a-z]+<\/i>|<mi class=\\"letter\\">[a-z]<\/mi>|<\/?m[a-z]*>/g,
+        '',
+      ),
       /[a-z]/,
       math,
     );
@@ -204,8 +230,10 @@ test('grade 8 practice: the generated numbers leave nothing undefined', () => {
       polynomialSums: sums.polynomialSumNumbers(pick),
       polynomialProducts: products.polynomialProductNumbers(pick),
       polynomialDivisions: divisions.polynomialDivisionNumbers(pick),
+      polynomialCombinations: combinations.polynomialCombinationNumbers(pick),
+      polynomialFractions: fractions.polynomialFractionNumbers(pick),
     };
-    for (const { practiceTemplate } of exercises)
+    for (const practiceTemplate of exercises.flatMap(templates))
       for (const [index] of practiceTemplate.cases.entries()) {
         const question = fillTemplate(practiceTemplate, values, index);
         assert.doesNotMatch(JSON.stringify(question), /undefined|NaN/);

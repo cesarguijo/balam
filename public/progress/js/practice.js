@@ -133,6 +133,14 @@ import {
   divisionSteps,
   polynomialDivisionValues,
 } from './polynomial-divisions.js';
+import {
+  combinationSteps,
+  polynomialCombinationValues,
+} from './polynomial-combinations.js';
+import {
+  fractionSteps,
+  polynomialFractionValues,
+} from './polynomial-fractions.js';
 import { degreeSteps } from './degree-steps.js';
 import {
   columnSteps,
@@ -7239,6 +7247,11 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
       polynomialProductValues(numbers.polynomialProducts)),
     ...(numbers.polynomialDivisions &&
       polynomialDivisionValues(numbers.polynomialDivisions)),
+    // 8th grade, class g8-c006
+    ...(numbers.polynomialCombinations &&
+      polynomialCombinationValues(numbers.polynomialCombinations)),
+    ...(numbers.polynomialFractions &&
+      polynomialFractionValues(numbers.polynomialFractions)),
   };
   const fill = (text) => fillBlanks(text, values);
   const fillDrawing = (drawing) =>
@@ -7273,6 +7286,40 @@ export function fillSubstituteTemplate(template, numbers, caseIndex) {
   // Solved with <guided-steps>: group the like terms and write them (ADR 0175)
   const { guided } = template.cases[caseIndex];
   if (guided) {
+    // Class g8-c006: exercise 1.11, polynomials over numbers
+    if (guided.fraction) {
+      return {
+        prompt: /** @type {string} */ (fill(texts.prompt)),
+        input: 'steps',
+        answer: 'right',
+        options: [],
+        ifRight: /** @type {string} */ (fill(texts.ifRight)),
+        solution: /** @type {string} */ (fill(texts.solution)),
+        illustration: '',
+        guidedSteps: fractionSteps(
+          fillDrawing(guided.steps),
+          numbers.polynomialFractions,
+          guided.fraction,
+        ),
+      };
+    }
+    // Class g8-c006: exercise 1.10, two products and reduce
+    if (guided.combined) {
+      return {
+        prompt: /** @type {string} */ (fill(texts.prompt)),
+        input: 'steps',
+        answer: 'right',
+        options: [],
+        ifRight: /** @type {string} */ (fill(texts.ifRight)),
+        solution: /** @type {string} */ (fill(texts.solution)),
+        illustration: '',
+        guidedSteps: combinationSteps(
+          fillDrawing(guided.steps),
+          numbers.polynomialCombinations,
+          guided.combined,
+        ),
+      };
+    }
     // Class g8-c005: exercise 1.8 (product) and 1.9 (division)
     if (guided.product || guided.division) {
       return {

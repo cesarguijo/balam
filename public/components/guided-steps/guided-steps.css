@@ -350,6 +350,42 @@ guided-steps {
   white-space: nowrap;
 }
 
+/* Exercise 1.11: what is typed goes in its place of a fraction, so the pupil
+   sees where the m.c.m. and each top go. The place being typed is marked */
+.guided-steps__fraction {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--space-4);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.guided-steps__slot {
+  min-width: var(--size-control);
+  min-height: 1.5em;
+  padding: 0 var(--space-8);
+  border: 2px solid transparent;
+  border-radius: var(--space-4);
+  text-align: center;
+}
+
+.guided-steps__slot--empty {
+  border-style: dashed;
+  border-color: var(--border-subtle);
+}
+
+.guided-steps__slot--active {
+  background: var(--maya-100);
+  border: 2px solid var(--maya-500);
+}
+
+/* The bar of the fraction, as wide as its widest part */
+.guided-steps__bar {
+  justify-self: stretch;
+  height: 2px;
+  background: currentcolor;
+}
+
 /* Only the wrong tile is marked (ADR 0130): color and underline,
    so it does not depend on the color alone */
 .guided-steps__term--wrong {

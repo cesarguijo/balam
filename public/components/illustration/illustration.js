@@ -1786,12 +1786,13 @@ function showNextDistribution(figure) {
  * @param {{ expression?: string, steps?: object[], examples?: object[] }} data -
  *   One example (`expression` and `steps`) or several in `examples`. A step
  *   has a `title`, `lines` (expressions) and a `note`; what it talks about goes
- *   in `.worked-steps__like`.
+ *   in `.worked-steps__like`. With `isFocus`, the step being read is framed.
  * @returns {string} HTML of the examples.
  * @example
  * workedSteps({ expression: '7m − 2m', steps: [{ title: 'Resta', lines: ['5m'] }] });
  */
 export function workedSteps(data) {
+  if (data.isPaged) return pagedSteps(data);
   const step = ({ title, lines, note }, index) => `
     <li class="worked-steps__step"${index ? ' hidden' : ''}>
       <p class="worked-steps__title">${title}</p>
@@ -1801,7 +1802,10 @@ export function workedSteps(data) {
   return (data.examples ?? [data])
     .map(
       ({ expression, steps }, index) => /* HTML */ `
-        <div class="worked-steps" ${index ? ' hidden' : ''}>
+        <div
+          class="worked-steps${data.isFocus ? ' worked-steps--focus' : ''}"
+          ${index ? ' hidden' : ''}
+        >
           ${expression ? `<p class="worked-steps__expression">${expression}</p>` : ''}
           <ol class="worked-steps__list">
             ${steps.map(step).join('')}
@@ -1810,6 +1814,86 @@ export function workedSteps(data) {
       `,
     )
     .join('');
+}
+
+/**
+ * One step per page (exercise 1.11): the step before goes away, so only one is
+ * read at a time. Each page has the expression as it is now, with what the
+ * step looks at marked. On top, «Lo que ya hiciste»: the `done` of each step
+ * before, a few words each, so the page says where it comes from.
+ * @param {{ steps: object[], isFocus?: boolean }} data - A step may also have
+ *   a `badge` next to its title («15 ÷ 5 = 3») and a `result` under it.
+ * @returns {string} HTML of the example.
+ */
+function pagedSteps({ steps, isFocus }) {
+  /** The steps before this page, one short tag each, numbered as they were. */
+  const done = (index) => {
+    const tags = steps
+      .slice(0, index)
+      .map(
+        (step, number) => /* HTML */ `
+          <li class="worked-steps__done-tag">
+            <span class="worked-steps__done-number">${number + 1}</span>
+            ${step.done}
+          </li>
+        `,
+      )
+      .join('');
+    return /* HTML */ `
+      <div class="worked-steps__done">
+        <p class="worked-steps__done-title">${t('worked-example.done')}</p>
+        <ol class="worked-steps__done-list">
+          ${tags}
+        </ol>
+      </div>
+    `;
+  };
+  const page = (
+    { expression, title, badge, lines, note, result },
+    index,
+  ) => /* HTML */ `
+    <li class="worked-steps__page" ${index ? ' hidden' : ''}>
+      <p class="worked-steps__count">
+        ${t('worked-example.step')} ${index + 1} ${t('practice.of')}
+        ${steps.length}
+      </p>
+      ${index ? done(index) : ''}
+      <p class="worked-steps__expression">${expression}</p>
+      <div class="worked-steps__step">
+        <p class="worked-steps__head">
+          <span class="worked-steps__title">${title}</span>
+          ${badge ? `<span class="worked-steps__badge">${badge}</span>` : ''}
+        </p>
+        <div class="worked-steps__box">
+          ${lines.map((line) => `<p class="worked-steps__line">${line}</p>`).join('')}
+        </div>
+        ${note ? `<p class="worked-steps__note">${note}</p>` : ''}
+      </div>
+      ${result ? `<p class="worked-steps__result">${result}</p>` : ''}
+    </li>
+  `;
+  return /* HTML */ `
+    <div
+      class="worked-steps worked-steps--paged${isFocus ? ' worked-steps--focus' : ''}"
+    >
+      <ol class="worked-steps__list">
+        ${steps.map(page).join('')}
+      </ol>
+    </div>
+  `;
+}
+
+/**
+ * The next page of `pagedSteps` takes the place of the one before.
+ * @param {Element} example
+ * @returns {boolean} True when there is still something to see.
+ */
+function showNextPage(example) {
+  const pages = [...example.querySelectorAll('.worked-steps__page')];
+  const next = pages.findIndex((page) => !page.hasAttribute('hidden')) + 1;
+  pages[next - 1].setAttribute('hidden', '');
+  pages[next].removeAttribute('hidden');
+  return next < pages.length - 1;
 }
 
 /**
@@ -1880,6 +1964,7 @@ export function showNextStep(root) {
   const columns = root.querySelector('.column-steps');
   if (columns) return showNextColumn(columns);
   let example = root.querySelector('.worked-steps:not([hidden])');
+  if (example.matches('.worked-steps--paged')) return showNextPage(example);
   const step = example.querySelector('.worked-steps__step[hidden]');
   if (step) {
     step.removeAttribute('hidden');

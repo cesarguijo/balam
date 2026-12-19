@@ -50,6 +50,7 @@ import {
   writeTyped,
 } from '../../progress/js/like-terms-steps.js';
 import { writeProduct } from '../../progress/js/degree-steps.js';
+import { DOWN, writeFraction } from '../../progress/js/polynomial-fractions.js';
 import { figureFromDrawing } from '../../progress/js/segment-steps.js';
 
 /** The places of the segment figure, as they are drawn: two parts on top,
@@ -661,6 +662,7 @@ export class GuidedSteps extends HTMLElement {
 
   /** How a tile reads: a segment by its letters, a sign as it is. */
   tileText(tile) {
+    if (tile === DOWN) return t('steps.down');
     return this.steps.names[tile] ?? tile;
   }
 
@@ -693,6 +695,8 @@ export class GuidedSteps extends HTMLElement {
     const written = this.tiles.map((tile) => this.tileText(tile));
     if (step.groups) return writeSolvedGroups(written);
     if (step.given) return writeSolvedOpened(step.given, written);
+    // Exercise 1.11: what was typed stays in its place of the fraction
+    if (step.fraction) return writeFraction(step.fraction, this.tiles, true);
     return step.isTyped ? this.drawWritten(step, this.tiles) : this.tiles;
   }
 
@@ -714,6 +718,8 @@ export class GuidedSteps extends HTMLElement {
         marks,
       );
     }
+    // Exercise 1.11: each step writes in its place, above or below the bar
+    if (step.fraction) return writeFraction(step.fraction, tiles);
     if (step.isProduct) {
       return `<span class="guided-steps__math">${writeProduct(tiles)}</span>`;
     }
@@ -740,7 +746,7 @@ export class GuidedSteps extends HTMLElement {
     const said = this.tiles.map((tile) => this.tileText(tile)).join(' ');
     // The empty parentheses already say what to do
     const written =
-      this.tiles.length || step.groups || step.given
+      this.tiles.length || step.groups || step.given || step.fraction
         ? this.drawWritten(step, this.tiles, this.tileMarks)
         : `<span class="guided-steps__placeholder">${t(step.isTyped ? 'steps.type-how' : 'steps.tiles-how')}</span>`;
     const isGone = (tile) => step.moves && this.tiles.includes(tile);

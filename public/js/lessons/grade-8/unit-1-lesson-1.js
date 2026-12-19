@@ -195,9 +195,9 @@ export const CLASSES = [
               prompt: 'Mira este polinomio: {terms4}',
               ask: '¿Qué nombre recibe?',
               ifRight:
-                'Es un {binomial}: la raya de la fracción divide, no separa términos.',
+                'Es un {binomial}: la línea de la fracción divide, no separa términos.',
               solution:
-                'Es un {binomial}: la raya de la fracción divide, no separa términos.',
+                'Es un {binomial}: la línea de la fracción divide, no separa términos.',
             },
           ],
         },
@@ -1998,6 +1998,781 @@ export const CLASSES = [
             },
           ],
         },
+      },
+    ],
+  },
+  {
+    id: 'g8-c006',
+    number: 6,
+    shortName: 'Sumas con productos',
+    objective: 'Sumar y restar productos de un número por polinomio.',
+    bookPage: 7,
+    exercises: [
+      {
+        number: 10,
+        page: 7,
+        prompt: 'Calcule.',
+        items: [
+          '4(<i>a</i> + <i>b</i>) + 2(2<i>a</i> + <i>b</i>)',
+          '2(3<i>x</i> − <i>y</i>) + 3(<i>x</i> + 2<i>y</i>)',
+          '6(4<i>x</i> + <i>y</i>) − 7(<i>x</i> − 2<i>y</i>)',
+          '3(5<i>a</i> − <i>b</i>) − 2(2<i>a</i> − 2<i>b</i>)',
+        ],
+        notebookExample: [
+          [
+            '<span class="notebook__words"><strong>Ejemplo 1: se suman</strong></span>',
+            '<span class="practice__math">5(2<i>m</i> + <i>n</i>) + 2(<i>m</i> + 3<i>n</i>)</span>',
+            '<span class="practice__math">= 10<i>m</i> + 5<i>n</i> + 2<i>m</i> + 6<i>n</i></span>',
+            '<span class="practice__math">= 10<i>m</i> + 2<i>m</i> + 5<i>n</i> + 6<i>n</i></span>',
+            '<span class="practice__math">= 12<i>m</i> + 11<i>n</i></span>',
+          ],
+          [
+            '<span class="notebook__words"><strong>Ejemplo 2: se restan</strong></span>',
+            '<span class="practice__math">3(4<i>a</i> − <i>b</i>) − 4(<i>a</i> − 2<i>b</i>)</span>',
+            '<span class="practice__math">= 12<i>a</i> − 3<i>b</i> − 4<i>a</i> + 8<i>b</i></span>',
+            '<span class="practice__math">= 12<i>a</i> − 4<i>a</i> − 3<i>b</i> + 8<i>b</i></span>',
+            '<span class="practice__math">= 8<i>a</i> + 5<i>b</i></span>',
+          ],
+        ],
+        practiceTemplate: {
+          type: 'substitute',
+          cases: [
+            {
+              read: true,
+              prompt: 'Primero se quitan los paréntesis y después se junta.',
+              solved: {
+                name: 'worked-steps',
+                isFocus: true,
+                expression: '{pcExTitle}',
+                steps: [
+                  {
+                    title: 'Quita el primer paréntesis',
+                    lines: [
+                      '<span class="worked-steps__calc"><span>{pcExCalc1}</span><span>{pcExCalc2}</span></span>',
+                      '<span class="worked-steps__like">{pcExFirst}</span>\u00a0{pcExSecondProduct}',
+                    ],
+                  },
+                  {
+                    title: 'Quita el segundo paréntesis',
+                    lines: [
+                      '<span class="worked-steps__calc"><span>{pcExCalc3}</span><span>{pcExCalc4}</span></span>',
+                      '{pcExFirst}\u00a0<span class="worked-steps__like">{pcExSecondSigned}</span>',
+                    ],
+                    note: '<span>El − va con el {pcExSize2}: se multiplica por {pcExFactor2}.</span>',
+                  },
+                  {
+                    title: 'Junta los semejantes',
+                    lines: [
+                      'Con\u00a0<i>{pcExLetterA}</i>:\u00a0<span class="worked-steps__like">{pcExOneA}</span>\u00a0<span class="worked-steps__like">{pcExTwoA}</span>',
+                      'Con\u00a0<i>{pcExLetterB}</i>:\u00a0<span class="worked-steps__like worked-steps__like--second">+\u00a0{pcExOneB}</span>\u00a0<span class="worked-steps__like worked-steps__like--second">{pcExTwoB}</span>',
+                    ],
+                    note: 'Cada término se mueve con su signo.',
+                  },
+                  {
+                    title: 'Reduce cada grupo',
+                    lines: [
+                      '<span class="worked-steps__calc"><span>Con\u00a0<i>{pcExLetterA}</i>:\u00a0{pcExOneA}\u00a0{pcExTwoA}\u00a0=\u00a0{pcExResultA}</span><span>Con\u00a0<i>{pcExLetterB}</i>:\u00a0{pcExOneB}\u00a0{pcExTwoB}\u00a0=\u00a0{pcExResultB}</span></span>',
+                      'Resultado:\u00a0<span class="worked-steps__like">{pcExRight}</span>',
+                    ],
+                  },
+                ],
+              },
+              solution: 'La respuesta es {pcExRight}.',
+            },
+            {
+              guided: {
+                combined: 'plus',
+                steps: [
+                  {
+                    step: 'first',
+                    question:
+                      '<span>Quita el primer paréntesis: {pcPlusFirstProduct}.</span>',
+                    label: 'Primer paréntesis',
+                    solution:
+                      '<span>{pcPlusFirstProduct}\u00a0=\u00a0{pcPlusFirst}</span>',
+                    ifMistake: {
+                      sign: 'Revisa el signo de cada término.',
+                      number:
+                        '<span>{pcPlusFactor1} multiplica a los dos términos.</span>',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished:
+                        'Escribe los dos términos, uno de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question:
+                      '<span>Quita el segundo paréntesis: {pcPlusSecondProduct}.</span>',
+                    label: 'Segundo paréntesis',
+                    solution: '<span>Segundo:\u00a0{pcPlusOpen}</span>',
+                    ifMistake: {
+                      sign: 'Los dos son positivos: da positivo.',
+                      number:
+                        '<span>{pcPlusFactor2} multiplica a los dos términos.</span>',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished:
+                        'Escribe los dos términos, uno de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Junta los semejantes y escribe la respuesta.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {pcPlusRight}.',
+                    ifMistake: {
+                      sign: 'Cada término se junta con su signo: el de la izquierda.',
+                      number: 'Suma o resta los números de la misma letra.',
+                      letter:
+                        'Solo se juntan los de la misma letra: quedan dos términos.',
+                      unfinished: 'Todavía hay semejantes: júntalos.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Un paréntesis a la vez y después se junta.',
+              ifRight: 'El resultado es {pcPlusRight}.',
+              solution: 'El resultado es {pcPlusRight}.',
+            },
+            {
+              guided: {
+                combined: 'minus',
+                steps: [
+                  {
+                    step: 'first',
+                    question:
+                      '<span>Quita el primer paréntesis: {pcMinusFirstProduct}.</span>',
+                    label: 'Primer paréntesis',
+                    solution:
+                      '<span>{pcMinusFirstProduct}\u00a0=\u00a0{pcMinusFirst}</span>',
+                    ifMistake: {
+                      sign: 'Revisa el signo de cada término.',
+                      number:
+                        '<span>{pcMinusFactor1} multiplica a los dos términos.</span>',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished:
+                        'Escribe los dos términos, uno de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'second',
+                    question:
+                      '<span>Multiplica por {pcMinusFactor2} el segundo paréntesis.</span>',
+                    label: 'Segundo paréntesis',
+                    solution: '<span>Segundo:\u00a0{pcMinusOpen}</span>',
+                    ifMistake: {
+                      sign: 'El menos va con su número: menos por menos da más.',
+                      number:
+                        '<span>{pcMinusFactor2} multiplica a los dos términos.</span>',
+                      letter: 'La letra no cambia: copia la del término.',
+                      unfinished:
+                        'Escribe los dos términos, uno de cada letra.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Junta los semejantes y escribe la respuesta.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {pcMinusRight}.',
+                    ifMistake: {
+                      sign: 'Cada término se junta con su signo: el de la izquierda.',
+                      number: 'Suma o resta los números de la misma letra.',
+                      letter:
+                        'Solo se juntan los de la misma letra: quedan dos términos.',
+                      unfinished: 'Todavía hay semejantes: júntalos.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt:
+                '<span>El − va con el {pcMinusSize2}: se multiplica por {pcMinusFactor2}.</span>',
+              ifRight: 'El resultado es {pcMinusRight}.',
+              solution: 'El resultado es {pcMinusRight}.',
+            },
+            {
+              guided: {
+                combined: 'guided',
+                steps: [
+                  {
+                    step: 'remove',
+                    question: 'Quita los dos paréntesis.',
+                    label: 'Sin paréntesis',
+                    solution: '<span>{pcGuideOpen}</span>',
+                    ifMistake: {
+                      sign: '<span>El − va con su número: multiplica por {pcGuideFactor2}.</span>',
+                      number:
+                        'Cada número multiplica a los dos términos de su paréntesis.',
+                      incomplete:
+                        'Van cuatro términos: dos de cada paréntesis, sin juntar.',
+                      form: 'Falta algo: después de + o − va un término.',
+                    },
+                  },
+                  {
+                    step: 'conclusion',
+                    question: 'Junta los semejantes y escribe la respuesta.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {pcGuideRight}.',
+                    ifMistake: {
+                      sign: 'Cada término se junta con su signo: el de la izquierda.',
+                      number: 'Suma o resta los números de la misma letra.',
+                      letter:
+                        'Solo se juntan los de la misma letra: quedan dos términos.',
+                      unfinished: 'Todavía hay semejantes: júntalos.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Primero sin paréntesis y después se junta.',
+              ifRight: 'El resultado es {pcGuideRight}.',
+              solution: 'El resultado es {pcGuideRight}.',
+            },
+            {
+              guided: {
+                combined: 'alone',
+                steps: [
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe el resultado.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {pcAloneRight}.',
+                    ifMistake: {
+                      sign: 'Revisa el segundo paréntesis: su número es negativo.',
+                      number:
+                        'Multiplica los dos paréntesis y junta los de la misma letra.',
+                      letter:
+                        'Solo se juntan los de la misma letra: quedan dos términos.',
+                      unfinished: 'Todavía hay semejantes: júntalos.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Calcula.',
+              ifRight: 'El resultado es {pcAloneRight}.',
+              solution: 'El resultado es {pcAloneRight}.',
+            },
+            {
+              guided: {
+                combined: 'review',
+                steps: [
+                  {
+                    step: 'conclusion',
+                    question: 'Escribe el resultado.',
+                    label: 'Respuesta',
+                    solution: 'La respuesta es {pcReviewRight}.',
+                    ifMistake: {
+                      sign: 'El divisor es negativo: cambia el signo de los dos.',
+                      number: 'Se dividen los dos términos entre el número.',
+                      letter:
+                        'Solo se juntan los de la misma letra: quedan dos términos.',
+                      unfinished: 'Todavía hay semejantes: júntalos.',
+                      form: 'Falta algo: después de + o − va un término.',
+                      one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                    },
+                  },
+                ],
+              },
+              prompt: 'Repaso: calcula.',
+              ifRight: 'El resultado es {pcReviewRight}.',
+              solution: 'El resultado es {pcReviewRight}.',
+            },
+          ],
+        },
+      },
+      {
+        number: 11,
+        page: 7,
+        prompt: 'Calcule.',
+        items: [
+          '<math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>5</mn><mi>y</mi></mrow><mn>2</mn></mfrac></math> + <math><mfrac><mrow><mn>4</mn><mi>x</mi><mo>-</mo><mn>3</mn><mi>y</mi></mrow><mn>5</mn></mfrac></math>',
+          '<math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi></mrow><mn>3</mn></mfrac></math> − <math><mfrac><mrow><mn>2</mn><mi>x</mi><mo>-</mo><mi>y</mi></mrow><mn>2</mn></mfrac></math>',
+        ],
+        notebookExample: [
+          [
+            '<span class="notebook__words"><strong>Ejemplo 1: se suman</strong></span>',
+            '<span class="practice__math"><math><mfrac><mrow><mn>2</mn><mi class="letter">a</mi><mo>+</mo><mi class="letter">b</mi></mrow><mn>2</mn></mfrac></math>\u00a0+\u00a0<math><mfrac><mrow><mi class="letter">a</mi><mo>−</mo><mi class="letter">b</mi></mrow><mn>3</mn></mfrac></math></span>',
+            '<span class="notebook__words">2: 2, 4, <mark>6</mark>, 8, 10, <mark>12</mark></span>',
+            '<span class="notebook__words">3: 3, <mark>6</mark>, 9, <mark>12</mark>, 15, 18</span>',
+            '<span class="notebook__words">El más pequeño: m.c.m. = 6.</span>',
+            '<span class="practice__math">=\u00a0<math><mfrac><mrow><mn>3</mn><mo>(</mo><mn>2</mn><mi class="letter">a</mi><mo>+</mo><mi class="letter">b</mi><mo>)</mo></mrow><mn>6</mn></mfrac></math>\u00a0+\u00a0<math><mfrac><mrow><mn>2</mn><mo>(</mo><mi class="letter">a</mi><mo>−</mo><mi class="letter">b</mi><mo>)</mo></mrow><mn>6</mn></mfrac></math></span>',
+            '<span class="practice__math">=\u00a0<math><mfrac><mrow><mn>3</mn><mo>(</mo><mn>2</mn><mi class="letter">a</mi><mo>+</mo><mi class="letter">b</mi><mo>)</mo><mo>+</mo><mn>2</mn><mo>(</mo><mi class="letter">a</mi><mo>−</mo><mi class="letter">b</mi><mo>)</mo></mrow><mn>6</mn></mfrac></math></span>',
+            '<span class="practice__math">=\u00a0<math><mfrac><mrow><mn>6</mn><mi class="letter">a</mi><mo>+</mo><mn>3</mn><mi class="letter">b</mi><mo>+</mo><mn>2</mn><mi class="letter">a</mi><mo>−</mo><mn>2</mn><mi class="letter">b</mi></mrow><mn>6</mn></mfrac></math></span>',
+            '<span class="practice__math">=\u00a0<math><mfrac><mrow><mn>8</mn><mi class="letter">a</mi><mo>+</mo><mi class="letter">b</mi></mrow><mn>6</mn></mfrac></math></span>',
+          ],
+          [
+            '<span class="notebook__words"><strong>Ejemplo 2: se restan</strong></span>',
+            '<span class="practice__math"><math><mfrac><mrow><mn>3</mn><mi class="letter">x</mi><mo>+</mo><mi class="letter">y</mi></mrow><mn>2</mn></mfrac></math>\u00a0−\u00a0<math><mfrac><mrow><mi class="letter">x</mi><mo>−</mo><mn>2</mn><mi class="letter">y</mi></mrow><mn>5</mn></mfrac></math></span>',
+            '<span class="notebook__words">2: 2, 4, 6, 8, <mark>10</mark>, 12</span>',
+            '<span class="notebook__words">5: 5, <mark>10</mark>, 15, 20, 25, 30</span>',
+            '<span class="notebook__words">El más pequeño: m.c.m. = 10.</span>',
+            '<span class="practice__math">=\u00a0<math><mfrac><mrow><mn>5</mn><mo>(</mo><mn>3</mn><mi class="letter">x</mi><mo>+</mo><mi class="letter">y</mi><mo>)</mo></mrow><mn>10</mn></mfrac></math>\u00a0−\u00a0<math><mfrac><mrow><mn>2</mn><mo>(</mo><mi class="letter">x</mi><mo>−</mo><mn>2</mn><mi class="letter">y</mi><mo>)</mo></mrow><mn>10</mn></mfrac></math></span>',
+            '<span class="practice__math">=\u00a0<math><mfrac><mrow><mn>5</mn><mo>(</mo><mn>3</mn><mi class="letter">x</mi><mo>+</mo><mi class="letter">y</mi><mo>)</mo><mo>−</mo><mn>2</mn><mo>(</mo><mi class="letter">x</mi><mo>−</mo><mn>2</mn><mi class="letter">y</mi><mo>)</mo></mrow><mn>10</mn></mfrac></math></span>',
+            '<span class="practice__math">=\u00a0<math><mfrac><mrow><mn>15</mn><mi class="letter">x</mi><mo>+</mo><mn>5</mn><mi class="letter">y</mi><mo>−</mo><mn>2</mn><mi class="letter">x</mi><mo>+</mo><mn>4</mn><mi class="letter">y</mi></mrow><mn>10</mn></mfrac></math></span>',
+            '<span class="practice__math">=\u00a0<math><mfrac><mrow><mn>13</mn><mi class="letter">x</mi><mo>+</mo><mn>9</mn><mi class="letter">y</mi></mrow><mn>10</mn></mfrac></math></span>',
+          ],
+        ],
+        // Two practices (ADR 0176): the pieces first, then all together
+        practiceTemplate: [
+          {
+            type: 'substitute',
+            cases: [
+              {
+                read: true,
+                prompt: 'Primero, las dos fracciones con el mismo denominador.',
+                solved: {
+                  name: 'worked-steps',
+                  isFocus: true,
+                  isPaged: true,
+                  steps: [
+                    {
+                      expression: '{pfExMarkBottoms}',
+                      title: 'Busca el m.c.m. de {pfExBottom1} y {pfExBottom2}',
+                      done: 'm.c.m.\u00a0=\u00a0{pfExCommon}',
+                      lines: ['{pfExList1}', '{pfExList2}'],
+                      note: '<span>El primer número que está en las dos listas es {pfExCommon}. Ese es el m.c.m.</span>',
+                    },
+                    {
+                      expression: '{pfExMark1}',
+                      title: 'La primera fracción',
+                      done: '1.ª\u00a0fracción\u00a0×\u00a0{pfExTimes1}',
+                      badge: '{pfExDivide1}',
+                      lines: ['{pfExWider1}'],
+                      note: '<span>El {pfExTimes1} multiplica a todo el numerador. Abajo queda {pfExCommon}.</span>',
+                    },
+                    {
+                      expression: '{pfExMark2}',
+                      title: 'La segunda fracción',
+                      done: '2.ª\u00a0fracción\u00a0×\u00a0{pfExTimes2}',
+                      badge: '{pfExDivide2}',
+                      lines: ['{pfExWider2}'],
+                      note: '<span>El {pfExTimes2} multiplica a todo el numerador. Abajo queda {pfExCommon}.</span>',
+                    },
+                  ],
+                },
+                solution:
+                  '<span>Las dos fracciones quedan sobre {pfExCommon}.</span>',
+              },
+              {
+                guided: {
+                  fraction: 'convert',
+                  steps: [
+                    {
+                      step: 'first',
+                      question:
+                        '<span>{pfConvertCommon}\u00a0÷\u00a0{pfConvertBottom}\u00a0=\u00a0{pfConvertTimes}: multiplica todo el numerador por {pfConvertTimes}.</span>',
+                      label: 'Numerador',
+                      solution:
+                        '<span>Arriba queda {pfConvertRightTop}.</span>',
+                      ifMistake: {
+                        sign: 'Revisa el signo de cada término.',
+                        number:
+                          '<span>El {pfConvertTimes} multiplica a los dos términos del numerador.</span>',
+                        letter: 'La letra no cambia: copia la del término.',
+                        unfinished:
+                          'Escribe los dos términos, uno de cada letra.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                  ],
+                },
+                prompt:
+                  '<span>Escríbela con denominador {pfConvertCommon}.</span>',
+                ifRight: 'Queda {pfConvertRight}.',
+                solution: 'Queda {pfConvertRight}.',
+              },
+              {
+                guided: {
+                  fraction: 'same',
+                  steps: [
+                    {
+                      step: 'remove',
+                      question:
+                        '<span>Es lo mismo que {pfSameOne}. Escribe el numerador sin paréntesis.</span>',
+                      label: 'Sin paréntesis',
+                      solution: '<span>{pfSameOpenTop}</span>',
+                      ifMistake: {
+                        sign: 'El − va con todo el numerador: cambia el signo de sus dos términos.',
+                        number: 'Copia los números: aquí no se multiplica.',
+                        incomplete:
+                          'Van cuatro términos: dos de cada numerador, sin juntar.',
+                        form: 'Falta algo: después de + o − va un término.',
+                      },
+                    },
+                    {
+                      step: 'conclusion',
+                      question:
+                        '<span>Reduce el numerador. El {pfSameCommon} se queda abajo.</span>',
+                      label: 'Numerador',
+                      solution: 'Queda {pfSameRight}.',
+                      ifMistake: {
+                        sign: 'Cada término se junta con su signo: el de la izquierda.',
+                        number: 'Suma o resta los números de la misma letra.',
+                        letter:
+                          'Solo se juntan los de la misma letra: quedan dos términos.',
+                        unfinished: 'Todavía hay semejantes: júntalos.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                  ],
+                },
+                prompt: 'Mismo denominador: se resta solo arriba.',
+                ifRight: 'El resultado es {pfSameRight}.',
+                solution: 'El resultado es {pfSameRight}.',
+              },
+              {
+                guided: {
+                  fraction: 'review',
+                  steps: [
+                    {
+                      step: 'conclusion',
+                      question: 'Escribe el resultado.',
+                      label: 'Respuesta',
+                      solution: 'La respuesta es {pfReviewRight}.',
+                      ifMistake: {
+                        sign: 'Revisa el segundo paréntesis: su número es negativo.',
+                        number:
+                          'Multiplica los dos paréntesis y junta los de la misma letra.',
+                        letter:
+                          'Solo se juntan los de la misma letra: quedan dos términos.',
+                        unfinished: 'Todavía hay semejantes: júntalos.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                  ],
+                },
+                prompt: 'Repaso: calcula.',
+                ifRight: 'El resultado es {pfReviewRight}.',
+                solution: 'El resultado es {pfReviewRight}.',
+              },
+            ],
+          },
+          {
+            type: 'substitute',
+            part: 2,
+            cases: [
+              {
+                read: true,
+                prompt: 'Un paso a la vez: primero el m.c.m.',
+                solved: {
+                  name: 'worked-steps',
+                  isFocus: true,
+                  isPaged: true,
+                  steps: [
+                    {
+                      expression: '{pfExMarkBottoms}',
+                      title: 'Busca el m.c.m. de {pfExBottom1} y {pfExBottom2}',
+                      done: 'm.c.m.\u00a0=\u00a0{pfExCommon}',
+                      lines: ['{pfExList1}', '{pfExList2}'],
+                      note: '<span>El primer número que está en las dos listas es {pfExCommon}. Ese es el m.c.m.</span>',
+                    },
+                    {
+                      expression: '{pfExMark1}',
+                      title: 'La primera fracción',
+                      done: '1.ª\u00a0fracción\u00a0×\u00a0{pfExTimes1}',
+                      badge: '{pfExDivide1}',
+                      lines: ['{pfExWider1}'],
+                      note: '<span>El {pfExTimes1} multiplica a todo el numerador. Abajo queda {pfExCommon}.</span>',
+                    },
+                    {
+                      expression: '{pfExMark2}',
+                      title: 'La segunda fracción',
+                      done: '2.ª\u00a0fracción\u00a0×\u00a0{pfExTimes2}',
+                      badge: '{pfExDivide2}',
+                      lines: ['{pfExWider2}'],
+                      note: '<span>El {pfExTimes2} multiplica a todo el numerador. Abajo queda {pfExCommon}.</span>',
+                    },
+                    {
+                      expression: '{pfExWide}',
+                      title: 'Junta en una sola fracción',
+                      done: 'Una sola línea',
+                      lines: ['{pfExOne}'],
+                      note: '<span>Las dos tienen {pfExCommon} abajo: va una sola línea y el {pfExCommon} no cambia.</span>',
+                    },
+                    {
+                      expression: '{pfExOne}',
+                      title: 'Quita los paréntesis',
+                      done: 'Sin paréntesis',
+                      lines: [
+                        '<span class="worked-steps__calc"><span>{pfExProduct1}</span><span>{pfExProduct2}</span></span>',
+                        '{pfExOpen}',
+                      ],
+                      note: '<span>El − va con el {pfExTimes2}: se multiplica por {pfExFactor2}.</span>',
+                    },
+                    {
+                      expression: '{pfExOpen}',
+                      title: 'Reduce el numerador',
+                      lines: [
+                        'Con\u00a0<i>{pfExTopLetterA}</i>:\u00a0{pfExTopOneA}\u00a0{pfExTopTwoA}\u00a0=\u00a0{pfExTopResultA}',
+                        'Con\u00a0<i>{pfExTopLetterB}</i>:\u00a0+\u00a0{pfExTopOneB}\u00a0{pfExTopTwoB}\u00a0=\u00a0{pfExTopResultB}',
+                      ],
+                      note: '<span>El {pfExCommon} se queda abajo: no se tacha ni se quita.</span>',
+                      result: 'Resultado:\u00a0{pfExRight}',
+                    },
+                  ],
+                },
+                solution: 'La respuesta es {pfExRight}.',
+              },
+              {
+                guided: {
+                  fraction: 'plus',
+                  steps: [
+                    {
+                      step: 'common',
+                      question:
+                        '<span>{pfPlusLists}<br>¿Qué número está en las dos listas? Escribe el más pequeño.</span>',
+                      label: 'Denominador',
+                      solution: '<span>El m.c.m. es {pfPlusCommon}.</span>',
+                      ifMistake: {
+                        added: 'Los denominadores no se suman: busca el m.c.m.',
+                        number:
+                          'Toma el número que está en las dos listas, el más pequeño.',
+                        letter: 'Aquí va solo un número, sin letra.',
+                        sign: 'El denominador es positivo.',
+                        form: 'Escribe solo un número.',
+                      },
+                    },
+                    {
+                      step: 'first',
+                      question:
+                        '<span>{pfPlusFraction1}: {pfPlusDivide1}. Multiplica por {pfPlusTimes1} todo el numerador.</span>',
+                      label: 'Primer numerador',
+                      solution: '<span>Primero:\u00a0{pfPlusFirstTop}</span>',
+                      ifMistake: {
+                        sign: 'Revisa el signo de cada término.',
+                        number:
+                          '<span>El {pfPlusTimes1} multiplica a los dos términos.</span>',
+                        letter: 'La letra no cambia: copia la del término.',
+                        unfinished:
+                          'Escribe los dos términos, uno de cada letra.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                    {
+                      step: 'second',
+                      question:
+                        '<span>{pfPlusFraction2}: {pfPlusDivide2}. Multiplica por {pfPlusTimes2} todo el numerador.</span>',
+                      label: 'Segundo numerador',
+                      solution: '<span>Segundo:\u00a0{pfPlusSecondTop}</span>',
+                      ifMistake: {
+                        sign: 'Revisa el signo de cada término.',
+                        number:
+                          '<span>El {pfPlusTimes2} multiplica a los dos términos.</span>',
+                        letter: 'La letra no cambia: copia la del término.',
+                        unfinished:
+                          'Escribe los dos términos, uno de cada letra.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                    {
+                      step: 'conclusion',
+                      question:
+                        '<span>Junta los semejantes. El {pfPlusCommon} se queda abajo.</span>',
+                      label: 'Numerador',
+                      solution: 'Queda {pfPlusRight}.',
+                      ifMistake: {
+                        sign: 'Cada término se junta con su signo: el de la izquierda.',
+                        number: 'Suma o resta los números de la misma letra.',
+                        letter:
+                          'Solo se juntan los de la misma letra: quedan dos términos.',
+                        unfinished: 'Todavía hay semejantes: júntalos.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                  ],
+                },
+                prompt:
+                  'Primero el mismo denominador; después, un numerador a la vez.',
+                ifRight: 'El resultado es {pfPlusRight}.',
+                solution: 'El resultado es {pfPlusRight}.',
+              },
+              {
+                guided: {
+                  fraction: 'minus',
+                  steps: [
+                    {
+                      step: 'common',
+                      question:
+                        '<span>{pfMinusLists}<br>¿Qué número está en las dos listas? Escribe el más pequeño.</span>',
+                      label: 'Denominador',
+                      solution: '<span>El m.c.m. es {pfMinusCommon}.</span>',
+                      ifMistake: {
+                        added: 'Los denominadores no se suman: busca el m.c.m.',
+                        number:
+                          'Toma el número que está en las dos listas, el más pequeño.',
+                        letter: 'Aquí va solo un número, sin letra.',
+                        sign: 'El denominador es positivo.',
+                        form: 'Escribe solo un número.',
+                      },
+                    },
+                    {
+                      step: 'first',
+                      question:
+                        '<span>{pfMinusFraction1}: {pfMinusDivide1}. Multiplica por {pfMinusTimes1} todo el numerador.</span>',
+                      label: 'Primer numerador',
+                      solution: '<span>Primero:\u00a0{pfMinusFirstTop}</span>',
+                      ifMistake: {
+                        sign: 'Revisa el signo de cada término.',
+                        number:
+                          '<span>El {pfMinusTimes1} multiplica a los dos términos.</span>',
+                        letter: 'La letra no cambia: copia la del término.',
+                        unfinished:
+                          'Escribe los dos términos, uno de cada letra.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                    {
+                      step: 'second',
+                      question:
+                        '<span>{pfMinusFraction2}: {pfMinusDivide2}. El − va con el {pfMinusTimes2}: multiplica por {pfMinusFactor2}.</span>',
+                      label: 'Segundo numerador',
+                      solution: '<span>Segundo:\u00a0{pfMinusSecondTop}</span>',
+                      ifMistake: {
+                        sign: 'El menos va con su número: menos por menos da más.',
+                        number:
+                          '<span>{pfMinusFactor2} multiplica a los dos términos.</span>',
+                        letter: 'La letra no cambia: copia la del término.',
+                        unfinished:
+                          'Escribe los dos términos, uno de cada letra.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                    {
+                      step: 'conclusion',
+                      question:
+                        '<span>Junta los semejantes. El {pfMinusCommon} se queda abajo.</span>',
+                      label: 'Numerador',
+                      solution: 'Queda {pfMinusRight}.',
+                      ifMistake: {
+                        sign: 'Cada término se junta con su signo: el de la izquierda.',
+                        number: 'Suma o resta los números de la misma letra.',
+                        letter:
+                          'Solo se juntan los de la misma letra: quedan dos términos.',
+                        unfinished: 'Todavía hay semejantes: júntalos.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                  ],
+                },
+                prompt:
+                  '<span>El − va con el {pfMinusTimes2}: se multiplica por {pfMinusFactor2}.</span>',
+                ifRight: 'El resultado es {pfMinusRight}.',
+                solution: 'El resultado es {pfMinusRight}.',
+              },
+              {
+                guided: {
+                  fraction: 'less',
+                  steps: [
+                    {
+                      step: 'common',
+                      question: 'Escribe el denominador común.',
+                      label: 'Denominador',
+                      solution: '<span>El m.c.m. es {pfLessCommon}.</span>',
+                      ifMistake: {
+                        added: 'Los denominadores no se suman: busca el m.c.m.',
+                        number:
+                          '<span>{pfLessLists}<br>Toma el número que está en las dos listas, el más pequeño.</span>',
+                        letter: 'Aquí va solo un número, sin letra.',
+                        sign: 'El denominador es positivo.',
+                        form: 'Escribe solo un número.',
+                      },
+                    },
+                    {
+                      step: 'remove',
+                      question:
+                        'Escribe el numerador de la fracción sin paréntesis.',
+                      label: 'Sin paréntesis',
+                      solution: '<span>{pfLessOpenTop}</span>',
+                      ifMistake: {
+                        sign: '<span>El − va con su número: multiplica por {pfLessFactor2}.</span>',
+                        number:
+                          'Cada número multiplica a todo su numerador: arriba y abajo por el mismo.',
+                        incomplete:
+                          'Van cuatro términos: dos de cada numerador, sin juntar.',
+                        form: 'Falta algo: después de + o − va un término.',
+                      },
+                    },
+                    {
+                      step: 'conclusion',
+                      question:
+                        '<span>Junta los semejantes. El {pfLessCommon} se queda abajo.</span>',
+                      label: 'Numerador',
+                      solution: 'Queda {pfLessRight}.',
+                      ifMistake: {
+                        sign: 'Cada término se junta con su signo: el de la izquierda.',
+                        number: 'Suma o resta los números de la misma letra.',
+                        letter:
+                          'Solo se juntan los de la misma letra: quedan dos términos.',
+                        unfinished: 'Todavía hay semejantes: júntalos.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                  ],
+                },
+                prompt: 'Denominador, numerador sin paréntesis y reducir.',
+                ifRight: 'El resultado es {pfLessRight}.',
+                solution: 'El resultado es {pfLessRight}.',
+              },
+              {
+                guided: {
+                  fraction: 'alone',
+                  steps: [
+                    {
+                      step: 'whole',
+                      question:
+                        'Escribe el numerador arriba. Toca «Abajo ↓» y escribe el denominador.',
+                      label: 'Respuesta',
+                      solution: 'La respuesta es {pfAloneRight}.',
+                      ifMistake: {
+                        noBottom:
+                          'Falta el denominador: toca «Abajo ↓» y escríbelo.',
+                        added:
+                          'El numerador está bien. Los denominadores no se suman: busca el m.c.m.',
+                        bottom:
+                          '<span>El numerador está bien. Revisa el denominador: es el m.c.m. de {pfAloneBottom1} y {pfAloneBottom2}.</span>',
+                        sign: 'Revisa el numerador: el − cambia el signo de los dos términos del segundo.',
+                        number:
+                          'Revisa el numerador: multiplica cada numerador completo y junta los de la misma letra.',
+                        letter:
+                          'Revisa el numerador: solo se juntan los de la misma letra.',
+                        unfinished:
+                          'Revisa el numerador: todavía hay semejantes.',
+                        form: 'Falta algo: después de + o − va un término.',
+                        one: '<span>El 1 no se escribe: 1<i>b</i> es <i>b</i>.</span>',
+                      },
+                    },
+                  ],
+                },
+                prompt: 'Resuélvelo en tu cuaderno y escribe la respuesta.',
+                ifRight: 'El resultado es {pfAloneRight}.',
+                solution: 'El resultado es {pfAloneRight}.',
+              },
+            ],
+          },
+        ],
       },
     ],
   },

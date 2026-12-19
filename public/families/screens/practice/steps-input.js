@@ -70,6 +70,10 @@ import {
 } from '../../../progress/js/like-terms-steps.js';
 import { checkProduct } from '../../../progress/js/polynomial-products.js';
 import {
+  checkCommon,
+  checkFraction,
+} from '../../../progress/js/polynomial-fractions.js';
+import {
   checkDegree,
   checkFactors,
 } from '../../../progress/js/degree-steps.js';
@@ -200,9 +204,13 @@ export function listenSteps(app, question, onCheck, isAnswered, guide) {
   };
   // Class 8-4: typed one term, or one letter, at a time
   // Class 8-5 also asks to write 1b as b
-  const { parts, isProduct } = question.guidedSteps;
+  const { parts, isProduct, common, bottoms } = question.guidedSteps;
   const checkPart = isProduct ? checkProduct : checkOneLetter;
   const partChecks = parts && {
+    // Exercise 1.11: the m.c.m. of the bottoms, a number with no letter
+    common: (keys) => checkCommon(keys, common, bottoms),
+    // And at the end the whole fraction: top, ↓ and bottom (ADR 0176)
+    whole: (keys) => checkFraction(keys, parts.flat(), common, bottoms),
     conclusion: (keys) => checkPart(keys, parts.flat()),
     remove: (keys) => checkRemoved(keys, parts.flat()),
     first: (keys) => checkPart(keys, parts[0]),

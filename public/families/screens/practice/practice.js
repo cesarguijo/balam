@@ -14,6 +14,8 @@ import { polynomialNumbers } from '../../../progress/js/polynomials.js';
 import { polynomialSumNumbers } from '../../../progress/js/polynomial-sums.js';
 import { polynomialProductNumbers } from '../../../progress/js/polynomial-products.js';
 import { polynomialDivisionNumbers } from '../../../progress/js/polynomial-divisions.js';
+import { polynomialCombinationNumbers } from '../../../progress/js/polynomial-combinations.js';
+import { polynomialFractionNumbers } from '../../../progress/js/polynomial-fractions.js';
 import { answerOption } from '../../../components/answer-option/answer-option.js';
 import { lessonTop } from '../../../components/lesson-top/lesson-top.js';
 import {
@@ -987,6 +989,8 @@ function randomNumbers(type) {
       polynomialSums: polynomialSumNumbers(randomBetween),
       polynomialProducts: polynomialProductNumbers(randomBetween),
       polynomialDivisions: polynomialDivisionNumbers(randomBetween),
+      polynomialCombinations: polynomialCombinationNumbers(randomBetween),
+      polynomialFractions: polynomialFractionNumbers(randomBetween),
     };
   }
   if (type === 'group') {
